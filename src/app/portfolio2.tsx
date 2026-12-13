@@ -216,6 +216,7 @@ function Companion({ lang, close }: { lang:Lang; close:()=>void }) {
 export default function Page() {
   const [lang,setLang]=useState<Lang>("en");
   const [theme,setTheme]=useState<Theme>("dark");
+  const [hydrated,setHydrated]=useState(false);
   const [intro,setIntro]=useState(false);
   const [chat,setChat]=useState(false);
   const [layer,setLayer]=useState(1);
@@ -228,6 +229,7 @@ export default function Page() {
       const savedTheme=localStorage.getItem("p2-theme");
       setTheme(savedTheme==="light"||savedTheme==="dark"?savedTheme:window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");
       if (!sessionStorage.getItem("p2-intro") && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) setIntro(true);
+      setHydrated(true);
     });
     return ()=>cancelAnimationFrame(frame);
   },[]);
@@ -236,8 +238,8 @@ export default function Page() {
     const timer=window.setTimeout(()=>{setIntro(false);sessionStorage.setItem("p2-intro","1");},1800);
     return ()=>window.clearTimeout(timer);
   },[intro]);
-  useEffect(()=>{document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";localStorage.setItem("p2-language",lang);},[lang]);
-  useEffect(()=>{localStorage.setItem("p2-theme",theme);},[theme]);
+  useEffect(()=>{if(!hydrated)return;document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";localStorage.setItem("p2-language",lang);},[lang,hydrated]);
+  useEffect(()=>{if(hydrated)localStorage.setItem("p2-theme",theme);},[theme,hydrated]);
   useEffect(()=>{initTracking("portfolio2");const ids=anchors.map(id=>document.getElementById(id)).filter((el):el is HTMLElement=>!!el);const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting)trackSection(`page/${entry.target.id}`);});},{rootMargin:"-40% 0px -50% 0px"});ids.forEach(el=>observer.observe(el));return ()=>observer.disconnect();},[]);
   const dismiss=useCallback(()=>{setIntro(false);sessionStorage.setItem("p2-intro","1");},[]);
   return <div className={`${display.variable} ${body.variable} ${mono.variable} p2`} data-theme={theme} dir={lang==="ar"?"rtl":"ltr"}>
