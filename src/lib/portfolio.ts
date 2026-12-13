@@ -162,6 +162,14 @@ export type Project = {
 
 export const projects: Project[] = [
   {
+    title: "FlowZone",
+    blurb: "An AI-powered productivity workspace built around an immersive river experience.",
+    year: "2026",
+    tags: ["Personal project", "AI", "Productivity"],
+    stack: ["Next.js", "AI", "UX"],
+    href: "https://flowzone-eta.vercel.app/",
+  },
+  {
     title: "Wedey",
     blurb:
       "AI-powered recruitment SaaS, built end-to-end as founding engineer. Job management, skill matching, and multi-role organization dashboards on a Next.js 15 / Supabase / PostgreSQL stack — with AI-driven candidate screening and onboarding flows from waitlist to interactive demo.",
