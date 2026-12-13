@@ -76,3 +76,34 @@
  .p2[dir=rtl] .p2-hero-visual{inset:2.8rem 27% 3.3rem 0}
  .p2[dir=rtl] .p2-hero h1{font-size:clamp(2.7rem,9vw,5rem)}
 }
+
+/* Phase 2: compact work showcase and mobile identity */
+.p2-mobile-interests{display:none}
+.p2-feature-list{align-items:stretch}
+.p2-feature{transition:border-color .25s,box-shadow .25s}
+.p2-feature:hover{border-color:var(--p2-accent);box-shadow:0 0 22px #168aff22}
+.p2-feature-info{height:100%;justify-content:space-between}
+.p2-feature-media:after{background:linear-gradient(90deg,var(--p2-panel) 0%,transparent 150%),linear-gradient(0deg,var(--p2-panel),transparent 65%)}
+.p2-feature-stack{color:var(--p2-ink);line-height:1.8}
+.p2-feature-actions a:first-child{border:1px solid var(--p2-line);border-radius:999px;padding:.3rem .65rem}
+.p2-feature-actions a:first-child:hover{border-color:var(--p2-accent)}
+@media(max-width:780px){
+ .p2-disciplines{display:none}
+ .p2-mobile-interests{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:1.2rem 5% 1.5rem;background:radial-gradient(ellipse at 50% 100%,#123a6b55,transparent 80%)}
+ .p2-mobile-interests>div{display:flex;flex-direction:column;align-items:center;gap:.15rem;text-align:center}
+ .p2-mobile-interests>div+div{border-inline-start:1px solid var(--p2-line)}
+ .p2-mobile-interests span{font-size:1.7rem;line-height:1.2;color:var(--p2-accent)}
+ .p2-mobile-interests strong{font-size:.85rem;font-weight:500}
+ .p2-mobile-interests small{font-family:var(--p2-mono);font-size:.58rem;letter-spacing:.08em;color:var(--p2-muted)}
+ .p2-dock{bottom:max(.65rem,env(safe-area-inset-bottom));width:90%;max-width:440px;border-radius:1.5rem;padding:.45rem .25rem;background:#0d1726f2;box-shadow:0 8px 32px #0006,inset 0 1px 12px #ffffff08}
+ .p2-dock a{display:flex;flex:1;flex-direction:column;align-items:center;gap:.2rem;font-family:var(--p2-sans);font-size:.72rem;padding:.3rem .1rem;color:#dce8fa}
+ .p2-dock a span{display:block;opacity:1;font-size:1.5rem;line-height:1.1;margin:0}
+ .p2-dock a:hover,.p2-dock a:focus-visible{background:#168aff22;color:#69b7ff}
+ .p2-ai-launch{bottom:5.6rem}
+ .p2-chat{bottom:9rem}
+ .p2-feature-info{min-height:126px;padding:1rem 1.15rem}
+ .p2-feature-info h3{font-size:1.3rem}
+ .p2-feature-desc{font-size:.82rem}
+ .p2-feature-media{opacity:.55}
+ .p2-work-head h2{font-size:clamp(2.4rem,8vw,3.4rem)}
+}
