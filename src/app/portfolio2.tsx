@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Instrument_Serif, Geist, Geist_Mono } from "next/font/google";
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
-import { bio, education, experience, profile, projects, stack } from "@/lib/portfolio";
+import { education, experience, profile, projects, stack } from "@/lib/portfolio";
 import { projectSlug } from "@/lib/case-studies";
 import { getTrackIds, initTracking, trackSection } from "@/lib/track";
 import "./portfolio2.css";
@@ -253,7 +253,7 @@ export default function Page() {
           </div>
           <div className="p2-hero-visual"><SystemField reduce={reduced}/><div className="p2-portrait"><Image src="/ouss.png" alt="Portrait of Oussama Benberkane" width={900} height={900} sizes="(max-width:780px) 60vw, 24vw" priority /></div><span className="p2-axis-label">FIG 01 — STRUCTURE / HUMAN</span></div>
         </div>
-        <div className="p2-scroll"><span>{t.scroll}</span><span>↓</span><span>42°31′N / 005°04′E</span></div>
+        <div className="p2-scroll"><span>{t.scroll}</span><span>↓</span><span>BÉJAÏA / ALGERIA</span></div>
       </section>
       <section className="p2-work p2-section" id="work">
         <div className="p2-section-top"><span>{t.projectsLabel}</span><span>SELECTED / 2023—2026</span></div>
