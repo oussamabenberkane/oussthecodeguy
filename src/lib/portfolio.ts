@@ -162,6 +162,15 @@ export type Project = {
 
 export const projects: Project[] = [
   {
+    title: "FlowZone",
+    blurb: "An AI-powered productivity workspace built around an immersive river experience.",
+    year: "2026",
+    tags: ["Personal project", "AI", "Productivity"],
+    stack: ["Next.js", "AI", "UX"],
+    href: "https://flowzone-eta.vercel.app/",
+    poster: "/portfolio-assets/flowzone.svg",
+  },
+  {
     title: "Wedey",
     blurb:
       "AI-powered recruitment SaaS, built end-to-end as founding engineer. Job management, skill matching, and multi-role organization dashboards on a Next.js 15 / Supabase / PostgreSQL stack — with AI-driven candidate screening and onboarding flows from waitlist to interactive demo.",
@@ -281,40 +290,8 @@ export type Testimonial = {
   org: string;
 };
 
-export const testimonials: Testimonial[] = [
-  // TODO: unverified placeholder — replace with a real testimonial; do not ship fabricated quotes
-  {
-    quote:
-      "Ouss is the rare engineer who pairs taste with rigor. He shipped our analytics platform in a quarter — every detail considered, every regression accounted for.",
-    name: "Maya Lindberg",
-    role: "VP of Engineering",
-    org: "Lumen Systems",
-  },
-  // TODO: unverified placeholder — replace with a real testimonial; do not ship fabricated quotes
-  {
-    quote:
-      "Watching Ouss work is a masterclass. He left the codebase materially better than he found it, and our team picked up his patterns long after he moved on.",
-    name: "Daniel Park",
-    role: "Staff Engineer",
-    org: "Nordstack",
-  },
-  // TODO: unverified placeholder — replace with a real testimonial; do not ship fabricated quotes
-  {
-    quote:
-      "He treats the product like a craftsman treats wood — patient, exacting, never wasteful. Our merchant portal is the cleanest surface in the stack because of him.",
-    name: "Chiara Romano",
-    role: "Head of Product",
-    org: "Nordstack",
-  },
-  // TODO: unverified placeholder — replace with a real testimonial; do not ship fabricated quotes
-  {
-    quote:
-      "The kind of engineer founders want on day one. Pragmatic, fast, and quietly raises the bar around him without making noise about it.",
-    name: "Tomás Ferreira",
-    role: "Co-founder & CTO",
-    org: "Cobalt Labs",
-  },
-];
+// No published testimonials until explicit source verification and permission.
+export const testimonials: Testimonial[] = [];
 
 export type Education = {
   institution: string;
