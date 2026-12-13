@@ -190,9 +190,9 @@ function Companion({ lang, close }: { lang:Lang; close:()=>void }) {
   const [input,setInput]=useState("");const [busy,setBusy]=useState(false);const [error,setError]=useState("");
   const scroll=useRef<HTMLDivElement>(null);
   useEffect(()=>{scroll.current?.scrollTo({top:scroll.current.scrollHeight,behavior:"smooth"});},[messages,busy]);
-  const submit=async(event:FormEvent)=>{
-    event.preventDefault();if(!input.trim()||busy)return;
-    const message=input.trim();const next=[...messages,{role:"user",content:message} as Message];setMessages(next);setInput("");setBusy(true);setError("");
+  const sendMessage=async(value:string)=>{
+    if(!value.trim()||busy)return;
+    const message=value.trim();const next=[...messages,{role:"user",content:message} as Message];setMessages(next);setInput("");setBusy(true);setError("");
     try{
       const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:next.slice(-8),...getTrackIds()})});
       if(!response.ok)throw new Error("Chat unavailable");
@@ -201,15 +201,18 @@ function Companion({ lang, close }: { lang:Lang; close:()=>void }) {
       setMessages([...next,{role:"assistant",content:result.reply}]);
     }catch{setError(t.errors);}finally{setBusy(false);}
   };
+  const suggestions=lang==="fr"?["Quels projets as-tu réalisés ?","Quelle est ton expérience AWS ?","Parle-moi de ton travail en IA."]:lang==="ar"?["ما المشاريع التي أنجزتها؟","ما خبرتك في الحوسبة السحابية؟","حدثني عن عملك في الذكاء الاصطناعي."]:["What products have you built?","What is your cloud experience?","Tell me about your AI work."];
+  useEffect(()=>{const handle=(event:KeyboardEvent)=>{if(event.key==="Escape")close();};window.addEventListener("keydown",handle);return()=>window.removeEventListener("keydown",handle);},[close]);
   return <aside className="p2-chat" role="dialog" aria-modal="false" aria-label={t.assistant} dir={lang==="ar"?"rtl":"ltr"}>
     <div className="p2-chat-head"><span><span className="p2-online"/> {t.assistant}</span><button type="button" onClick={close} aria-label={t.close}>✕</button></div>
     <div className="p2-chat-body" ref={scroll} aria-live="polite">
       <p className="p2-chat-note">{t.assistantDesc}</p>
+      {!messages.length&&<div className="p2-chat-suggestions">{suggestions.map(question=><button key={question} type="button" disabled={busy} onClick={()=>void sendMessage(question)}>{question} ↗</button>)}</div>}
       {messages.map((m,i)=><p key={i} className={`p2-bubble p2-bubble-${m.role}`}>{m.content}</p>)}
-      {busy&&<p className="p2-chat-note">{t.loading}</p>}
+      {busy&&<p className="p2-chat-note p2-thinking"><span aria-hidden="true"><i/><i/><i/></span>{t.loading}</p>}
       {error&&<p role="alert" className="p2-chat-error">{error}</p>}
     </div>
-    <form className="p2-chat-form" onSubmit={submit}><input aria-label={t.assistantPlaceholder} placeholder={t.assistantPlaceholder} maxLength={500} value={input} onChange={e=>setInput(e.target.value)}/><button type="submit" disabled={busy||!input.trim()} aria-label={t.send}>↗</button></form>
+    <form className="p2-chat-form" onSubmit={(event:FormEvent)=>{event.preventDefault();void sendMessage(input);}}><input aria-label={t.assistantPlaceholder} placeholder={t.assistantPlaceholder} maxLength={500} value={input} onChange={e=>setInput(e.target.value)}/><button type="submit" disabled={busy||!input.trim()} aria-label={t.send}>↗</button></form>
   </aside>;
 }
 
@@ -246,7 +249,7 @@ export default function Page() {
   const dismiss=useCallback(()=>{setIntro(false);sessionStorage.setItem("p2-intro","1");},[]);
   return <div className={`${display.variable} ${body.variable} ${mono.variable} p2`} data-theme={theme} dir={lang==="ar"?"rtl":"ltr"}>
     <a className="p2-skip" href="#main">{t.skipContent}</a>
-    {intro&&<div className="p2-intro" aria-label={t.intro}><div className="p2-intro-mark">O<span>.</span>B</div><p>{t.intro}</p><button type="button" onClick={dismiss}>{t.skip} ↗</button></div>}
+    {intro&&<div className="p2-intro" aria-label={t.intro}><div className="p2-intro-mark">O<span>.</span>B</div><p>{t.intro}</p><div className="p2-intro-progress" aria-hidden="true"/><button type="button" onClick={dismiss}>{t.skip} ↗</button></div>}
     <header className="p2-header">
       <a className="p2-logo" href="#top" aria-label="Oussama Benberkane">ob<span>.</span><small>OUSSAMA<br/>BENBERKANE</small></a>
       <nav className="p2-desktop-nav">{[{id:"top",label:lang==="fr"?"Accueil":lang==="ar"?"الرئيسية":"Home"},{id:"work",label:t.nav[0]},{id:"systems",label:t.nav[1]},{id:"about",label:t.nav[3]}].map(item=><a key={item.id} href={`#${item.id}`} aria-current={activeSection===item.id?"location":undefined}>{item.label}</a>)}<button onClick={()=>setChat(true)}>AI</button></nav>
