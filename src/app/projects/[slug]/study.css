@@ -9,3 +9,19 @@
 .study-ending{padding:clamp(6rem,12vw,12rem) clamp(1.25rem,7vw,9rem);background:#e9e9df;color:#13221e}.study-ending .study-kicker{color:#3f6f3b}.study-ending blockquote{font-family:'Instrument Serif',Georgia,serif;font-size:clamp(2.8rem,6vw,6.4rem);font-weight:400;line-height:1.05;max-width:18ch;margin:3rem 0 5rem}.study-next{display:flex;justify-content:space-between;gap:1.5rem;flex-wrap:wrap}.study-next a{border-bottom:1px solid currentColor;padding-bottom:.5rem}.study-footer{padding:2rem clamp(1.25rem,7vw,9rem);display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
 @media(max-width:720px){.study-editorial{grid-template-columns:1fr}.study-hero{padding-top:5rem}.study-meta{margin-top:3rem}}
 @media(prefers-reduced-motion:reduce){.study-page *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+.study-page{--sp-bg:#040a14;--sp-ink:#f2f4f8;--sp-muted:#a8b3c7;--sp-accent:#168aff}
+.study-nav{background:#0b1626;border-color:#263b56}
+.study-hero{padding-top:clamp(4rem,8vw,8rem);background:radial-gradient(ellipse at 80% 40%,#124a9655,transparent 65%)}
+.study-hero h1{font-size:clamp(4rem,11vw,11rem)}
+.study-meta{margin-top:3rem;border-color:#263b56}
+.study-media{background:#0b1728}
+.study-media img{height:auto;border-radius:16px;border:1px solid #263b56}
+.study-architecture,.study-ending{background:#0b1728;color:var(--sp-ink)}
+.study-architecture .study-kicker,.study-ending .study-kicker{color:var(--sp-accent)}
+.study-node{border:1px solid #34577e;border-radius:14px;background:linear-gradient(135deg,#12345c66,#0b1728);min-height:8rem;gap:2rem}
+.study-node span{color:#69b7ff}
+.study-editorial,.study-architecture,.study-ending{padding-block:clamp(3rem,6vw,6rem)}
+.study-next a{border:1px solid #34577e;border-radius:999px;padding:.8rem 1.2rem}
+.study-next a:hover{border-color:var(--sp-accent)}
+@media(prefers-color-scheme:light){.study-page{--sp-bg:#f1f5fb;--sp-ink:#10233d;--sp-muted:#415a77;--sp-accent:#005fd8}.study-nav,.study-media,.study-architecture,.study-ending{background:#e0ebfa}.study-node{background:#f1f5fb;border-color:#bacce1}.study-node span{color:var(--sp-accent)}}
