@@ -2,9 +2,9 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 const SITE = "https://oussamabenberkane.com";
-const TITLE = "Oussama Benberkane — Full-Stack Engineer · AI & Automation";
+const TITLE = "Oussama Benberkane — Software Engineer, AI & Product Builder";
 const DESC =
-  "Full-stack engineer based in Béjaïa, Algeria — Next.js and Spring Boot platforms, AI integration and automation. Available for remote work globally.";
+  "Multidisciplinary engineer and AI product builder working across backend systems, cloud infrastructure, and full-stack digital products.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -44,9 +44,9 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       { 
-        url: "/og.png",
-        width: 1200,
-        height: 630,
+        url: "/ouss.png",
+        width: 900,
+        height: 900,
         alt: "Oussama Benberkane — Full-Stack Engineer · AI & Automation",
       },
     ],
@@ -56,7 +56,7 @@ export const metadata: Metadata = {
     title: TITLE,
     description: DESC,
     creator: "@oussbytheway",
-    images: ["/og.png"],
+    images: ["/ouss.png"],
   },
   robots: {
     index: true,
@@ -70,8 +70,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F8F8FA" },
-    { media: "(prefers-color-scheme: dark)", color: "#121118" },
+    { media: "(prefers-color-scheme: light)", color: "#F3F1E8" },
+    { media: "(prefers-color-scheme: dark)", color: "#101B19" },
   ],
 };
 
