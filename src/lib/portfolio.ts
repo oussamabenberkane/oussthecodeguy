@@ -1,12 +1,12 @@
 export const profile = {
   name: "Oussama Benberkane",
   handle: "@oussamabenberkane",
-  role: "Software Engineer · Product Builder",
+  role: "Full-Stack Engineer · AI & Automation",
   location: "Béjaïa / Remote · UTC+1",
   email: "oussamabenberkane.pro@gmail.com",
   available: true,
   tagline:
-    "I design and build performant, opinionated software — from full-stack platforms to interfaces engineered for speed and clarity.",
+    "I design and build performant, opinionated software — full-stack platforms with AI woven in, from the data model to the last pixel of the interface.",
   social: [
     { label: "GitHub", href: "https://github.com/oussamabenberkane", handle: "github/oussamabenberkane" },
     { label: "LinkedIn", href: "https://www.linkedin.com/in/oussama-benberkane/", handle: "in/oussama-benberkane" },
@@ -37,15 +37,31 @@ export type Experience = {
 
 export const experience: Experience[] = [
   {
+    company: "Global Immo Béjaïa",
+    role: "Full Stack Engineer · AI & Automation",
+    start: "Nov 2026",
+    end: "Present",
+    location: "Béjaïa · Hybrid",
+    summary:
+      "Full-stack engineer on every Global Immo Béjaïa platform at an intermediate-to-senior level, and the team's go-to for AI integration and automation.",
+    highlights: [
+      "Building and evolving the company's web platforms on Next.js, PostgreSQL and Redis — owning features from data model to interface.",
+      "Sila (sila.globalimmobejaia.com) — the real-estate platform for property projects, apartments and land, with maps, events and articles.",
+      "EimaraCo (eimaraco.com) — an installable PWA for residence management: charges, interventions, general assemblies, messaging and service providers.",
+      "Integrating AI (Claude, Codex) into products and automating internal workflows with Python.",
+    ],
+    stack: ["Next.js", "PostgreSQL", "Redis", "Claude / Codex", "WebGL / Three.js", "Python"],
+  },
+  {
     company: "Wedey",
     role: "Full Stack Developer",
     start: "Jan 2026",
-    end: "Present",
+    end: "Nov 2026",
     location: "Remote · Full Time",
     summary:
-      "Founding engineer architecting and shipping a full-stack AI-powered recruitment SaaS end to end.",
+      "Founding engineer who architected and shipped a full-stack AI-powered recruitment SaaS end to end.",
     highlights: [
-      "Architecting and shipping wedey.ai — an AI-powered recruitment SaaS — as a founding engineer (Next.js 15, Supabase, PostgreSQL).",
+      "Architected and shipped wedey.ai — an AI-powered recruitment SaaS — as a founding engineer (Next.js 15, Supabase, PostgreSQL).",
       "Designed relational data models and the API layer for job management, skill matching, and multi-role organization dashboards.",
       "Built AI-driven candidate screening features and end-to-end flows including waitlist and interactive demo onboarding.",
     ],
@@ -180,6 +196,24 @@ export const projects: Project[] = [
     feature: true,
     video: "/projects/orkestra.mp4",
     poster: "/projects/orkestra-poster.jpg",
+  },
+  {
+    title: "Sila",
+    blurb:
+      "Real-estate platform for Global Immo Béjaïa — property projects, apartments and land on a map, plus events and articles, with a French-first, multilingual interface.",
+    year: "2026",
+    tags: ["Product", "Real estate"],
+    stack: ["Next.js", "PostgreSQL", "Redis"],
+    href: "https://sila.globalimmobejaia.com",
+  },
+  {
+    title: "EimaraCo",
+    blurb:
+      "Residence-management PWA for co-owned buildings — service charges, interventions and breakdowns, general assemblies, messaging and forum, and service providers — with an on-page assistant for residents' questions.",
+    year: "2026",
+    tags: ["Product", "PWA"],
+    stack: ["Next.js", "PostgreSQL", "Redis", "AI"],
+    href: "https://eimaraco.com",
   },
   {
     title: "Esprit Livre",

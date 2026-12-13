@@ -2,9 +2,9 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 const SITE = "https://oussamabenberkane.com";
-const TITLE = "Oussama Benberkane — Backend & Full-Stack Engineer";
+const TITLE = "Oussama Benberkane — Full-Stack Engineer · AI & Automation";
 const DESC =
-  "Backend and full-stack engineer based in Algeria — Spring Boot systems, React interfaces, and AI-integrated products. Available for remote work globally.";
+  "Full-stack engineer based in Béjaïa, Algeria — Next.js and Spring Boot platforms, AI integration and automation. Available for remote work globally.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
         url: "/og.png",
         width: 1200,
         height: 630,
-        alt: "Oussama Benberkane — Backend & Full-Stack Engineer",
+        alt: "Oussama Benberkane — Full-Stack Engineer · AI & Automation",
       },
     ],
   },
@@ -70,8 +70,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ECEBE4" },
-    { media: "(prefers-color-scheme: dark)", color: "#1E1E2E" },
+    { media: "(prefers-color-scheme: light)", color: "#F8F8FA" },
+    { media: "(prefers-color-scheme: dark)", color: "#121118" },
   ],
 };
 
@@ -82,12 +82,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="h-full antialiased">
-      <body
-        className="min-h-full"
-        style={{ background: "#161512", color: "#ECEBE4" }}
-      >
-        {children}
-      </body>
+      <body className="min-h-full">{children}</body>
     </html>
   );
 }

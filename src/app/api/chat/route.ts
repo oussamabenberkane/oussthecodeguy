@@ -38,7 +38,7 @@ const TIMEOUT_MS = 30_000;
 // Graceful reply when the model returns nothing, so the UI never shows an empty
 // bubble.
 const EMPTY_FALLBACK =
-  "Sorry — I didn't catch that. Could you rephrase your question about Ouss?";
+  "Hmm, I didn't quite get that. Could you say it another way?";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // In-memory per-IP rate limiter (best-effort)
