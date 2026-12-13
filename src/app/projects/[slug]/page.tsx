@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { caseStudies, getCaseStudy, projectSlug } from "@/lib/case-studies";
+import { getCaseStudy, projectSlug } from "@/lib/case-studies";
 import { projects, profile } from "@/lib/portfolio";
 import "./study.css";
 
