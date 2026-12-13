@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import Link from "next/link";
+import Image from "next/image";
 import { getCaseStudy, projectSlug } from "@/lib/case-studies";
 import { projects, profile } from "@/lib/portfolio";
 import "./study.css";
@@ -26,14 +28,14 @@ export default async function StudyPage({ params }: Props) {
   const project = projects.find((p) => projectSlug(p.title) === slug);
   return <main className="study-page">
     <a className="study-skip" href="#story">Skip to case study</a>
-    <header className="study-nav"><a href="/" aria-label="Back to portfolio">OB<span className="study-dot">.</span></a><a href="/#work">← All projects</a><a href={`mailto:${profile.email}`}>Collaborate ↗</a></header>
+    <header className="study-nav"><Link href="/" aria-label="Back to portfolio">OB<span className="study-dot">.</span></Link><Link href="/#work">← All projects</Link><a href={`mailto:${profile.email}`}>Collaborate ↗</a></header>
     <section className="study-hero" id="story">
       <p className="study-kicker">FIELD NOTES / {study.eyebrow}</p>
       <h1>{study.title}<span>.</span></h1>
       <p className="study-intro">{study.context}</p>
       <div className="study-meta"><span>{project?.year} / {project?.tags.join(" · ")}</span><span>{project?.stack.join(" / ")}</span></div>
     </section>
-    {project?.poster && <figure className="study-media"><img src={project.poster} alt={`Portfolio preview of ${study.title}`} /><figcaption>Project preview from the existing portfolio media library.</figcaption></figure>}
+    {project?.poster && <figure className="study-media"><Image src={project.poster} alt={`Portfolio preview of ${study.title}`} width={1280} height={720} sizes="100vw" /><figcaption>Project preview from the existing portfolio media library.</figcaption></figure>}
     <section className="study-editorial"><div><p className="study-kicker">01 / THE QUESTION</p><h2>What needed to work?</h2></div><p>{study.challenge}</p></section>
     <section className="study-architecture">
       <div className="study-architecture-head"><p className="study-kicker">02 / SYSTEM MAP</p><h2>Architecture, in context.</h2><p>Illustrative overview based on the publicly described stack; not a production infrastructure diagram.</p></div>
@@ -41,7 +43,7 @@ export default async function StudyPage({ params }: Props) {
     </section>
     <section className="study-editorial"><div><p className="study-kicker">03 / ENGINEERING</p><h2>Decisions and delivery.</h2></div><ol className="study-approach">{study.approach.map((point, i) => <li key={i}><span>0{i+1}</span>{point}</li>)}</ol></section>
     <section className="study-editorial"><div><p className="study-kicker">04 / OUTCOME</p><h2>What can be said publicly.</h2></div><p>{study.result}</p></section>
-    <section className="study-ending"><p className="study-kicker">05 / REFLECTION</p><blockquote>{study.reflection}</blockquote><div className="study-next"><a href={project?.href ?? "/#work"} target={project?.href ? "_blank" : undefined} rel={project?.href ? "noopener noreferrer" : undefined}>{project?.href ? "Visit project ↗" : "View all projects"}</a><a href="/#work">Next stories ↗</a></div></section>
-    <footer className="study-footer"><span>© 2026 Oussama Benberkane</span><a href="/">Return to portfolio ↑</a></footer>
+    <section className="study-ending"><p className="study-kicker">05 / REFLECTION</p><blockquote>{study.reflection}</blockquote><div className="study-next"><a href={project?.href ?? "/#work"} target={project?.href ? "_blank" : undefined} rel={project?.href ? "noopener noreferrer" : undefined}>{project?.href ? "Visit project ↗" : "View all projects"}</a><Link href="/#work">Next stories ↗</Link></div></section>
+    <footer className="study-footer"><span>© 2026 Oussama Benberkane</span><Link href="/">Return to portfolio ↑</Link></footer>
   </main>;
 }
