@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESC,
   metadataBase: new URL(SITE),
-  alternates: { canonical: "/" },
+  alternates: { canonical: "/", languages: { en: "/", fr: "/fr", ar: "/ar", "x-default": "/" } },
   keywords: [
     "Oussama Benberkane",
     "oussamabenberkane",
@@ -70,8 +70,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F3F1E8" },
-    { media: "(prefers-color-scheme: dark)", color: "#101B19" },
+    { media: "(prefers-color-scheme: light)", color: "#f1f5fb" },
+    { media: "(prefers-color-scheme: dark)", color: "#040a14" },
   ],
 };
 
@@ -82,7 +82,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="h-full antialiased">
-      <body className="min-h-full">{children}</body>
+      <body className="min-h-full"><script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify({"@context":"https://schema.org","@type":"Person",name:"Oussama Benberkane",url:SITE,jobTitle:"Software Engineer",sameAs:["https://github.com/oussamabenberkane","https://www.linkedin.com/in/oussama-benberkane/"],knowsAbout:["Software engineering","Cloud infrastructure","Artificial intelligence"]})}}/>{children}</body>
     </html>
   );
 }
