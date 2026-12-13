@@ -136,3 +136,27 @@
 .p2-chat-head{background:linear-gradient(120deg,#0d2341,#102e52);color:#edf5ff}
 .p2-chat-form input{border-radius:12px}
 @media(max-width:780px){.p2-engineering-stats{padding:.65rem 5%}.p2-engineering-stats>div{flex-direction:column;gap:.15rem}.p2-engineering-stats span{font-size:.62rem;text-align:center}.p2-desktop-nav{display:none}}
+
+/* Phase 5: engineering workspace and editorial sections */
+.p2-systems,.p2-journey,.p2-about,.p2-contact{padding-block:clamp(3rem,6vw,7rem)}
+.p2-systems-grid{border-radius:20px;overflow:hidden;background:radial-gradient(ellipse at 75% 50%,#123c7044,transparent 65%),var(--p2-bg)}
+.p2-layer-list button.active,.p2-layer-list button:hover{background:#168aff22;color:var(--p2-ink);box-shadow:inset 3px 0 var(--p2-accent)}
+.p2-layer-list button.active>span{color:var(--p2-accent)}
+.p2-layer-core{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;color:#fff;background:radial-gradient(circle,#258eff,#063f8a);box-shadow:0 0 35px #168aff66,0 0 0 12px #168aff15}
+.p2-layer-core small{font-size:1.3rem}
+.p2-layer-map{background:radial-gradient(circle,#168aff22,transparent 70%)}
+.p2-layer-tags span{border-radius:6px}
+.p2-timeline{border-top:0}
+.p2-timeline li{margin-bottom:.7rem;padding:1.5rem;border:1px solid var(--p2-line);border-radius:14px;background:var(--p2-panel)}
+.p2-time-index{color:var(--p2-accent)}
+.p2-job-details{margin-top:.75rem;color:var(--p2-muted);font-size:.85rem}
+.p2-job-details summary{cursor:pointer;color:var(--p2-accent)}
+.p2-job-details p{margin-top:.7rem!important;line-height:1.6}
+.p2-about-frame{border:1px solid var(--p2-line);border-radius:20px;background:radial-gradient(ellipse at 50% 65%,#164a86,transparent 75%),var(--p2-bg)}
+.p2-about-frame img{filter:none;mix-blend-mode:normal;object-fit:contain}
+.p2-about-quote{border-inline-start:2px solid var(--p2-accent);padding-inline-start:1rem}
+.p2-contact{min-height:0;background:radial-gradient(ellipse at 90% 20%,#168aff20,transparent 60%),var(--p2-bg)}
+.p2-contact-mail{border:1px solid var(--p2-line);border-radius:16px;padding:1.4rem 2rem;background:var(--p2-panel)}
+.p2-contact-links a{border:1px solid var(--p2-line);border-radius:999px;padding:.7rem 1rem;transition:border-color .2s}
+.p2-contact-links a:hover{border-color:var(--p2-accent);text-decoration:none}
+@media(max-width:780px){.p2-layer-detail{min-height:360px;padding:1.5rem}.p2-layer-list button{padding:.8rem 1rem}.p2-timeline li{padding:1rem;gap:.75rem}.p2-contact-mail{padding:1rem;gap:.5rem}.p2-contact-links{margin-top:2rem;gap:.6rem}.p2-about-frame{height:360px}}
