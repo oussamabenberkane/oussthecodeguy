@@ -22,7 +22,7 @@ const translations = {
     eyebrow: "ENGINEER / PRODUCT BUILDER / AI",
     headingA: "Engineering", headingB: "what's", headingC: "next.",
     heroText: "I turn complex systems into products people can actually use. From distributed backends to AI-powered experiences.",
-    available: "Open to conversations", seeWork: "Explore my work", talk: "Let's talk",
+    available: "Open to conversations", seeWork: "Explore my work", talk: "Let&apos;s talk",
     scroll: "SCROLL TO EXPLORE", projectsLabel: "01 / SELECTED SYSTEMS",
     projectsTitle: "Proof, not promises.", projectsText: "Real problems. Engineered solutions. A closer look at the work behind the interface.",
     viewCase: "Read the case study", visit: "Visit live product",
@@ -214,18 +214,16 @@ function Companion({ lang, close }: { lang:Lang; close:()=>void }) {
 }
 
 export default function Page() {
-  const [lang,setLang]=useState<Lang>("en");
-  const [theme,setTheme]=useState<Theme>("dark");
-  const [intro,setIntro]=useState(false);
+  const [lang,setLang]=useState<Lang>(() => { if(typeof window==="undefined")return "en"; const v=localStorage.getItem("p2-language");return v==="fr"||v==="ar"?v:"en"; });
+  const [theme,setTheme]=useState<Theme>(() => { if(typeof window==="undefined")return "dark"; const v=localStorage.getItem("p2-theme");return v==="light"||v==="dark"?v:window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"; });
+  const [intro,setIntro]=useState(() => typeof window!=="undefined" && !sessionStorage.getItem("p2-intro") && !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [chat,setChat]=useState(false);
   const [layer,setLayer]=useState(1);
   const reduced=usePrefersReducedMotion();
   const t=translations[lang];
   useEffect(()=>{
-    const savedLang=localStorage.getItem("p2-language"); if(savedLang==="fr"||savedLang==="ar")setLang(savedLang);
-    const savedTheme=localStorage.getItem("p2-theme");if(savedTheme==="light"||savedTheme==="dark")setTheme(savedTheme);else setTheme(window.matchMedia("(prefers-color-scheme:light)").matches?"light":"dark");
-    if(!sessionStorage.getItem("p2-intro")&&!window.matchMedia("(prefers-reduced-motion:reduce)").matches) {setIntro(true);const timer=window.setTimeout(()=>{setIntro(false);sessionStorage.setItem("p2-intro","1");},1800);return ()=>window.clearTimeout(timer);}
-  },[]);
+    if (intro) { const timer=window.setTimeout(()=>{setIntro(false);sessionStorage.setItem("p2-intro","1");},1800);return ()=>window.clearTimeout(timer); }
+  },[intro]);
   useEffect(()=>{document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";localStorage.setItem("p2-language",lang);},[lang]);
   useEffect(()=>{localStorage.setItem("p2-theme",theme);},[theme]);
   useEffect(()=>{initTracking("portfolio2");const ids=anchors.map(id=>document.getElementById(id)).filter((el):el is HTMLElement=>!!el);const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting)trackSection(`page/${entry.target.id}`);});},{rootMargin:"-40% 0px -50% 0px"});ids.forEach(el=>observer.observe(el));return ()=>observer.disconnect();},[]);
