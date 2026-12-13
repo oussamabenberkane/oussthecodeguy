@@ -160,3 +160,17 @@
 .p2-contact-links a{border:1px solid var(--p2-line);border-radius:999px;padding:.7rem 1rem;transition:border-color .2s}
 .p2-contact-links a:hover{border-color:var(--p2-accent);text-decoration:none}
 @media(max-width:780px){.p2-layer-detail{min-height:360px;padding:1.5rem}.p2-layer-list button{padding:.8rem 1rem}.p2-timeline li{padding:1rem;gap:.75rem}.p2-contact-mail{padding:1rem;gap:.5rem}.p2-contact-links{margin-top:2rem;gap:.6rem}.p2-about-frame{height:360px}}
+
+.p2-chat-suggestions{display:grid;gap:.5rem;margin:1rem 0}
+.p2-chat-suggestions button{background:var(--p2-panel);color:var(--p2-ink);border:1px solid var(--p2-line);border-radius:12px;padding:.75rem;text-align:start;font-size:.8rem;transition:border-color .2s}
+.p2-chat-suggestions button:hover{border-color:var(--p2-accent)}
+.p2-bubble{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
+.p2-thinking{display:flex;align-items:center;gap:.6rem}
+.p2-thinking>span{display:flex;gap:4px}
+.p2-thinking i{width:5px;height:5px;background:var(--p2-accent);border-radius:50%;animation:p2-dot 1s infinite alternate}
+.p2-thinking i:nth-child(2){animation-delay:.2s}.p2-thinking i:nth-child(3){animation-delay:.4s}
+@keyframes p2-dot{from{opacity:.3;transform:translateY(0)}to{opacity:1;transform:translateY(-4px)}}
+.p2-intro-progress{width:min(180px,50vw);height:2px;background:#168aff22;overflow:hidden}
+.p2-intro-progress:after{content:"";display:block;width:100%;height:100%;background:#168aff;transform-origin:left;animation:p2-load 1.8s linear both}
+@keyframes p2-load{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){.p2-thinking i,.p2-intro-progress:after{animation:none}}
