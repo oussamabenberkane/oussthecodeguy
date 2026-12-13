@@ -2,7 +2,7 @@
 //
 // One-shot, grounded Q&A about Oussama Benberkane. Mirrors the sibling
 // `orkestra` route's shape (Node runtime, body-size cap, GET smoke-check) but is
-// deliberately simpler: a single `generateText` call, NO streaming, NO tools, NO
+// deliberately simpler: a single AI Gateway Responses call, NO streaming, NO tools, NO
 // sql.js/CSV. The full reply comes back as JSON; the client fakes streaming.
 //
 // Contract (see ASK-OUSS-00-SHARED-SPEC §3):
@@ -11,16 +11,13 @@
 //        → 400 malformed body / empty messages / user message > 500 chars
 //        → 405 non-POST/GET method
 //        → 429 IP rate limit exceeded (+ Retry-After header)
-//        → 503 MISTRAL_API_KEY missing/placeholder
+//        → 503 AI Gateway authentication unavailable
 //        → 500 model call failed / timed out
 //
-// The Mistral API key is read server-side by `@ai-sdk/mistral` and never reaches
-// the client or the logs.
+// AI Gateway authenticates with Vercel OIDC in production or an API key locally.
 
 import type { NextRequest } from "next/server";
 import { after } from "next/server";
-import { mistral } from "@ai-sdk/mistral";
-import { generateText } from "ai";
 import { buildSystemPrompt } from "@/lib/chat-context";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 
@@ -37,7 +34,6 @@ const MAX_HISTORY = 8;
 const MAX_BODY_BYTES = 32 * 1024;
 const MAX_OUTPUT_TOK = 600;
 const TIMEOUT_MS = 30_000;
-const TEMPERATURE = 0.3;
 
 // Graceful reply when the model returns nothing, so the UI never shows an empty
 // bubble.
@@ -100,15 +96,54 @@ function clientIp(req: NextRequest): string {
   return req.headers.get("x-real-ip")?.trim() || "unknown";
 }
 
-function hasApiKey(): boolean {
-  const key = process.env.MISTRAL_API_KEY;
-  return Boolean(
-    key && key !== "your-mistral-api-key-here" && key !== "...",
-  );
+function gatewayToken(req: NextRequest): string | null {
+  return process.env.AI_GATEWAY_API_KEY ||
+    req.headers.get("x-vercel-oidc-token") ||
+    process.env.VERCEL_OIDC_TOKEN || null;
 }
 
 function modelId(): string {
-  return process.env.CHAT_MODEL || "mistral-small-latest";
+  return process.env.CHAT_MODEL || "openai/gpt-oss-120b";
+}
+
+interface OpenAIResponse {
+  output?: Array<{
+    type?: string;
+    content?: Array<{ type?: string; text?: string }>;
+  }>;
+}
+
+async function generateReply(messages: ChatMessage[], token: string): Promise<string> {
+  const response = await fetch("https://ai-gateway.vercel.sh/v1/responses", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model: modelId(),
+      instructions: buildSystemPrompt(new Date().toISOString().slice(0, 10)),
+      input: messages,
+      reasoning: { effort: "low" },
+      max_output_tokens: MAX_OUTPUT_TOK,
+      store: false,
+    }),
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
+
+  if (!response.ok) {
+    // Avoid logging the provider response: it can include account details.
+    throw new Error(`AI Gateway returned HTTP ${response.status}`);
+  }
+
+  const result = (await response.json()) as OpenAIResponse;
+  return (result.output ?? [])
+    .filter((item) => item.type === "message")
+    .flatMap((item) => item.content ?? [])
+    .filter((part) => part.type === "output_text")
+    .map((part) => part.text ?? "")
+    .join("\n")
+    .trim();
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -147,11 +182,11 @@ async function logChat(
 // GET — smoke check (no LLM call, never leaks the key)
 // ─────────────────────────────────────────────────────────────────────────────
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   return Response.json({
     ok: true,
     model: modelId(),
-    has_api_key: hasApiKey(),
+    has_api_key: Boolean(gatewayToken(req)),
   });
 }
 
@@ -169,8 +204,9 @@ export async function POST(req: NextRequest) {
   // A single shared "now" for all time math this request.
   const now = Date.now();
 
-  // 1. API-key guard — return 503 so the app still builds/runs without a key.
-  if (!hasApiKey()) {
+  // 1. Gateway auth guard — return 503 when no token is available.
+  const token = gatewayToken(req);
+  if (!token) {
     return Response.json(
       { error: "Chatbot is not configured yet." },
       { status: 503 },
@@ -258,16 +294,7 @@ export async function POST(req: NextRequest) {
 
   // 6. Generate (one-shot). 7/8. Respond / handle errors.
   try {
-    const { text } = await generateText({
-      model: mistral(modelId()),
-      system: buildSystemPrompt(new Date().toISOString().slice(0, 10)),
-      messages: trimmed,
-      temperature: TEMPERATURE,
-      maxTokens: MAX_OUTPUT_TOK, // ai v4 param name (v5 renamed it maxOutputTokens)
-      abortSignal: AbortSignal.timeout(TIMEOUT_MS),
-    });
-
-    const reply = text.trim() || EMPTY_FALLBACK;
+    const reply = (await generateReply(trimmed, token)) || EMPTY_FALLBACK;
     const lastQuestion = [...trimmed].reverse().find((m) => m.role === "user")?.content ?? "";
     after(() => logChat(lastQuestion, reply, "ok", visitorId, sessionId));
     return Response.json({ reply });
