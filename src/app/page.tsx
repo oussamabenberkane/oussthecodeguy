@@ -2,9 +2,10 @@
 
 import Image from "next/image";
 import { Instrument_Serif, Geist, Geist_Mono } from "next/font/google";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
-import { education, experience, profile, projects } from "@/lib/portfolio";
+import { bio, education, experience, profile, projects, pullQuote, stack } from "@/lib/portfolio";
+import type { Project } from "@/lib/portfolio";
 import { getTrackIds, initTracking, trackSection } from "@/lib/track";
 
 const display = Instrument_Serif({
@@ -21,7 +22,7 @@ const CV_LANGS = [
   { code: "FR", label: "Français", path: "/cvfr.pdf", file: "Oussama-Benberkane-CV-FR.pdf" },
 ] as const;
 
-const SECTIONS = ["work", "experience", "about", "contact"] as const;
+const SECTIONS = ["work", "career", "profile", "contact"] as const;
 
 const ASK_SUGGESTIONS = [
   "What has Ouss shipped recently?",
@@ -30,6 +31,24 @@ const ASK_SUGGESTIONS = [
 ];
 
 type AskMsg = { role: "user" | "assistant"; content: string };
+
+const features = projects.filter((p) => p.feature && p.video);
+const indexed = projects
+  .filter((p) => !features.includes(p))
+  .sort((a, b) => Number(b.year) - Number(a.year));
+
+/* Subscribes to the OS reduced-motion setting. */
+function useReducedMotion() {
+  return useSyncExternalStore(
+    (cb) => {
+      const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+      mq.addEventListener("change", cb);
+      return () => mq.removeEventListener("change", cb);
+    },
+    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    () => false
+  );
+}
 
 export default function Page() {
   const [askOpen, setAskOpen] = useState(false);
@@ -58,101 +77,244 @@ export default function Page() {
       <a href="#work" className="skip">
         Skip to work
       </a>
-      <Header onAsk={() => setAskOpen(true)} />
       <main>
-        <Intro />
-        <Work />
-        <Experience />
-        <About />
+        <Cover />
+        <Features />
+        <Index />
+        <Career />
+        <Profile />
         <Contact />
       </main>
       <Footer />
+      <button type="button" className="ask-fab" onClick={() => setAskOpen(true)}>
+        Ask Ouss
+      </button>
       <AskDialog open={askOpen} onClose={() => setAskOpen(false)} />
     </div>
   );
 }
 
-/* ───────────────────────── Header ───────────────────────── */
+/* ───────────────────────── Cover ───────────────────────── */
 
-function Header({ onAsk }: { onAsk: () => void }) {
+const d = (ms: number) => ({ ["--d" as string]: `${ms}ms` });
+
+function CvLinks() {
   return (
-    <header className="header">
-      <a href="#top" className="wordmark" aria-label="Oussama Benberkane, back to top">
-        Ouss
-      </a>
-      <nav aria-label="Sections" className="nav">
-        <a href="#work">Work</a>
-        <a href="#experience">Experience</a>
-        <a href="#about">About</a>
-        <a href="#contact">Contact</a>
-        <button type="button" onClick={onAsk} className="nav-ask">
-          Ask
-        </button>
-      </nav>
-    </header>
+    <>
+      {CV_LANGS.map((l) => (
+        <a
+          key={l.code}
+          href={l.path}
+          download={l.file}
+          className="btn btn-line"
+          aria-label={`Download CV, ${l.label} (PDF)`}
+        >
+          CV <span className="mono">{l.code}</span>
+        </a>
+      ))}
+    </>
   );
 }
 
-/* ───────────────────────── Intro ───────────────────────── */
-
-function Intro() {
+function Cover() {
   return (
-    <section id="top" className="intro" aria-label="Introduction">
-      <div className="intro-id rise" style={{ ["--d" as string]: "0ms" }}>
+    <section id="top" className="cover" aria-label="Cover">
+      <div className="wrap cover-in">
+        <header className="mast load" style={d(0)}>
+          <p className="mast-name">{profile.name}</p>
+          <p className="mast-line mono">Full-stack engineer · Béjaïa, UTC+1 · Remote with Europe and the Gulf</p>
+          <nav aria-label="Sections" className="mast-nav">
+            <a href="#work">Work</a>
+            <a href="#career">Career</a>
+            <a href="#profile">Profile</a>
+            <a href="#contact">Contact</a>
+          </nav>
+        </header>
+
+        <h1 className="cover-h">
+          <span className="sr-only">{profile.name}: </span>
+          <span className="ln ln-serif" aria-hidden>
+            <span className="ln-i load-line" style={d(120)}>Whole products,</span>
+          </span>
+          <span className="ln ln-sans" aria-hidden>
+            <span className="ln-i load-line" style={d(240)}>one engineer,</span>
+          </span>
+          <span className="ln ln-serif ln-it" aria-hidden>
+            <span className="ln-i load-line" style={d(360)}>no hand-offs.</span>
+          </span>
+          <span className="sr-only">Whole products, one engineer, no hand-offs.</span>
+        </h1>
+
         <Image
           src="/ouss.png"
-          alt="Portrait of Oussama Benberkane"
-          width={96}
-          height={96}
+          alt="Oussama Benberkane at his desk"
+          width={900}
+          height={900}
           priority
-          className="portrait"
+          sizes="(max-width: 52rem) 100vw, 44vw"
+          className="cover-photo load-photo"
+          style={d(250)}
         />
-        <div>
-          <p className="intro-name">{profile.name}</p>
-          <p className="muted">
-            {profile.role} · {profile.location}
-          </p>
+
+        <div className="cover-foot load" style={d(560)}>
+          {profile.available ? (
+            <p className="avail">
+              <span className="dot" aria-hidden />
+              Available for remote work
+            </p>
+          ) : null}
+          <div className="cover-actions">
+            <a href={`mailto:${profile.email}`} className="btn btn-solid">
+              Email me
+            </a>
+            <CvLinks />
+          </div>
         </div>
-      </div>
-      <h1 className="headline rise" style={{ ["--d" as string]: "120ms" }}>
-        I build full-stack products and put AI to work where it <em>earns its place</em>.
-      </h1>
-      <p className="lede rise" style={{ ["--d" as string]: "240ms" }}>
-        {profile.tagline}
-      </p>
-      {profile.available ? (
-        <p className="status rise" style={{ ["--d" as string]: "340ms" }}>
-          <span className="dot" aria-hidden />
-          Available for remote work
+        <p className="cover-cap mono load" style={d(700)}>
+          The author, at the desk.
         </p>
-      ) : null}
+      </div>
     </section>
   );
 }
 
-/* ───────────────────────── Work ───────────────────────── */
+/* ───────────────────────── Features ───────────────────────── */
 
-function firstSentence(s: string) {
-  const m = s.match(/^.*?[.!?](?=\s|$)/);
-  return m ? m[0] : s;
+function Clip({ project }: { project: Project }) {
+  const ref = useRef<HTMLVideoElement | null>(null);
+  const box = useRef<HTMLDivElement | null>(null);
+  const reduce = useReducedMotion();
+  const [hot, setHot] = useState(false); // hover or focus
+  const [pinned, setPinned] = useState(false); // explicit play button
+  const [seen, setSeen] = useState(false);
+
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: 0.25 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  const playing = seen && (pinned || (hot && !reduce));
+
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    if (playing) v.play().catch(() => {});
+    else v.pause();
+  }, [playing]);
+
+  return (
+    <div
+      ref={box}
+      className={`clip${playing ? " is-playing" : ""}`}
+      onPointerEnter={(e) => e.pointerType === "mouse" && setHot(true)}
+      onPointerLeave={(e) => e.pointerType === "mouse" && setHot(false)}
+      onFocus={() => setHot(true)}
+      onBlur={() => setHot(false)}
+    >
+      <video
+        ref={ref}
+        src={project.video}
+        poster={project.poster}
+        muted
+        loop
+        playsInline
+        preload="none"
+        aria-hidden
+        tabIndex={-1}
+        />
+      <button
+        type="button"
+        className="clip-btn mono"
+        aria-pressed={pinned}
+        onClick={() => setPinned((v) => !v)}
+      >
+        <span aria-hidden>{pinned ? "❚❚" : "▶"}</span>
+        {pinned ? "Pause clip" : "Play clip"}
+        <span className="sr-only"> of {project.title}</span>
+      </button>
+    </div>
+  );
 }
 
-function Work() {
+function Feature({ p, i }: { p: Project; i: number }) {
+  const layout = ["a", "b", "c"][i % 3];
+  const name = p.title.replace(/ Platform$/, "");
   return (
-    <section id="work" className="section" aria-labelledby="work-h">
-      <h2 id="work-h" className="section-title">
-        Selected work
-      </h2>
-      <ul className="list">
-        {projects.map((p) => {
+    <article className={`feat feat-${layout}`} aria-labelledby={`feat-${i}`}>
+      <div className="wrap feat-grid">
+        <div className="feat-media">
+          <figure>
+            <Clip project={p} />
+            <figcaption className="mono">{p.caption}</figcaption>
+          </figure>
+        </div>
+        <div className="feat-text">
+          <h3 id={`feat-${i}`} className="feat-title">
+            {name}
+          </h3>
+          <p className="feat-story">{p.story}</p>
+          {p.metric ? (
+            <p className="feat-stat">
+              <span className={`feat-num${p.metric.value.length > 5 ? " feat-num-sm" : ""}`}>{p.metric.value}</span>
+              <span className="feat-label">{p.metric.label}</span>
+            </p>
+          ) : null}
+          <p className="feat-stack mono">{p.stack.join(" · ")}</p>
+          {p.href ? (
+            <a
+              href={p.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="feat-link"
+              aria-label={`Visit ${name} (opens in a new tab)`}
+            >
+              Visit {p.href.replace(/^https?:\/\//, "")} <span aria-hidden>↗</span>
+            </a>
+          ) : null}
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function Features() {
+  return (
+    <section id="work" aria-label="Featured work" className="features">
+      {features.map((p, i) => (
+        <Feature key={p.title} p={p} i={i} />
+      ))}
+    </section>
+  );
+}
+
+/* ───────────────────────── Index ───────────────────────── */
+
+function Index() {
+  return (
+    <section className="wrap index" aria-labelledby="index-h">
+      <div className="index-head">
+        <h2 id="index-h" className="h2">
+          {numberWord(projects.length)} things shipped, all still running.
+        </h2>
+        <p className="index-dek">
+          {numberWord(features.length)} got the long read above. The other {numberWord(indexed.length).toLowerCase()} get a line each.
+        </p>
+      </div>
+      <ul className="index-list">
+        {indexed.map((p) => {
           const inner = (
             <>
-              <span className="row-year mono">{p.year}</span>
-              <span className="row-main">
-                <span className="row-title">{p.title}</span>
-                <span className="row-text">{firstSentence(p.blurb)}</span>
-                <span className="row-meta mono">{p.stack.slice(0, 4).join(", ")}</span>
-              </span>
+              <span className="ix-year mono">{p.year}</span>
+              <span className="ix-title">{p.title}</span>
+              <span className="ix-line">{p.line}</span>
+              {p.href ? (
+                <span className="ix-go" aria-hidden>
+                  ↗
+                </span>
+              ) : null}
             </>
           );
           return (
@@ -162,13 +324,13 @@ function Work() {
                   href={p.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="row row-link"
-                  aria-label={`${p.title} (opens in a new tab)`}
+                  className="ix"
+                  aria-label={`${p.title}: ${p.line} (opens in a new tab)`}
                 >
                   {inner}
                 </a>
               ) : (
-                <div className="row">{inner}</div>
+                <div className="ix">{inner}</div>
               )}
             </li>
           );
@@ -178,74 +340,83 @@ function Work() {
   );
 }
 
-/* ───────────────────────── Experience ───────────────────────── */
-
-function yearRange(start: string, end: string) {
-  const from = start.replace(/^\w+\s/, "");
-  if (end === "Present") return `${from}–now`;
-  const to = end.replace(/^\w+\s/, "");
-  return from === to ? from : `${from}–${to}`;
+function numberWord(n: number) {
+  const w = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
+  return w[n] ?? String(n);
 }
 
-function Experience() {
+/* ───────────────────────── Career ───────────────────────── */
+
+function Career() {
   return (
-    <section id="experience" className="section" aria-labelledby="exp-h">
-      <h2 id="exp-h" className="section-title">
-        Experience
+    <section id="career" className="wrap career" aria-labelledby="career-h">
+      <h2 id="career-h" className="h2">
+        {numberWord(experience.length)} roles and {numberWord(education.length).toLowerCase()} degrees, newest first.
       </h2>
-      <ul className="list">
+      <ol className="ledger">
         {experience.map((e) => (
-          <li key={`${e.company}-${e.start}`} className="row">
-            <span className="row-year mono">
-              {yearRange(e.start, e.end)}
-            </span>
-            <span className="row-main">
-              <span className="row-title">
+          <li key={`${e.company}-${e.start}`} className="lg">
+            <p className="lg-when mono">
+              {e.start} – {e.end}
+            </p>
+            <div className="lg-main">
+              <h3 className="lg-role">
                 {e.role}, {e.company}
-              </span>
-              <span className="row-text">{e.summary}</span>
-              <span className="row-meta mono">{e.stack.join(", ")}</span>
-            </span>
+              </h3>
+              <p className="lg-where mono">{e.location}</p>
+              <p className="lg-sum">{e.summary}</p>
+              <details className="lg-more">
+                <summary>
+                  <span className="mono">Details</span>
+                </summary>
+                <ul>
+                  {e.highlights.map((h) => (
+                    <li key={h}>{h}</li>
+                  ))}
+                </ul>
+                <p className="lg-stack mono">{e.stack.join(" · ")}</p>
+              </details>
+            </div>
           </li>
         ))}
-      </ul>
+        {education.map((e) => (
+          <li key={e.degree} className="lg lg-edu">
+            <p className="lg-when mono">
+              {e.start} – {e.end}
+            </p>
+            <div className="lg-main">
+              <h3 className="lg-role">
+                {e.degree}, {e.institution}
+              </h3>
+              <p className="lg-where mono">{e.grade ? `Graduated ${e.grade}` : "Education"}</p>
+              {e.thesis ? <p className="lg-sum">Thesis: {e.thesis}</p> : null}
+            </div>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }
 
-/* ───────────────────────── About ───────────────────────── */
+/* ───────────────────────── Profile ───────────────────────── */
 
-function About() {
+function Profile() {
   return (
-    <section id="about" className="section" aria-labelledby="about-h">
-      <h2 id="about-h" className="section-title">
-        About
+    <section id="profile" className="wrap profile" aria-labelledby="profile-h">
+      <h2 id="profile-h" className="h2">
+        Backend first, now the whole product.
       </h2>
-      <div className="prose">
-        <p>
-          I&apos;m a full-stack engineer in Béjaïa, Algeria, working remotely with teams in Europe
-          and the Gulf. I started on the backend with Java and Spring Boot, and now ship whole
-          products: data model, API and interface, with AI integrated where it removes real work.
-        </p>
-        <p>
-          I like small, observable releases, clear code and interfaces that load fast. I&apos;ve
-          also taught object-oriented programming at university.
-        </p>
+      <div className="profile-grid">
+        <div className="profile-body">
+          {bio.map((t, i) => (
+            <p key={i}>{t}</p>
+          ))}
+          <p className="profile-stack mono">{stack.join(" · ")}</p>
+        </div>
+        <figure className="pull">
+          <blockquote>{pullQuote}</blockquote>
+        </figure>
       </div>
-      <ul className="list list-tight">
-        {education.map((e) => (
-          <li key={e.degree} className="row">
-            <span className="row-year mono">{e.end.replace(/^\w+\s/, "")}</span>
-            <span className="row-main">
-              <span className="row-title">{e.degree}</span>
-              <span className="row-text">
-                {e.institution}
-                {e.grade ? `, graduated ${e.grade}` : ""}
-              </span>
-            </span>
-          </li>
-        ))}
-      </ul>
     </section>
   );
 }
@@ -254,19 +425,22 @@ function About() {
 
 function Contact() {
   const others = profile.social.filter((s) => s.label !== "Email");
+  const [user, host] = profile.email.split("@");
   return (
-    <section id="contact" className="section" aria-labelledby="contact-h">
-      <h2 id="contact-h" className="section-title">
-        Contact
+    <section id="contact" className="wrap contact" aria-labelledby="contact-h">
+      <h2 id="contact-h" className="contact-lead">
+        Write to me.
       </h2>
-      <a href={`mailto:${profile.email}`} className="email">
-        {profile.email}
+      <a href={`mailto:${profile.email}`} className="email" aria-label={`Email ${profile.email}`}>
+        {user}
+        <wbr />@{host}
       </a>
       <ul className="links">
         {others.map((s) => (
           <li key={s.label}>
             <a href={s.href} target="_blank" rel="noopener noreferrer">
               {s.label}
+              <span className="sr-only"> (opens in a new tab)</span>
             </a>
           </li>
         ))}
@@ -285,11 +459,13 @@ function Contact() {
 function Footer() {
   return (
     <footer className="footer">
-      <a href="#top">Back to top</a>
-      {/* quiet portal to the operator console — reads as a plain © mark */}
-      <a href="/admin" aria-label="Admin dashboard" className="copyright">
-        © 2026 {profile.name}
-      </a>
+      <div className="wrap footer-in">
+        <a href="#top">Back to top</a>
+        {/* quiet portal to the operator console — reads as a plain © mark */}
+        <a href="/admin" aria-label="Admin dashboard" className="copyright">
+          © 2026 {profile.name}
+        </a>
+      </div>
     </footer>
   );
 }

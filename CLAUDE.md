@@ -17,21 +17,15 @@ No test runner is configured.
 
 ## Architecture
 
-Single-page portfolio with **two coexistent UI modes** that animate in/out together — both are always mounted, visibility is driven by `translateX` on wrapper motion divs.
+Single-page magazine-profile portfolio (no terminal mode, no theme toggle; light/dark follows `prefers-color-scheme`).
 
-- [src/app/page.tsx](src/app/page.tsx) — the entire UI (~4,100 lines, `"use client"`). Root component `DualPreview` owns:
-  - `mode: "paper" | "terminal"` (persisted to `localStorage` under `ouss-portfolio-dual-mode`)
-  - A `TransitionOverlay` that runs a scanline/flash between modes
-  - A global `keydown` handler implementing vim-style nav (`h`/`l` for workspaces 1–6, `j`/`k` to scroll, `gg`/`G`, `:` or `i` to open the Quake shell, `?` for help, `` ` `` to toggle modes, `Esc` to back out)
-  - **Paper mode** — brutalist-mono, photo-led editorial aesthetic; `paper` palette (off-white `#ECEBE4` / near-black ink / one green accent `#1FBF54`); sections rendered by `TopBar`, `Hero` (B&W portrait centerpiece), `Works`, `Exp`, `About`, `Studies`, `Contact`, `Footer`. No scroll-driven motion — one staggered hero load-in + hover micro-interactions only.
-  - **Terminal mode** — Catppuccin Mocha + i3-style workspaces, `Terminal*` components per workspace, an in-page `QuakeShell` with a `dispatch()` command router (`cmdHelp`, `cmdLs`, `cmdCd`, `cmdCat`, `cmdWhich`, …)
-- [src/lib/portfolio.ts](src/lib/portfolio.ts) — all content data (`profile`, `projects`, `experience`, `testimonials`, `education`, `values`, `sections`). Edit copy here, not in page.tsx.
-- [src/app/layout.tsx](src/app/layout.tsx) — root layout, metadata, OG/Twitter tags. Site URL is `https://oussamabenberkane.com`.
-- [src/app/globals.css](src/app/globals.css) — Tailwind v4 (`@import "tailwindcss"`) + a global `prefers-reduced-motion` safety net that overrides animations.
+- [src/app/page.tsx](src/app/page.tsx) — the whole UI (`"use client"`): `Cover` (violet block, duotone portrait, orchestrated CSS load-in), `Features` (Wedey / Voteer / Orkestra spreads in layouts a/b/c, `Clip` plays on hover/focus or via the Play button), `Index` (other projects), `Career` (ledger + education), `Profile`, `Contact`, `Footer` (© is the quiet `/admin` link), and the `AskDialog` (native `<dialog>`). Analytics: `initTracking` + `trackSection` over the `SECTIONS` ids.
+- [src/lib/portfolio.ts](src/lib/portfolio.ts) — all content (`profile`, `projects` incl. `story`/`caption`/`line`, `experience`, `education`, `bio`, `pullQuote`, …). Edit copy here, not in page.tsx. `testimonials` are unrendered placeholders.
+- [src/app/layout.tsx](src/app/layout.tsx) — root layout and metadata. Site URL is `https://oussamabenberkane.com`.
+- [src/app/globals.css](src/app/globals.css) — Tailwind v4 + hand-written component CSS and tokens (`--accent` #6C47FF, `--accent-ink` for text), plus a `prefers-reduced-motion` safety net.
 
 ## Conventions
 
 - Path alias `@/*` → `./src/*` (see [tsconfig.json](tsconfig.json)). TypeScript `strict: true`.
-- Fonts are loaded via `next/font/google` inside [page.tsx](src/app/page.tsx) (Bricolage Grotesque / Inter / JetBrains Mono) and exposed as CSS variables `--p-display` / `--p-body` / `--p-mono`.
-- Animations use `framer-motion`; always read `useReducedMotion()` and provide a shorter fallback (existing code uses ~180ms reduced vs ~720ms full).
-- Both modes share state lifted to `DualPreview` (workspace, shell, help) so the global keybindings work across modes.
+- Fonts via `next/font/google` in [page.tsx](src/app/page.tsx): Instrument Serif / Geist / Geist Mono as `--f-display` / `--f-body` / `--f-mono`.
+- Motion is CSS-only plus the local `useReducedMotion` hook (clips never auto-play under reduced motion; the Play button still works).

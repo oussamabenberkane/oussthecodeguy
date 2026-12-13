@@ -149,6 +149,9 @@ export type Project = {
   href?: string;
   demo?: string;
   feature?: boolean;
+  story?: string; // one-sentence story for the feature spreads
+  caption?: string; // dry caption under the feature clip
+  line?: string; // one-line description for the compact index
   // Optional case-study media. Drop real assets in `/public` (e.g. `/projects/voteer.png`)
   // and reference them here; when all are absent a generated brutalist monogram poster
   // renders instead. Do NOT fabricate screenshots — leave blank until a real one exists.
@@ -162,6 +165,8 @@ export const projects: Project[] = [
     title: "Wedey",
     blurb:
       "AI-powered recruitment SaaS, built end-to-end as founding engineer. Job management, skill matching, and multi-role organization dashboards on a Next.js 15 / Supabase / PostgreSQL stack — with AI-driven candidate screening and onboarding flows from waitlist to interactive demo.",
+    story: "An AI-powered recruitment SaaS covering job management, skill matching and candidate screening, built end to end as founding engineer.",
+    caption: "Founding engineer: the title that covers the data model, the API and the waitlist.",
     year: "2026",
     tags: ["Product", "AI", "SaaS"],
     stack: ["Next.js", "TypeScript", "Supabase", "PostgreSQL", "AI"],
@@ -175,6 +180,8 @@ export const projects: Project[] = [
     title: "Voteer Platform",
     blurb:
       "Scalable backend powering 5 frontend apps with real-time voting, distributed caching, and 100+ concurrent users. Led an AWS cross-region migration (Ireland → Paris) and built a dedicated staging environment from scratch.",
+    story: "The backend behind five voting apps, kept fast with distributed caching and moved from Ireland to Paris on AWS.",
+    caption: "Five frontends, one backend, a hundred people voting at once.",
     year: "2024",
     tags: ["Product", "Backend"],
     stack: ["Java", "Spring Boot", "PostgreSQL", "AWS", "Hazelcast"],
@@ -188,6 +195,8 @@ export const projects: Project[] = [
     title: "Orkestra",
     blurb:
       "Unified BI cockpit for Swiss insurance brokers — consolidates BrokerStar and Odoo into one operational surface. AI agents handle renewals, overdue payments, and nightly report generation with Swiss data-sovereignty compliance (LPD Art. 16).",
+    story: "One cockpit for Swiss insurance brokers that pulls BrokerStar and Odoo together, with AI agents handling renewals, overdue payments and nightly reports.",
+    caption: "Two systems of record in, one screen out.",
     year: "2025",
     tags: ["Product", "AI", "B2B"],
     stack: ["Next.js", "TypeScript", "Mistral", "Odoo", "BrokerStar", "Infomaniak"],
@@ -201,6 +210,7 @@ export const projects: Project[] = [
     title: "Sila",
     blurb:
       "Real-estate platform for Global Immo Béjaïa — property projects, apartments and land on a map, plus events and articles, with a French-first, multilingual interface.",
+    line: "Real-estate platform for property projects, apartments and land, on a map.",
     year: "2026",
     tags: ["Product", "Real estate"],
     stack: ["Next.js", "PostgreSQL", "Redis"],
@@ -210,6 +220,7 @@ export const projects: Project[] = [
     title: "EimaraCo",
     blurb:
       "Residence-management PWA for co-owned buildings — service charges, interventions and breakdowns, general assemblies, messaging and forum, and service providers — with an on-page assistant for residents' questions.",
+    line: "Residence-management PWA for co-owned buildings: charges, interventions, assemblies.",
     year: "2026",
     tags: ["Product", "PWA"],
     stack: ["Next.js", "PostgreSQL", "Redis", "AI"],
@@ -219,6 +230,7 @@ export const projects: Project[] = [
     title: "Esprit Livre",
     blurb:
       "Mobile-first bookstore platform for an Algerian retailer — full catalog browsing, search, filters, secure checkout, and an admin panel for books, orders, and analytics. Multilingual (FR/EN/AR) with full RTL support.",
+    line: "Mobile-first bookstore for an Algerian retailer, in French, English and Arabic with full RTL.",
     year: "2024",
     tags: ["Product", "E-commerce"],
     stack: ["Java", "Spring Boot", "PostgreSQL", "React", "Tailwind"],
@@ -228,6 +240,7 @@ export const projects: Project[] = [
     title: "Barreau de Béjaïa",
     blurb:
       "Official web portal for 1,000+ regional lawyers — real-time announcements, council updates, and downloadable document forms. Multilingual (Arabic, French, English) with a responsive Bootstrap frontend.",
+    line: "Portal for 1,000+ regional lawyers: announcements, council updates, documents.",
     year: "2023",
     tags: ["Product", "Web"],
     stack: ["Django", "Python", "SQLite", "Bootstrap"],
@@ -240,6 +253,7 @@ export const projects: Project[] = [
     title: "IDS Delivery Management",
     blurb:
       "End-to-end delivery platform for a Canadian logistics company — proof-of-delivery photos, automatic geolocation per transaction, and a management dashboard with monthly statistics and Excel export.",
+    line: "Delivery platform for a Canadian logistics company, with proof-of-delivery photos and geolocation.",
     year: "2024",
     tags: ["Product", "Full-stack"],
     stack: ["Java", "Spring Boot", "PostgreSQL", "React", "React Native", "Tailwind"],
@@ -252,6 +266,7 @@ export const projects: Project[] = [
     title: "MyStay",
     blurb:
       "Hotel management and guest service platform for a 5-star beachfront property in Béjaïa — three-role access (admin, staff, guest), real-time room status, and multilingual service ordering (EN/FR/AR).",
+    line: "Guest-service and hotel management for a 5-star beachfront hotel in Béjaïa.",
     year: "2024",
     tags: ["Product", "Web"],
     stack: ["Next.js", "TypeScript", "Supabase", "Tailwind"],
@@ -355,3 +370,12 @@ export const values = [
   { k: "Ship to learn", v: "Production teaches what staging cannot. Small, observable releases beat grand reveals." },
   { k: "Craft compounds", v: "Spending an extra hour on a primitive saves a week on the things built with it." },
 ];
+
+// Magazine-profile copy for the Profile section.
+export const bio = [
+  "I'm a full-stack engineer in Béjaïa, Algeria, working remotely with teams in Europe and the Gulf. I started on the backend with Java and Spring Boot, and now ship whole products: data model, API and interface, with AI integrated where it removes real work.",
+  "I like clear code and interfaces that load fast. I've also taught object-oriented programming at university.",
+];
+
+// Lifted from `values` above (Ship to learn) — the author's own words, not a testimonial.
+export const pullQuote = "Small, observable releases beat grand reveals.";
