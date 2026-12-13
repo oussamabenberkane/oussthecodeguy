@@ -22,7 +22,7 @@ const translations = {
     eyebrow: "ENGINEER / PRODUCT BUILDER / AI",
     headingA: "Engineering", headingB: "what's", headingC: "next.",
     heroText: "I turn complex systems into products people can actually use. From distributed backends to AI-powered experiences.",
-    available: "Open to conversations", seeWork: "Explore my work", talk: "Let&apos;s talk",
+    available: "Open to conversations", seeWork: "Explore my work", talk: "Let's talk",
     scroll: "SCROLL TO EXPLORE", projectsLabel: "01 / SELECTED SYSTEMS",
     projectsTitle: "Proof, not promises.", projectsText: "Real problems. Engineered solutions. A closer look at the work behind the interface.",
     viewCase: "Read the case study", visit: "Visit live product",
@@ -214,15 +214,27 @@ function Companion({ lang, close }: { lang:Lang; close:()=>void }) {
 }
 
 export default function Page() {
-  const [lang,setLang]=useState<Lang>(() => { if(typeof window==="undefined")return "en"; const v=localStorage.getItem("p2-language");return v==="fr"||v==="ar"?v:"en"; });
-  const [theme,setTheme]=useState<Theme>(() => { if(typeof window==="undefined")return "dark"; const v=localStorage.getItem("p2-theme");return v==="light"||v==="dark"?v:window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"; });
-  const [intro,setIntro]=useState(() => typeof window!=="undefined" && !sessionStorage.getItem("p2-intro") && !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [lang,setLang]=useState<Lang>("en");
+  const [theme,setTheme]=useState<Theme>("dark");
+  const [intro,setIntro]=useState(false);
   const [chat,setChat]=useState(false);
   const [layer,setLayer]=useState(1);
   const reduced=usePrefersReducedMotion();
   const t=translations[lang];
   useEffect(()=>{
-    if (intro) { const timer=window.setTimeout(()=>{setIntro(false);sessionStorage.setItem("p2-intro","1");},1800);return ()=>window.clearTimeout(timer); }
+    const frame=requestAnimationFrame(()=>{
+      const savedLang=localStorage.getItem("p2-language");
+      if (savedLang==="fr" || savedLang==="ar") setLang(savedLang);
+      const savedTheme=localStorage.getItem("p2-theme");
+      setTheme(savedTheme==="light"||savedTheme==="dark"?savedTheme:window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");
+      if (!sessionStorage.getItem("p2-intro") && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) setIntro(true);
+    });
+    return ()=>cancelAnimationFrame(frame);
+  },[]);
+  useEffect(()=>{
+    if (!intro) return;
+    const timer=window.setTimeout(()=>{setIntro(false);sessionStorage.setItem("p2-intro","1");},1800);
+    return ()=>window.clearTimeout(timer);
   },[intro]);
   useEffect(()=>{document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";localStorage.setItem("p2-language",lang);},[lang]);
   useEffect(()=>{localStorage.setItem("p2-theme",theme);},[theme]);
@@ -265,7 +277,7 @@ export default function Page() {
       <section className="p2-systems p2-section" id="systems"><div className="p2-section-top"><span>{t.systemsLabel}</span><span>EXPLORE / INTERACTIVE</span></div><div className="p2-systems-head"><h2>{t.systemsTitle}</h2><p>{t.systemsText}</p></div><div className="p2-systems-grid"><div className="p2-layer-list" role="group" aria-label={t.systemsTitle}>{t.systemNames.map((name,i)=><button type="button" key={name} aria-pressed={layer===i} className={layer===i?"active":""} onClick={()=>setLayer(i)}><span>0{i+1}</span><strong>{name}</strong><span>↗</span></button>)}</div><div className="p2-layer-detail"><p className="p2-technical">LAYER_0{layer+1} / ACTIVE</p><div className="p2-layer-map"><div className="p2-layer-core">{t.systemNames[layer]}</div>{[0,1,2,3].map(i=><span key={i} className={`p2-orbit p2-orbit-${i}`}/>)}</div><p>{t.systemInfo[layer]}</p><div className="p2-layer-tags">{(layer===0?["React","Next.js","UX"]:layer===1?["Spring Boot","TypeScript","REST"]:layer===2?["LLMs","Python","AI"]:layer===3?["PostgreSQL","Redis","Supabase"]:["AWS","Docker","CI/CD"]).map(x=><span key={x}>{x}</span>)}</div></div></div></section>
       <section className="p2-journey p2-section" id="journey"><div className="p2-section-top"><span>{t.journeyLabel}</span><span>CAREER / EDUCATION</span></div><h2>{t.journeyTitle}</h2><ol className="p2-timeline">{experience.map((job,i)=><li key={job.company+job.start}><span className="p2-time-index">{String(i+1).padStart(2,"0")}</span><div><h3>{job.company}</h3><p>{job.role}</p></div><span className="p2-job-period">{job.start} — {job.end}</span></li>)}</ol><h3 className="p2-edu-heading">{t.education}</h3><div className="p2-education">{education.map(e=><div key={e.degree}><span>{e.start} — {e.end}</span><strong>{e.degree}</strong><span>{e.institution}</span></div>)}</div></section>
       <section className="p2-about p2-section" id="about"><div className="p2-section-top"><span>{t.aboutLabel}</span><span>HUMAN / MACHINE</span></div><div className="p2-about-grid"><div><h2>{t.aboutTitle}</h2><p>{t.aboutText}</p><p className="p2-about-quote">“Small, observable releases beat grand reveals.”</p></div><div className="p2-about-art"><div className="p2-about-frame"><Image src="/ouss.png" alt="Oussama Benberkane" width={900} height={900} sizes="(max-width:800px) 90vw, 40vw" loading="lazy"/></div><span>ENGINEERING IS A TEAM SPORT.</span></div></div><div className="p2-stack">{stack.map(s=><span key={s}>{s}</span>)}</div></section>
-      <section className="p2-contact p2-section" id="contact"><div className="p2-section-top"><span>{t.contactLabel}</span><span>LET'S CONNECT / WORLDWIDE</span></div><h2>{t.contactTitle}</h2><p>{t.contactText}</p><a className="p2-contact-mail" href={`mailto:${profile.email}`}>{t.email}<span>↗</span></a><div className="p2-contact-links"><a href="/cven.pdf" download>{t.resume} / EN ↓</a><a href="/cvfr.pdf" download>{t.resume} / FR ↓</a>{profile.social.filter(s=>!s.href.startsWith("mailto:")).map(s=><a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer">{s.label} ↗</a>)}</div></section>
+      <section className="p2-contact p2-section" id="contact"><div className="p2-section-top"><span>{t.contactLabel}</span><span>LET&apos;S CONNECT / WORLDWIDE</span></div><h2>{t.contactTitle}</h2><p>{t.contactText}</p><a className="p2-contact-mail" href={`mailto:${profile.email}`}>{t.email}<span>↗</span></a><div className="p2-contact-links"><a href="/cven.pdf" download>{t.resume} / EN ↓</a><a href="/cvfr.pdf" download>{t.resume} / FR ↓</a>{profile.social.filter(s=>!s.href.startsWith("mailto:")).map(s=><a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer">{s.label} ↗</a>)}</div></section>
     </main>
     <footer className="p2-footer"><span>© 2026 OUSSAMA BENBERKANE</span><span>{t.credits}</span><a href="#top">BACK TO TOP ↑</a></footer>
     <button type="button" className="p2-ai-launch" onClick={()=>setChat(x=>!x)} aria-expanded={chat}>{chat?"✕":<>✳ <span>{t.assistant}</span></>}</button>
