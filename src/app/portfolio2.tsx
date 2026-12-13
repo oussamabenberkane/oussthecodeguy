@@ -112,7 +112,7 @@ const projectSummaries: Record<Lang, Record<string,string>> = {
   },
 };
 
-const featured = ["Voteer Platform", "Sila", "EimaraCo", "Wedey"]
+const featured = ["Voteer Platform", "Sila", "EimaraCo", "FlowZone"]
   .map((name) => projects.find((p) => p.title === name)!)
   .filter(Boolean);
 const others = projects.filter((p) => !featured.includes(p));
@@ -263,7 +263,7 @@ export default function Page() {
             <h1><span>{t.headingA}</span><em>{t.headingB}</em><span>{t.headingC}</span></h1>
             <div className="p2-hero-bottom"><p>{t.heroText}</p><div className="p2-actions"><a href="#work" className="p2-btn p2-btn-primary">{t.seeWork} ↗</a><button onClick={()=>setChat(true)} className="p2-btn p2-btn-outline">✧ {lang==="en"?"Ask my AI":t.assistant}</button></div></div>
           </div>
-          <div className="p2-hero-visual"><SystemField reduce={reduced}/><div className="p2-portrait"><Image src="/ouss.png" alt="Portrait of Oussama Benberkane" width={900} height={900} sizes="(max-width:780px) 60vw, 24vw" priority /></div><div className="p2-tech-glass" aria-hidden="true">〈/〉<hr/>Backend<br/>Cloud<br/>AI<br/>Product</div></div>
+          <div className="p2-hero-visual"><SystemField reduce={reduced}/><div className="p2-engineering-landscape" aria-hidden="true"/><div className="p2-portrait"><Image src="/ouss.png" alt="Portrait of Oussama Benberkane" width={900} height={900} sizes="(max-width:780px) 60vw, 24vw" priority /></div><div className="p2-tech-glass" aria-hidden="true">〈/〉<hr/>Backend<br/>Cloud<br/>AI<br/>Product</div></div>
         </div>
         <div className="p2-scroll p2-disciplines">{["〈/〉 Software","☁ Cloud","✧ Artificial Intelligence","◇ Product Engineering"].map(x=><span key={x}>{x}</span>)}</div><div className="p2-mobile-interests">{(lang==="fr"?[["◎","Basketball","ÉQUIPE"],["♫","Musique","CRÉATIVITÉ"],["〈/〉","Création","PRODUITS"]]:lang==="ar"?[["◎","كرة السلة","العمل الجماعي"],["♫","الموسيقى","الإبداع"],["〈/〉","البناء","المنتجات"]]:[["◎","Basketball","TEAMWORK"],["♫","Music","CREATIVITY"],["〈/〉","Building","PRODUCTS"]]).map(([icon,label,caption])=><div key={label}><span aria-hidden="true">{icon}</span><strong>{label}</strong><small>{caption}</small></div>)}</div>
       </section>
