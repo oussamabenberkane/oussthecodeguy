@@ -19,12 +19,12 @@ type Message = { role: "user" | "assistant"; content: string };
 const translations = {
   en: {
     nav: ["Work", "Systems", "Journey", "About", "Contact"],
-    eyebrow: "ENGINEER / PRODUCT BUILDER / AI",
-    headingA: "Engineering", headingB: "what's", headingC: "next.",
-    heroText: "I turn complex systems into products people can actually use. From distributed backends to AI-powered experiences.",
+    eyebrow: "SOFTWARE ENGINEER & PRODUCT BUILDER",
+    headingA: "Engineering", headingB: "ideas into", headingC: "reality.",
+    heroText: "I’m Oussama Benberkane. I build intelligent products and scalable systems at the intersection of software, cloud and AI.",
     available: "Open to conversations", seeWork: "Explore my work", talk: "Let's talk",
     scroll: "SCROLL TO EXPLORE", projectsLabel: "01 / SELECTED SYSTEMS",
-    projectsTitle: "Proof, not promises.", projectsText: "Real problems. Engineered solutions. A closer look at the work behind the interface.",
+    projectsTitle: "Products I’ve Built", projectsText: "Real problems. Engineered solutions. A closer look at the work behind the interface.",
     viewCase: "Read the case study", visit: "Visit live product",
     all: "MORE WORK", systemsLabel: "02 / HOW I THINK", systemsTitle: "Think in systems.", systemsText: "A simplified map of the engineering layers I work across. Select a layer to explore its responsibilities.",
     systemNames: ["Experience", "Application", "Intelligence", "Data", "Infrastructure"],
@@ -152,9 +152,9 @@ function SystemField({ reduce }: { reduce: boolean }) {
       const points = dots.map(d=>({x:(d.x + Math.sin(frame+d.phase)*.014)*width, y:(d.y + Math.cos(frame*.7+d.phase)*.022)*height}));
       for(let i=0;i<points.length;i++) for(let j=i+1;j<points.length;j++){
         const a=points[i],b=points[j]; const distance=Math.hypot(a.x-b.x,a.y-b.y);
-        if(distance < Math.min(width,height)*.34){ctx.strokeStyle=`rgba(177,242,173,${(1-distance/(Math.min(width,height)*.34))*.2})`;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
+        if(distance < Math.min(width,height)*.34){ctx.strokeStyle=`rgba(40,140,255,${(1-distance/(Math.min(width,height)*.34))*.2})`;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
       }
-      points.forEach((p,i)=>{const hover=Math.hypot(p.x-px*width,p.y-py*height); ctx.fillStyle=hover<130?"#d9fb7b":"#648a79";ctx.beginPath();ctx.arc(p.x,p.y, hover<130?3.4:1.8+(i%4)*.25,0,Math.PI*2);ctx.fill();});
+      points.forEach((p,i)=>{const hover=Math.hypot(p.x-px*width,p.y-py*height); ctx.fillStyle=hover<130?"#168aff":"#3867a0";ctx.beginPath();ctx.arc(p.x,p.y, hover<130?3.4:1.8+(i%4)*.25,0,Math.PI*2);ctx.fill();});
       raf = requestAnimationFrame(draw);
     }
     raf = requestAnimationFrame(draw);
@@ -246,8 +246,8 @@ export default function Page() {
     <a className="p2-skip" href="#main">{t.skipContent}</a>
     {intro&&<div className="p2-intro" aria-label={t.intro}><div className="p2-intro-mark">O<span>.</span>B</div><p>{t.intro}</p><button type="button" onClick={dismiss}>{t.skip} ↗</button></div>}
     <header className="p2-header">
-      <a className="p2-logo" href="#top" aria-label="Oussama Benberkane">O<span>·</span>B <small>©26</small></a>
-      <p className="p2-header-sub">INDEPENDENT ENGINEERING PRACTICE <span>—</span> BÉJAÏA, DZ</p>
+      <a className="p2-logo" href="#top" aria-label="Oussama Benberkane">ob<span>.</span><small>OUSSAMA<br/>BENBERKANE</small></a>
+      <nav className="p2-desktop-nav"><a href="#top">Home</a><a href="#work">{t.nav[0]}</a><a href="#systems">{t.nav[1]}</a><a href="#about">{t.nav[3]}</a><button onClick={()=>setChat(true)}>AI</button></nav>
       <div className="p2-header-tools">
         <button type="button" className="p2-tool" onClick={()=>setTheme(x=>x==="dark"?"light":"dark")} aria-label={t.theme} title={t.theme}>{theme==="dark"?"☼ LIGHT":"◐ DARK"}</button>
         <SoundToggle label={t.sound}/>
@@ -259,21 +259,21 @@ export default function Page() {
       <section id="top" className="p2-hero">
         <div className="p2-hero-grid">
           <div className="p2-hero-copy">
-            <p className="p2-overline"><span className="p2-status"/> {t.available} <span className="p2-overline-right">/ {t.eyebrow}</span></p>
+            <p className="p2-overline"><span className="p2-status"/> {t.eyebrow}</p>
             <h1><span>{t.headingA}</span><em>{t.headingB}</em><span>{t.headingC}</span></h1>
-            <div className="p2-hero-bottom"><p>{t.heroText}</p><div className="p2-actions"><a href="#work" className="p2-btn p2-btn-primary">{t.seeWork} ↗</a><a href="#contact" className="p2-btn p2-btn-outline">{t.talk} ↗</a></div></div>
+            <div className="p2-hero-bottom"><p>{t.heroText}</p><div className="p2-actions"><a href="#work" className="p2-btn p2-btn-primary">{t.seeWork} ↗</a><button onClick={()=>setChat(true)} className="p2-btn p2-btn-outline">✧ {t.assistant}</button></div></div>
           </div>
-          <div className="p2-hero-visual"><SystemField reduce={reduced}/><div className="p2-portrait"><Image src="/ouss.png" alt="Portrait of Oussama Benberkane" width={900} height={900} sizes="(max-width:780px) 60vw, 24vw" priority /></div><span className="p2-axis-label">FIG 01 — STRUCTURE / HUMAN</span></div>
+          <div className="p2-hero-visual"><SystemField reduce={reduced}/><div className="p2-portrait"><Image src="/ouss.png" alt="Portrait of Oussama Benberkane" width={900} height={900} sizes="(max-width:780px) 60vw, 24vw" priority /></div><div className="p2-tech-glass" aria-hidden="true">〈/〉<hr/>Backend<br/>Cloud<br/>AI<br/>Product</div></div>
         </div>
-        <div className="p2-scroll"><span>{t.scroll}</span><span>↓</span><span>BÉJAÏA / ALGERIA</span></div>
+        <div className="p2-scroll p2-disciplines">{["〈/〉 Software","☁ Cloud","✧ Artificial Intelligence","◇ Product Engineering"].map(x=><span key={x}>{x}</span>)}</div>
       </section>
       <section className="p2-work p2-section" id="work">
         <div className="p2-section-top"><span>{t.projectsLabel}</span><span>SELECTED / 2023—2026</span></div>
         <div className="p2-work-head"><h2>{t.projectsTitle}</h2><p>{t.projectsText}</p></div>
-        <div className="p2-feature-list">{featured.map((p,i)=><article className="p2-feature" key={p.title}>
+        <div className="p2-showcase"><div className="p2-feature-list">{featured.map((p,i)=><article className="p2-feature" key={p.title}>
           <div className="p2-feature-info"><span className="p2-feature-count">0{i+1} / {p.year}</span><div><p className="p2-feature-cat">{p.tags.join(" / ")}</p><h3>{p.title.replace(" Platform","")}</h3><p className="p2-feature-desc">{projectSummaries[lang][p.title]??p.blurb}</p><p className="p2-feature-stack">{p.stack.slice(0,5).join(" · ")}</p></div><div className="p2-feature-actions"><Link href={`/projects/${projectSlug(p.title)}`}>{t.viewCase} ↗</Link>{p.href&&<a target="_blank" rel="noreferrer" href={p.href}>{t.visit} ↗</a>}</div></div>
           <Link className="p2-feature-media" href={`/projects/${projectSlug(p.title)}`} aria-label={`${t.viewCase}: ${p.title}`}>{p.poster?<Image src={p.poster} alt={`Preview of ${p.title}`} width={1280} height={720} sizes="(max-width:800px) 100vw, 55vw" loading="lazy"/>:<div className="p2-project-art" aria-hidden="true"><span>/{p.title.toUpperCase()}</span><span className="p2-art-ring"/><span>ENGINEERED / 2026</span></div>}<span className="p2-media-corner">VIEW SYSTEM ↗</span></Link>
-        </article>)}</div>
+        </article>)}</div><aside className="p2-interests"><h3>Beyond Code</h3><a href="#about"><strong>🏀 Basketball</strong><span>Teamwork · Coaching</span></a><a href="#about"><strong>♫ Music</strong><span>Guitar · Creativity</span></a></aside></div>
         <div className="p2-more"><span>{t.all} / {String(others.length).padStart(2,"0")}</span><div>{others.map(p=><Link key={p.title} href={`/projects/${projectSlug(p.title)}`}><span>{p.title}</span><span>{p.year} ↗</span></Link>)}</div></div>
       </section>
       <section className="p2-systems p2-section" id="systems"><div className="p2-section-top"><span>{t.systemsLabel}</span><span>EXPLORE / INTERACTIVE</span></div><div className="p2-systems-head"><h2>{t.systemsTitle}</h2><p>{t.systemsText}</p></div><div className="p2-systems-grid"><div className="p2-layer-list" role="group" aria-label={t.systemsTitle}>{t.systemNames.map((name,i)=><button type="button" key={name} aria-pressed={layer===i} className={layer===i?"active":""} onClick={()=>setLayer(i)}><span>0{i+1}</span><strong>{name}</strong><span>↗</span></button>)}</div><div className="p2-layer-detail"><p className="p2-technical">LAYER_0{layer+1} / ACTIVE</p><div className="p2-layer-map"><div className="p2-layer-core">{t.systemNames[layer]}</div>{[0,1,2,3].map(i=><span key={i} className={`p2-orbit p2-orbit-${i}`}/>)}</div><p>{t.systemInfo[layer]}</p><div className="p2-layer-tags">{(layer===0?["React","Next.js","UX"]:layer===1?["Spring Boot","TypeScript","REST"]:layer===2?["LLMs","Python","AI"]:layer===3?["PostgreSQL","Redis","Supabase"]:["AWS","Docker","CI/CD"]).map(x=><span key={x}>{x}</span>)}</div></div></div></section>
