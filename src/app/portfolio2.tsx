@@ -189,7 +189,7 @@ function Companion({ lang, close }: { lang:Lang; close:()=>void }) {
   const t=translations[lang];const [messages,setMessages]=useState<Message[]>([]);
   const [input,setInput]=useState("");const [busy,setBusy]=useState(false);const [error,setError]=useState("");
   const scroll=useRef<HTMLDivElement>(null);
-  useEffect(()=>{scroll.current?.scrollTo({top:scroll.current.scrollHeight,behavior:"smooth"});},[messages,busy]);
+  useEffect(()=>{scroll.current?.scrollTo({top:scroll.current.scrollHeight,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});},[messages,busy]);
   const sendMessage=async(value:string)=>{
     if(!value.trim()||busy)return;
     const message=value.trim();const next=[...messages,{role:"user",content:message} as Message];setMessages(next);setInput("");setBusy(true);setError("");
@@ -217,7 +217,7 @@ function Companion({ lang, close }: { lang:Lang; close:()=>void }) {
 }
 
 export default function Page({ initialLang = "en" }: { initialLang?: Lang }) {
-  const [lang]=useState<Lang>(initialLang);
+  const lang=initialLang;
   const [theme,setTheme]=useState<Theme>("dark");
   const [hydrated,setHydrated]=useState(false);
   const [intro,setIntro]=useState(false);
@@ -266,7 +266,7 @@ export default function Page({ initialLang = "en" }: { initialLang?: Lang }) {
             <h1><span>{t.headingA}</span><em>{t.headingB}</em><span>{t.headingC}</span></h1>
             <div className="p2-hero-bottom"><p>{t.heroText}</p><div className="p2-actions"><a href="#work" className="p2-btn p2-btn-primary">{t.seeWork} ↗</a><button onClick={()=>setChat(true)} className="p2-btn p2-btn-outline">✧ {lang==="en"?"Ask my AI":t.assistant}</button></div></div>
           </div>
-          <div className="p2-hero-visual"><SystemField reduce={reduced}/><div className="p2-engineering-landscape" aria-hidden="true"/><div className="p2-hero-backdrop" aria-hidden="true"/><div className="p2-portrait"><Image src="/portfolio-assets/hero-portrait.svg" alt="Portrait placeholder" width={900} height={900} sizes="(max-width:780px) 60vw, 24vw" priority /></div><div className="p2-tech-glass" aria-hidden="true">〈/〉<hr/>Backend<br/>Cloud<br/>AI<br/>Product</div></div>
+          <div className="p2-hero-visual"><SystemField reduce={reduced}/><div className="p2-engineering-landscape" aria-hidden="true"/><div className="p2-hero-backdrop" aria-hidden="true"/><div className="p2-portrait"><Image src="/portfolio-assets/hero-portrait.svg" alt="Portrait placeholder" width={900} height={1000} sizes="(max-width:780px) 65vw, 40vw" priority /></div><div className="p2-tech-glass" aria-hidden="true">〈/〉<hr/>Backend<br/>Cloud<br/>AI<br/>Product</div></div>
         </div>
         <div className="p2-scroll p2-disciplines">{["〈/〉 Software","☁ Cloud","✧ Artificial Intelligence","◇ Product Engineering"].map(x=><span key={x}>{x}</span>)}</div><div className="p2-mobile-interests">{(lang==="fr"?[["◎","Basketball","ÉQUIPE"],["♫","Musique","CRÉATIVITÉ"],["〈/〉","Création","PRODUITS"]]:lang==="ar"?[["◎","كرة السلة","العمل الجماعي"],["♫","الموسيقى","الإبداع"],["〈/〉","البناء","المنتجات"]]:[["◎","Basketball","TEAMWORK"],["♫","Music","CREATIVITY"],["〈/〉","Building","PRODUCTS"]]).map(([icon,label,caption])=><div key={label}><span aria-hidden="true">{icon}</span><strong>{label}</strong><small>{caption}</small></div>)}</div>
       <div className="p2-engineering-stats">{[[String(projects.length),lang==="fr"?"Projets":lang==="ar"?"مشاريع":"Projects"],["3",lang==="fr"?"Langues":lang==="ar"?"لغات":"Languages"],["5",lang==="fr"?"Couches techniques":lang==="ar"?"طبقات تقنية":"Engineering layers"]].map(([value,label])=><div key={label}><strong>{value}</strong><span>{label}</span></div>)}</div></section>
