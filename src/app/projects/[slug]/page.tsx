@@ -39,7 +39,7 @@ export default async function StudyPage({ params }: Props) {
     <section className="study-editorial"><div><p className="study-kicker">01 / THE QUESTION</p><h2>What needed to work?</h2></div><p>{study.challenge}</p></section>
     <section className="study-architecture">
       <div className="study-architecture-head"><p className="study-kicker">02 / SYSTEM MAP</p><h2>Architecture, in context.</h2><p>Illustrative overview based on the publicly described stack; not a production infrastructure diagram.</p></div>
-      <div className="study-nodes">{study.diagram.nodes.map((n, i) => <div key={n} className="study-node"><span>0{i+1}</span><strong>{n}</strong></div>)}</div>
+      <div className="study-nodes">{study.diagram.nodes.map((n, i) => <details key={n} className="study-node"><summary><span>0{i+1}</span><strong>{n}</strong><span aria-hidden="true">＋</span></summary><p>Connected components</p><ul>{study.diagram.edges.filter(([a,b])=>a===i||b===i).map(([a,b],j)=><li key={j}>{study.diagram.nodes[a===i?b:a]}</li>)}</ul></details>)}</div>
     </section>
     <section className="study-editorial"><div><p className="study-kicker">03 / ENGINEERING</p><h2>Decisions and delivery.</h2></div><ol className="study-approach">{study.approach.map((point, i) => <li key={i}><span>0{i+1}</span>{point}</li>)}</ol></section>
     <section className="study-editorial"><div><p className="study-kicker">04 / OUTCOME</p><h2>What can be said publicly.</h2></div><p>{study.result}</p></section>
