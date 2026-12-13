@@ -216,8 +216,8 @@ function Companion({ lang, close }: { lang:Lang; close:()=>void }) {
   </aside>;
 }
 
-export default function Page() {
-  const [lang,setLang]=useState<Lang>("en");
+export default function Page({ initialLang = "en" }: { initialLang?: Lang }) {
+  const [lang]=useState<Lang>(initialLang);
   const [theme,setTheme]=useState<Theme>("dark");
   const [hydrated,setHydrated]=useState(false);
   const [intro,setIntro]=useState(false);
@@ -229,8 +229,6 @@ export default function Page() {
   const t=translations[lang];
   useEffect(()=>{
     const frame=requestAnimationFrame(()=>{
-      const savedLang=localStorage.getItem("p2-language");
-      if (savedLang==="fr" || savedLang==="ar") setLang(savedLang);
       const savedTheme=localStorage.getItem("p2-theme");
       setTheme(savedTheme==="light"||savedTheme==="dark"?savedTheme:window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");
       if (!sessionStorage.getItem("p2-intro") && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) setIntro(true);
@@ -256,7 +254,7 @@ export default function Page() {
       <div className="p2-header-tools">
         <button type="button" className="p2-tool" onClick={()=>setTheme(x=>x==="dark"?"light":"dark")} aria-label={t.theme} title={t.theme}>{theme==="dark"?"☼ LIGHT":"◐ DARK"}</button>
         <SoundToggle label={t.sound}/>
-        <label className="p2-lang" aria-label={t.language}><span className="sr-only">{t.language}</span><select value={lang} onChange={e=>setLang(e.target.value as Lang)}><option value="en">EN</option><option value="fr">FR</option><option value="ar">AR</option></select></label>
+        <label className="p2-lang" aria-label={t.language}><span className="sr-only">{t.language}</span><select value={lang} onChange={e=>{window.location.assign((e.target.value==="en"?"/":`/${e.target.value}`)+window.location.hash);}}><option value="en">EN</option><option value="fr">FR</option><option value="ar">AR</option></select></label>
       </div>
     </header>
     <nav className="p2-dock" aria-label="Primary">{[{id:"top",label:lang==="fr"?"Accueil":lang==="ar"?"الرئيسية":"Home",icon:"⌂"},{id:"work",label:t.nav[0],icon:"◇"},{id:"systems",label:lang==="ar"?"المختبر":"Lab",icon:"⚗"},{id:"about",label:t.nav[3],icon:"♙"}].map(item=><a href={`#${item.id}`} key={item.id} aria-current={activeSection===item.id?"location":undefined}><span aria-hidden="true">{item.icon}</span>{item.label}</a>)}</nav>
