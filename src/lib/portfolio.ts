@@ -168,6 +168,7 @@ export const projects: Project[] = [
     tags: ["Personal project", "AI", "Productivity"],
     stack: ["Next.js", "AI", "UX"],
     href: "https://flowzone-eta.vercel.app/",
+    poster: "/portfolio-assets/flowzone.svg",
   },
   {
     title: "Wedey",
