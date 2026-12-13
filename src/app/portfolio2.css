@@ -107,3 +107,13 @@
  .p2-feature-media{opacity:.55}
  .p2-work-head h2{font-size:clamp(2.4rem,8vw,3.4rem)}
 }
+
+/* Phase 3: original vector engineering scenery */
+.p2-engineering-landscape{position:absolute;inset:0;background:url('/engineering-landscape.svg') center bottom/cover no-repeat;opacity:.9;pointer-events:none}
+.p2-hero-visual .p2-portrait{z-index:1}
+.p2-hero-visual::after{z-index:1}
+.p2-tech-glass{z-index:3}
+.p2-field canvas{opacity:.45}
+.p2[data-theme=light] .p2-engineering-landscape{opacity:.45}
+@media(min-width:781px){.p2-field:after{opacity:.18}.p2-engineering-landscape{right:8%;left:-8%;background-size:100% auto}}
+@media(max-width:780px){.p2-engineering-landscape{inset:45% -15% -5% -40%;background-size:cover;background-position:center bottom;opacity:.85;z-index:2;mask-image:linear-gradient(transparent,#000 40%,#000 80%,transparent)}}
