@@ -2,6 +2,7 @@
 // dark sibling of the site's terminal mode (same warm near-black + bone +
 // green palette, JetBrains Mono throughout).
 
+import { T } from "./ui";
 import type { Metadata } from "next";
 import { JetBrains_Mono } from "next/font/google";
 
@@ -21,9 +22,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     <div
       className={mono.variable}
       style={{
+        ...Object.fromEntries(Object.entries(T).map(([key, value]) => ["--admin-" + key, value])),
         minHeight: "100dvh",
-        background: "#090A06",
-        color: "#E8E6DB",
+        background: T.crust,
+        color: T.text,
         fontFamily: "var(--admin-mono), ui-monospace, monospace",
         fontSize: 13,
         lineHeight: 1.6,

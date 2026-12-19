@@ -286,7 +286,8 @@ export default async function AdminPage({
           <span style={{ color: T.green }}>admin</span>
           <span style={{ color: T.overlay1 }}>@</span>oussamabenberkane.com
         </h1>
-        <nav style={{ display: "flex", alignItems: "center", gap: 6 }}>
+        <nav style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6 }}>
+          <Link href="/admin/content" style={{ ...tabStyle(false), color: T.greenLight }}>Edit content</Link>
           {[7, 30, 90].map((d) => (
             <Link key={d} href={`/admin?days=${d}${showBots ? "&bots=1" : ""}`} style={tabStyle(days === d)}>
               {d}d
@@ -328,7 +329,7 @@ export default async function AdminPage({
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))",
           gap: 10,
         }}
       >
