@@ -3,6 +3,10 @@
   display: grid;
   grid-template-columns: minmax(250px, 300px) minmax(0, 1fr);
   min-height: 100dvh;
+  transition: grid-template-columns 0.25s ease;
+}
+.cms-shell[data-collapsed="true"] {
+  grid-template-columns: 64px minmax(0, 1fr);
 }
 
 .cms-shell[data-empty="true"] {
@@ -23,11 +27,63 @@
   padding: 1.5rem 1rem 1rem;
   border-inline-end: 1px solid var(--line);
   background: var(--sea);
+  overflow: hidden;
+}
+.cms-list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
 }
 .cms-list h2 {
+  min-width: 0;
   padding-inline: 0.5rem;
   font-size: 1.5rem;
   line-height: 1.1;
+}
+.cms-toggle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--soft);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.cms-toggle:hover {
+  background: #ffffff12;
+  color: var(--ink);
+}
+.cms-toggle:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 2px;
+}
+.cms-toggle svg {
+  transition: transform 0.25s ease;
+}
+.cms-list-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1rem;
+  min-height: 0;
+}
+.cms-shell[data-collapsed="true"] .cms-list {
+  padding-inline: 0.75rem;
+}
+.cms-shell[data-collapsed="true"] .cms-list h2,
+.cms-shell[data-collapsed="true"] .cms-list-body {
+  display: none;
+}
+.cms-shell[data-collapsed="true"] .cms-list-head {
+  justify-content: center;
+}
+.cms-shell[data-collapsed="true"] .cms-toggle svg {
+  transform: rotate(180deg);
 }
 .cms-list input[type="search"] {
   min-height: 42px;
@@ -39,7 +95,8 @@
   gap: 2px;
   margin-inline: -0.25rem;
   padding: 0.25rem;
-  overflow: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 .cms-list nav button {
   display: block;
@@ -147,6 +204,80 @@
   line-height: 1.55;
   scroll-margin-bottom: 150px;
 }
+.cms-image {
+  display: grid;
+  gap: 0.5rem;
+}
+.cms-image-label {
+  color: var(--soft);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.cms-image-body {
+  display: grid;
+  grid-template-columns: minmax(140px, 220px) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+.cms-image-frame {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--sea);
+}
+.cms-image-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cms-image-frame[data-empty="true"] span {
+  padding: 0.5rem;
+  color: var(--mute);
+  font-size: 0.85rem;
+  text-align: center;
+}
+.cms-image-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+.cms-image-actions .adm-input {
+  flex: 1 1 100%;
+  min-height: 40px;
+  font-size: 0.85rem;
+}
+.cms-image-actions small {
+  flex: 1 1 100%;
+  color: var(--warn);
+}
+.cms-image-actions label.adm-btn {
+  position: relative;
+  cursor: pointer;
+}
+.cms-image-actions label.adm-btn[aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: progress;
+}
+.cms-image-actions label.adm-btn input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  cursor: inherit;
+}
+.cms-image-actions label.adm-btn:focus-within {
+  outline: 2px solid var(--lime);
+  outline-offset: 2px;
+}
+@media (max-width: 560px) {
+  .cms-image-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .cms-check {
   display: flex;
   align-items: center;
@@ -205,22 +336,31 @@
 }
 
 @media (max-width: 960px) {
-  .cms-shell {
+  .cms-shell,
+  .cms-shell[data-collapsed="true"] {
     grid-template-columns: minmax(0, 1fr);
   }
-  .cms-list {
+  .cms-list,
+  .cms-shell[data-collapsed="true"] .cms-list {
     position: static;
     height: auto;
     padding: 1rem;
     border-inline-end: 0;
     border-block-end: 1px solid var(--line);
   }
-  .cms-list nav {
-    display: flex;
-    gap: 0.4rem;
+  .cms-shell[data-collapsed="true"] .cms-list h2 {
+    display: block;
   }
-  .cms-list nav button {
-    flex: 0 0 190px;
-    border: 1px solid var(--line);
+  .cms-shell[data-collapsed="true"] .cms-list-head {
+    justify-content: space-between;
+  }
+  .cms-toggle svg {
+    transform: rotate(-90deg);
+  }
+  .cms-shell[data-collapsed="true"] .cms-toggle svg {
+    transform: rotate(90deg);
+  }
+  .cms-list nav {
+    max-height: 40dvh;
   }
 }

@@ -9,6 +9,57 @@ function title(entry: Entry) {
   return String(entry.data.title || entry.data.company || entry.data.name || entry.slug || entry.kind);
 }
 
+const IMAGE_FILE = /\.(png|jpe?g|webp|gif|avif)(\?.*)?$/i;
+const IMAGE_KEY = /image|poster|photo|cover|logo|avatar|thumbnail/i;
+const isImage = (name: string, value: string) =>
+  IMAGE_FILE.test(value) || value.startsWith("/api/media/") || (!value && IMAGE_KEY.test(name));
+
+function ImageField({ label, value, change }: { label: string; value: string; change: (next: string) => void }) {
+  const [state, setState] = useState<{ busy: boolean; error: string }>({ busy: false, error: "" });
+  const [broken, setBroken] = useState(false);
+
+  async function upload(file: File | undefined) {
+    if (!file) return;
+    setState({ busy: true, error: "" });
+    try {
+      const body = new FormData();
+      body.append("file", file);
+      const response = await fetch("/api/admin/cms/media", { method: "POST", body });
+      if (response.status === 401) return setState({ busy: false, error: "Session expired. Sign in again in another tab, then retry." });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) return setState({ busy: false, error: result.error || "Upload failed. Please retry." });
+      setBroken(false);
+      change(result.url);
+      setState({ busy: false, error: "" });
+    } catch {
+      setState({ busy: false, error: "Could not upload. Check your connection and retry." });
+    }
+  }
+
+  return <div className="cms-image">
+    <span className="cms-image-label">{label}</span>
+    <div className="cms-image-body">
+      <div className="cms-image-frame" data-empty={!value || broken}>
+        {value && !broken
+          // eslint-disable-next-line @next/next/no-img-element
+          ? <img src={value} alt={label} onError={() => setBroken(true)} />
+          : <span>{value ? "Preview unavailable" : "No image"}</span>}
+      </div>
+      <div className="cms-image-actions">
+        <label className="adm-btn" aria-disabled={state.busy}>
+          {state.busy ? "Uploading…" : value ? "Replace image" : "Upload image"}
+          <input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" disabled={state.busy}
+            onChange={e => { upload(e.target.files?.[0]); e.target.value = ""; }} />
+        </label>
+        {!!value && <button type="button" className="adm-btn" onClick={() => { setBroken(false); change(""); }}>Remove</button>}
+        <input className="adm-input" dir="ltr" aria-label={label + " path"} placeholder="/projects/example.jpg" value={value}
+          onChange={e => { setBroken(false); change(e.target.value); }} />
+        {state.error && <small role="alert">{state.error}</small>}
+      </div>
+    </div>
+  </div>;
+}
+
 function Field({ name, value, change }: {
   name: string; value: unknown; change: (next: unknown) => void;
 }) {
@@ -28,6 +79,7 @@ function Field({ name, value, change }: {
         change={next => change({ ...value, [key]: next })} />)}
     </fieldset>;
   }
+  if (typeof value === "string" && isImage(name, value)) return <ImageField label={label} value={value} change={change} />;
   if (typeof value !== "string") return <p className="cms-static"><span>{label}</span> {String(value)}</p>;
   return <label className="cms-field"><span>{label}</span>
     <textarea className="adm-input" dir="auto" rows={Math.min(10, Math.max(value.split("\n").length, Math.ceil(value.length / 60), 1))}
@@ -39,6 +91,7 @@ export default function ContentWorkspace({ initialEntries }: { initialEntries: E
   const [entries, setEntries] = useState(initialEntries ?? []);
   const [selected, select] = useState<Entry | undefined>(entries[0]);
   const [query, search] = useState("");
+  const [open, setOpen] = useState(true);
   const [busy, setBusy] = useState(false);
   const [message, report] = useState("");
   const original = entries.find(e => e.id === selected?.id);
@@ -78,9 +131,18 @@ export default function ContentWorkspace({ initialEntries }: { initialEntries: E
     }
   }
 
-  return <main className="cms-shell" data-empty={!entries.length}>
+  return <main className="cms-shell" data-empty={!entries.length} data-collapsed={!open}>
     <aside className="cms-list">
-      <h2>Portfolio content</h2>
+      <div className="cms-list-head">
+        <h2>Portfolio content</h2>
+        <button type="button" className="cms-toggle" aria-expanded={open} aria-controls="cms-entries"
+          aria-label={open ? "Collapse entry list" : "Expand entry list"} title={open ? "Collapse list" : "Expand list"}
+          onClick={() => setOpen(!open)}>
+          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor"
+            strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12.5 4.5 7 10l5.5 5.5" /></svg>
+        </button>
+      </div>
+      <div className="cms-list-body" id="cms-entries">
       <input type="search" className="adm-input" aria-label="Search content" placeholder="Search entries" value={query}
         onChange={e => search(e.target.value)} />
       <nav aria-label="Content entries">
@@ -95,6 +157,7 @@ export default function ContentWorkspace({ initialEntries }: { initialEntries: E
         </button>)}
         {!!entries.length && !filtered.length && <p className="adm-empty">No entries match. Try another search.</p>}
       </nav>
+      </div>
     </aside>
     <section className="cms-editor">
       {selected ? <>
