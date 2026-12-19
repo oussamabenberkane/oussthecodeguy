@@ -44,9 +44,9 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       { 
-        url: "/ouss.png",
-        width: 900,
-        height: 900,
+        url: "/ouss-office.png",
+        width: 1672,
+        height: 941,
         alt: "Oussama Benberkane — Full-Stack Engineer · AI & Automation",
       },
     ],
@@ -56,7 +56,7 @@ export const metadata: Metadata = {
     title: TITLE,
     description: DESC,
     creator: "@oussbytheway",
-    images: ["/ouss.png"],
+    images: ["/ouss-office.png"],
   },
   robots: {
     index: true,

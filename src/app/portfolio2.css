@@ -168,9 +168,7 @@
 .hero .portrait {
   z-index: -2;
   object-fit: cover;
-  object-position: center 32%;
-  left: auto !important;
-  width: 67% !important;
+  object-position: 75% top;
 }
 .hero:before,
 .pair a:after {
@@ -179,13 +177,10 @@
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(90deg, #0a2031 33%, #0a2031c7 43%, transparent 71%),
+    linear-gradient(90deg, #061626e6, #061626aa 39%, transparent 72%),
     linear-gradient(0deg, #071f33ed, transparent 55%);
 }
-[dir="rtl"] .hero .portrait {
-  right: auto !important;
-  left: 0 !important;
-}
+[dir="rtl"] .hero .portrait,
 [dir="rtl"] .hero:before {
   transform: scaleX(-1);
 }
@@ -604,9 +599,10 @@
     min-height: 100svh;
   }
   .hero .portrait {
-    width: 100% !important;
-    height: min(120vw, 85%) !important;
-    object-position: center 25%;
+    top: 40px !important;
+    height: min(110vw, 80%) !important;
+    object-position: 97% top;
+    mask-image: linear-gradient(transparent, black 10%, black 55%, transparent);
   }
   .hero:before {
     background: linear-gradient(

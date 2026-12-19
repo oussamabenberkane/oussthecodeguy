@@ -568,9 +568,9 @@ export default function Page({ initialLang = "en" }: { initialLang?: Lang }) {
         <section id="top" className="hero">
           <Image
             className="portrait"
-            src="/ouss.png"
+            src="/ouss-office.png"
             fill
-            sizes="(max-width:760px) 100vw, 67vw"
+            sizes="100vw"
             preload
             alt="Oussama Benberkane"
           />
@@ -790,10 +790,10 @@ export default function Page({ initialLang = "en" }: { initialLang?: Lang }) {
               <p>{t.aboutText}</p>
             </div>
             <Image
-              src="/ouss-animated.png"
+              src="/ouss-basketball.png"
               alt="Oussama"
-              width={1050}
-              height={700}
+              width={1536}
+              height={1024}
               sizes="(max-width:800px) 100vw, 45vw"
             />
           </div>
