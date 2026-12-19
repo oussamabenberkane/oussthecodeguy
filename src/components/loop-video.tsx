@@ -1,0 +1,122 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+const FADE = 0.7; // seconds of crossfade at the loop point
+
+/**
+ * Muted, auto-playing video that loops without a visible jump.
+ * Two copies of the clip are stacked; just before the active one ends the
+ * other starts from 0 and the two crossfade. Plays only while on screen and
+ * not at all under prefers-reduced-motion (the poster stays).
+ */
+export default function LoopVideo({
+  src,
+  poster,
+  label,
+  className,
+}: {
+  src: string;
+  poster: string;
+  label?: string;
+  className?: string;
+}) {
+  const box = useRef<HTMLDivElement>(null);
+  const a = useRef<HTMLVideoElement>(null);
+  const b = useRef<HTMLVideoElement>(null);
+  const [near, setNear] = useState(false); // load the file only when close
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let visible = false;
+    let raf = 0;
+    let active: "a" | "b" = "a";
+    const vids = () => ({ a: a.current, b: b.current });
+
+    const swap = () => {
+      const v = vids();
+      const from = v[active];
+      const to = v[active === "a" ? "b" : "a"];
+      if (!from || !to) return;
+      to.currentTime = 0;
+      to.style.opacity = "1";
+      void to.play().catch(() => {});
+      from.style.opacity = "0";
+      active = active === "a" ? "b" : "a";
+      window.setTimeout(() => {
+        if (from !== vids()[active]) from.pause();
+      }, FADE * 1000 + 100);
+    };
+
+    const tick = () => {
+      const cur = vids()[active];
+      if (cur && cur.duration && cur.duration - cur.currentTime <= FADE)
+        swap();
+      raf = requestAnimationFrame(tick);
+    };
+
+    const run = () => {
+      cancelAnimationFrame(raf);
+      const cur = vids()[active];
+      if (visible && !reduce.matches && cur) {
+        cur.style.opacity = "1";
+        void cur.play().catch(() => {});
+        raf = requestAnimationFrame(tick);
+      } else {
+        vids().a?.pause();
+        vids().b?.pause();
+      }
+    };
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+        if (visible) setNear(true);
+        run();
+      },
+      { rootMargin: "200px 0px" },
+    );
+    io.observe(el);
+    reduce.addEventListener("change", run);
+    return () => {
+      io.disconnect();
+      reduce.removeEventListener("change", run);
+      cancelAnimationFrame(raf);
+    };
+  }, [near]);
+
+  const props = {
+    muted: true,
+    playsInline: true,
+    preload: "auto" as const,
+    "aria-hidden": true,
+    tabIndex: -1,
+    poster,
+  };
+  return (
+    <div
+      ref={box}
+      className={"loopvideo " + (className ?? "")}
+      data-ready={ready}
+      style={{ backgroundImage: `url(${poster})` }}
+      role="img"
+      aria-label={label}
+    >
+      {near && (
+        <>
+          <video
+            ref={a}
+            src={src}
+            {...props}
+            onPlaying={() => setReady(true)}
+            style={{ opacity: 1 }}
+          />
+          <video ref={b} src={src} {...props} style={{ opacity: 0 }} />
+        </>
+      )}
+    </div>
+  );
+}

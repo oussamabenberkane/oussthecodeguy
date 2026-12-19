@@ -5,6 +5,8 @@ import Image from "next/image";
 import { caseStudies, getCaseStudy, projectSlug } from "@/lib/case-studies";
 import { projects, profile } from "@/lib/portfolio";
 import { Geist } from "next/font/google";
+import LoopVideo from "@/components/loop-video";
+import { SoundButton } from "@/components/sound";
 import "../../portfolio2.css";
 import "./study.css";
 const body = Geist({ subsets: ["latin"], variable: "--p2-sans" });
@@ -42,6 +44,11 @@ export default async function StudyPage({ params }: Props) {
           Ouss<span className="study-dot">.</span>
         </Link>
         <Link href="/#work">← All projects</Link>
+        <SoundButton
+          onLabel="Sound on"
+          offLabel="Sound off"
+          title="Toggle ambient sound"
+        />
         <a className="action" href={`mailto:${profile.email}`}>
           Collaborate ↗
         </a>
@@ -60,13 +67,10 @@ export default async function StudyPage({ params }: Props) {
       {project?.poster && (
         <figure className="study-media">
           {project.video ? (
-            <video
-              aria-label={study.title + " demo"}
-              poster={project.poster}
-              controls
-              playsInline
-              preload="none"
+            <LoopVideo
               src={project.video}
+              poster={project.poster}
+              label={study.title + " demo"}
             />
           ) : (
             <Image

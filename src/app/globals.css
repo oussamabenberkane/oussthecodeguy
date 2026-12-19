@@ -1,21 +1,11 @@
 @import "tailwindcss";
 
-/* Tokens — cool neutral paper, near-black ink, violet as the lead color.
-   --accent fills blocks; --accent-ink is the deeper violet for text on --bg (AA). */
+/* Dark only — there is no light mode. */
 :root {
-  --bg: #f8f8fa;
-  --ink: #17161d;
-  --accent: #6c47ff;
-  --accent-ink: #5434e6;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #121118;
-    --ink: #efeef4;
-    --accent: #6c47ff;
-    --accent-ink: #b3a1ff;
-  }
+  --bg: #09253a;
+  --ink: #f8f6ee;
+  --accent: #bdf345;
+  --accent-ink: #c3ef72;
 }
 
 html {
@@ -23,7 +13,7 @@ html {
   text-rendering: optimizeLegibility;
   scroll-behavior: smooth;
   background: var(--bg);
-  color-scheme: light dark;
+  color-scheme: dark;
 }
 
 body {
@@ -33,7 +23,7 @@ body {
 
 ::selection {
   background: var(--accent);
-  color: #fff;
+  color: #09253a;
 }
 
 *:focus-visible {

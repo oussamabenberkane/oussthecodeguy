@@ -1,8 +1,11 @@
 .study-page {
-  --bg2: #faf7f0;
-  --ink2: #0b2539;
-  --line: #0b253933;
-  --link: #195e65;
+  --bg2: #0b293e;
+}
+.study-nav {
+  justify-content: flex-start;
+}
+.study-nav .mark {
+  margin-inline-end: auto;
 }
 .study-hero,
 .study-ending {
@@ -11,15 +14,15 @@
   --link: var(--lime);
 }
 .study-hero {
-  padding: clamp(8rem, 13vw, 13rem) var(--pad) 4rem;
+  padding: clamp(6.5rem, 11vw, 9rem) var(--pad) 3rem;
 }
 .study-hero h1 {
-  font-size: clamp(3.3rem, 8vw, 9rem);
+  font-size: clamp(2.8rem, 6.5vw, 6rem);
   overflow-wrap: anywhere;
 }
 .study-intro,
 .study-editorial > p {
-  font-size: clamp(1.2rem, 1.7vw, 1.7rem);
+  font-size: clamp(1.05rem, 1.35vw, 1.3rem);
   max-width: 42em;
   margin-top: 1.5rem;
 }
@@ -28,7 +31,7 @@
   justify-content: space-between;
   gap: 1rem;
   flex-wrap: wrap;
-  margin-top: 3rem;
+  margin-top: 2rem;
   padding-top: 1rem;
   border-top: 1px solid #ffffff45;
   font-size: 0.92rem;
@@ -43,14 +46,27 @@
   max-height: 85svh;
   object-fit: contain;
   border-radius: 8px;
-  box-shadow: 0 15px 45px #081b2a22;
+  box-shadow: 0 15px 45px #00101f66;
+}
+.study-media .loopvideo {
+  position: relative;
+  inset: auto;
+  aspect-ratio: 16 / 9;
+  max-height: 80svh;
+  margin-inline: auto;
+  border-radius: 10px;
+  box-shadow: 0 15px 45px #00101f66;
+}
+.study-media .loopvideo video {
+  object-fit: contain;
+  background: #000;
 }
 .study-editorial {
   border-bottom: 1px solid var(--line);
   align-items: start;
 }
 .study-architecture {
-  background: #e5ece9;
+  background: var(--panel);
 }
 .study-architecture-head h2 {
   margin-bottom: 1rem;
@@ -63,9 +79,10 @@
 }
 .study-node {
   flex: 1 1 175px;
-  background: #fff;
-  border-radius: 6px;
-  padding: 1.3rem;
+  background: var(--sea);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 1.1rem;
 }
 .study-node summary {
   display: grid;
@@ -75,7 +92,7 @@
 }
 .study-node strong {
   grid-column: 1;
-  font-size: 1.2rem;
+  font-size: 1.05rem;
 }
 .study-node p {
   margin: 1rem 0 0.25rem;
@@ -86,10 +103,10 @@
   gap: 1rem;
   border-top: 1px solid var(--line);
   padding: 1.35rem 0;
-  font-size: 1.1rem;
+  font-size: 1rem;
 }
 .study-page blockquote {
-  font-size: clamp(2.2rem, 4.3vw, 5rem);
+  font-size: clamp(1.8rem, 3.4vw, 3.6rem);
   line-height: 1.15;
   max-width: 30ch;
 }

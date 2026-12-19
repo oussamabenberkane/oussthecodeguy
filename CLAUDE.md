@@ -17,15 +17,20 @@ No test runner is configured.
 
 ## Architecture
 
-Single-page magazine-profile portfolio (no terminal mode, no theme toggle; light/dark follows `prefers-color-scheme`).
+Single-page dark-only portfolio (no light mode, no theme toggle). Three languages: `/` (en), `/fr`, `/ar` all render the same component with `initialLang`.
 
-- [src/app/page.tsx](src/app/page.tsx) — the whole UI (`"use client"`): `Cover` (violet block, duotone portrait, orchestrated CSS load-in), `Features` (Wedey / Voteer / Orkestra spreads in layouts a/b/c, `Clip` plays on hover/focus or via the Play button), `Index` (other projects), `Career` (ledger + education), `Profile`, `Contact`, `Footer` (© is the quiet `/admin` link), and the `AskDialog` (native `<dialog>`). Analytics: `initTracking` + `trackSection` over the `SECTIONS` ids.
-- [src/lib/portfolio.ts](src/lib/portfolio.ts) — all content (`profile`, `projects` incl. `story`/`caption`/`line`, `experience`, `education`, `bio`, `pullQuote`, …). Edit copy here, not in page.tsx. `testimonials` are unrendered placeholders.
+- [src/app/portfolio2.tsx](src/app/portfolio2.tsx) — the whole home UI (`"use client"`): hero, `#work` (Voteer + Sila headline pair, then a grid of the other projects), `#skills` (five layers from `skillLayers`), `#journey`, `#about`, `#contact`, the `Ask Ouss` chat (`useCompanion`, animated open/close, typing dots, word-by-word reply reveal) and the compact-on-scroll navbar (slim strip after the hero, unfolds on hover/focus). Translations live at the top of this file.
+- [src/app/portfolio2.css](src/app/portfolio2.css) — all styling, shared with the case-study pages. Every `.band` is `100svh - --peek` tall so the next section peeks in.
+- [src/app/projects/[slug]/page.tsx](src/app/projects/[slug]/page.tsx) — case studies (`study.css`).
+- [src/components/loop-video.tsx](src/components/loop-video.tsx) — muted auto-playing video that crossfades two copies for a seamless loop; plays only when visible and never under reduced motion.
+- [src/components/sound.tsx](src/components/sound.tsx) — `SoundProvider` (mounted in the root layout so music survives navigation) and `SoundButton` (navbar). Plays `/everything.mp3` by default; browsers need a first click/tap/key before audio can start. Opt-out is remembered in localStorage (`p2-sound`). Silent on `/admin`.
+- [src/lib/portfolio.ts](src/lib/portfolio.ts) — content (`profile`, `projects`, `experience`, `education`, `skillLayers`, …). [src/lib/case-studies.ts](src/lib/case-studies.ts) — case-study copy and slugs.
 - [src/app/layout.tsx](src/app/layout.tsx) — root layout and metadata. Site URL is `https://oussamabenberkane.com`.
-- [src/app/globals.css](src/app/globals.css) — Tailwind v4 + hand-written component CSS and tokens (`--accent` #6C47FF, `--accent-ink` for text), plus a `prefers-reduced-motion` safety net.
+
+`public/everything.mp3` is a trimmed loop of the source track, cut from 0:34.8 (where the vocal enters). The full-length `public/music.mp3` is git-ignored on purpose; re-cut with ffmpeg if the start point needs to move.
 
 ## Conventions
 
 - Path alias `@/*` → `./src/*` (see [tsconfig.json](tsconfig.json)). TypeScript `strict: true`.
-- Fonts via `next/font/google` in [page.tsx](src/app/page.tsx): Instrument Serif / Geist / Geist Mono as `--f-display` / `--f-body` / `--f-mono`.
-- Motion is CSS-only plus the local `useReducedMotion` hook (clips never auto-play under reduced motion; the Play button still works).
+- Fonts: Geist via `next/font/google` in portfolio2.tsx (`--p2-sans`); headings use Georgia.
+- Motion is CSS-only (reveals use `[data-reveal]` + an IntersectionObserver); `prefers-reduced-motion` disables auto-play video, reveals and loops.

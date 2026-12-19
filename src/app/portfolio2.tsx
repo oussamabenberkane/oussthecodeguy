@@ -3,36 +3,48 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Geist } from "next/font/google";
-import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  FormEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   education,
   experience,
   profile,
   projects,
-  stack,
+  skillLayers,
 } from "@/lib/portfolio";
 import { projectSlug } from "@/lib/case-studies";
 import { getTrackIds, initTracking, trackSection } from "@/lib/track";
+import LoopVideo from "@/components/loop-video";
+import { SoundButton } from "@/components/sound";
 import "./portfolio2.css";
 
 const body = Geist({ subsets: ["latin"], variable: "--p2-sans" });
 
 type Lang = "en" | "fr" | "ar";
-type Theme = "dark" | "light";
-type Message = { role: "user" | "assistant"; content: string };
+type Message = { role: "user" | "assistant"; content: string; fresh?: boolean };
+
 const translations = {
   en: {
-    nav: ["Work", "Systems", "Journey", "About", "Contact"],
+    nav: ["Work", "Skills", "Journey", "About", "Contact"],
     eyebrow: "Software engineer & product builder",
     seeWork: "Explore my work",
     talk: "Let's talk",
-
+    mainLabel: "Selected work",
+    mainTitle: "Two products I'm proudest of.",
+    projectsLabel: "More work",
     projectsTitle: "More projects",
     viewCase: "Read the case study",
     visit: "Visit live product",
-    systemsLabel: "02 / HOW I THINK",
-    systemsTitle: "How I build software.",
-    systemsText: "Choose a layer to see what I work on and which tools I use.",
+    skillsLabel: "Skills",
+    skillsTitle: "How I build software.",
+    skillsText:
+      "Five layers, one engineer. The tool in color is the one I reach for first.",
     systemNames: [
       "Experience",
       "Application",
@@ -47,46 +59,51 @@ const translations = {
       "Durable data models and deliberate access patterns.",
       "Reliable delivery, observability, and cloud operations.",
     ],
-    journeyLabel: "03 / EXPERIENCE",
+    journeyLabel: "Experience",
     journeyTitle: "Experience and education.",
+    exploreRole: "Explore role",
     education: "Education",
-    aboutLabel: "04 / PERSON BEHIND THE CODE",
+    aboutLabel: "About",
     aboutTitle: "More than the stack.",
     aboutText:
       "I’m based in Béjaïa, Algeria. Off the clock, I play basketball and guitar. Coaching and teaching have taught me how to explain a difficult idea and when to step back and listen.",
-    contactLabel: "05 / START SOMETHING",
+    contactLabel: "Contact",
     contactTitle: "Let’s work together.",
     contactText:
       "Hiring an engineer or looking for help with a product? Tell me about your team and what you’re building.",
     email: "Start a conversation",
     resume: "Download résumé",
-    links: "Find me elsewhere",
     assistant: "Ask Ouss",
     assistantDesc:
-      "A grounded AI guide to my public work and experience. It will say when it doesn't know.",
+      "An AI guide to my public work and experience. It will say when it doesn't know.",
+    assistantStatus: "Answers from my public work",
     assistantPlaceholder: "Ask about my work or experience…",
     send: "Send",
     close: "Close",
-    loading: "Thinking…",
+    loading: "Thinking",
     errors: "Couldn't get an answer. Please try again.",
-    theme: "Toggle color theme",
+    soundOn: "Sound on",
+    soundOff: "Sound off",
     sound: "Toggle ambient sound",
     language: "Select language",
     skipContent: "Skip to content",
+    metrics: { "concurrent users": "concurrent users" } as Record<string, string>,
   },
   fr: {
-    nav: ["Projets", "Systèmes", "Parcours", "À propos", "Contact"],
+    nav: ["Projets", "Compétences", "Parcours", "À propos", "Contact"],
     eyebrow: "Ingénieur logiciel & créateur de produits",
     seeWork: "Explorer mes projets",
     talk: "Discutons",
-
+    mainLabel: "Projets phares",
+    mainTitle: "Les deux produits dont je suis le plus fier.",
+    projectsLabel: "Plus de projets",
     projectsTitle: "Autres projets",
     viewCase: "Lire l'étude de cas",
     visit: "Voir le produit",
-    systemsLabel: "02 / MA MÉTHODE",
-    systemsTitle: "Penser en systèmes.",
-    systemsText:
-      "Une carte simplifiée des couches techniques sur lesquelles je travaille. Sélectionnez une couche pour en savoir plus.",
+    skillsLabel: "Compétences",
+    skillsTitle: "Comment je construis un logiciel.",
+    skillsText:
+      "Cinq couches, un seul ingénieur. L'outil en couleur est celui que j'utilise en premier.",
     systemNames: [
       "Expérience",
       "Application",
@@ -95,85 +112,95 @@ const translations = {
       "Infrastructure",
     ],
     systemInfo: [
-      "Des interfaces conçues pour les personnes.",
+      "Des interfaces accessibles, conçues pour les personnes.",
       "API, contrats, validation et processus.",
       "Des modèles d'IA au service de tâches concrètes.",
       "Modèles de données fiables et accès maîtrisé.",
       "Déploiements fiables, observabilité et cloud.",
     ],
-    journeyLabel: "03 / EXPÉRIENCE",
+    journeyLabel: "Expérience",
     journeyTitle: "Le parcours derrière le produit.",
+    exploreRole: "Voir les missions",
     education: "Formation",
-    aboutLabel: "04 / AU-DELÀ DU CODE",
+    aboutLabel: "À propos",
     aboutTitle: "Plus qu'une stack.",
     aboutText:
       "J'aime concevoir des systèmes, mais surtout comprendre ceux qui les utilisent. Le basketball, le coaching, l'enseignement et la musique nourrissent mon approche.",
-    contactLabel: "05 / IMAGINONS LA SUITE",
+    contactLabel: "Contact",
     contactTitle: "Un défi ambitieux à relever ?",
     contactText:
       "Disponible pour échanger autour d'ingénierie, de produits numériques et de collaborations internationales.",
     email: "Entrer en contact",
     resume: "Télécharger mon CV",
-    links: "Mes réseaux",
     assistant: "Demander à Ouss",
     assistantDesc:
       "Un assistant IA fondé sur mon parcours public. S'il ne sait pas, il le dira.",
+    assistantStatus: "Réponses issues de mon travail public",
     assistantPlaceholder: "Un projet, une compétence…",
     send: "Envoyer",
     close: "Fermer",
-    loading: "Réflexion…",
+    loading: "Réflexion",
     errors: "Impossible de répondre. Veuillez réessayer.",
-    theme: "Changer le thème",
+    soundOn: "Son activé",
+    soundOff: "Son coupé",
     sound: "Activer ou couper l'ambiance sonore",
     language: "Choisir la langue",
     skipContent: "Aller au contenu",
+    metrics: { "concurrent users": "utilisateurs simultanés" } as Record<
+      string,
+      string
+    >,
   },
   ar: {
-    nav: ["الأعمال", "الأنظمة", "المسيرة", "عني", "التواصل"],
+    nav: ["الأعمال", "المهارات", "المسيرة", "عني", "التواصل"],
     eyebrow: "مهندس برمجيات / صانع منتجات / ذكاء اصطناعي",
     seeWork: "استكشف أعمالي",
     talk: "لنتحدث",
-
+    mainLabel: "أبرز الأعمال",
+    mainTitle: "المنتجان اللذان أفخر بهما أكثر.",
+    projectsLabel: "مزيد من الأعمال",
     projectsTitle: "مشاريع أخرى",
     viewCase: "اقرأ دراسة المشروع",
     visit: "زيارة المنتج",
-    systemsLabel: "02 / كيف أفكر",
-    systemsTitle: "التفكير كنظام.",
-    systemsText:
-      "خريطة مبسطة للطبقات التقنية التي أعمل عليها. اختر طبقة لمعرفة المزيد.",
+    skillsLabel: "المهارات",
+    skillsTitle: "كيف أبني البرمجيات.",
+    skillsText: "خمس طبقات ومهندس واحد. الأداة الملوّنة هي أول ما أستخدمه.",
     systemNames: ["التجربة", "التطبيق", "الذكاء", "البيانات", "البنية التحتية"],
     systemInfo: [
-      "واجهات مصممة للناس.",
+      "واجهات سهلة الاستخدام ومصممة للناس.",
       "واجهات برمجة وعقود وتحقق وسير عمل.",
       "دمج الذكاء الاصطناعي في مهام فعلية.",
       "نماذج بيانات متينة وتحكم في الوصول.",
       "نشر موثوق ومراقبة وخدمات سحابية.",
     ],
-    journeyLabel: "03 / الخبرة",
+    journeyLabel: "الخبرة",
     journeyTitle: "الرحلة وراء العمل.",
+    exploreRole: "عرض المهام",
     education: "التعليم",
-    aboutLabel: "04 / الإنسان وراء الكود",
+    aboutLabel: "عني",
     aboutTitle: "أكثر من تقنيات.",
     aboutText:
       "أهتم بالأنظمة وبالأشخاص الذين يستخدمونها. كرة السلة والتدريب والتعليم والموسيقى تمنحني نظرة تعاونية ومتوازنة.",
-    contactLabel: "05 / لنبدأ",
+    contactLabel: "التواصل",
     contactTitle: "هل لديك فكرة طموحة؟",
     contactText: "يسعدني التعاون في تحديات هندسية ومنتجات رقمية وفرص دولية.",
     email: "ابدأ المحادثة",
     resume: "تحميل السيرة الذاتية",
-    links: "حساباتي",
     assistant: "اسأل عن أسامة",
     assistantDesc:
       "مساعد ذكاء اصطناعي يستند إلى المعلومات المهنية العامة فقط، ويعترف بما لا يعرفه.",
+    assistantStatus: "إجابات من أعماله المنشورة",
     assistantPlaceholder: "اسأل عن مشروع أو مهارة أو خبرة…",
     send: "إرسال",
     close: "إغلاق",
-    loading: "يفكر…",
+    loading: "يفكر",
     errors: "تعذّر الحصول على إجابة. حاول مجددًا.",
-    theme: "تغيير المظهر",
+    soundOn: "الصوت يعمل",
+    soundOff: "الصوت متوقف",
     sound: "تشغيل أو إيقاف الصوت",
     language: "اختيار اللغة",
     skipContent: "انتقل إلى المحتوى",
+    metrics: { "concurrent users": "مستخدم متزامن" } as Record<string, string>,
   },
 };
 
@@ -210,79 +237,90 @@ const projectSummaries: Record<Lang, Record<string, string>> = {
   },
 };
 
-const featured = projects.filter((p) => ["Sila", "EimaraCo"].includes(p.title));
-const others = projects.filter((p) => !featured.includes(p));
-const anchors = ["work", "systems", "journey", "about", "contact"];
+// Voteer and Sila are the two headline projects; everything else goes in the grid.
+const mainTitles = ["Voteer Platform", "Sila"];
+const main = mainTitles.map((t) => projects.find((p) => p.title === t)!);
+const others = projects.filter((p) => !mainTitles.includes(p.title));
+const anchors = ["work", "skills", "journey", "about", "contact"];
+const idx = (i: number) => ({ "--i": i }) as CSSProperties;
 
-function SoundToggle({ label }: { label: string }) {
-  const [on, setOn] = useState(false);
-  const graph = useRef<{
-    ctx: AudioContext;
-    oscillators: OscillatorNode[];
-  } | null>(null);
-  useEffect(
-    () => () => {
-      graph.current?.oscillators.forEach((x) => x.stop());
-      void graph.current?.ctx.close();
-    },
-    [],
-  );
-  const toggle = async () => {
-    if (on) {
-      graph.current?.oscillators.forEach((x) => x.stop());
-      await graph.current?.ctx.close();
-      graph.current = null;
-      setOn(false);
-      return;
+const reducedMotion = () =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ------------------------------------------------------------------ chat */
+
+function Reply({
+  text,
+  animate,
+  onGrow,
+}: {
+  text: string;
+  animate: boolean;
+  onGrow: () => void;
+}) {
+  const words = text.split(/(\s+)/);
+  const [shown, setShown] = useState(animate ? 0 : words.length);
+  useEffect(() => {
+    if (!animate || reducedMotion()) {
+      const frame = requestAnimationFrame(() => setShown(words.length));
+      return () => cancelAnimationFrame(frame);
     }
-    try {
-      const ctx = new AudioContext();
-      const oscillators = [110, 164.81, 220].map((frequency, index) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.value = frequency;
-        gain.gain.value = index === 0 ? 0.012 : 0.005;
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        return osc;
+    const timer = window.setInterval(() => {
+      setShown((n) => {
+        if (n >= words.length) {
+          window.clearInterval(timer);
+          return n;
+        }
+        return n + 2;
       });
-      graph.current = { ctx, oscillators };
-      setOn(true);
-    } catch {
-      setOn(false);
-    }
-  };
-  return (
-    <button
-      type="button"
-      className="p2-tool"
-      onClick={() => void toggle()}
-      aria-label={label}
-      aria-pressed={on}
-      title={label}
-    >
-      {on ? "♫ On" : "♫ Off"}
-    </button>
-  );
+      onGrow();
+    }, 28);
+    return () => window.clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [animate, text]);
+  return <>{words.slice(0, shown).join("")}</>;
 }
 
-function useCompanion({ lang, close }: { lang: Lang; close: () => void }) {
+function useCompanion({ lang }: { lang: Lang }) {
   const t = translations[lang];
+  const [open, setOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const scroll = useRef<HTMLDivElement>(null);
+  const closing = useRef<number>(0);
+
+  const toBottom = useCallback(() => {
+    const el = scroll.current;
+    if (el) el.scrollTo({ top: el.scrollHeight });
+  }, []);
   useEffect(() => {
     scroll.current?.scrollTo({
       top: scroll.current.scrollHeight,
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? "instant"
-        : "smooth",
+      behavior: reducedMotion() ? "instant" : "smooth",
     });
-  }, [messages, busy]);
+  }, [messages, busy, mounted]);
+
+  const openChat = useCallback(() => {
+    window.clearTimeout(closing.current);
+    setMounted(true);
+    setOpen(true);
+  }, []);
+  const close = useCallback(() => {
+    setOpen(false);
+    closing.current = window.setTimeout(() => setMounted(false), 260);
+  }, []);
+  useEffect(() => {
+    if (!open) return;
+    const handle = (event: KeyboardEvent) => {
+      if (event.key === "Escape") close();
+    };
+    window.addEventListener("keydown", handle);
+    return () => window.removeEventListener("keydown", handle);
+  }, [open, close]);
+
   const sendMessage = async (value: string) => {
     if (!value.trim() || busy) return;
     const message = value.trim();
@@ -295,18 +333,25 @@ function useCompanion({ lang, close }: { lang: Lang; close: () => void }) {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: next.slice(-8), ...getTrackIds() }),
+        body: JSON.stringify({
+          messages: next.slice(-8).map(({ role, content }) => ({ role, content })),
+          ...getTrackIds(),
+        }),
       });
       if (!response.ok) throw new Error("Chat unavailable");
       const result = (await response.json()) as { reply?: string };
       if (!result.reply) throw new Error("Empty reply");
-      setMessages([...next, { role: "assistant", content: result.reply }]);
+      setMessages([
+        ...next,
+        { role: "assistant", content: result.reply, fresh: true },
+      ]);
     } catch {
       setError(t.errors);
     } finally {
       setBusy(false);
     }
   };
+
   const suggestions =
     lang === "fr"
       ? [
@@ -325,59 +370,94 @@ function useCompanion({ lang, close }: { lang: Lang; close: () => void }) {
             "What is your cloud experience?",
             "Tell me about your AI work.",
           ];
-  useEffect(() => {
-    const handle = (event: KeyboardEvent) => {
-      if (event.key === "Escape") close();
-    };
-    window.addEventListener("keydown", handle);
-    return () => window.removeEventListener("keydown", handle);
-  }, [close]);
-  const panel = (
+
+  const panel = mounted && (
     <aside
       className="p2-chat"
+      data-state={open ? "open" : "closed"}
       role="dialog"
       aria-modal="false"
       aria-label={t.assistant}
       dir={lang === "ar" ? "rtl" : "ltr"}
     >
       <div className="p2-chat-head">
-        <span>
-          <span className="p2-online" /> {t.assistant}
-        </span>
+        <Image
+          className="p2-avatar"
+          src="/ouss-logo.png"
+          width={40}
+          height={40}
+          alt=""
+        />
+        <div>
+          <strong>{t.assistant}</strong>
+          <span>
+            <i className="p2-online" /> {t.assistantStatus}
+          </span>
+        </div>
         <button type="button" onClick={close} aria-label={t.close}>
-          ✕
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <path
+              d="M6 6l12 12M18 6L6 18"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
+          </svg>
         </button>
       </div>
       <div className="p2-chat-body" ref={scroll} aria-live="polite">
         <p className="p2-chat-note">{t.assistantDesc}</p>
         {!messages.length && (
           <div className="p2-chat-suggestions">
-            {suggestions.map((question) => (
+            {suggestions.map((question, i) => (
               <button
                 key={question}
                 type="button"
+                style={idx(i)}
                 disabled={busy}
                 onClick={() => void sendMessage(question)}
               >
-                {question} ↗
+                {question}
+                <span aria-hidden="true">↗</span>
               </button>
             ))}
           </div>
         )}
         {messages.map((m, i) => (
-          <p key={i} className={`p2-bubble p2-bubble-${m.role}`}>
-            {m.content}
-          </p>
+          <div key={i} className={`p2-msg p2-msg-${m.role}`}>
+            {m.role === "assistant" && (
+              <Image
+                className="p2-avatar p2-avatar-sm"
+                src="/ouss-logo.png"
+                width={26}
+                height={26}
+                alt=""
+              />
+            )}
+            <p>
+              {m.role === "assistant" ? (
+                <Reply text={m.content} animate={!!m.fresh} onGrow={toBottom} />
+              ) : (
+                m.content
+              )}
+            </p>
+          </div>
         ))}
         {busy && (
-          <p className="p2-chat-note p2-thinking">
-            <span aria-hidden="true">
+          <div className="p2-msg p2-msg-assistant" aria-label={t.loading}>
+            <Image
+              className="p2-avatar p2-avatar-sm"
+              src="/ouss-logo.png"
+              width={26}
+              height={26}
+              alt=""
+            />
+            <p className="p2-typing" aria-hidden="true">
               <i />
               <i />
               <i />
-            </span>
-            {t.loading}
-          </p>
+            </p>
+          </div>
         )}
         {error && (
           <p role="alert" className="p2-chat-error">
@@ -405,24 +485,36 @@ function useCompanion({ lang, close }: { lang: Lang; close: () => void }) {
           disabled={busy || !input.trim()}
           aria-label={t.send}
         >
-          ↗
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path
+              d="M5 12h14M13 6l6 6-6 6"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
         </button>
       </form>
     </aside>
   );
-  return { panel, sendMessage, busy };
+  return { panel, sendMessage, busy, open, openChat };
 }
+
+/* ------------------------------------------------------------------ page */
 
 export default function Page({ initialLang = "en" }: { initialLang?: Lang }) {
   const lang = initialLang;
-  const [theme, setTheme] = useState<Theme>("dark");
-  const [hydrated, setHydrated] = useState(false);
   const [menu, setMenu] = useState(false);
   const [query, setQuery] = useState("");
-  const [chat, setChat] = useState(false);
-  const close = useCallback(() => setChat(false), []);
-  const [layer, setLayer] = useState(1);
+  const [armed, setArmed] = useState(false);
   const [activeSection, setActiveSection] = useState("top");
+  const { panel, sendMessage, busy, open: chatOpen, openChat } = useCompanion({
+    lang,
+  });
+  const t = translations[lang];
+
   useEffect(() => {
     const sections = ["top", ...anchors]
       .map((id) => document.getElementById(id))
@@ -437,25 +529,29 @@ export default function Page({ initialLang = "en" }: { initialLang?: Lang }) {
     sections.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, []);
-  const { panel, sendMessage, busy } = useCompanion({ lang, close });
-  const t = translations[lang];
+
+  // Scroll-reveal for anything marked data-reveal (below the fold only).
   useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      const savedTheme = localStorage.getItem("p2-theme");
-      setTheme(
-        savedTheme === "light" || savedTheme === "dark"
-          ? savedTheme
-          : window.matchMedia("(prefers-color-scheme: light)").matches
-            ? "light"
-            : "dark",
-      );
-      setHydrated(true);
-    });
-    return () => cancelAnimationFrame(frame);
+    const frame = requestAnimationFrame(() => setArmed(true));
+    const els = document.querySelectorAll<HTMLElement>("[data-reveal]");
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries)
+          if (entry.isIntersecting) {
+            (entry.target as HTMLElement).dataset.in = "true";
+            observer.unobserve(entry.target);
+          }
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.12 },
+    );
+    els.forEach((el) => observer.observe(el));
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
   }, []);
 
   useEffect(() => {
-    if (!hydrated) return;
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
     localStorage.setItem("p2-language", lang);
@@ -463,10 +559,7 @@ export default function Page({ initialLang = "en" }: { initialLang?: Lang }) {
       document.documentElement.dir = "ltr";
       document.documentElement.lang = "en";
     };
-  }, [lang, hydrated]);
-  useEffect(() => {
-    if (hydrated) localStorage.setItem("p2-theme", theme);
-  }, [theme, hydrated]);
+  }, [lang]);
   useEffect(() => {
     initTracking("portfolio2");
     const ids = anchors
@@ -491,22 +584,27 @@ export default function Page({ initialLang = "en" }: { initialLang?: Lang }) {
     window.addEventListener("keydown", dismiss);
     return () => window.removeEventListener("keydown", dismiss);
   }, [menu]);
+
   const home = lang === "fr" ? "Accueil" : lang === "ar" ? "الرئيسية" : "Home";
   const subtitle = {
     en: "I build software for real estate, recruitment and online voting, from the first screen to the cloud infrastructure.",
     fr: "Je développe des plateformes pour l’immobilier, le recrutement et le vote en ligne, de l’interface au cloud.",
     ar: "أطوّر منصات للعقارات والتوظيف والتصويت الإلكتروني، من واجهة المستخدم إلى البنية السحابية.",
   }[lang];
+
   return (
     <div
-      className={body.variable + " p2"}
-      data-theme={theme}
+      className={body.variable + " p2" + (armed ? " armed" : "")}
       dir={lang === "ar" ? "rtl" : "ltr"}
     >
       <a className="p2-skip" href="#main">
         {t.skipContent}
       </a>
-      <header className="p2-mast" data-solid={activeSection !== "top" || menu}>
+      <header
+        className="p2-mast"
+        data-compact={activeSection !== "top" && !menu}
+        data-solid={activeSection !== "top" || menu}
+      >
         <a
           href="#top"
           className="mark"
@@ -529,13 +627,11 @@ export default function Page({ initialLang = "en" }: { initialLang?: Lang }) {
           ))}
         </nav>
         <div className="tools">
-          <button
-            onClick={() => setTheme((x) => (x === "dark" ? "light" : "dark"))}
-            aria-label={t.theme}
-            title={t.theme}
-          >
-            {theme === "dark" ? "☼" : "◐"}
-          </button>
+          <SoundButton
+            onLabel={t.soundOn}
+            offLabel={t.soundOff}
+            title={t.sound}
+          />
           <select
             aria-label={t.language}
             value={lang}
@@ -551,7 +647,7 @@ export default function Page({ initialLang = "en" }: { initialLang?: Lang }) {
             <option value="ar">AR</option>
           </select>
           <a className="action" href="#contact" onClick={() => setMenu(false)}>
-            {t.talk} ↗
+            {t.talk} <span aria-hidden="true">↗</span>
           </a>
           <button
             className="menu"
@@ -575,8 +671,10 @@ export default function Page({ initialLang = "en" }: { initialLang?: Lang }) {
             alt="Oussama Benberkane"
           />
           <div className="lead">
-            <p className="caption">{t.eyebrow}</p>
-            <h1>
+            <p className="caption" data-load style={idx(0)}>
+              {t.eyebrow}
+            </p>
+            <h1 data-load style={idx(1)}>
               {lang === "ar" ? (
                 <>
                   أسامة
@@ -591,12 +689,16 @@ export default function Page({ initialLang = "en" }: { initialLang?: Lang }) {
                 </>
               )}
             </h1>
-            <p className="summary">{subtitle}</p>
+            <p className="summary" data-load style={idx(2)}>
+              {subtitle}
+            </p>
             <form
               className="p2-ask"
+              data-load
+              style={idx(3)}
               onSubmit={(event) => {
                 event.preventDefault();
-                setChat(true);
+                openChat();
                 if (query.trim() && !busy) {
                   void sendMessage(query);
                   setQuery("");
@@ -604,8 +706,8 @@ export default function Page({ initialLang = "en" }: { initialLang?: Lang }) {
               }}
             >
               <svg
-                width="24"
-                height="24"
+                width="20"
+                height="20"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -625,7 +727,7 @@ export default function Page({ initialLang = "en" }: { initialLang?: Lang }) {
                 {t.assistant} <span>→</span>
               </button>
             </form>
-            <div className="quick">
+            <div className="quick" data-load style={idx(4)}>
               <a href="#work">{t.seeWork} ↓</a>
               <a href={`/cv${lang}-software.pdf`} download>
                 {t.resume} ↗
@@ -633,220 +735,252 @@ export default function Page({ initialLang = "en" }: { initialLang?: Lang }) {
             </div>
           </div>
         </section>
+
         <section id="work" aria-label={t.nav[0]}>
           <div className="pair">
-            {featured.map((p) => (
-              <Link key={p.title} href={"/projects/" + projectSlug(p.title)}>
-                <Image
-                  src={
-                    p.title === "Sila"
-                      ? "/projects/sila-cover.webp"
-                      : "/projects/eimara-cover.jpg"
-                  }
-                  fill
-                  alt=""
-                  sizes="(max-width:760px) 100vw, 50vw"
-                />
-                <div>
+            {main.map((p, i) => (
+              <Link
+                key={p.title}
+                href={"/projects/" + projectSlug(p.title)}
+                className="main-card"
+                data-reveal
+                style={idx(i)}
+              >
+                {p.video ? (
+                  <LoopVideo
+                    className="main-media"
+                    src={p.video}
+                    poster={p.poster!}
+                    label={p.title}
+                  />
+                ) : (
+                  <Image
+                    className="main-media pan"
+                    src="/projects/sila-cover.webp"
+                    fill
+                    alt=""
+                    sizes="(max-width:800px) 100vw, 50vw"
+                  />
+                )}
+                <div className="main-copy">
                   <p className="caption">
-                    {t.nav[0]} / {p.year}
+                    {t.mainLabel} / {p.year}
                   </p>
-                  <h2>{p.title}</h2>
-                  <p>{projectSummaries[lang][p.title]}</p>
-                  <span>{t.viewCase} ↗</span>
+                  <h2>{p.title.replace(" Platform", "")}</h2>
+                  <p className="main-text">{projectSummaries[lang][p.title]}</p>
+                  <ul className="chips">
+                    {p.metric && (
+                      <li className="metric">
+                        <b>{p.metric.value}</b>{" "}
+                        {t.metrics[p.metric.label] ?? p.metric.label}
+                      </li>
+                    )}
+                    {p.stack.slice(0, 4).map((s) => (
+                      <li key={s}>{s}</li>
+                    ))}
+                  </ul>
+                  <span className="cta">
+                    {t.viewCase} <i aria-hidden="true">↗</i>
+                  </span>
                 </div>
               </Link>
             ))}
           </div>
-          <div className="gallery p2-section">
-            <h2>{t.projectsTitle}</h2>
-            <div className="projects">
-              {others.map((p) => (
-                <article key={p.title}>
-                  <Link href={"/projects/" + projectSlug(p.title)}>
-                    <div className="preview">
-                      <Image
-                        src={p.poster!}
-                        fill
-                        alt=""
-                        sizes="(max-width:600px) 95vw, (max-width:950px) 45vw, 29vw"
-                      />
-                    </div>
-                    <h3>
-                      {p.title} <span>↗</span>
-                    </h3>
-                  </Link>
-                  <p>
-                    {p.year} · {p.stack.slice(0, 3).join(" / ")}
-                  </p>
-                  {p.href && (
-                    <a href={p.href} target="_blank" rel="noreferrer">
-                      {t.visit} ↗
-                    </a>
-                  )}
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-        <section className="p2-systems p2-section" id="systems">
-          <p className="caption">{t.systemsLabel}</p>
-          <div className="p2-systems-head">
-            <h2>{t.systemsTitle}</h2>
-            <p>{t.systemsText}</p>
-          </div>
-          <div className="p2-systems-grid">
-            <div
-              className="p2-layer-list"
-              role="group"
-              aria-label={t.systemsTitle}
-            >
-              {t.systemNames.map((name, i) => (
-                <button
-                  type="button"
-                  key={name}
-                  aria-pressed={layer === i}
-                  className={layer === i ? "active" : ""}
-                  onClick={() => setLayer(i)}
-                >
-                  <span>0{i + 1}</span>
-                  <strong>{name}</strong>
-                  <span>↗</span>
-                </button>
-              ))}
-            </div>
-            <div className="p2-layer-detail" aria-live="polite">
-              <h3>{t.systemNames[layer]}</h3>
-              <p>{t.systemInfo[layer]}</p>
-              <div className="p2-layer-tags">
-                {(layer === 0
-                  ? ["React", "Next.js", "UX"]
-                  : layer === 1
-                    ? ["Spring Boot", "TypeScript", "REST"]
-                    : layer === 2
-                      ? ["LLMs", "Python", "AI"]
-                      : layer === 3
-                        ? ["PostgreSQL", "Redis", "Supabase"]
-                        : ["AWS", "Docker", "CI/CD"]
-                ).map((x) => (
-                  <span key={x}>{x}</span>
+
+          <div className="gallery band">
+            <div className="band-in">
+              <header className="sec-head" data-reveal>
+                <p className="caption">{t.projectsLabel}</p>
+                <h2>{t.projectsTitle}</h2>
+              </header>
+              <div className="projects">
+                {others.map((p, i) => (
+                  <article
+                    key={p.title}
+                    className="card"
+                    data-reveal
+                    style={idx(i % 4)}
+                  >
+                    <Link href={"/projects/" + projectSlug(p.title)}>
+                      <div className="preview">
+                        {p.video ? (
+                          <LoopVideo
+                            src={p.video}
+                            poster={p.poster!}
+                            label={p.title}
+                          />
+                        ) : (
+                          <Image
+                            src={p.poster!}
+                            fill
+                            alt=""
+                            sizes="(max-width:600px) 95vw, (max-width:1100px) 45vw, 24vw"
+                          />
+                        )}
+                        <span className="peek">
+                          {t.viewCase} <i aria-hidden="true">↗</i>
+                        </span>
+                      </div>
+                      <h3>{p.title}</h3>
+                    </Link>
+                    <p>
+                      {p.year} · {p.stack.slice(0, 3).join(" / ")}
+                    </p>
+                    {p.href && (
+                      <a href={p.href} target="_blank" rel="noreferrer">
+                        {t.visit} ↗
+                      </a>
+                    )}
+                  </article>
                 ))}
               </div>
             </div>
           </div>
         </section>
-        <section className="p2-journey p2-section" id="journey">
-          <p className="caption">{t.journeyLabel}</p>
-          <h2>{t.journeyTitle}</h2>
-          <ol className="p2-timeline">
-            {experience.map((job, i) => (
-              <li key={job.company + job.start}>
-                <span className="p2-time-index">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <div>
-                  <h3>{job.company}</h3>
-                  <p>{job.role}</p>
-                  <details className="p2-job-details">
-                    <summary>
-                      {lang === "fr"
-                        ? "Voir les missions"
-                        : lang === "ar"
-                          ? "عرض المهام"
-                          : "Explore role"}
-                    </summary>
-                    <p>{job.summary}</p>
-                    <div className="p2-layer-tags">
-                      {job.stack.map((tech) => (
-                        <span key={tech}>{tech}</span>
-                      ))}
-                    </div>
-                  </details>
-                </div>
-                <span className="p2-job-period">
-                  {job.start} — {job.end}
-                </span>
-              </li>
-            ))}
-          </ol>
-          <h3 className="p2-edu-heading">{t.education}</h3>
-          <div className="p2-education">
-            {education.map((e) => (
-              <div key={e.degree}>
-                <span>
-                  {e.start} — {e.end}
-                </span>
-                <strong>{e.degree}</strong>
-                <span>{e.institution}</span>
-              </div>
-            ))}
+
+        <section className="p2-skills band" id="skills">
+          <div className="band-in">
+            <header className="sec-head" data-reveal>
+              <p className="caption">{t.skillsLabel}</p>
+              <h2>{t.skillsTitle}</h2>
+              <p>{t.skillsText}</p>
+            </header>
+            <div className="p2-layers">
+              {t.systemNames.map((name, i) => (
+                <article
+                  className="p2-layer"
+                  key={name}
+                  data-reveal
+                  style={idx(i)}
+                >
+                  <h3>{name}</h3>
+                  <p>{t.systemInfo[i]}</p>
+                  <strong className="p2-lead" dir="ltr">
+                    {skillLayers[i].lead}
+                  </strong>
+                  <ul dir="ltr">
+                    {skillLayers[i].tools.map((tool) => (
+                      <li key={tool}>{tool}</li>
+                    ))}
+                  </ul>
+                </article>
+              ))}
+            </div>
           </div>
         </section>
-        <section className="p2-about p2-section" id="about">
-          <p className="caption">{t.aboutLabel}</p>
-          <div className="p2-about-grid">
-            <div>
+
+        <section className="p2-journey band" id="journey">
+          <div className="band-in">
+            <header className="sec-head" data-reveal>
+              <p className="caption">{t.journeyLabel}</p>
+              <h2>{t.journeyTitle}</h2>
+            </header>
+            <ol className="p2-timeline">
+              {experience.map((job, i) => (
+                <li key={job.company + job.start} data-reveal style={idx(i % 4)}>
+                  <span className="p2-job-period" dir="ltr">
+                    {job.start} — {job.end}
+                  </span>
+                  <div>
+                    <h3>{job.company}</h3>
+                    <p>{job.role}</p>
+                    <details className="p2-job-details">
+                      <summary>{t.exploreRole}</summary>
+                      <p>{job.summary}</p>
+                      <div className="p2-layer-tags" dir="ltr">
+                        {job.stack.map((tech) => (
+                          <span key={tech}>{tech}</span>
+                        ))}
+                      </div>
+                    </details>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <h3 className="p2-edu-heading">{t.education}</h3>
+            <div className="p2-education">
+              {education.map((e) => (
+                <div key={e.degree} data-reveal>
+                  <span dir="ltr">
+                    {e.start} — {e.end}
+                  </span>
+                  <strong>{e.degree}</strong>
+                  <span>{e.institution}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="p2-about band" id="about">
+          <div className="band-in p2-about-grid">
+            <div data-reveal>
+              <p className="caption">{t.aboutLabel}</p>
               <h2>{t.aboutTitle}</h2>
               <p>{t.aboutText}</p>
             </div>
             <Image
+              data-reveal
+              style={idx(1)}
               src="/ouss-basketball.png"
               alt="Oussama"
               width={1536}
               height={1024}
-              sizes="(max-width:800px) 100vw, 45vw"
+              sizes="(max-width:800px) 100vw, 40vw"
             />
           </div>
-          <div className="p2-stack">
-            {stack.map((s) => (
-              <span key={s}>{s}</span>
-            ))}
-          </div>
         </section>
-        <section className="p2-contact p2-section" id="contact">
-          <p className="caption">{t.contactLabel}</p>
-          <h2>{t.contactTitle}</h2>
-          <p>{t.contactText}</p>
-          <a className="p2-contact-mail" href={`mailto:${profile.email}`}>
-            {t.email}
-            <span>↗</span>
-          </a>
-          <div className="p2-contact-links">
-            <a href="/cven-software.pdf" download>
-              {t.resume} / EN ↓
-            </a>
-            <a href="/cvfr-software.pdf" download>
-              {t.resume} / FR ↓
-            </a>
-            <a href="/cvar-software.pdf" download>
-              {t.resume} / AR ↓
-            </a>
-            {profile.social
-              .filter((s) => !s.href.startsWith("mailto:"))
-              .map((s) => (
-                <a
-                  key={s.label}
-                  href={s.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {s.label} ↗
-                </a>
-              ))}
+
+        <section className="p2-contact band" id="contact">
+          <div className="band-in">
+            <div data-reveal>
+              <p className="caption">{t.contactLabel}</p>
+              <h2>{t.contactTitle}</h2>
+              <p>{t.contactText}</p>
+              <a className="p2-contact-mail" href={`mailto:${profile.email}`}>
+                {t.email}
+                <span>↗</span>
+              </a>
+            </div>
+            <div className="p2-contact-links" data-reveal style={idx(1)}>
+              <a href="/cven-software.pdf" download>
+                {t.resume} / EN ↓
+              </a>
+              <a href="/cvfr-software.pdf" download>
+                {t.resume} / FR ↓
+              </a>
+              <a href="/cvar-software.pdf" download>
+                {t.resume} / AR ↓
+              </a>
+              {profile.social
+                .filter((s) => !s.href.startsWith("mailto:"))
+                .map((s) => (
+                  <a
+                    key={s.label}
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {s.label} ↗
+                  </a>
+                ))}
+            </div>
           </div>
         </section>
       </main>
       <footer className="p2-footer">
         <span>© 2026 Oussama Benberkane</span>
-        <SoundToggle label={t.sound} />
         <a href="#top">{home} ↑</a>
       </footer>
-      {activeSection !== "top" && !chat && (
-        <button className="p2-ai-launch" onClick={() => setChat(true)}>
-          ✦ {t.assistant}
+      {activeSection !== "top" && !chatOpen && (
+        <button className="p2-ai-launch" onClick={openChat}>
+          <span className="p2-spark" aria-hidden="true">
+            ✦
+          </span>
+          {t.assistant}
         </button>
       )}
-      {chat && panel}
+      {panel}
     </div>
   );
 }

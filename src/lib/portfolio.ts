@@ -345,6 +345,16 @@ export const stack = [
   "Framer Motion",
 ];
 
+// Skills grouped by layer. `lead` is the tool I reach for first in that layer.
+// Layer names and one-line descriptions live with the page translations.
+export const skillLayers: { lead: string; tools: string[] }[] = [
+  { lead: "Next.js", tools: ["React", "TypeScript", "Tailwind", "Framer Motion", "React Native", "PWA", "i18n / RTL"] },
+  { lead: "Spring Boot", tools: ["Java", "Node", "Django", "Python", "REST APIs"] },
+  { lead: "Claude / Codex", tools: ["LLM integration", "Mistral", "TensorFlow", "Python automation"] },
+  { lead: "PostgreSQL", tools: ["Supabase", "Redis", "Hazelcast", "SQLite"] },
+  { lead: "AWS", tools: ["Docker", "CI/CD", "Staging environments", "Observability"] },
+];
+
 export const values = [
   { k: "Bias for clarity", v: "Code, copy, and interfaces should reduce ambiguity, not introduce it." },
   { k: "Performance is a feature", v: "Speed earns trust. Most performance issues are design issues in disguise." },
