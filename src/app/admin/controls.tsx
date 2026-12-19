@@ -4,29 +4,25 @@
 // labels ("Acme recruiter") that persist to the visitors table.
 
 import { useState } from "react";
-import { T } from "./ui";
 
 export function LogoutButton() {
   const [busy, setBusy] = useState(false);
   return (
     <button
+      type="button"
+      className="adm-btn"
+      data-quiet=""
+      disabled={busy}
       onClick={async () => {
         setBusy(true);
         await fetch("/api/admin/login", { method: "DELETE" }).catch(() => {});
-        window.location.reload();
-      }}
-      disabled={busy}
-      style={{
-        background: "transparent",
-        border: `1px solid ${T.surface1}`,
-        color: T.subtext0,
-        font: "inherit",
-        fontSize: 11,
-        padding: "3px 10px",
-        cursor: "pointer",
+        window.location.href = "/admin";
       }}
     >
-      {busy ? "…" : "logout"}
+      <svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9" />
+      </svg>
+      {busy ? "Signing out…" : "Sign out"}
     </button>
   );
 }
@@ -62,26 +58,17 @@ export function LabelEditor({
 
   return (
     <input
+      className="adm-label"
       value={label}
-      placeholder="label…"
+      placeholder="Add a label"
       onChange={(e) => setLabel(e.target.value)}
       onBlur={save}
       onKeyDown={(e) => {
         if (e.key === "Enter") (e.target as HTMLInputElement).blur();
       }}
+      data-dirty={label.trim() !== saved}
       aria-label="Visitor label"
-      style={{
-        width: 110,
-        background: "transparent",
-        border: "none",
-        borderBottom: `1px dashed ${label.trim() === saved ? T.surface1 : T.green}`,
-        color: label ? T.greenLight : T.overlay1,
-        font: "inherit",
-        fontSize: 11,
-        outline: "none",
-        padding: "1px 0",
-        opacity: busy ? 0.5 : 1,
-      }}
+      style={{ opacity: busy ? 0.5 : 1 }}
     />
   );
 }
