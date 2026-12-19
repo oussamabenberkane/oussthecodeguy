@@ -2,6 +2,9 @@
 
 import { useEffect, useState } from "react";
 
+const MIN_W = 220;
+const MAX_W = 520;
+
 type Fields = Record<string, unknown>;
 type Entry = { id: string; kind: string; slug: string | null; status: string; data: Fields; updated_at: string };
 
@@ -60,24 +63,40 @@ function ImageField({ label, value, change }: { label: string; value: string; ch
   </div>;
 }
 
-function Field({ name, value, change }: {
-  name: string; value: unknown; change: (next: unknown) => void;
+const preview = (value: unknown): string => {
+  if (typeof value === "string") return value.slice(0, 60);
+  if (value && typeof value === "object")
+    for (const v of Object.values(value)) { const t = preview(v); if (t) return t; }
+  return "";
+};
+
+function Field({ name, value, change, depth = 0 }: {
+  name: string; value: unknown; change: (next: unknown) => void; depth?: number;
 }) {
   const label = name.replace(/_/g, " ").replace(/^./, c => c.toUpperCase());
   if (typeof value === "boolean") {
     return <label className="cms-check"><input type="checkbox" checked={value} onChange={e => change(e.target.checked)} /> {label}</label>;
   }
-  if (Array.isArray(value)) {
-    return <fieldset><legend>{label}</legend>
-      {value.map((item, i) => <Field key={i} name={label + " " + (i + 1)} value={item}
-        change={next => change(value.map((v, j) => j === i ? next : v))} />)}
-    </fieldset>;
-  }
   if (value && typeof value === "object") {
-    return <fieldset><legend>{label}</legend>
-      {Object.entries(value).map(([key, item]) => <Field key={key} name={key} value={item}
-        change={next => change({ ...value, [key]: next })} />)}
-    </fieldset>;
+    const items = Array.isArray(value);
+    const count = items ? value.length : Object.keys(value).length;
+    const hint = depth > 0 ? preview(value) : "";
+    return <details className="cms-group" data-depth={Math.min(depth, 2)} open={depth === 0}>
+      <summary>
+        <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor"
+          strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m7.5 5 5 5-5 5" /></svg>
+        <span className="cms-group-title">{label}</span>
+        {hint && <span className="cms-group-hint">{hint}</span>}
+        <small>{items ? `${count} ${count === 1 ? "item" : "items"}` : `${count} ${count === 1 ? "field" : "fields"}`}</small>
+      </summary>
+      <div className="cms-group-body">
+        {items
+          ? value.map((item, i) => <Field key={i} name={label + " " + (i + 1)} value={item} depth={depth + 1}
+              change={next => change(value.map((v, j) => j === i ? next : v))} />)
+          : Object.entries(value).map(([key, item]) => <Field key={key} name={key} value={item} depth={depth + 1}
+              change={next => change({ ...value, [key]: next })} />)}
+      </div>
+    </details>;
   }
   if (typeof value === "string" && isImage(name, value)) return <ImageField label={label} value={value} change={change} />;
   if (typeof value !== "string") return <p className="cms-static"><span>{label}</span> {String(value)}</p>;
@@ -92,12 +111,26 @@ export default function ContentWorkspace({ initialEntries }: { initialEntries: E
   const [selected, select] = useState<Entry | undefined>(entries[0]);
   const [query, search] = useState("");
   const [open, setOpen] = useState(true);
+  const [width, setWidth] = useState(300);
+  const [dragging, setDragging] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, report] = useState("");
   const original = entries.find(e => e.id === selected?.id);
   const dirty = JSON.stringify(original?.data) !== JSON.stringify(selected?.data);
   const filtered = entries.filter(e =>
     [e.kind, e.slug, e.status, JSON.stringify(e.data)].join(" ").toLowerCase().includes(query.trim().toLowerCase()));
+
+  useEffect(() => {
+    const saved = Number(localStorage.getItem("cms-list-width"));
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage is only readable after hydration
+    if (saved) setWidth(Math.min(MAX_W, Math.max(MIN_W, saved)));
+  }, []);
+
+  function resize(next: number) {
+    const clamped = Math.min(MAX_W, Math.max(MIN_W, Math.round(next)));
+    setWidth(clamped);
+    localStorage.setItem("cms-list-width", String(clamped));
+  }
 
   useEffect(() => {
     if (!dirty && !busy) return;
@@ -131,7 +164,8 @@ export default function ContentWorkspace({ initialEntries }: { initialEntries: E
     }
   }
 
-  return <main className="cms-shell" data-empty={!entries.length} data-collapsed={!open}>
+  return <main className="cms-shell" data-empty={!entries.length} data-collapsed={!open} data-dragging={dragging}
+    style={{ "--cms-w": width + "px" } as React.CSSProperties}>
     <aside className="cms-list">
       <div className="cms-list-head">
         <h2>Portfolio content</h2>
@@ -158,6 +192,22 @@ export default function ContentWorkspace({ initialEntries }: { initialEntries: E
         {!!entries.length && !filtered.length && <p className="adm-empty">No entries match. Try another search.</p>}
       </nav>
       </div>
+      {open && <div className="cms-resize" role="separator" aria-orientation="vertical" aria-label="Resize entry list"
+        aria-valuemin={MIN_W} aria-valuemax={MAX_W} aria-valuenow={width} tabIndex={0}
+        onDoubleClick={() => resize(300)}
+        onKeyDown={e => {
+          if (e.key === "ArrowRight") resize(width + (getComputedStyle(e.currentTarget).direction === "rtl" ? -16 : 16));
+          else if (e.key === "ArrowLeft") resize(width + (getComputedStyle(e.currentTarget).direction === "rtl" ? 16 : -16));
+          else return;
+          e.preventDefault();
+        }}
+        onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); setDragging(true); }}
+        onPointerMove={e => {
+          if (!dragging) return;
+          const rect = e.currentTarget.parentElement!.getBoundingClientRect();
+          resize(getComputedStyle(e.currentTarget).direction === "rtl" ? rect.right - e.clientX : e.clientX - rect.left);
+        }}
+        onPointerUp={() => setDragging(false)} onPointerCancel={() => setDragging(false)} />}
     </aside>
     <section className="cms-editor">
       {selected ? <>
@@ -166,7 +216,7 @@ export default function ContentWorkspace({ initialEntries }: { initialEntries: E
           <h1>{title(selected) || "Untitled"}</h1>
           <p>Publishing updates the CMS only. The public site still uses its original content.</p>
         </header>
-        <fieldset disabled={busy} className="cms-fields">
+        <fieldset key={selected.id} disabled={busy} className="cms-fields">
           {Object.entries(selected.data).map(([key, value]) =>
             <Field key={key} name={key} value={value} change={next => {
               select({ ...selected, data: { ...selected.data, [key]: next } });
