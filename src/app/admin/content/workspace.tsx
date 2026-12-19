@@ -14,7 +14,7 @@ function Field({ name, value, change }: {
 }) {
   const label = name.replace(/_/g, " ").replace(/^./, c => c.toUpperCase());
   if (typeof value === "boolean") {
-    return <label><input type="checkbox" checked={value} onChange={e => change(e.target.checked)} /> {label}</label>;
+    return <label className="cms-check"><input type="checkbox" checked={value} onChange={e => change(e.target.checked)} /> {label}</label>;
   }
   if (Array.isArray(value)) {
     return <fieldset><legend>{label}</legend>
@@ -28,9 +28,9 @@ function Field({ name, value, change }: {
         change={next => change({ ...value, [key]: next })} />)}
     </fieldset>;
   }
-  if (typeof value !== "string") return <p>{label} · {String(value)}</p>;
-  return <label>{label}
-    <textarea dir="auto" rows={Math.min(10, Math.max(value.split("\n").length, Math.ceil(value.length / 60), 1))}
+  if (typeof value !== "string") return <p className="cms-static"><span>{label}</span> {String(value)}</p>;
+  return <label className="cms-field"><span>{label}</span>
+    <textarea className="adm-input" dir="auto" rows={Math.min(10, Math.max(value.split("\n").length, Math.ceil(value.length / 60), 1))}
       value={value} onChange={e => change(e.target.value)} />
   </label>;
 }
@@ -78,11 +78,10 @@ export default function ContentWorkspace({ initialEntries }: { initialEntries: E
     }
   }
 
-  return <main className="cms-shell">
-    <aside>
-      <a href="/admin">← Analytics</a>
+  return <main className="cms-shell" data-empty={!entries.length}>
+    <aside className="cms-list">
       <h2>Portfolio content</h2>
-      <input type="search" aria-label="Search content" placeholder="Search all entries" value={query}
+      <input type="search" className="adm-input" aria-label="Search content" placeholder="Search entries" value={query}
         onChange={e => search(e.target.value)} />
       <nav aria-label="Content entries">
         {filtered.map(e => <button key={e.id} disabled={busy} aria-current={selected?.id === e.id}
@@ -94,13 +93,13 @@ export default function ContentWorkspace({ initialEntries }: { initialEntries: E
           <strong>{title(e)}</strong>
           <small>{e.kind} · {e.status}</small>
         </button>)}
-        {!!entries.length && !filtered.length && <p>No matches. Try another search.</p>}
+        {!!entries.length && !filtered.length && <p className="adm-empty">No entries match. Try another search.</p>}
       </nav>
     </aside>
     <section className="cms-editor">
       {selected ? <>
         <header>
-          <small>{selected.kind} · {selected.status}</small>
+          <span className="cms-tags"><small className="adm-pill" data-status={selected.status}>{selected.status}</small><small className="adm-pill">{selected.kind}</small></span>
           <h1>{title(selected) || "Untitled"}</h1>
           <p>Publishing updates the CMS only. The public site still uses its original content.</p>
         </header>
@@ -112,21 +111,21 @@ export default function ContentWorkspace({ initialEntries }: { initialEntries: E
             }} />)}
         </fieldset>
         <footer>
-          <span role="status">{message || (dirty ? "Unsaved changes" : "Up to date")}</span>
-          <button disabled={busy || !dirty} onClick={() => submit("save")}>Save draft</button>
-          <button className="primary" disabled={busy || (!dirty && selected.status === "published")}
-            onClick={() => submit("publish")}>Publish in CMS</button>
+          <span role="status" data-dirty={dirty}>{message || (dirty ? "Unsaved changes" : "All changes saved")}</span>
+          <button className="adm-btn" disabled={busy || !dirty} onClick={() => submit("save")}>Save draft</button>
+          <button className="adm-btn" data-primary="" disabled={busy || (!dirty && selected.status === "published")}
+            onClick={() => submit("publish")}>Publish</button>
         </footer>
-      </> : initialEntries === null ? <>
-        <h1>Content unavailable</h1>
-        <p>Check the PostgreSQL connection and CMS migration, then reload.</p>
-        <button onClick={() => window.location.reload()}>Retry</button>
-      </> : <>
+      </> : initialEntries === null ? <div className="cms-empty">
+        <h1>Content isn&apos;t available</h1>
+        <p>Check the PostgreSQL connection and the CMS migration, then try again.</p>
+        <button className="adm-btn" onClick={() => window.location.reload()}>Try again</button>
+      </div> : <div className="cms-empty">
         <h1>Import your portfolio</h1>
         <p>Bring your profile, projects and work experience into the editor as drafts.</p>
-        <button className="primary" disabled={busy} onClick={() => submit("import")}>Import content</button>
+        <button className="adm-btn" data-primary="" disabled={busy} onClick={() => submit("import")}>Import content</button>
         <p role="status">{message}</p>
-      </>}
+      </div>}
     </section>
   </main>;
 }

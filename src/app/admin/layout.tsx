@@ -1,37 +1,17 @@
-// /admin — operator console. Kept out of search engines and styled as the
-// dark sibling of the site's terminal mode (same warm near-black + bone +
-// green palette, JetBrains Mono throughout).
+// /admin — kept out of search engines, styled with the public site's own
+// identity (see admin.css): deep blues, bone text, lime accent, Georgia + Geist.
 
-import { T } from "./ui";
 import type { Metadata } from "next";
-import { JetBrains_Mono } from "next/font/google";
+import { Geist } from "next/font/google";
+import "./admin.css";
 
-const mono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--admin-mono",
-});
+const sans = Geist({ subsets: ["latin"], variable: "--adm-sans" });
 
 export const metadata: Metadata = {
-  title: "ouss-admin",
+  title: "Admin — Ouss",
   robots: { index: false, follow: false },
 };
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <div
-      className={mono.variable}
-      style={{
-        ...Object.fromEntries(Object.entries(T).map(([key, value]) => ["--admin-" + key, value])),
-        minHeight: "100dvh",
-        background: T.crust,
-        color: T.text,
-        fontFamily: "var(--admin-mono), ui-monospace, monospace",
-        fontSize: 13,
-        lineHeight: 1.6,
-      }}
-    >
-      {children}
-    </div>
-  );
+  return <div className={`adm ${sans.variable}`}>{children}</div>;
 }

@@ -1,26 +1,7 @@
-// Presentational pieces for the admin dashboard — server-renderable, no state.
-// Visual language: the terminal mode's dark sibling. Panels are "windows",
-// every section header is a shell command, green is the single data hue
-// (#1FBF54, hover #62DA8B), amber is reserved for alerts (bots, errors).
+// Presentational pieces for the admin — server-renderable, no state.
+// All styling lives in admin.css (shared tokens with the public site).
 
 import type { ReactNode } from "react";
-
-export const T = {
-  crust: "#090A06",
-  base: "#13140D",
-  mantle: "#0D0E07",
-  surface0: "#262719",
-  surface1: "#3A3B27",
-  text: "#E8E6DB",
-  subtext1: "#CDCBBE",
-  subtext0: "#A4A293",
-  overlay1: "#767262",
-  overlay0: "#585546",
-  green: "#1FBF54",
-  greenMid: "#41CB6D",
-  greenLight: "#62DA8B",
-  amber: "#FFB000",
-};
 
 // ── formatting helpers ───────────────────────────────────────────────────────
 
@@ -61,109 +42,88 @@ export function dayKey(d: Date): string {
 
 // ── structural pieces ────────────────────────────────────────────────────────
 
-/** A "window": titlebar shows the section as a shell command. */
+/** A titled surface. `bare` drops the surface for content that carries its own. */
 export function Panel({
-  cmd,
-  right,
+  title,
+  note,
   children,
+  bare,
   span,
 }: {
-  cmd: string;
-  right?: ReactNode;
+  title: string;
+  note?: ReactNode;
   children: ReactNode;
+  bare?: boolean;
   span?: boolean;
 }) {
   return (
     <section
-      style={{
-        background: T.base,
-        border: `1px solid ${T.surface0}`,
-        gridColumn: span ? "1 / -1" : undefined,
-        minWidth: 0,
-      }}
+      className={bare ? "adm-panel adm-flat" : "adm-panel"}
+      style={span ? { gridColumn: "1 / -1" } : undefined}
     >
-      <header
-        style={{
-          display: "flex",
-          alignItems: "baseline",
-          justifyContent: "space-between",
-          gap: 12,
-          padding: "7px 12px",
-          borderBottom: `1px solid ${T.surface0}`,
-          background: T.mantle,
-        }}
-      >
-        <h2
-          style={{
-            margin: 0,
-            fontSize: 12,
-            fontWeight: 600,
-            color: T.subtext1,
-            whiteSpace: "nowrap",
-          }}
-        >
-          <span style={{ color: T.green }}>$</span> {cmd}
-        </h2>
-        {right && <div style={{ fontSize: 11, color: T.overlay1 }}>{right}</div>}
+      <header>
+        <h3>{title}</h3>
+        {note && <span>{note}</span>}
       </header>
-      <div style={{ padding: 12 }}>{children}</div>
+      {children}
     </section>
   );
 }
 
-export function StatTile({
-  label,
-  value,
-  sub,
+/** A group of panels under one plain-language heading. */
+export function Section({
+  title,
+  intro,
+  children,
 }: {
-  label: string;
-  value: string;
-  sub?: string;
+  title: string;
+  intro?: string;
+  children: ReactNode;
 }) {
   return (
-    <div
-      style={{
-        background: T.base,
-        border: `1px solid ${T.surface0}`,
-        padding: "12px 14px",
-        minWidth: 0,
-      }}
-    >
-      <div style={{ fontSize: 11, color: T.overlay1, textTransform: "uppercase" }}>
-        {label}
-      </div>
-      <div style={{ fontSize: 26, fontWeight: 700, color: T.text, lineHeight: 1.3 }}>
-        {value}
-      </div>
-      {sub && (
-        <div
-          style={{
-            fontSize: 11,
-            color: T.subtext0,
-            whiteSpace: "nowrap",
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-          }}
-        >
-          {sub}
-        </div>
-      )}
-    </div>
+    <section className="adm-section">
+      <header>
+        <h2>{title}</h2>
+        {intro && <p>{intro}</p>}
+      </header>
+      {children}
+    </section>
   );
 }
 
-/** Empty-state line, terminal-voiced but actionable. */
+/** Empty state: says what is missing and what to do about it. */
 export function Empty({ children }: { children: ReactNode }) {
-  return <div style={{ color: T.overlay1, fontSize: 12, padding: "6px 0" }}>{children}</div>;
+  return <p className="adm-empty">{children}</p>;
+}
+
+/** Full-screen notice for setup problems (not configured, no database). */
+export function Notice({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <main className="adm-center">
+      <div className="adm-card">
+        <span className="adm-mark" dir="ltr">
+          Ouss<span>.</span>
+        </span>
+        <h1>{title}</h1>
+        {children}
+      </div>
+    </main>
+  );
 }
 
 // ── charts ───────────────────────────────────────────────────────────────────
 
 /**
- * Daily visits — thin green bars with 2px gaps over one hairline baseline.
+ * Daily visits — lime bars over a hairline baseline and two faint guides.
  * The SVG is stretched (preserveAspectRatio="none"), so NO text lives inside
- * it — the peak's direct label and the date axis are HTML overlaid/below.
- * Every bar still carries a native <title> tooltip.
+ * it: the peak's label and the date axis are HTML. Every bar carries a native
+ * <title> tooltip.
  */
 export function DailyBars({ days }: { days: { key: string; count: number }[] }) {
   const n = days.length;
@@ -173,58 +133,50 @@ export function DailyBars({ days }: { days: { key: string; count: number }[] }) 
   const hasData = days.some((d) => d.count > 0);
 
   return (
-    <div>
-      {/* peak label strip — sits at the tip of the tallest column */}
-      <div style={{ position: "relative", height: 16 }}>
+    <div className="adm-bars">
+      <div className="adm-bars-peak">
         {hasData && (
-          <span
-            style={{
-              position: "absolute",
-              left: `${((peakIdx + 0.5) / n) * 100}%`,
-              transform: "translateX(-50%)",
-              fontSize: 11,
-              color: T.subtext1,
-              fontVariantNumeric: "tabular-nums",
-            }}
-          >
-            {max}
-          </span>
+          <span style={{ left: `${((peakIdx + 0.5) / n) * 100}%` }}>{max}</span>
         )}
       </div>
       <svg
         viewBox="0 0 100 100"
         preserveAspectRatio="none"
-        style={{ width: "100%", height: 110, display: "block" }}
         role="img"
-        aria-label={`Daily visits, peak ${max}`}
+        aria-label={`Visits per day, peak ${max}`}
       >
-        <line x1="0" y1="99.5" x2="100" y2="99.5" stroke={T.surface0} strokeWidth="1" />
+        {[0, 33, 66].map((y) => (
+          <line
+            key={y}
+            x1="0"
+            x2="100"
+            y1={y + 0.5}
+            y2={y + 0.5}
+            stroke="#ffffff14"
+            strokeWidth="1"
+            vectorEffect="non-scaling-stroke"
+          />
+        ))}
+        <line
+          x1="0"
+          x2="100"
+          y1="99.5"
+          y2="99.5"
+          stroke="#ffffff40"
+          strokeWidth="1"
+          vectorEffect="non-scaling-stroke"
+        />
         {days.map((d, i) => {
           if (d.count === 0) return null;
-          const h = Math.max(3, (d.count / max) * 98);
+          const h = Math.max(3, (d.count / max) * 96);
           return (
-            <rect
-              key={d.key}
-              x={i * bw + 0.35}
-              y={99 - h}
-              width={bw - 0.7}
-              height={h}
-              fill={T.green}
-            >
+            <rect key={d.key} x={i * bw + 0.3} y={99 - h} width={bw - 0.6} height={h}>
               <title>{`${d.key} — ${d.count} visit${d.count === 1 ? "" : "s"}`}</title>
             </rect>
           );
         })}
       </svg>
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          fontSize: 10,
-          color: T.overlay1,
-          paddingTop: 5,
-        }}
-      >
+      <div className="adm-bars-axis">
         <span>{days[0]?.key.slice(5)}</span>
         <span>{days[Math.floor(n / 2)]?.key.slice(5)}</span>
         <span>{days[n - 1]?.key.slice(5)}</span>
@@ -233,52 +185,29 @@ export function DailyBars({ days }: { days: { key: string; count: number }[] }) 
   );
 }
 
-/** Top-N list rendered as htop-style meters: label · track · count. */
+/** Top-N list: label, count, and a proportional bar underneath. */
 export function MeterList({
   items,
   total,
+  empty = "Nothing recorded in this range yet.",
 }: {
   items: { label: string; count: number }[];
   total: number;
+  empty?: string;
 }) {
-  if (items.length === 0) return <Empty>no data in this range yet</Empty>;
+  if (items.length === 0) return <Empty>{empty}</Empty>;
   const max = Math.max(1, ...items.map((i) => i.count));
   return (
-    <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 7 }}>
+    <ul className="adm-meters">
       {items.map((it) => (
         <li
           key={it.label}
-          style={{
-            display: "grid",
-            gridTemplateColumns: "minmax(0, 42%) 1fr auto",
-            alignItems: "center",
-            gap: 10,
-            fontSize: 12,
-          }}
           title={`${it.label} — ${it.count} (${Math.round((it.count / Math.max(1, total)) * 100)}%)`}
         >
-          <span
-            style={{
-              color: T.subtext1,
-              whiteSpace: "nowrap",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-            }}
-          >
-            {it.label}
-          </span>
-          <span style={{ background: T.mantle, height: 8, position: "relative" }}>
-            <span
-              style={{
-                position: "absolute",
-                inset: "0 auto 0 0",
-                width: `${(it.count / max) * 100}%`,
-                background: T.green,
-              }}
-            />
-          </span>
-          <span style={{ color: T.subtext0, fontVariantNumeric: "tabular-nums" }}>
-            {it.count}
+          <span>{it.label}</span>
+          <span>{it.count}</span>
+          <span className="track" aria-hidden="true">
+            <i style={{ width: `${(it.count / max) * 100}%` }} />
           </span>
         </li>
       ))}

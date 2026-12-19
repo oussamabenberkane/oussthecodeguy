@@ -10,14 +10,15 @@ import { cookies } from "next/headers";
 import { ADMIN_COOKIE, adminConfigured, verifyAdminCookie } from "@/lib/admin-auth";
 import { database } from "@/lib/database";
 import LoginForm from "./login-form";
-import { LabelEditor, LogoutButton } from "./controls";
+import { LabelEditor } from "./controls";
+import AdminShell from "./shell";
 import {
   DailyBars,
   Empty,
   MeterList,
+  Notice,
   Panel,
-  StatTile,
-  T,
+  Section,
   dayKey,
   fmtDuration,
   fmtWhen,
@@ -91,29 +92,6 @@ function referrerHost(referrer: string | null): string | null {
   }
 }
 
-function fullscreenNote(lines: string[]) {
-  return (
-    <main style={{ minHeight: "100dvh", display: "grid", placeItems: "center", padding: 24 }}>
-      <div
-        style={{
-          background: T.base,
-          border: `1px solid ${T.surface1}`,
-          padding: "18px 22px",
-          maxWidth: 560,
-          fontSize: 12,
-          color: T.subtext0,
-          display: "grid",
-          gap: 6,
-        }}
-      >
-        {lines.map((l) => (
-          <div key={l}>{l}</div>
-        ))}
-      </div>
-    </main>
-  );
-}
-
 // ─────────────────────────────────────────────────────────────────────────────
 // Data loading (module-level: server components must stay pure — no Date.now()
 // in render; force-dynamic means this runs fresh per request anyway)
@@ -160,10 +138,14 @@ export default async function AdminPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   if (!adminConfigured()) {
-    return fullscreenNote([
-      "admin: not configured.",
-      "Set ADMIN_PASSWORD (min 8 chars) in the server environment, then restart.",
-    ]);
+    return (
+      <Notice title="Admin isn't set up yet">
+        <p>
+          Set <code>ADMIN_PASSWORD</code> (at least 8 characters) in the server environment, then
+          restart the server.
+        </p>
+      </Notice>
+    );
   }
 
   const store = await cookies();
@@ -173,10 +155,13 @@ export default async function AdminPage({
 
   const db = database();
   if (!db) {
-    return fullscreenNote([
-      "admin: database not configured.",
-      "Set DATABASE_URL in the server environment.",
-    ]);
+    return (
+      <Notice title="No database connected">
+        <p>
+          Set <code>DATABASE_URL</code> in the server environment, then restart the server.
+        </p>
+      </Notice>
+    );
   }
 
   const sp = await searchParams;
@@ -229,250 +214,244 @@ export default async function AdminPage({
   const browsers = topN(sessions.map((s) => s.browser), 5);
   const modes = topN(sessions.map((s) => s.entry_mode && `entered in ${s.entry_mode}`), 2);
 
-  const tabStyle = (active: boolean) => ({
-    padding: "3px 10px",
-    fontSize: 11,
-    border: `1px solid ${active ? T.green : T.surface1}`,
-    color: active ? "#08160C" : T.subtext0,
-    background: active ? T.green : "transparent",
-    fontWeight: active ? 700 : 400,
-    textDecoration: "none",
-  });
-
-  const th = {
-    textAlign: "left" as const,
-    padding: "4px 10px 6px 0",
-    color: T.overlay1,
-    fontWeight: 400,
-    fontSize: 11,
-    textTransform: "uppercase" as const,
-    borderBottom: `1px solid ${T.surface0}`,
-    whiteSpace: "nowrap" as const,
-  };
-  const td = {
-    padding: "6px 10px 6px 0",
-    borderBottom: `1px solid ${T.mantle}`,
-    verticalAlign: "top" as const,
-    whiteSpace: "nowrap" as const,
-  };
+  const rangeHref = (d: number, bots: boolean) => `/admin?days=${d}${bots ? "&bots=1" : ""}`;
+  const chatCount = chats.filter((c) => c.status !== "error").length;
 
   return (
-    <main style={{ maxWidth: 1180, margin: "0 auto", padding: "18px 18px 60px" }}>
-      {/* ── status bar ── */}
-      <header
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 10,
-          padding: "8px 12px",
-          background: T.base,
-          border: `1px solid ${T.surface1}`,
-          marginBottom: 14,
-        }}
-      >
-        <h1 style={{ margin: 0, fontSize: 13, fontWeight: 700 }}>
-          <span style={{ color: T.green }}>admin</span>
-          <span style={{ color: T.overlay1 }}>@</span>oussamabenberkane.com
-        </h1>
-        <nav style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6 }}>
-          <Link href="/admin/content" style={{ ...tabStyle(false), color: T.greenLight }}>Edit content</Link>
-          {[7, 30, 90].map((d) => (
-            <Link key={d} href={`/admin?days=${d}${showBots ? "&bots=1" : ""}`} style={tabStyle(days === d)}>
-              {d}d
+    <AdminShell active="analytics">
+      <main className="adm-page">
+        <header className="adm-head">
+          <div>
+            <h1>Analytics</h1>
+            <p>
+              Who visited the portfolio over the last {days} days, where they came from and what
+              they looked at.
+            </p>
+          </div>
+          <div className="adm-controls">
+            <nav className="adm-seg" aria-label="Date range">
+              {[7, 30, 90].map((d) => (
+                <Link
+                  key={d}
+                  href={rangeHref(d, showBots)}
+                  aria-current={days === d ? "true" : undefined}
+                >
+                  {d}d
+                </Link>
+              ))}
+            </nav>
+            <Link
+              href={rangeHref(days, !showBots)}
+              className="adm-toggle"
+              data-on={showBots}
+              title="Crawler and bot sessions are hidden by default"
+            >
+              <i aria-hidden="true" />
+              Include bots
             </Link>
-          ))}
-          <Link
-            href={`/admin?days=${days}${showBots ? "" : "&bots=1"}`}
-            style={{
-              ...tabStyle(false),
-              color: showBots ? T.amber : T.overlay1,
-              borderColor: showBots ? T.amber : T.surface1,
-            }}
-            title="Include crawler/bot sessions"
-          >
-            bots {showBots ? "on" : "off"}
-          </Link>
-          <LogoutButton />
-        </nav>
-      </header>
+          </div>
+        </header>
 
-      {/* ── stat tiles ── */}
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
-          gap: 10,
-          marginBottom: 14,
-        }}
-      >
-        <StatTile label="visits" value={String(sessions.length)} sub={`last ${days} days`} />
-        <StatTile label="visitors" value={String(uniqueVisitors)} sub="unique devices" />
-        <StatTile label="avg time" value={fmtDuration(avgDuration)} sub={`${durations.length} timed`} />
-        <StatTile label="cv downloads" value={String(evCount("cv_download"))} />
-        <StatTile label="chat questions" value={String(chats.filter((c) => c.status !== "error").length)} sub="all time (last 60)" />
-        <StatTile label="contact clicks" value={String(evCount("contact_click"))} />
-      </div>
+        {/* ── overview: the big number + chart, next to the key figures ── */}
+        <div className="adm-overview">
+          <Panel title="Visits per day" note={`Last ${days} days`}>
+            <div className="adm-hero-num">
+              <strong>{sessions.length}</strong>
+              <span>visits from {uniqueVisitors} unique {uniqueVisitors === 1 ? "device" : "devices"}</span>
+            </div>
+            {sessions.length === 0 ? (
+              <Empty>
+                No visits recorded yet. The tracker only runs on the deployed site, not on
+                localhost.
+              </Empty>
+            ) : (
+              <DailyBars days={dayBars} />
+            )}
+          </Panel>
 
-      {/* ── panels ── */}
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))",
-          gap: 10,
-        }}
-      >
-        <Panel cmd={`visits --last ${days}d`} span right={`${sessions.length} sessions`}>
-          {sessions.length === 0 ? (
-            <Empty>no visits recorded yet — the tracker only runs on the deployed site, not localhost</Empty>
-          ) : (
-            <DailyBars days={dayBars} />
-          )}
-        </Panel>
-
-        <Panel cmd="referrers --top">
-          <MeterList items={referrers} total={sessions.length} />
-        </Panel>
-        <Panel cmd="geo --top">
-          <MeterList items={countries} total={sessions.length} />
-        </Panel>
-        <Panel cmd="campaigns --ref" right="?ref=… links you hand out">
-          {campaigns.length === 0 ? (
-            <Empty>
-              none yet — share links like oussamabenberkane.com/?ref=acme-application to tag where a
-              visit came from
-            </Empty>
-          ) : (
-            <MeterList items={campaigns} total={sessions.length} />
-          )}
-        </Panel>
-        <Panel cmd="companies --rdns" right="reverse-IP, office networks only">
-          {companies.length === 0 ? (
-            <Empty>no company networks identified in this range</Empty>
-          ) : (
-            <MeterList items={companies} total={sessions.length} />
-          )}
-        </Panel>
-        <Panel cmd="sections --views">
-          <MeterList items={sections} total={events.length} />
-        </Panel>
-        <Panel cmd="env --device --browser --mode">
-          <div style={{ display: "grid", gap: 12 }}>
-            <MeterList items={devices} total={sessions.length} />
-            <MeterList items={browsers} total={sessions.length} />
-            <MeterList items={modes} total={sessions.length} />
-            {shellCmds.length > 0 && (
+          <Panel title="Key figures" note={`Last ${days} days`}>
+            <dl className="adm-figures">
               <div>
-                <div style={{ fontSize: 11, color: T.overlay1, marginBottom: 6 }}>
-                  shell commands typed by visitors
-                </div>
-                <MeterList items={shellCmds} total={events.length} />
+                <dt>
+                  Time on site
+                  <small>average, {durations.length} timed</small>
+                </dt>
+                <dd>{fmtDuration(avgDuration)}</dd>
               </div>
+              <div>
+                <dt>CV downloads</dt>
+                <dd>{evCount("cv_download")}</dd>
+              </div>
+              <div>
+                <dt>Contact clicks</dt>
+                <dd>{evCount("contact_click")}</dd>
+              </div>
+              <div>
+                <dt>
+                  Ask Ouss questions
+                  <small>latest 60, all time</small>
+                </dt>
+                <dd>{chatCount}</dd>
+              </div>
+            </dl>
+          </Panel>
+        </div>
+
+        <Section title="Traffic" intro="How people found the site.">
+          <div className="adm-grid">
+            <Panel title="Where visitors come from">
+              <MeterList items={referrers} total={sessions.length} />
+            </Panel>
+            <Panel title="Campaign links" note="?ref=… links you hand out">
+              <MeterList
+                items={campaigns}
+                total={sessions.length}
+                empty="No tagged visits yet. Share links like oussamabenberkane.com/?ref=acme-application to see which application a visit came from."
+              />
+            </Panel>
+            <Panel title="Company networks" note="Office networks only">
+              <MeterList
+                items={companies}
+                total={sessions.length}
+                empty="No company networks identified in this range."
+              />
+            </Panel>
+          </div>
+        </Section>
+
+        <Section title="Audience" intro="Where visitors are and what they use.">
+          <div className="adm-grid">
+            <Panel title="Locations">
+              <MeterList items={countries} total={sessions.length} />
+            </Panel>
+            <Panel title="Devices">
+              <MeterList items={devices} total={sessions.length} />
+            </Panel>
+            <Panel title="Browsers">
+              <MeterList items={browsers} total={sessions.length} />
+            </Panel>
+          </div>
+        </Section>
+
+        <Section title="Behaviour" intro="What visitors did once they arrived.">
+          <div className="adm-grid">
+            <Panel title="Sections viewed">
+              <MeterList items={sections} total={events.length} />
+            </Panel>
+            {modes.length > 0 && (
+              <Panel title="Entry mode">
+                <MeterList items={modes} total={sessions.length} />
+              </Panel>
+            )}
+            {shellCmds.length > 0 && (
+              <Panel title="Commands typed" note="In the terminal view">
+                <MeterList items={shellCmds} total={events.length} />
+              </Panel>
             )}
           </div>
-        </Panel>
+        </Section>
 
-        <Panel cmd="sessions --recent" span right="latest 25">
-          {sessions.length === 0 ? (
-            <Empty>nothing yet</Empty>
-          ) : (
-            <div style={{ overflowX: "auto" }}>
-              <table style={{ borderCollapse: "collapse", width: "100%", fontSize: 12 }}>
-                <thead>
-                  <tr>
-                    <th style={th}>when</th>
-                    <th style={th}>who</th>
-                    <th style={th}>from</th>
-                    <th style={th}>network</th>
-                    <th style={th}>device</th>
-                    <th style={th}>source</th>
-                    <th style={th}>time</th>
-                    <th style={th}>ev</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {sessions.slice(0, 25).map((s) => (
-                    <tr key={s.id}>
-                      <td style={{ ...td, color: T.subtext0 }}>{fmtWhen(s.started_at)}</td>
-                      <td style={td}>
-                        <LabelEditor visitorId={s.visitor_id} initial={s.visitors?.label ?? null} />
-                        {(s.visitors?.visit_count ?? 1) > 1 && (
-                          <span style={{ color: T.greenMid, fontSize: 11 }}>
-                            {" "}
-                            ×{s.visitors?.visit_count}
-                          </span>
-                        )}
-                        {s.is_bot && (
-                          <span style={{ color: T.amber, fontSize: 11 }}> [bot]</span>
-                        )}
-                      </td>
-                      <td style={{ ...td, color: T.subtext1 }}>
-                        {s.country ?? "—"}
-                        {s.city ? ` · ${s.city}` : ""}
-                      </td>
-                      <td
-                        style={{
-                          ...td,
-                          color: s.org && s.org !== s.isp ? T.greenLight : T.overlay1,
-                          maxWidth: 180,
-                          overflow: "hidden",
-                          textOverflow: "ellipsis",
-                        }}
-                        title={s.org ?? s.isp ?? ""}
-                      >
-                        {s.org ?? s.isp ?? "—"}
-                      </td>
-                      <td style={{ ...td, color: T.subtext0 }}>
-                        {s.device ?? "?"} · {s.browser ?? "?"} · {s.os ?? "?"}
-                      </td>
-                      <td style={{ ...td, color: s.ref_code ? T.greenLight : T.subtext0 }}>
-                        {s.ref_code ?? referrerHost(s.referrer) ?? "(direct)"}
-                      </td>
-                      <td style={{ ...td, color: T.subtext0 }}>{fmtDuration(s.duration_ms)}</td>
-                      <td style={{ ...td, color: T.subtext0, fontVariantNumeric: "tabular-nums" }}>
-                        {eventsBySession.get(s.id) ?? 0}
-                      </td>
+        <Section title="Recent visits" intro="Click a label to name a visitor. It sticks across visits.">
+          <Panel title="Latest 25 sessions" note={`${sessions.length} in range`}>
+            {sessions.length === 0 ? (
+              <Empty>No visits in this range yet.</Empty>
+            ) : (
+              <div className="adm-table-wrap">
+                <table className="adm-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">When</th>
+                      <th scope="col">Visitor</th>
+                      <th scope="col">Location</th>
+                      <th scope="col">Network</th>
+                      <th scope="col">Device</th>
+                      <th scope="col">Source</th>
+                      <th scope="col">Time</th>
+                      <th scope="col">Events</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </Panel>
+                  </thead>
+                  <tbody>
+                    {sessions.slice(0, 25).map((s) => {
+                      const company = s.org && s.org !== s.isp;
+                      return (
+                        <tr key={s.id}>
+                          <td className="num">{fmtWhen(s.started_at)}</td>
+                          <td>
+                            <div className="who">
+                              <LabelEditor
+                                visitorId={s.visitor_id}
+                                initial={s.visitors?.label ?? null}
+                              />
+                              {(s.visitors?.visit_count ?? 1) > 1 && (
+                                <span className="adm-pill" title="Visits from this device">
+                                  ×{s.visitors?.visit_count}
+                                </span>
+                              )}
+                              {s.is_bot && (
+                                <span className="adm-pill" data-warn="">
+                                  bot
+                                </span>
+                              )}
+                            </div>
+                          </td>
+                          <td>
+                            {s.country ?? "—"}
+                            {s.city ? ` · ${s.city}` : ""}
+                          </td>
+                          <td
+                            className={company ? "ellip hl" : "ellip"}
+                            title={s.org ?? s.isp ?? ""}
+                          >
+                            {s.org ?? s.isp ?? "—"}
+                          </td>
+                          <td>
+                            {s.device ?? "?"} · {s.browser ?? "?"} · {s.os ?? "?"}
+                          </td>
+                          <td className={s.ref_code ? "hl" : undefined}>
+                            {s.ref_code ?? referrerHost(s.referrer) ?? "(direct)"}
+                          </td>
+                          <td className="num">{fmtDuration(s.duration_ms)}</td>
+                          <td className="num">{eventsBySession.get(s.id) ?? 0}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </Panel>
+        </Section>
 
-        <Panel cmd="ask-ouss --log" span right="what visitors wanted to know">
-          {chats.length === 0 ? (
-            <Empty>no questions asked yet</Empty>
-          ) : (
-            <div style={{ display: "grid", gap: 4 }}>
-              {chats.map((c) => (
-                <details key={c.id} style={{ borderBottom: `1px solid ${T.mantle}`, padding: "4px 0" }}>
-                  <summary style={{ cursor: "pointer", listStyle: "none", fontSize: 12 }}>
-                    <span style={{ color: T.overlay1 }}>{fmtWhen(c.created_at)}</span>{" "}
-                    <span style={{ color: c.status === "error" ? T.amber : T.text }}>
-                      {c.question}
-                    </span>
-                    {c.status === "error" && (
-                      <span style={{ color: T.amber, fontSize: 11 }}> [reply failed]</span>
-                    )}
-                  </summary>
-                  <div
-                    style={{
-                      color: T.subtext0,
-                      fontSize: 12,
-                      padding: "6px 0 8px 14px",
-                      whiteSpace: "pre-wrap",
-                    }}
-                  >
-                    {c.reply ?? "(no reply)"}
-                  </div>
-                </details>
-              ))}
-            </div>
-          )}
-        </Panel>
-      </div>
-    </main>
+        <Section title="Ask Ouss" intro="What visitors asked the assistant, newest first.">
+          <Panel title="Questions and replies" note={`Latest ${chats.length}`}>
+            {chats.length === 0 ? (
+              <Empty>No questions asked yet. They&apos;ll appear here as visitors use the chat.</Empty>
+            ) : (
+              <div className="adm-chat">
+                {chats.map((c) => (
+                  <details key={c.id}>
+                    <summary>
+                      <time>{fmtWhen(c.created_at)}</time>
+                      <span>
+                        {c.question}
+                        {c.status === "error" && (
+                          <>
+                            {" "}
+                            <span className="adm-pill" data-warn="">
+                              reply failed
+                            </span>
+                          </>
+                        )}
+                      </span>
+                    </summary>
+                    <div className="reply">{c.reply ?? "No reply was recorded."}</div>
+                  </details>
+                ))}
+              </div>
+            )}
+          </Panel>
+        </Section>
+      </main>
+    </AdminShell>
   );
 }
