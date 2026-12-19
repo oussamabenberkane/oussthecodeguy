@@ -8,6 +8,10 @@
 //   event — append to the events table, bump the session's last_seen_at.
 //   end   — record session duration (sent via sendBeacon on page hide).
 //
+// Alerts (see lib/alerts.ts) are raised from here, always after the response:
+// a tagged ?ref= link opened, a watched company's network arriving, a visitor
+// crossing the "hot" engagement score.
+//
 // Failure policy: analytics must never surface errors to visitors. Malformed
 // input gets a 400; everything else (missing env, db down) returns 204 and is
 // at most console.error'd. Rate limiting mirrors api/chat/route.ts.
@@ -15,6 +19,8 @@
 import type { NextRequest } from "next/server";
 import { after } from "next/server";
 import { database } from "@/lib/database";
+import { raiseAlert } from "@/lib/alerts";
+import { HOT_THRESHOLD, HOT_WINDOW_DAYS, loadSignals, scoreVisitor } from "@/lib/engagement";
 
 export const runtime = "nodejs";
 
@@ -154,9 +160,79 @@ async function enrichSession(sessionId: string, visitorId: string, ip: string) {
     // Only surface real organizations on the visitor card, not consumer ISPs.
     if (org && org !== isp) {
       await db`update visitors set company = ${org} where id = ${visitorId} and company is null`;
+      await checkWatchlist(sessionId, visitorId, org);
     }
   } catch {
     // enrichment is strictly best-effort
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Alert triggers — best-effort, run after the response
+// ─────────────────────────────────────────────────────────────────────────────
+
+const today = () => new Date().toISOString().slice(0, 10);
+
+async function checkCampaign(sessionId: string, visitorId: string, refCode: string) {
+  const db = database();
+  if (!db) return;
+  try {
+    const [c] = await db<{ code: string; company: string; role: string | null }[]>`
+      select code, company, role from campaigns where lower(code) = lower(${refCode})`;
+    if (!c) return;
+    await raiseAlert({
+      kind: "campaign",
+      ref: `${c.code}:${visitorId}:${today()}`,
+      title: `${c.company} opened your link`,
+      body: `Someone opened the ${c.role ? `${c.role} ` : ""}application link for ${c.company} (?ref=${c.code}).`,
+      visitorId,
+      sessionId,
+    });
+  } catch {
+    // best-effort
+  }
+}
+
+async function checkWatchlist(sessionId: string, visitorId: string, org: string) {
+  const db = database();
+  if (!db) return;
+  try {
+    const hits = await db<{ id: string; name: string }[]>`
+      select id, name from watchlist where position(lower(match) in lower(${org})) > 0`;
+    for (const w of hits) {
+      await raiseAlert({
+        kind: "watchlist",
+        ref: `${w.id}:${visitorId}:${today()}`,
+        title: `A visitor from ${w.name}`,
+        body: `Someone browsing from the "${org}" network is on your site now.`,
+        visitorId,
+        sessionId,
+      });
+    }
+  } catch {
+    // best-effort
+  }
+}
+
+async function checkHot(sessionId: string, visitorId: string) {
+  const db = database();
+  if (!db) return;
+  try {
+    const [signals] = await loadSignals(db, HOT_WINDOW_DAYS, visitorId);
+    if (!signals) return;
+    const scored = scoreVisitor(signals);
+    if (scored.score < HOT_THRESHOLD) return;
+    const who = scored.label || scored.company || "A visitor";
+    await raiseAlert({
+      kind: "hot",
+      ref: `${visitorId}:${today()}`,
+      title: `${who} is highly engaged`,
+      body: `${scored.reasons.join(", ")}.${scored.city || scored.country ? ` From ${[scored.city, scored.country].filter(Boolean).join(", ")}.` : ""}`,
+      visitorId,
+      sessionId,
+    });
+  } catch {
+    // best-effort
   }
 }
 
@@ -266,7 +342,13 @@ export async function POST(req: NextRequest) {
       await db`insert into sessions ${db(session)} on conflict (id)
         do update set ${db(session)}`;
 
-      if (!isBot) after(() => enrichSession(sid, vid, ip));
+      if (!isBot) {
+        after(() => enrichSession(sid, vid, ip));
+        if (session.ref_code) {
+          const code = session.ref_code;
+          after(() => checkCampaign(sid, vid, code));
+        }
+      }
       return ok();
     }
 
@@ -282,6 +364,10 @@ export async function POST(req: NextRequest) {
       await db`insert into events (session_id,visitor_id,type,payload)
         values (${sid},${vid},${String(body.type)},${payload ? JSON.stringify(payload) : null}::text::jsonb)`;
       await db`update sessions set last_seen_at = now() where id = ${sid}`;
+      const type = String(body.type);
+      if (type === "cv_download" || type === "contact_click") {
+        after(() => checkHot(sid, vid));
+      }
       return ok();
     }
 

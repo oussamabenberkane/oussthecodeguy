@@ -1,0 +1,118 @@
+import "server-only";
+
+// Alerts — raised from /api/track when something worth knowing happens:
+//   campaign  a tagged application link was opened
+//   watchlist a visitor from a watched company's network arrived
+//   hot       a visitor's engagement score crossed HOT_THRESHOLD
+//
+// Every alert lands in the admin feed. If Resend is configured it is also
+// emailed. (kind, ref) is unique in the table, so a repeat of the same event is
+// ignored instead of alerting twice.
+
+import { database } from "./database";
+
+export type AlertKind = "campaign" | "watchlist" | "hot";
+
+export interface AlertSettings {
+  campaign: boolean;
+  watchlist: boolean;
+  hot: boolean;
+  email: boolean;
+}
+
+export const ALERT_DEFAULTS: AlertSettings = {
+  campaign: true,
+  watchlist: true,
+  hot: true,
+  email: true,
+};
+
+const SITE = "https://oussamabenberkane.com";
+
+export function emailConfigured(): boolean {
+  return Boolean(process.env.RESEND_API_KEY && process.env.ALERT_EMAIL_TO);
+}
+
+export async function getAlertSettings(): Promise<AlertSettings> {
+  const db = database();
+  if (!db) return ALERT_DEFAULTS;
+  try {
+    const [row] = await db<{ value: Partial<AlertSettings> }[]>`
+      select value from admin_settings where key = 'alerts'`;
+    return { ...ALERT_DEFAULTS, ...(row?.value ?? {}) };
+  } catch {
+    return ALERT_DEFAULTS;
+  }
+}
+
+export async function saveAlertSettings(next: AlertSettings) {
+  const db = database();
+  if (!db) throw new Error("Database is not configured");
+  await db`insert into admin_settings (key, value) values ('alerts', ${JSON.stringify(next)}::text::jsonb)
+    on conflict (key) do update set value = excluded.value`;
+}
+
+/** Sends one plain-text email through Resend. Returns an error message, or null on success. */
+export async function sendEmail(subject: string, text: string): Promise<string | null> {
+  if (!emailConfigured()) return "Email isn't configured.";
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: process.env.ALERT_EMAIL_FROM || "Portfolio alerts <onboarding@resend.dev>",
+        to: process.env.ALERT_EMAIL_TO!.split(",").map((s) => s.trim()).filter(Boolean),
+        subject,
+        text,
+      }),
+      signal: AbortSignal.timeout(8_000),
+    });
+    if (res.ok) return null;
+    const body = (await res.json().catch(() => null)) as { message?: string } | null;
+    return body?.message ?? `Resend answered ${res.status}.`;
+  } catch (err) {
+    return err instanceof Error ? err.message : "Couldn't reach Resend.";
+  }
+}
+
+/** Records an alert and emails it. Never throws — alerts must not break tracking. */
+export async function raiseAlert(a: {
+  kind: AlertKind;
+  ref: string;
+  title: string;
+  body?: string;
+  visitorId?: string | null;
+  sessionId?: string | null;
+}) {
+  const db = database();
+  if (!db) return;
+  try {
+    const settings = await getAlertSettings();
+    if (!settings[a.kind]) return;
+    const [row] = await db<{ id: number }[]>`
+      insert into alerts (kind, ref, title, body, visitor_id, session_id)
+      values (${a.kind}, ${a.ref}, ${a.title}, ${a.body ?? null}, ${a.visitorId ?? null}, ${a.sessionId ?? null})
+      on conflict (kind, ref) do nothing
+      returning id::int as id`;
+    if (!row || !settings.email || !emailConfigured()) return;
+    const err = await sendEmail(a.title, `${a.body ? `${a.body}\n\n` : ""}Open the feed: ${SITE}/admin/alerts`);
+    if (!err) await db`update alerts set emailed_at = now() where id = ${row.id}`;
+    else console.error("[alerts] email failed:", err);
+  } catch (err) {
+    console.error("[alerts] raise failed:", err instanceof Error ? err.message : err);
+  }
+}
+
+export async function unreadAlertCount(): Promise<number> {
+  const db = database();
+  if (!db) return 0;
+  try {
+    const [row] = await db<{ n: number }[]>`select count(*)::int as n from alerts where read_at is null`;
+    return row?.n ?? 0;
+  } catch {
+    return 0;
+  }
+}

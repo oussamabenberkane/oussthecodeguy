@@ -4,6 +4,7 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
 import "./admin.css";
+import "./admin-tools.css";
 
 const sans = Geist({ subsets: ["latin"], variable: "--adm-sans" });
 

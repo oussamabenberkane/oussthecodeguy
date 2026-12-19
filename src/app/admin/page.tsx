@@ -15,6 +15,7 @@ import AdminShell from "./shell";
 import {
   DailyBars,
   Empty,
+  Funnel,
   MeterList,
   Notice,
   Panel,
@@ -56,15 +57,6 @@ interface EventRow {
   created_at: string;
 }
 
-interface ChatRow {
-  id: number;
-  question: string;
-  reply: string | null;
-  status: string | null;
-  visitor_id: string | null;
-  created_at: string;
-}
-
 // ─────────────────────────────────────────────────────────────────────────────
 // Aggregation helpers
 // ─────────────────────────────────────────────────────────────────────────────
@@ -79,6 +71,13 @@ function topN(values: (string | null | undefined)[], n = 8) {
     .map(([label, count]) => ({ label, count }))
     .sort((a, b) => b.count - a.count)
     .slice(0, n);
+}
+
+/** "page/work" → "Work"; the older paper view's "paper/works" → "Works (paper view)". */
+function sectionName(raw: string): string {
+  const [view, name] = raw.includes("/") ? raw.split("/") : ["page", raw];
+  const label = (name || view).replace(/^./, (c) => c.toUpperCase());
+  return view === "page" ? label : `${label} (${view} view)`;
 }
 
 function referrerHost(referrer: string | null): string | null {
@@ -112,8 +111,8 @@ async function loadDashboard(
       where started_at >= ${sinceIso} order by started_at desc limit 2000`,
     db<EventRow[]>`select session_id,type,payload,created_at from events
       where created_at >= ${sinceIso} order by created_at desc limit 5000`,
-    db<ChatRow[]>`select id::float8,question,reply,status,visitor_id,created_at from chat_logs
-      order by created_at desc limit 60`,
+    db<{ n: number }[]>`select count(*)::int as n from chat_logs
+      where created_at >= ${sinceIso} and status is distinct from 'error'`,
   ]);
 
   const dayKeys = Array.from({ length: days }, (_, i) =>
@@ -123,7 +122,7 @@ async function loadDashboard(
   return {
     allSessions: sessionsQ,
     allEvents: eventsQ,
-    chats: chatQ,
+    chatCount: chatQ[0]?.n ?? 0,
     dayKeys,
   };
 }
@@ -168,7 +167,7 @@ export default async function AdminPage({
   const days = [7, 30, 90].includes(Number(sp.days)) ? Number(sp.days) : 30;
   const showBots = sp.bots === "1";
 
-  const { allSessions, allEvents, chats, dayKeys } = await loadDashboard(db, days);
+  const { allSessions, allEvents, chatCount, dayKeys } = await loadDashboard(db, days);
   const botIds = new Set(allSessions.filter((s) => s.is_bot).map((s) => s.id));
   const sessions = showBots ? allSessions : allSessions.filter((s) => !s.is_bot);
   const events = allEvents.filter(
@@ -195,6 +194,35 @@ export default async function AdminPage({
     if (e.session_id) eventsBySession.set(e.session_id, (eventsBySession.get(e.session_id) ?? 0) + 1);
   }
 
+  // Funnel: a visit counts at a stage if it got at least that far.
+  const sectionOf = (e: EventRow) =>
+    typeof e.payload?.section === "string" ? e.payload.section.replace(/^page\//, "") : "";
+  const depth = new Map<string, number>();
+  const reach = (sid: string | null, level: number) => {
+    if (sid && level > (depth.get(sid) ?? 0)) depth.set(sid, level);
+  };
+  for (const e of events) {
+    if (e.type === "section_view") {
+      const sec = sectionOf(e);
+      if (sec === "work") reach(e.session_id, 1);
+      else if (sec === "skills" || sec === "journey" || sec === "about") reach(e.session_id, 2);
+      else if (sec === "contact") reach(e.session_id, 3);
+    } else if (e.type === "cv_download" || e.type === "contact_click") {
+      reach(e.session_id, 4);
+    }
+  }
+  const funnelLabels = [
+    "Visited",
+    "Opened Work",
+    "Read Skills, Journey or About",
+    "Reached Contact",
+    "Downloaded CV or reached out",
+  ];
+  const funnel = funnelLabels.map((label, level) => ({
+    label,
+    count: sessions.filter((s) => (depth.get(s.id) ?? 0) >= level).length,
+  }));
+
   const referrers = topN(sessions.map((s) => referrerHost(s.referrer)));
   const countries = topN(sessions.map((s) => s.country && `${s.country}${s.city ? ` · ${s.city}` : ""}`));
   const campaigns = topN(sessions.map((s) => s.ref_code));
@@ -202,7 +230,7 @@ export default async function AdminPage({
   const sections = topN(
     events
       .filter((e) => e.type === "section_view")
-      .map((e) => (typeof e.payload?.section === "string" ? e.payload.section : null)),
+      .map((e) => (typeof e.payload?.section === "string" ? sectionName(e.payload.section) : null)),
   );
   const shellCmds = topN(
     events
@@ -215,7 +243,6 @@ export default async function AdminPage({
   const modes = topN(sessions.map((s) => s.entry_mode && `entered in ${s.entry_mode}`), 2);
 
   const rangeHref = (d: number, bots: boolean) => `/admin?days=${d}${bots ? "&bots=1" : ""}`;
-  const chatCount = chats.filter((c) => c.status !== "error").length;
 
   return (
     <AdminShell active="analytics">
@@ -289,7 +316,7 @@ export default async function AdminPage({
               <div>
                 <dt>
                   Ask Ouss questions
-                  <small>latest 60, all time</small>
+                  <small>asked in this range</small>
                 </dt>
                 <dd>{chatCount}</dd>
               </div>
@@ -297,12 +324,25 @@ export default async function AdminPage({
           </Panel>
         </div>
 
+        <Section
+          title="How far visitors get"
+          intro="A visit counts at a step if it got at least that far."
+        >
+          <Panel title="From landing to action" note={`Last ${days} days`}>
+            {sessions.length === 0 ? (
+              <Empty>No visits in this range yet.</Empty>
+            ) : (
+              <Funnel stages={funnel} />
+            )}
+          </Panel>
+        </Section>
+
         <Section title="Traffic" intro="How people found the site.">
           <div className="adm-grid">
             <Panel title="Where visitors come from">
               <MeterList items={referrers} total={sessions.length} />
             </Panel>
-            <Panel title="Campaign links" note="?ref=… links you hand out">
+            <Panel title="Campaign links" note={<Link href="/admin/outreach">Manage in Outreach</Link>}>
               <MeterList
                 items={campaigns}
                 total={sessions.length}
@@ -362,8 +402,7 @@ export default async function AdminPage({
                     <tr>
                       <th scope="col">When</th>
                       <th scope="col">Visitor</th>
-                      <th scope="col">Location</th>
-                      <th scope="col">Network</th>
+                      <th scope="col">Where from</th>
                       <th scope="col">Device</th>
                       <th scope="col">Source</th>
                       <th scope="col">Time</th>
@@ -373,6 +412,8 @@ export default async function AdminPage({
                   <tbody>
                     {sessions.slice(0, 25).map((s) => {
                       const company = s.org && s.org !== s.isp;
+                      const place = [s.city, s.country].filter(Boolean).join(", ");
+                      const events = eventsBySession.get(s.id) ?? 0;
                       return (
                         <tr key={s.id}>
                           <td className="num">{fmtWhen(s.started_at)}</td>
@@ -394,59 +435,32 @@ export default async function AdminPage({
                               )}
                             </div>
                           </td>
-                          <td>
-                            {s.country ?? "—"}
-                            {s.city ? ` · ${s.city}` : ""}
+                          <td className="two" title={s.org ?? s.isp ?? ""}>
+                            <b>{place || "Unknown"}</b>
+                            <small className={company ? "hl" : undefined}>
+                              {s.org ?? s.isp ?? "Network unknown"}
+                            </small>
                           </td>
-                          <td
-                            className={company ? "ellip hl" : "ellip"}
-                            title={s.org ?? s.isp ?? ""}
-                          >
-                            {s.org ?? s.isp ?? "—"}
-                          </td>
-                          <td>
-                            {s.device ?? "?"} · {s.browser ?? "?"} · {s.os ?? "?"}
+                          <td className="two">
+                            <b>{s.device ?? "Unknown"}</b>
+                            <small>
+                              {[s.browser, s.os].filter(Boolean).join(" · ") || "—"}
+                            </small>
                           </td>
                           <td className={s.ref_code ? "hl" : undefined}>
                             {s.ref_code ?? referrerHost(s.referrer) ?? "(direct)"}
                           </td>
-                          <td className="num">{fmtDuration(s.duration_ms)}</td>
-                          <td className="num">{eventsBySession.get(s.id) ?? 0}</td>
+                          <td className="num" data-zero={!s.duration_ms || undefined}>
+                            {fmtDuration(s.duration_ms)}
+                          </td>
+                          <td className="num" data-zero={events === 0 || undefined}>
+                            {events}
+                          </td>
                         </tr>
                       );
                     })}
                   </tbody>
                 </table>
-              </div>
-            )}
-          </Panel>
-        </Section>
-
-        <Section title="Ask Ouss" intro="What visitors asked the assistant, newest first.">
-          <Panel title="Questions and replies" note={`Latest ${chats.length}`}>
-            {chats.length === 0 ? (
-              <Empty>No questions asked yet. They&apos;ll appear here as visitors use the chat.</Empty>
-            ) : (
-              <div className="adm-chat">
-                {chats.map((c) => (
-                  <details key={c.id}>
-                    <summary>
-                      <time>{fmtWhen(c.created_at)}</time>
-                      <span>
-                        {c.question}
-                        {c.status === "error" && (
-                          <>
-                            {" "}
-                            <span className="adm-pill" data-warn="">
-                              reply failed
-                            </span>
-                          </>
-                        )}
-                      </span>
-                    </summary>
-                    <div className="reply">{c.reply ?? "No reply was recorded."}</div>
-                  </details>
-                ))}
               </div>
             )}
           </Panel>

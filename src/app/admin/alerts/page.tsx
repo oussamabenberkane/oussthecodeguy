@@ -1,0 +1,154 @@
+// /admin/alerts — the feed of things worth knowing (application link opened,
+// watched company visited, highly engaged visitor) and how you hear about them.
+
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { emailConfigured, getAlertSettings } from "@/lib/alerts";
+import { isCmsAdmin } from "@/lib/cms-auth";
+import { database } from "@/lib/database";
+import AdminShell from "../shell";
+import { Empty, Notice, Panel, Section, fmtWhen } from "../ui";
+import { AlertSettings, MarkAllRead, TestEmail } from "./controls";
+
+export const dynamic = "force-dynamic";
+
+interface AlertRow {
+  id: number;
+  kind: "campaign" | "watchlist" | "hot";
+  title: string;
+  body: string | null;
+  created_at: Date;
+  read_at: Date | null;
+  emailed_at: Date | null;
+}
+
+const KIND = {
+  campaign: { label: "Application link", href: "/admin/outreach" },
+  watchlist: { label: "Watched company", href: "/admin/outreach" },
+  hot: { label: "Engaged visitor", href: "/admin/outreach" },
+} as const;
+
+export default async function AlertsPage() {
+  if (!(await isCmsAdmin())) redirect("/admin");
+  const db = database();
+  if (!db) {
+    return (
+      <Notice title="No database connected">
+        <p>
+          Set <code>DATABASE_URL</code> in the server environment, then restart the server.
+        </p>
+      </Notice>
+    );
+  }
+
+  let alerts: AlertRow[];
+  try {
+    alerts = await db<AlertRow[]>`
+      select id::int as id, kind, title, body, created_at, read_at, emailed_at
+      from alerts order by created_at desc limit 60`;
+  } catch {
+    return (
+      <Notice title="Alerts need a database update">
+        <p>The alerts tables don&apos;t exist yet. Run this once, then reload:</p>
+        <ul>
+          <li>
+            <code>node --env-file=.env.local scripts/apply-admin-migration.mjs</code>
+          </li>
+        </ul>
+      </Notice>
+    );
+  }
+
+  const settings = await getAlertSettings();
+  const emailReady = emailConfigured();
+  const unread = alerts.filter((a) => !a.read_at).length;
+
+  return (
+    <AdminShell active="alerts">
+      <main className="adm-page">
+        <header className="adm-head">
+          <div>
+            <h1>Alerts</h1>
+            <p>
+              Know the moment a recruiter opens your link, a company you watch visits, or someone
+              engaged downloads your CV.
+            </p>
+          </div>
+          <MarkAllRead disabled={unread === 0} />
+        </header>
+
+        <Section title="Feed" intro={unread ? `${unread} unread.` : "You're all caught up."}>
+          <Panel title="Latest alerts" note={`${alerts.length} shown`}>
+            {alerts.length === 0 ? (
+              <Empty>
+                No alerts yet. Create an application link or watch a company in{" "}
+                <Link href="/admin/outreach">Outreach</Link> and the first visit will show up here.
+              </Empty>
+            ) : (
+              <ul className="adm-feed">
+                {alerts.map((a) => (
+                  <li key={a.id} data-unread={!a.read_at} data-kind={a.kind}>
+                    <i aria-hidden="true" />
+                    <div>
+                      <p className="adm-feed-title">
+                        {a.title}
+                        {!a.read_at && <span className="adm-sr"> (unread)</span>}
+                      </p>
+                      {a.body && <p className="adm-feed-body">{a.body}</p>}
+                      <p className="adm-feed-meta">
+                        <Link href={KIND[a.kind].href}>{KIND[a.kind].label}</Link>
+                        {a.emailed_at && " · Emailed"}
+                      </p>
+                    </div>
+                    <time className="num">{fmtWhen(new Date(a.created_at).toISOString())}</time>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Panel>
+        </Section>
+
+        <Section title="What alerts you" intro="Turn off the ones you don't want.">
+          <div className="adm-grid" data-wide="">
+            <Panel title="Alert types">
+              <AlertSettings initial={settings} emailReady={emailReady} />
+            </Panel>
+            <Panel title="Email" note={emailReady ? "Connected" : "Not connected"}>
+              {emailReady ? (
+                <>
+                  <p className="adm-lede">
+                    Alerts go to the address in <code>ALERT_EMAIL_TO</code> through Resend.
+                  </p>
+                  <TestEmail />
+                </>
+              ) : (
+                <>
+                  <p className="adm-lede">
+                    Alerts still appear in the feed. To get them by email too, add the following to
+                    the server environment and restart it:
+                  </p>
+                  <ul className="adm-steps">
+                    {!process.env.RESEND_API_KEY && (
+                      <li>
+                        <code>RESEND_API_KEY</code> from your Resend dashboard
+                      </li>
+                    )}
+                    {!process.env.ALERT_EMAIL_TO && (
+                      <li>
+                        <code>ALERT_EMAIL_TO</code> the address that should receive them
+                      </li>
+                    )}
+                  </ul>
+                  <p className="adm-lede">
+                    Without a verified domain, Resend only delivers to the email you signed up with.
+                    Set <code>ALERT_EMAIL_FROM</code> once you verify one.
+                  </p>
+                </>
+              )}
+            </Panel>
+          </div>
+        </Section>
+      </main>
+    </AdminShell>
+  );
+}

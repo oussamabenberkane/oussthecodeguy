@@ -214,3 +214,61 @@ export function MeterList({
     </ul>
   );
 }
+
+/**
+ * Conversion funnel — a ribbon that narrows with each stage, drawn as one SVG
+ * shape (no text inside, since it stretches) over a row of HTML columns that
+ * carry the numbers. The shape is decorative; the list below it is the content.
+ */
+export function Funnel({
+  stages,
+}: {
+  stages: { label: string; count: number }[];
+}) {
+  const n = stages.length;
+  const total = Math.max(1, stages[0]?.count ?? 0);
+  const seg = 500 / n;
+  const pad = seg * 0.12;
+  const half = (c: number) => (c > 0 ? Math.max(3.5, (c / total) * 46) : 0.8);
+
+  const top: [number, number][] = [[0, 50 - half(stages[0]?.count ?? 0)]];
+  const bottom: [number, number][] = [[0, 50 + half(stages[0]?.count ?? 0)]];
+  stages.forEach((st, i) => {
+    const h = half(st.count);
+    for (const x of [i * seg + pad, (i + 1) * seg - pad]) {
+      top.push([x, 50 - h]);
+      bottom.push([x, 50 + h]);
+    }
+  });
+  const last = half(stages[n - 1]?.count ?? 0);
+  top.push([500, 50 - last]);
+  bottom.push([500, 50 + last]);
+  const points = [...top, ...bottom.reverse()].map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+
+  return (
+    <div className="adm-funnel">
+      <svg viewBox="0 0 500 100" preserveAspectRatio="none" aria-hidden="true">
+        <polygon points={points} />
+      </svg>
+      <ol style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
+        {stages.map((st, i) => {
+          const prev = i > 0 ? stages[i - 1].count : 0;
+          const kept = i > 0 && prev > 0 ? Math.round((st.count / prev) * 100) : null;
+          return (
+            <li key={st.label}>
+              <strong className="num">{st.count}</strong>
+              <span>{st.label}</span>
+              <small>
+                {i === 0
+                  ? "All visits"
+                  : kept === null
+                    ? "—"
+                    : `${kept}% of the step before`}
+              </small>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
+}
