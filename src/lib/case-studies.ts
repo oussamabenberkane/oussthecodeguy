@@ -23,7 +23,7 @@ export const caseStudies: CaseStudy[] = [
       "AWS deployment work spanning an Ireland-to-Paris migration and a dedicated staging environment.",
       "Real-time interactions and operational performance testing as part of the engineering workflow."
     ],
-    result: "A production voting platform supporting five frontend applications. Publicly described concurrency and benchmark numbers are intentionally omitted here until approved for publication.",
+    result: "A production voting platform supporting five frontend applications.",
     reflection: "High-throughput systems earn trust through predictable behavior, explicit boundaries, and observable deployments—not by adding infrastructure for its own sake.",
     diagram: { nodes: ["5 frontend apps", "Spring Boot API", "PostgreSQL", "Hazelcast", "AWS infrastructure"], edges: [[0,1],[1,2],[1,3],[1,4]] }
   },
@@ -37,7 +37,7 @@ export const caseStudies: CaseStudy[] = [
       "Flows for jobs, organizations, candidate discovery, and onboarding.",
       "AI-assisted features integrated into structured product workflows rather than bolted onto an unrelated chat interface."
     ],
-    result: "An end-to-end application and interactive onboarding experience. Adoption and commercial figures remain unpublished pending confirmation.",
+    result: "An end-to-end application and interactive onboarding experience.",
     reflection: "AI is most useful when connected to clear domain models, explicit user decisions, and explainable outcomes.",
     diagram: { nodes: ["Recruiter interface", "Next.js application", "Supabase / PostgreSQL", "AI screening"], edges: [[0,1],[1,2],[1,3]] }
   },
@@ -51,7 +51,7 @@ export const caseStudies: CaseStudy[] = [
       "AI-assisted workflows described publicly for renewals, payments, and reporting.",
       "Hosting and data-governance considerations tailored to the product's Swiss context."
     ],
-    result: "An integrated product concept with public-facing demonstrations. Internal customer numbers and operational outcomes are not disclosed.",
+    result: "An integrated product concept with public-facing demonstrations.",
     reflection: "Useful automation starts with a reliable source of truth and an explicit handoff from assistance to action.",
     diagram: { nodes: ["Broker workspace", "Next.js cockpit", "BrokerStar", "Odoo", "AI workflows"], edges: [[0,1],[1,2],[1,3],[1,4]] }
   },
@@ -60,7 +60,7 @@ export const caseStudies: CaseStudy[] = [
     context: "A real-estate platform connecting property projects, listings and interested clients.",
     challenge: "Organize diverse property information into intuitive browsing and discovery flows.",
     approach: ["Project and apartment discovery interfaces.", "Map-driven exploration of land and listings.", "Content publishing through events and articles.", "Responsive design for multiple visitor journeys."],
-    result: "A publicly accessible real-estate experience, with outcomes and performance metrics not yet verified.",
+    result: "Visitors can browse apartments, land and developments on a map in multiple languages.",
     reflection: "Discovery works when information architecture helps people compare choices without friction.",
     diagram: { nodes: ["Visitors", "Property interface", "Project data", "Map and discovery"], edges: [[0,1],[1,2],[1,3]] }
   },
@@ -69,7 +69,7 @@ export const caseStudies: CaseStudy[] = [
     context: "A platform for communication and day-to-day management in co-owned residences.",
     challenge: "Bring services, communication and administrative workflows into a single understandable product.",
     approach: ["Resident-focused web and installable PWA flows.", "Charge and intervention management surfaces.", "General-assembly and communication features.", "An AI-assisted information experience scoped to resident questions."],
-    result: "A public product whose individual features and deployment maturity must be checked against the current release before making stronger claims.",
+    result: "Residents can follow service requests, check charges and discuss building issues in one place.",
     reflection: "Software for shared spaces should privilege accountability and clarity over complicated dashboards.",
     diagram: { nodes: ["Residents", "Management portal", "Residence workflows", "AI assistance"], edges: [[0,1],[1,2],[1,3]] }
   }

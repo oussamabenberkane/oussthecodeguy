@@ -168,7 +168,7 @@ export const projects: Project[] = [
     tags: ["Personal project", "AI", "Productivity"],
     stack: ["Next.js", "AI", "UX"],
     href: "https://flowzone-eta.vercel.app/",
-    poster: "/portfolio-assets/flowzone.svg",
+    poster: "/projects/flowzone.jpg",
   },
   {
     title: "Wedey",
@@ -217,6 +217,7 @@ export const projects: Project[] = [
   },
   {
     title: "Sila",
+    poster: "/projects/sila.jpg",
     blurb:
       "Real-estate platform for Global Immo Béjaïa — property projects, apartments and land on a map, plus events and articles, with a French-first, multilingual interface.",
     line: "Real-estate platform for property projects, apartments and land, on a map.",
@@ -227,6 +228,7 @@ export const projects: Project[] = [
   },
   {
     title: "EimaraCo",
+    poster: "/projects/eimara.jpg",
     blurb:
       "Residence-management PWA for co-owned buildings — service charges, interventions and breakdowns, general assemblies, messaging and forum, and service providers — with an on-page assistant for residents' questions.",
     line: "Residence-management PWA for co-owned buildings: charges, interventions, assemblies.",
@@ -237,6 +239,7 @@ export const projects: Project[] = [
   },
   {
     title: "Esprit Livre",
+    poster: "/projects/el.png",
     blurb:
       "Mobile-first bookstore platform for an Algerian retailer — full catalog browsing, search, filters, secure checkout, and an admin panel for books, orders, and analytics. Multilingual (FR/EN/AR) with full RTL support.",
     line: "Mobile-first bookstore for an Algerian retailer, in French, English and Arabic with full RTL.",
@@ -273,6 +276,7 @@ export const projects: Project[] = [
   },
   {
     title: "MyStay",
+    poster: "/projects/mystay.jpg",
     blurb:
       "Hotel management and guest service platform for a 5-star beachfront property in Béjaïa — three-role access (admin, staff, guest), real-time room status, and multilingual service ordering (EN/FR/AR).",
     line: "Guest-service and hotel management for a 5-star beachfront hotel in Béjaïa.",
