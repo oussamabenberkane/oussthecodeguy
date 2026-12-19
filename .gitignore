@@ -42,3 +42,4 @@ next-env.d.ts
 
 # full-length source track (not shipped; public/everything.mp3 is the trimmed loop)
 public/music.mp3
+.claude/settings.local.json

@@ -15,15 +15,6 @@ export const profile = {
   ],
 };
 
-export const sections = [
-  { id: "experience", index: "01", label: "Experience" },
-  { id: "projects", index: "02", label: "Projects" },
-  { id: "testimonials", index: "03", label: "Testimonials" },
-  { id: "about", index: "04", label: "About" },
-  { id: "academic", index: "05", label: "Academic" },
-  { id: "contact", index: "06", label: "Contact" },
-] as const;
-
 export type Experience = {
   company: string;
   role: string;
@@ -287,16 +278,6 @@ export const projects: Project[] = [
   },
 ];
 
-export type Testimonial = {
-  quote: string;
-  name: string;
-  role: string;
-  org: string;
-};
-
-// No published testimonials until explicit source verification and permission.
-export const testimonials: Testimonial[] = [];
-
 export type Education = {
   institution: string;
   degree: string;
@@ -354,19 +335,3 @@ export const skillLayers: { lead: string; tools: string[] }[] = [
   { lead: "PostgreSQL", tools: ["Supabase", "Redis", "Hazelcast", "SQLite"] },
   { lead: "AWS", tools: ["Docker", "CI/CD", "Staging environments", "Observability"] },
 ];
-
-export const values = [
-  { k: "Bias for clarity", v: "Code, copy, and interfaces should reduce ambiguity, not introduce it." },
-  { k: "Performance is a feature", v: "Speed earns trust. Most performance issues are design issues in disguise." },
-  { k: "Ship to learn", v: "Production teaches what staging cannot. Small, observable releases beat grand reveals." },
-  { k: "Craft compounds", v: "Spending an extra hour on a primitive saves a week on the things built with it." },
-];
-
-// Magazine-profile copy for the Profile section.
-export const bio = [
-  "I'm a full-stack engineer in Béjaïa, Algeria, working remotely with teams in Europe and the Gulf. I started on the backend with Java and Spring Boot, and now ship whole products: data model, API and interface, with AI integrated where it removes real work.",
-  "I like clear code and interfaces that load fast. I've also taught object-oriented programming at university.",
-];
-
-// Lifted from `values` above (Ship to learn) — the author's own words, not a testimonial.
-export const pullQuote = "Small, observable releases beat grand reveals.";
