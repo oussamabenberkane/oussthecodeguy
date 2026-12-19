@@ -20,7 +20,6 @@ services:
       DATABASE_URL: postgres://portfolio:${APP_PASSWORD:?required}@db:5432/portfolio
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?required}
       SITE_ORIGIN: ${SITE_ORIGIN:-http://localhost:3417}
-      SITE_ORIGIN: ${SITE_ORIGIN:-http://localhost:3417}
       AI_GATEWAY_API_KEY: ${AI_GATEWAY_API_KEY:-}
     depends_on:
       db:

@@ -1,14 +1,32 @@
-// Run before opening the new site to writes. Only portfolio tables are in scope.
-import { spawnSync } from "node:child_process";
+// One-off: applies db/*.sql to the target Postgres (if empty) and copies the portfolio
+// analytics tables from Supabase. Run before the code that reads DATABASE_URL goes live.
+//   node --env-file=.env.local scripts/migrate-postgres.mjs
+// Needs SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY and DATABASE_URL (use the unpooled URL).
+// Inserts missing IDs only and aborts on count mismatches.
+import { readFileSync } from "node:fs";
+import postgres from "postgres";
 
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-if (!key || !process.env.SUPABASE_URL) throw new Error("Missing source configuration");
-const sql = ["begin;", "set local timezone = 'UTC';"];
+const target = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
+if (!key || !process.env.SUPABASE_URL || !target) throw new Error("Missing source or target configuration");
+const sql = postgres(target, { max: 1, onnotice: () => {} });
+
+const [{ present }] = await sql`select to_regclass('public.visitors') is not null as present`;
+if (!present) {
+  for (const file of ["db/01.sql", "db/02.sql"]) {
+    // 01.sql creates a role and grants for the Docker setup; the app uses the owner role on a managed database.
+    const text = readFileSync(file, "utf8").replace(/^(create role portfolio login;|grant .* to portfolio;)$/gm, "");
+    await sql.unsafe(text);
+    console.log("applied", file);
+  }
+}
+
+const counts = {};
 for (const table of ["visitors", "sessions", "events", "chat_logs"]) {
   const rows = [];
   let count;
   do {
-    const url = new URL('/rest/v1/' + table, process.env.SUPABASE_URL);
+    const url = new URL("/rest/v1/" + table, process.env.SUPABASE_URL);
     url.search = new URLSearchParams({ order: "id.asc", offset: String(rows.length), limit: "500" });
     const res = await fetch(url, {
       headers: { apikey: key, Authorization: "Bearer " + key, Prefer: "count=exact" },
@@ -22,25 +40,31 @@ for (const table of ["visitors", "sessions", "events", "chat_logs"]) {
       throw new Error(table + " changed during export, retry");
     rows.push(...batch);
   } while (rows.length < count);
-  console.log(table, rows.length);
-  const hex = Buffer.from(JSON.stringify(rows)).toString("hex");
-  sql.push(`
-    create temp table src_${table} on commit drop as
-      select * from jsonb_populate_recordset(null::${table},
-        convert_from(decode('${hex}','hex'),'UTF8')::jsonb);
-    insert into ${table} select * from src_${table} on conflict (id) do nothing;
-    do $$ begin
-      if (select count(*) from ${table}) <> ${count}
-        or exists (select * from src_${table} except select * from ${table})
-      then raise exception 'Mismatch in ${table}'; end if;
-    end $$;`);
-  if (["events", "chat_logs"].includes(table)) {
-    sql.push(`select setval(pg_get_serial_sequence('${table}','id'),coalesce(max(id),1),max(id) is not null) from ${table};`);
-  }
+  counts[table] = { rows, count };
+  console.log("exported", table, count);
 }
-sql.push("commit;");
-const result = spawnSync("ssh", ["personal",
-  "cd /opt/portfolio && docker compose exec -T db psql -X -q -v ON_ERROR_STOP=1 -U postgres portfolio"],
-  { input: sql.join("\n"), encoding: "utf8" });
-if (result.status !== 0) throw new Error(result.stderr?.split("\n")[0] || "SSH failed");
+
+await sql.begin(async (tx) => {
+  await tx`set local timezone = 'UTC'`;
+  for (const [table, { rows, count }] of Object.entries(counts)) {
+    const json = JSON.stringify(rows);
+    await tx.unsafe(
+      `insert into ${table} select * from jsonb_populate_recordset(null::${table}, $1::text::jsonb) on conflict (id) do nothing`,
+      [json],
+    );
+    const [{ n }] = await tx.unsafe(`select count(*)::int as n from ${table}`);
+    const [{ missing }] = await tx.unsafe(
+      `select count(*)::int as missing from (select * from jsonb_populate_recordset(null::${table}, $1::text::jsonb)
+       except select * from ${table}) m`,
+      [json],
+    );
+    if (n !== count || missing) throw new Error(`Mismatch in ${table}: target ${n}, source ${count}, missing ${missing}`);
+    if (["events", "chat_logs"].includes(table))
+      await tx.unsafe(
+        `select setval(pg_get_serial_sequence('${table}','id'), coalesce(max(id),1), max(id) is not null) from ${table}`,
+      );
+    console.log("verified", table, n);
+  }
+});
+await sql.end();
 console.log("Verified and committed");
