@@ -22,6 +22,7 @@ import { projectSlug } from "@/lib/case-studies";
 import { getTrackIds, initTracking, trackSection } from "@/lib/track";
 import LoopVideo from "@/components/loop-video";
 import { SoundButton } from "@/components/sound";
+import { Markdown } from "@/components/markdown";
 import "./portfolio2.css";
 
 const body = Geist({ subsets: ["latin"], variable: "--p2-sans" });
@@ -278,7 +279,12 @@ function Reply({
     return () => window.clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [animate, text]);
-  return <>{words.slice(0, shown).join("")}</>;
+  return (
+    <Markdown
+      text={words.slice(0, shown).join("")}
+      partial={shown < words.length}
+    />
+  );
 }
 
 function useCompanion({ lang }: { lang: Lang }) {
@@ -434,13 +440,13 @@ function useCompanion({ lang }: { lang: Lang }) {
                 alt=""
               />
             )}
-            <p>
-              {m.role === "assistant" ? (
+            {m.role === "assistant" ? (
+              <div className="p2-bubble">
                 <Reply text={m.content} animate={!!m.fresh} onGrow={toBottom} />
-              ) : (
-                m.content
-              )}
-            </p>
+              </div>
+            ) : (
+              <p>{m.content}</p>
+            )}
           </div>
         ))}
         {busy && (
