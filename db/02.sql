@@ -41,11 +41,6 @@ create table if not exists public.cms_media (
   mime_type text, size bigint, alt_text jsonb not null default '{}'::jsonb, focal_point jsonb,
   usage_count integer not null default 0, created_at timestamptz not null default now()
 );
-alter table public.cms_entries enable row level security;
-alter table public.cms_translations enable row level security;
-alter table public.cms_revisions enable row level security;
-alter table public.cms_redirects enable row level security;
-alter table public.cms_media enable row level security;
 
 create or replace function public.cms_touch_updated_at() returns trigger language plpgsql as $$
 begin new.updated_at = now(); return new; end $$;
@@ -54,7 +49,6 @@ create trigger cms_entries_touch before update on public.cms_entries for each ro
 drop trigger if exists cms_translations_touch on public.cms_translations;
 create trigger cms_translations_touch before update on public.cms_translations for each row execute function public.cms_touch_updated_at();
 
-insert into storage.buckets (id,name,public) values ('portfolio-media','portfolio-media',false) on conflict (id) do nothing;
 
 -- Keep the previous publication available while a new draft is edited.
 alter table public.cms_entries add column if not exists published_data jsonb;
@@ -71,3 +65,5 @@ end $$;
 drop trigger if exists cms_publish on public.cms_entries;
 create trigger cms_publish before update of status on public.cms_entries
 for each row execute function public.cms_record_publication();
+grant select,insert,update on cms_entries to portfolio;
+grant insert on cms_revisions to portfolio;

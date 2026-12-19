@@ -1,6 +1,6 @@
 // /admin — who's been visiting the portfolio.
 //
-// Server component: cookie gate → fetch raw rows from Supabase → aggregate in
+// Server component: cookie gate → fetch raw rows from PostgreSQL → aggregate in
 // JS (portfolio traffic is small; no SQL group-bys needed) → render. Data is
 // always fresh (force-dynamic). Range and bot-visibility live in the URL
 // (?days=7|30|90&bots=1) so the header tabs are plain links.
@@ -8,7 +8,7 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { ADMIN_COOKIE, adminConfigured, verifyAdminCookie } from "@/lib/admin-auth";
-import { supabaseAdmin } from "@/lib/supabase-admin";
+import { database } from "@/lib/database";
 import LoginForm from "./login-form";
 import { LabelEditor, LogoutButton } from "./controls";
 import {
@@ -26,7 +26,7 @@ import {
 export const dynamic = "force-dynamic";
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Row types (shape of the Supabase selects below)
+// Row types (shape of the PostgreSQL selects below)
 // ─────────────────────────────────────────────────────────────────────────────
 
 interface SessionRow {
@@ -120,32 +120,22 @@ function fullscreenNote(lines: string[]) {
 // ─────────────────────────────────────────────────────────────────────────────
 
 async function loadDashboard(
-  db: NonNullable<ReturnType<typeof supabaseAdmin>>,
+  db: NonNullable<ReturnType<typeof database>>,
   days: number,
 ) {
   const now = Date.now();
   const sinceIso = new Date(now - days * 86_400_000).toISOString();
 
   const [sessionsQ, eventsQ, chatQ] = await Promise.all([
-    db
-      .from("sessions")
-      .select(
-        "id, visitor_id, started_at, duration_ms, country, city, org, isp, browser, os, device, referrer, ref_code, entry_mode, is_bot, visitors(label, company, visit_count)",
-      )
-      .gte("started_at", sinceIso)
-      .order("started_at", { ascending: false })
-      .limit(2000),
-    db
-      .from("events")
-      .select("session_id, type, payload, created_at")
-      .gte("created_at", sinceIso)
-      .order("created_at", { ascending: false })
-      .limit(5000),
-    db
-      .from("chat_logs")
-      .select("id, question, reply, status, visitor_id, created_at")
-      .order("created_at", { ascending: false })
-      .limit(60),
+    db<SessionRow[]>`select s.id,s.visitor_id,s.started_at,s.duration_ms::float8,s.country,s.city,
+      s.org,s.isp,s.browser,s.os,s.device,s.referrer,s.ref_code,s.entry_mode,s.is_bot,
+      case when v.id is not null then json_build_object('label',v.label,'company',v.company,'visit_count',v.visit_count) end as visitors
+      from sessions s left join visitors v on v.id=s.visitor_id
+      where started_at >= ${sinceIso} order by started_at desc limit 2000`,
+    db<EventRow[]>`select session_id,type,payload,created_at from events
+      where created_at >= ${sinceIso} order by created_at desc limit 5000`,
+    db<ChatRow[]>`select id::float8,question,reply,status,visitor_id,created_at from chat_logs
+      order by created_at desc limit 60`,
   ]);
 
   const dayKeys = Array.from({ length: days }, (_, i) =>
@@ -153,9 +143,9 @@ async function loadDashboard(
   );
 
   return {
-    allSessions: (sessionsQ.data ?? []) as unknown as SessionRow[],
-    allEvents: (eventsQ.data ?? []) as EventRow[],
-    chats: (chatQ.data ?? []) as ChatRow[],
+    allSessions: sessionsQ,
+    allEvents: eventsQ,
+    chats: chatQ,
     dayKeys,
   };
 }
@@ -172,7 +162,7 @@ export default async function AdminPage({
   if (!adminConfigured()) {
     return fullscreenNote([
       "admin: not configured.",
-      "Set ADMIN_PASSWORD (min 8 chars) in .env.local and on Vercel, then reload.",
+      "Set ADMIN_PASSWORD (min 8 chars) in the server environment, then restart.",
     ]);
   }
 
@@ -181,11 +171,11 @@ export default async function AdminPage({
     return <LoginForm />;
   }
 
-  const db = supabaseAdmin();
+  const db = database();
   if (!db) {
     return fullscreenNote([
       "admin: database not configured.",
-      "Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in .env.local and on Vercel.",
+      "Set DATABASE_URL in the server environment.",
     ]);
   }
 

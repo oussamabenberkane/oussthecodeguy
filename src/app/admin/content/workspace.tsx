@@ -119,7 +119,7 @@ export default function ContentWorkspace({ initialEntries }: { initialEntries: E
         </footer>
       </> : initialEntries === null ? <>
         <h1>Content unavailable</h1>
-        <p>Check the Supabase connection and CMS migration, then reload.</p>
+        <p>Check the PostgreSQL connection and CMS migration, then reload.</p>
         <button onClick={() => window.location.reload()}>Retry</button>
       </> : <>
         <h1>Import your portfolio</h1>

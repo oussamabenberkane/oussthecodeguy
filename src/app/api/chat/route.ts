@@ -19,7 +19,7 @@
 import type { NextRequest } from "next/server";
 import { after } from "next/server";
 import { buildSystemPrompt } from "@/lib/chat-context";
-import { supabaseAdmin } from "@/lib/supabase-admin";
+import { database } from "@/lib/database";
 
 export const runtime = "nodejs";
 
@@ -147,7 +147,7 @@ async function generateReply(messages: ChatMessage[], token: string): Promise<st
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Analytics: log Q&A to Supabase (fire-and-forget, never blocks the reply)
+// Analytics: log Q&A to PostgreSQL (fire-and-forget, never blocks the reply)
 // ─────────────────────────────────────────────────────────────────────────────
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -163,16 +163,11 @@ async function logChat(
   visitorId: string | null,
   sessionId: string | null,
 ) {
-  const db = supabaseAdmin();
+  const db = database();
   if (!db) return;
   try {
-    await db.from("chat_logs").insert({
-      session_id: sessionId,
-      visitor_id: visitorId,
-      question: question.slice(0, MAX_INPUT_CHARS),
-      reply,
-      status,
-    });
+    await db`insert into chat_logs (session_id,visitor_id,question,reply,status)
+      values (${sessionId},${visitorId},${question.slice(0, MAX_INPUT_CHARS)},${reply},${status})`;
   } catch (err) {
     console.error("[chat] log failed:", err instanceof Error ? err.message : err);
   }

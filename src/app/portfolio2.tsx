@@ -627,7 +627,7 @@ export default function Page({ initialLang = "en" }: { initialLang?: Lang }) {
             </form>
             <div className="quick">
               <a href="#work">{t.seeWork} ↓</a>
-              <a href={lang === "fr" ? "/cvfr.pdf" : "/cven.pdf"} download>
+              <a href={`/cv${lang}-software.pdf`} download>
                 {t.resume} ↗
               </a>
             </div>
@@ -812,11 +812,14 @@ export default function Page({ initialLang = "en" }: { initialLang?: Lang }) {
             <span>↗</span>
           </a>
           <div className="p2-contact-links">
-            <a href="/cven.pdf" download>
+            <a href="/cven-software.pdf" download>
               {t.resume} / EN ↓
             </a>
-            <a href="/cvfr.pdf" download>
+            <a href="/cvfr-software.pdf" download>
               {t.resume} / FR ↓
+            </a>
+            <a href="/cvar-software.pdf" download>
+              {t.resume} / AR ↓
             </a>
             {profile.social
               .filter((s) => !s.href.startsWith("mailto:"))

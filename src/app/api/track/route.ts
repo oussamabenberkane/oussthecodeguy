@@ -1,7 +1,7 @@
 // Next.js Route Handler — POST /api/track (first-party analytics ingest)
 //
-// Receives beacons from src/lib/track.ts and writes to Supabase (service-role,
-// see src/lib/supabase-admin.ts). Three kinds:
+// Receives beacons from src/lib/track.ts and writes to PostgreSQL (server-side,
+// see src/lib/database.ts). Three kinds:
 //   start — upsert visitor + session; geo comes free from Vercel's IP headers,
 //           and company/ISP enrichment (ipwho.is reverse-IP) runs after the
 //           response via next/server's after() so it never adds latency.
@@ -14,7 +14,7 @@
 
 import type { NextRequest } from "next/server";
 import { after } from "next/server";
-import { supabaseAdmin } from "@/lib/supabase-admin";
+import { database } from "@/lib/database";
 
 export const runtime = "nodejs";
 
@@ -127,7 +127,7 @@ function isPublicIp(ip: string): boolean {
 // ─────────────────────────────────────────────────────────────────────────────
 
 async function enrichSession(sessionId: string, visitorId: string, ip: string) {
-  const db = supabaseAdmin();
+  const db = database();
   if (!db || !isPublicIp(ip)) return;
   try {
     const res = await fetch(
@@ -144,20 +144,16 @@ async function enrichSession(sessionId: string, visitorId: string, ip: string) {
     if (!data?.success) return;
     const org = data.connection?.org?.slice(0, 200) || null;
     const isp = data.connection?.isp?.slice(0, 200) || null;
-    await db
-      .from("sessions")
-      .update({
-        org,
-        isp,
+    await db`update sessions set ${db({
+        org, isp,
         // Fallback geo for non-Vercel environments where the headers are absent.
         ...(data.country ? { country: data.country } : {}),
         ...(data.city ? { city: data.city } : {}),
         ...(data.region ? { region: data.region } : {}),
-      })
-      .eq("id", sessionId);
+      })} where id = ${sessionId}`;
     // Only surface real organizations on the visitor card, not consumer ISPs.
     if (org && org !== isp) {
-      await db.from("visitors").update({ company: org }).eq("id", visitorId).is("company", null);
+      await db`update visitors set company = ${org} where id = ${visitorId} and company is null`;
     }
   } catch {
     // enrichment is strictly best-effort
@@ -223,7 +219,7 @@ export async function POST(req: NextRequest) {
     return Response.json({ error: "Malformed beacon." }, { status: 400 });
   }
 
-  const db = supabaseAdmin();
+  const db = database();
   if (!db) return ok(); // not configured — no-op, never an error
 
   const vid = String(body.vid).toLowerCase();
@@ -237,12 +233,6 @@ export async function POST(req: NextRequest) {
       const str = (v: unknown, max: number) =>
         typeof v === "string" && v ? v.slice(0, max) : null;
 
-      const { data: existingVisitor } = await db
-        .from("visitors")
-        .select("id, visit_count")
-        .eq("id", vid)
-        .maybeSingle();
-
       const visitorPatch = {
         last_seen: new Date(now).toISOString(),
         last_ip: ip,
@@ -250,21 +240,10 @@ export async function POST(req: NextRequest) {
         last_city: geo.city,
         last_user_agent: ua.slice(0, 400),
       };
-      if (existingVisitor) {
-        await db
-          .from("visitors")
-          .update({
-            ...visitorPatch,
-            // Reloads re-send "start" with resumed=true — not a new visit.
-            visit_count: existingVisitor.visit_count + (body.resumed ? 0 : 1),
-          })
-          .eq("id", vid);
-      } else {
-        await db.from("visitors").insert({ id: vid, ...visitorPatch });
-      }
-
-      await db.from("sessions").upsert(
-        {
+      await db`insert into visitors ${db({id:vid,...visitorPatch})}
+        on conflict (id) do update set ${db(visitorPatch)},
+        visit_count = visitors.visit_count + ${body.resumed ? 0 : 1}`;
+      const session = {
           id: sid,
           visitor_id: vid,
           last_seen_at: new Date(now).toISOString(),
@@ -283,9 +262,9 @@ export async function POST(req: NextRequest) {
           entry_mode: str(body.mode, 20),
           screen: str(body.screen, 20),
           is_bot: isBot,
-        },
-        { onConflict: "id" },
-      );
+      };
+      await db`insert into sessions ${db(session)} on conflict (id)
+        do update set ${db(session)}`;
 
       if (!isBot) after(() => enrichSession(sid, vid, ip));
       return ok();
@@ -300,32 +279,20 @@ export async function POST(req: NextRequest) {
         const json = JSON.stringify(body.payload);
         payload = json.length <= MAX_PAYLOAD_CHARS ? body.payload : { truncated: true };
       }
-      await db.from("events").insert({
-        session_id: sid,
-        visitor_id: vid,
-        type: body.type,
-        payload,
-      });
-      after(async () => {
-        await db
-          .from("sessions")
-          .update({ last_seen_at: new Date(now).toISOString() })
-          .eq("id", sid);
-      });
+      await db`insert into events (session_id,visitor_id,type,payload)
+        values (${sid},${vid},${String(body.type)},${payload ? JSON.stringify(payload) : null}::text::jsonb)`;
+      await db`update sessions set last_seen_at = now() where id = ${sid}`;
       return ok();
     }
 
     if (body.kind === "end") {
       const duration = Number(body.duration);
-      await db
-        .from("sessions")
-        .update({
+      await db`update sessions set ${db({
           last_seen_at: new Date(now).toISOString(),
           ...(Number.isFinite(duration) && duration > 0 && duration < 24 * 3_600_000
             ? { duration_ms: Math.round(duration) }
             : {}),
-        })
-        .eq("id", sid);
+        })} where id = ${sid}`;
       return ok();
     }
 

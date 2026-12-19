@@ -4,7 +4,7 @@
 import type { NextRequest } from "next/server";
 import { cookies } from "next/headers";
 import { ADMIN_COOKIE, verifyAdminCookie } from "@/lib/admin-auth";
-import { supabaseAdmin } from "@/lib/supabase-admin";
+import { database } from "@/lib/database";
 
 export const runtime = "nodejs";
 
@@ -15,7 +15,7 @@ export async function POST(req: NextRequest) {
   if (!verifyAdminCookie(store.get(ADMIN_COOKIE)?.value)) {
     return Response.json({ error: "Not signed in." }, { status: 401 });
   }
-  const db = supabaseAdmin();
+  const db = database();
   if (!db) {
     return Response.json({ error: "Database is not configured." }, { status: 503 });
   }
@@ -36,8 +36,9 @@ export async function POST(req: NextRequest) {
       ? body.label.trim().slice(0, 80)
       : null;
 
-  const { error } = await db.from("visitors").update({ label }).eq("id", visitorId);
-  if (error) {
+  try {
+    await db`update visitors set label = ${label} where id = ${visitorId}`;
+  } catch {
     return Response.json({ error: "Update failed." }, { status: 500 });
   }
   return Response.json({ label });

@@ -15,7 +15,7 @@ const VID_KEY = "ouss-portfolio-vid";
 const SID_KEY = "ouss-portfolio-sid";
 
 // Old single-PDF path kept so cached pages still classify as a CV download.
-const CV_PATHS = ["/cven.pdf", "/cvfr.pdf", "/resume-ouss.pdf"];
+const CV_PATHS = ["/cven-software.pdf", "/cvfr-software.pdf", "/cvar-software.pdf", "/cven.pdf", "/cvfr.pdf", "/resume-ouss.pdf"];
 
 let initialized = false;
 let sessionStart = 0;
@@ -112,7 +112,7 @@ function onDocumentClick(e: MouseEvent) {
   try {
     const url = new URL(anchor.href, window.location.href);
     if (CV_PATHS.includes(url.pathname) || anchor.hasAttribute("download")) {
-      trackEvent("cv_download", { lang: url.pathname === "/cvfr.pdf" ? "fr" : "en" });
+      trackEvent("cv_download", { lang: url.pathname.match(/^\/cv(en|fr|ar)(?:-software)?\.pdf$/)?.[1] ?? "en" });
       return;
     }
     if (url.host && url.host !== window.location.host) {

@@ -13,7 +13,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  if (req.headers.get("origin") !== req.nextUrl.origin) return new Response(null, { status: 403 });
+  if (req.headers.get("origin") !== (process.env.SITE_ORIGIN || req.nextUrl.origin)) return new Response(null, { status: 403 });
   if (!(await isCmsAdmin())) return new Response(null, { status: 401 });
   const body = await req.json().catch(() => null);
   if (!body || !["save", "publish"].includes(body.action) ||
