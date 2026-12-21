@@ -43,6 +43,7 @@ const translations = {
     viewCase: "Read the case study",
     visit: "Visit live product",
     skillsLabel: "Skills",
+    servicesVideo: "Full-stack development, AI automation and cloud infrastructure · 20 seconds",
     skillsTitle: "How I build software.",
     skillsText:
       "Five layers, one engineer. The tool in color is the one I reach for first.",
@@ -102,6 +103,7 @@ const translations = {
     viewCase: "Lire l'étude de cas",
     visit: "Voir le produit",
     skillsLabel: "Compétences",
+    servicesVideo: "Développement full-stack, automatisation par IA et infrastructure cloud · 20 s en anglais",
     skillsTitle: "Comment je construis un logiciel.",
     skillsText:
       "Cinq couches, un seul ingénieur. L'outil en couleur est celui que j'utilise en premier.",
@@ -164,6 +166,7 @@ const translations = {
     viewCase: "اقرأ دراسة المشروع",
     visit: "زيارة المنتج",
     skillsLabel: "المهارات",
+    servicesVideo: "تطوير التطبيقات والأتمتة بالذكاء الاصطناعي والبنية التحتية السحابية · ٢٠ ثانية بالإنجليزية",
     skillsTitle: "كيف أبني البرمجيات.",
     skillsText: "خمس طبقات ومهندس واحد. الأداة الملوّنة هي أول ما أستخدمه.",
     systemNames: ["التجربة", "التطبيق", "الذكاء", "البيانات", "البنية التحتية"],
@@ -510,6 +513,64 @@ function useCompanion({ lang }: { lang: Lang }) {
 
 /* ------------------------------------------------------------------ page */
 
+function ServicesVideo({ label }: { label: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const video = ref.current;
+    if (!video || !("IntersectionObserver" in window)) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let visible = false;
+    let resume = true;
+    const sync = () => {
+      if (!visible || motion.matches || document.hidden) {
+        video.pause();
+      } else if (resume) {
+        void video.play().catch(() => {});
+      }
+    };
+    // Preserve a manual pause when the visitor scrolls away and back.
+    const onPause = () => {
+      if (visible && !motion.matches && !document.hidden) resume = false;
+    };
+    const onPlay = () => { resume = true; };
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.intersectionRatio >= 0.35;
+      sync();
+    }, { threshold: 0.35 });
+    observer.observe(video);
+    video.addEventListener("play", onPlay);
+    video.addEventListener("pause", onPause);
+    motion.addEventListener("change", sync);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      observer.disconnect();
+      video.removeEventListener("play", onPlay);
+      video.removeEventListener("pause", onPause);
+      motion.removeEventListener("change", sync);
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, []);
+
+  return (
+    <video
+      ref={ref}
+      aria-label={label}
+      src="/services/oussama.mp4"
+      poster="/services/poster.jpg"
+      width={1280}
+      height={720}
+      preload="none"
+      muted
+      playsInline
+      loop
+      controls
+    >
+      <a href="/services/oussama.mp4">{label}</a>
+    </video>
+  );
+}
+
 export default function Page({ initialLang = "en" }: { initialLang?: Lang }) {
   const lang = initialLang;
   const [menu, setMenu] = useState(false);
@@ -846,11 +907,14 @@ export default function Page({ initialLang = "en" }: { initialLang?: Lang }) {
 
         <section className="p2-skills band" id="skills">
           <div className="band-in">
-            <header className="sec-head" data-reveal>
-              <p className="caption">{t.skillsLabel}</p>
-              <h2>{t.skillsTitle}</h2>
-              <p>{t.skillsText}</p>
-            </header>
+            <div className="p2-skills-intro" data-reveal>
+              <header className="sec-head">
+                <p className="caption">{t.skillsLabel}</p>
+                <h2>{t.skillsTitle}</h2>
+                <p>{t.skillsText}</p>
+              </header>
+              <ServicesVideo label={t.servicesVideo} />
+            </div>
             <div className="p2-layers">
               {t.systemNames.map((name, i) => (
                 <article

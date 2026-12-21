@@ -628,6 +628,25 @@
 }
 
 /* ---- skills -------------------------------------------------------- */
+.p2-skills-intro {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: clamp(1.4rem, 4vw, 4rem);
+  margin-bottom: clamp(1.4rem, 4svh, 2.4rem);
+}
+.p2-skills-intro .sec-head {
+  margin-bottom: 0;
+}
+.p2-skills-intro video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  background: var(--deep);
+  box-shadow: 0 0 0 1px var(--line);
+}
 .p2-layers {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
@@ -1446,6 +1465,7 @@
     min-height: 38px;
   }
   .pair,
+  .p2-skills-intro,
   .p2-about-grid,
   .p2-contact .band-in,
   .study-editorial {
