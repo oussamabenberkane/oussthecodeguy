@@ -20,6 +20,7 @@ import type { NextRequest } from "next/server";
 import { after } from "next/server";
 import { buildSystemPrompt } from "@/lib/chat-context";
 import { database } from "@/lib/database";
+import { isOwnerRequest } from "@/lib/owner";
 
 export const runtime = "nodejs";
 
@@ -291,7 +292,7 @@ export async function POST(req: NextRequest) {
   try {
     const reply = (await generateReply(trimmed, token)) || EMPTY_FALLBACK;
     const lastQuestion = [...trimmed].reverse().find((m) => m.role === "user")?.content ?? "";
-    after(() => logChat(lastQuestion, reply, "ok", visitorId, sessionId));
+    if (!isOwnerRequest(req)) after(() => logChat(lastQuestion, reply, "ok", visitorId, sessionId));
     return Response.json({ reply });
   } catch (err) {
     // Log the real error server-side only — never leak provider errors out.
@@ -300,7 +301,7 @@ export async function POST(req: NextRequest) {
       err instanceof Error ? err.message : err,
     );
     const lastQuestion = [...trimmed].reverse().find((m) => m.role === "user")?.content ?? "";
-    after(() => logChat(lastQuestion, null, "error", visitorId, sessionId));
+    if (!isOwnerRequest(req)) after(() => logChat(lastQuestion, null, "error", visitorId, sessionId));
     return Response.json(
       { error: "Something went wrong generating a reply. Please try again." },
       { status: 500 },

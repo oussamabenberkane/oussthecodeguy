@@ -10,6 +10,7 @@ import "server-only";
 // ignored instead of alerting twice.
 
 import { database } from "./database";
+import { notOwner } from "./owner";
 
 export type AlertKind = "campaign" | "watchlist" | "hot";
 
@@ -110,7 +111,8 @@ export async function unreadAlertCount(): Promise<number> {
   const db = database();
   if (!db) return 0;
   try {
-    const [row] = await db<{ n: number }[]>`select count(*)::int as n from alerts where read_at is null`;
+    const [row] = await db<{ n: number }[]>`select count(*)::int as n from alerts
+      where read_at is null and ${notOwner(db, "alerts.visitor_id")}`;
     return row?.n ?? 0;
   } catch {
     return 0;

@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { emailConfigured, getAlertSettings } from "@/lib/alerts";
 import { isCmsAdmin } from "@/lib/cms-auth";
 import { database } from "@/lib/database";
+import { notOwner } from "@/lib/owner";
 import AdminShell from "../shell";
 import { Empty, Notice, Panel, Section, fmtWhen } from "../ui";
 import { AlertSettings, MarkAllRead, TestEmail } from "./controls";
@@ -45,7 +46,7 @@ export default async function AlertsPage() {
   try {
     alerts = await db<AlertRow[]>`
       select id::int as id, kind, title, body, created_at, read_at, emailed_at
-      from alerts order by created_at desc limit 60`;
+      from alerts where ${notOwner(db, "alerts.visitor_id")} order by created_at desc limit 60`;
   } catch {
     return (
       <Notice title="Alerts need a database update">

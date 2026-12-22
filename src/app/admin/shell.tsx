@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { unreadAlertCount } from "@/lib/alerts";
 import { LogoutButton } from "./controls";
+import { OwnerMark } from "./owner-mark";
 
 export type AdminSection = "analytics" | "outreach" | "chat" | "alerts" | "content";
 
@@ -27,6 +28,7 @@ export default async function AdminShell({
 
   return (
     <div className="adm-shell">
+      <OwnerMark />
       <aside className="adm-side">
         <div className="adm-brand">
           <Link href="/admin" className="adm-mark" dir="ltr" aria-label="Admin home">

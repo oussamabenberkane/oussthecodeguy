@@ -4,6 +4,7 @@
 import { redirect } from "next/navigation";
 import { isCmsAdmin } from "@/lib/cms-auth";
 import { database } from "@/lib/database";
+import { notOwner } from "@/lib/owner";
 import { HOT_THRESHOLD, HOT_WINDOW_DAYS, loadSignals, scoreVisitor } from "@/lib/engagement";
 import { LabelEditor } from "../controls";
 import AdminShell from "../shell";
@@ -83,6 +84,7 @@ export default async function OutreachPage() {
         with hits as (
           select id, visitor_id, started_at, lower(ref_code) as code from sessions
           where ref_code is not null and not coalesce(is_bot,false)
+            and ${notOwner(db, "sessions.visitor_id")}
         )
         select c.id, c.code, c.company, c.role, c.status, c.notes,
                count(h.id)::int as visits, count(distinct h.visitor_id)::int as visitors,
@@ -98,6 +100,7 @@ export default async function OutreachPage() {
         from watchlist w
         left join sessions s on s.started_at >= now() - interval '90 days' and not coalesce(s.is_bot,false)
           and position(lower(w.match) in lower(coalesce(s.org,''))) > 0
+          and ${notOwner(db, "s.visitor_id")}
         group by w.id order by w.created_at desc`,
       loadSignals(db, HOT_WINDOW_DAYS).then((all) =>
         all

@@ -9,6 +9,7 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { ADMIN_COOKIE, adminConfigured, verifyAdminCookie } from "@/lib/admin-auth";
 import { database } from "@/lib/database";
+import { notOwner } from "@/lib/owner";
 import LoginForm from "./login-form";
 import { LabelEditor } from "./controls";
 import AdminShell from "./shell";
@@ -108,11 +109,13 @@ async function loadDashboard(
       s.org,s.isp,s.browser,s.os,s.device,s.referrer,s.ref_code,s.entry_mode,s.is_bot,
       case when v.id is not null then json_build_object('label',v.label,'company',v.company,'visit_count',v.visit_count) end as visitors
       from sessions s left join visitors v on v.id=s.visitor_id
-      where started_at >= ${sinceIso} order by started_at desc limit 2000`,
+      where started_at >= ${sinceIso} and ${notOwner(db, "s.visitor_id")} order by started_at desc limit 2000`,
     db<EventRow[]>`select session_id,type,payload,created_at from events
-      where created_at >= ${sinceIso} order by created_at desc limit 5000`,
+      where created_at >= ${sinceIso} and ${notOwner(db, "events.visitor_id")}
+      order by created_at desc limit 5000`,
     db<{ n: number }[]>`select count(*)::int as n from chat_logs
-      where created_at >= ${sinceIso} and status is distinct from 'error'`,
+      where created_at >= ${sinceIso} and status is distinct from 'error'
+      and ${notOwner(db, "chat_logs.visitor_id")}`,
   ]);
 
   const dayKeys = Array.from({ length: days }, (_, i) =>

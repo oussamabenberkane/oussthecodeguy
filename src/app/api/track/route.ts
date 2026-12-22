@@ -19,6 +19,7 @@
 import type { NextRequest } from "next/server";
 import { after } from "next/server";
 import { database } from "@/lib/database";
+import { isOwnerRequest } from "@/lib/owner";
 import { raiseAlert } from "@/lib/alerts";
 import { HOT_THRESHOLD, HOT_WINDOW_DAYS, loadSignals, scoreVisitor } from "@/lib/engagement";
 
@@ -275,6 +276,8 @@ export async function POST(req: NextRequest) {
   if (contentLength !== null && Number(contentLength) > MAX_BODY_BYTES) {
     return Response.json({ error: "Body too large." }, { status: 400 });
   }
+
+  if (isOwnerRequest(req)) return ok(); // never record the owner
 
   const ip = clientIp(req);
   if (rateLimited(ip, now)) return ok(); // silently drop — it's telemetry

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { isCmsAdmin } from "@/lib/cms-auth";
 import { database } from "@/lib/database";
+import { notOwner } from "@/lib/owner";
 import AdminShell from "../shell";
 import { Empty, Notice, Panel, Section, fmtWhen } from "../ui";
 import { Markdown } from "@/components/markdown";
@@ -91,7 +92,7 @@ export default async function ChatPage({
   const page = Math.max(1, Math.floor(Number(one(sp.page))) || 1);
 
   const like = `%${q.replace(/[\\%_]/g, "\\$&")}%`;
-  const conds = [db`true`];
+  const conds = [notOwner(db, "c.visitor_id")];
   if (q) conds.push(db`(c.question ilike ${like} or c.reply ilike ${like})`);
   if (filter === "failed") conds.push(db`c.status = 'error'`);
   if (filter === "flagged") conds.push(db`f.chat_id is not null`);
@@ -117,9 +118,11 @@ export default async function ChatPage({
                (count(*) filter (where c.status = 'error'))::int as failed,
                (count(*) filter (where f.chat_id is not null))::int as flagged,
                count(distinct c.visitor_id)::int as askers
-        from chat_logs c left join chat_flags f on f.chat_id = c.id`,
+        from chat_logs c left join chat_flags f on f.chat_id = c.id
+        where ${notOwner(db, "c.visitor_id")}`,
       db<{ question: string }[]>`
         select question from chat_logs where created_at >= now() - interval '90 days' and status is distinct from 'error'
+          and ${notOwner(db, "chat_logs.visitor_id")}
         order by created_at desc limit 400`,
     ]);
   } catch {

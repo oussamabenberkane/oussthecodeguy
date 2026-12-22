@@ -4,6 +4,7 @@
 // Pure functions plus one SQL loader that takes the db handle as an argument.
 
 import type { database } from "./database";
+import { notOwner } from "./owner";
 
 export const HOT_THRESHOLD = 6;
 export const HOT_WINDOW_DAYS = 30;
@@ -97,6 +98,7 @@ export async function loadSignals(
              max(started_at) as last_seen
       from sessions
       where started_at >= ${since} and not coalesce(is_bot,false) and visitor_id is not null ${only}
+        and ${notOwner(db, "sessions.visitor_id")}
       group by visitor_id
     ), ev as (
       select visitor_id,
