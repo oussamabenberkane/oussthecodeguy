@@ -31,14 +31,16 @@ function smooth(t: number) {
   return x * x * (3 - 2 * x);
 }
 
-const rows = Array.from({ length: 264 }, (_, i) => {
-  const y = 181 + i;
+const start = landmarks[0][0];
+const end = landmarks[landmarks.length - 1][0];
+const rows = Array.from({ length: end - start }, (_, i) => {
+  const y = start + i;
   const index = landmarks.findIndex(row => row[0] > y);
   const a = landmarks[index - 1], b = landmarks[index];
   const t = (y - a[0]) / (b[0] - a[0]);
   const [, left, l, seam, r, right] = a.map((v, k) => v + (b[k] - v) * t - crop.x);
-  const ripple = Math.sin(y * .19) * 1.6 + Math.sin(y * .47) * .75 + Math.sin(y * 1.51) * .4;
-  const v = (y - 313) / 132;
+  const ripple = Math.sin(y * .19) * 1.35 + Math.sin(y * .47) * .52 + Math.sin(y * 1.51) * .22;
+  const v = 2 * i / (end - start) - 1;
   return { y: y - crop.y, left, l, seam, r, right, ripple, v };
 });
 
@@ -74,15 +76,16 @@ export function createWarp(canvas: HTMLCanvasElement, image: HTMLImageElement, t
       const part = .09 * smooth(phase / .22) + .91 * smooth((phase - .16) / .45);
       if (!part) continue;
       const strain = Math.sin(part * Math.PI);
-      const pull = part + .034 * Math.sin(smooth((phase - .61) / .32) * Math.PI);
+      const pull = .94 * part + .045 * Math.sin(smooth((phase - .61) / .32) * Math.PI);
       const crease = seam + ripple;
       const x0 = crease + (l - seam) * pull - strain * 3;
-      const x1 = crease + (r - seam) * pull - strain * 5 + ripple * part * .7;
+      const x1 = crease + (r - seam) * pull - strain * 5 + Math.sin(y * .33) * part;
       const center = (x0 + x1) / 2;
       const radius = (x1 - x0) / 2;
       const stretch = Math.sqrt(1 - v * v) * (1 + .09 * strain);
       const wallRow = Math.round(159 + 157 * v);
       const strength = smooth(radius / 6);
+      const fold = 1 + .24 * Math.sin(y * .12 + part * 3) + .1 * ripple;
 
       for (let x = Math.ceil(left); x < right; x++) {
         const dest = 4 * (y * width + x);
@@ -95,11 +98,11 @@ export function createWarp(canvas: HTMLCanvasElement, image: HTMLImageElement, t
           const u = (x - center) / radius * stretch;
           const col = Math.max(0, Math.min(319, Math.round(159 + 157 * u)));
           const src = 4 * (wallRow * 320 + col);
-          const light = (.24 + .76 * smooth(-d / 7)) * strength;
+          const light = (.26 + .96 * smooth(-d / 6)) * strength;
           pixels[dest] = 6 + wall[src] * light;
           pixels[dest + 1] = 2 + wall[src + 1] * light;
           pixels[dest + 2] = 4 + wall[src + 2] * light;
-          pixels[dest + 3] = 255;
+          pixels[dest + 3] = 255 * smooth(radius / 1.5);
           continue;
         }
 
@@ -112,13 +115,16 @@ export function createWarp(canvas: HTMLCanvasElement, image: HTMLImageElement, t
         const sx = x + dx, sy = y - dy;
         const src = 4 * (Math.floor(sy) * width + Math.floor(sx));
         const fx = sx % 1, fy = sy % 1;
-        const shade = 1 - strength * (.86 * (1 - smooth(d / 6)) + .24 * weight);
-        const glint = strength * (side > 0 ? 32 : 16) * (1 - smooth(Math.abs(d - 7) / 5));
+        // The skin rolls away from the window light on the right.
+        const depth = d / fold;
+        const shade = 1 - strength * (.68 * (1 - smooth(depth / 10)) + .28 * weight);
+        const glint = strength * (side > 0 ? 32 : 25) * (1 - smooth(Math.abs(depth - 9) / 5));
         for (let c = 0; c < 3; c++) {
           const top = src + c, bottom = top + width * 4;
           const a = skin[top] + (skin[top + 4] - skin[top]) * fx;
           const b = skin[bottom] + (skin[bottom + 4] - skin[bottom]) * fx;
-          pixels[dest + c] = (a + (b - a) * fy) * shade + glint * (1 - c * .24);
+          const bounce = strength * weight * (c === 0 ? 44 : 5);
+          pixels[dest + c] = (a + (b - a) * fy) * shade + glint * (1 - c * .24) + bounce;
         }
         pixels[dest + 3] = 255 * smooth((span - d) / 7) * strength;
       }

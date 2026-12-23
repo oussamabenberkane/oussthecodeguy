@@ -1680,13 +1680,16 @@
   margin: auto;
   width: 63%;
   height: 16cqw;
-  font: 400 clamp(12px, 8cqw, 19px)/1.05 Georgia, serif;
+  font: 400 clamp(12px, 7cqw, 19px)/1.05 Georgia, serif;
+  translate: 3cqw 0;
   text-wrap: balance;
 }
+[dir="rtl"] .face-code label { translate: -3cqw 0; }
+.face-code label span[aria-hidden] { display: none; }
 .face-code label[data-error="true"] { color: #ffac91; }
 .pin-field {
   position: relative;
-  width: 66%;
+  width: 61%;
   margin: auto;
 }
 .pin-field input {
@@ -1749,8 +1752,16 @@
 }
 .pin-actions button:last-child:enabled svg { filter: drop-shadow(0 0 5px #ff723a); }
 [dir="rtl"] .pin-actions svg { transform: scaleX(-1); }
+@container (width < 195px) {
+  .face-code label span[aria-live] {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .face-code label span[aria-hidden] { display: block; }
+}
 @container (width < 160px) {
-  .face-code label { transform: translateY(7px); }
+  .face-code label { transform: translateY(10px); }
+  .pin-field span { transform: translateY(3px); }
   .pin-actions svg { translate: 0 -10px; }
   .pin-actions button:first-child svg { margin-inline-start: 10px; }
   .pin-actions button:last-child svg { margin-inline-end: 10px; }

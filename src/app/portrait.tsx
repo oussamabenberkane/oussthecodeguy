@@ -3,13 +3,13 @@ import { useEffect, useRef, useState } from "react";
 import { createWarp, faceBounds } from "./portrait-warp";
 
 const labels = {
-  en: ["Enter code", "Incorrect code", "Try again later", "Close", "Unlock"],
-  fr: ["Saisir le code", "Code incorrect", "Réessayez plus tard", "Fermer", "Déverrouiller"],
-  ar: ["أدخل الرمز", "رمز غير صحيح", "حاول لاحقًا", "إغلاق", "فتح"],
+  en: ["Enter code", "Incorrect code", "Try again later", "Close", "Unlock", "PIN", "Retry", "Later"],
+  fr: ["Saisir le code", "Code incorrect", "Réessayez plus tard", "Fermer", "Déverrouiller", "PIN", "Erreur", "Plus tard"],
+  ar: ["أدخل الرمز", "رمز غير صحيح", "حاول لاحقًا", "إغلاق", "فتح", "الرمز", "خطأ", "لاحقًا"],
 };
 
 export default function Portrait({ lang }: { lang: keyof typeof labels }) {
-  const [prompt, wrong, retry, close, unlock] = labels[lang];
+  const [prompt, wrong, retry, close, unlock, pin, invalid, later] = labels[lang];
   const taps = useRef<number[]>([]);
   const photo = useRef<HTMLImageElement>(null);
   const texture = useRef<HTMLImageElement | null>(null);
@@ -147,8 +147,9 @@ export default function Portrait({ lang }: { lang: keyof typeof labels }) {
         onClick={event => { if (event.target === event.currentTarget) dismiss(); }}
         onClose={() => { if (input.current) input.current.value = ""; }}>
         <form onSubmit={event => { event.preventDefault(); void login(); }}>
-          <label htmlFor="portrait-pin" aria-live="polite" data-error={!!error}>
-            {error || prompt}
+          <label htmlFor="portrait-pin" data-error={!!error}>
+            <span aria-live="polite">{error || prompt}</span>
+            <span aria-hidden="true">{error ? (error === wrong ? invalid : later) : pin}</span>
           </label>
           <div className="pin-field" dir="ltr">
             <input id="portrait-pin" ref={input} type="password" inputMode="numeric"
