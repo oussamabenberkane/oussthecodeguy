@@ -149,6 +149,7 @@ export type Project = {
   image?: string; // cover screenshot — card thumbnail + detail hero
   video?: string; // short case-study clip (mp4/webm) — takes precedence over `image`
   poster?: string; // poster frame for `video`
+  blendPicture?: boolean; // dark screenshot backdrop can blend with the page
 };
 
 export const projects: Project[] = [
@@ -212,6 +213,7 @@ export const projects: Project[] = [
   },
   {
     title: "EimaraCo",
+    blendPicture: true,
     poster: "/projects/eimara.jpg",
     blurb:
       "Residence-management PWA for co-owned buildings — service charges, interventions and breakdowns, general assemblies, messaging and forum, and service providers — with an on-page assistant for residents' questions.",
@@ -269,6 +271,7 @@ export const projects: Project[] = [
   },
   {
     title: "FlowZone",
+    blendPicture: true,
     blurb: "An AI-powered productivity workspace built around an immersive river experience.",
     year: "2026",
     tags: ["Personal project", "AI", "Productivity"],

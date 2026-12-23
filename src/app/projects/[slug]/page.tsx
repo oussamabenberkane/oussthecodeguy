@@ -74,6 +74,8 @@ export default async function StudyPage({ params }: Props) {
             />
           ) : (
             <Image
+              className="project-picture"
+              data-blend-backdrop={project.blendPicture || undefined}
               src={project.poster}
               alt={study.title + " homepage"}
               width={1440}

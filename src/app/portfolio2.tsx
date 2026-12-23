@@ -916,6 +916,8 @@ const PortfolioSections = memo(function PortfolioSections({ lang }: { lang: Lang
                           />
                         ) : (
                           <Image
+                            className="project-picture"
+                            data-blend-backdrop={p.blendPicture || undefined}
                             src={p.poster!}
                             fill
                             alt=""

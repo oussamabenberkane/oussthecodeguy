@@ -551,6 +551,19 @@
 .preview .loopvideo[data-blend-backdrop] {
   filter: contrast(1.18);
 }
+/* Fade screenshot edges into their local surface without editing the source. */
+.project-picture {
+  mask-image:
+    linear-gradient(to right, transparent, black 2%, black 98%, transparent),
+    linear-gradient(to bottom, transparent, black 2%, black 96%, transparent);
+  mask-composite: intersect;
+}
+.preview img.project-picture[data-blend-backdrop],
+.study-media img.project-picture[data-blend-backdrop] {
+  filter: contrast(1.25);
+  mix-blend-mode: screen;
+  box-shadow: none;
+}
 .preview:after {
   content: "";
   position: absolute;
