@@ -370,6 +370,11 @@
 .hero .portrait {
   animation: settle 1.8s var(--ease) both;
 }
+.hero-photo {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
 @keyframes settle {
   from {
     opacity: 0;
@@ -1599,4 +1604,84 @@
   .p2-layer:before {
     transform: scaleX(1);
   }
+}
+/* Native scroll scenes. Reserve sticky travel in CSS before hydration. */
+.hero-scene, .project-scene, .skills-scene {
+  position: relative;
+  --progress: 0;
+  --travel: 0;
+  --entry: 1;
+}
+.p2 { --motion-direction: 1; }
+.p2[dir="rtl"] { --motion-direction: -1; }
+#top, #work, #skills, #journey, #about, #contact { scroll-margin-top: 60px; }
+.hero { overflow: clip; }
+.hero-photo { transform: scale(calc(1.025 + var(--progress) * .09)); }
+.hero .lead { transform: translate3d(0, calc(var(--progress) * -55px), 0); }
+.hero:before { translate: 0 calc(var(--progress) * -18px); }
+.p2 .pair { display: block; }
+.project-scene .main-card { min-height: calc(100svh - var(--peek)); padding-inline: var(--pad); }
+.project-scene .main-media {
+  animation: none;
+  transition: none;
+  transform: scale(calc(1.025 + var(--progress) * .1));
+}
+.project-scene .main-copy {
+  opacity: var(--entry);
+  transform: translate3d(calc((1 - var(--entry)) * 32px * var(--motion-direction)), calc((1 - var(--entry)) * 28px), 0);
+}
+.project-scene .main-card:hover .main-media { transform: scale(calc(1.025 + var(--progress) * .1)); }
+[data-depth] { translate: 0 calc(var(--travel, 0) * (12px + var(--i, 0) * 7px)); }
+[data-drift] { position: relative; isolation: isolate; overflow: clip; }
+[data-drift]:before {
+  content: "";
+  position: absolute;
+  inset: -50px 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 80% 40%, #ffffff07, transparent 65%);
+  transform: translate3d(0, calc(var(--travel, 0) * 24px), 0);
+}
+@media (min-width: 1101px) and (min-height: 760px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .hero-scene { height: 155svh; }
+  .hero-scene .hero { position: sticky; top: 0; min-height: 100svh; }
+  #work { position: relative; z-index: 1; background: var(--sea); }
+  .project-scene { height: 185svh; }
+  .p2 .pair { padding: 0; }
+  .p2 .pair .project-scene + .project-scene { margin-top: -50svh; }
+  .project-scene .main-card { position: sticky; top: 0; min-height: 100svh; }
+  .project-scene:last-child { z-index: 1; }
+  .gallery { position: relative; z-index: 2; background: var(--bg2); }
+  .skills-scene { min-height: 230svh; background: var(--panel); }
+  .skills-scene .p2-skills { position: sticky; top: 0; min-height: 100svh; }
+  .skills-scene .p2-skills-intro video { max-height: 22svh; width: auto; max-width: 100%; justify-self: end; }
+  .p2[data-scenes-ready="true"] .skills-scene .p2-layer {
+    --layer-entry: clamp(0, calc(var(--progress) * 7 - var(--i) + .5), 1);
+    opacity: var(--layer-entry);
+    transform: translate3d(calc((1 - var(--layer-entry)) * 20px * var(--motion-direction)), calc((1 - var(--layer-entry)) * 65px), 0) scale(calc(.96 + var(--layer-entry) * .04));
+    transition: none;
+  }
+  .skills-scene .p2-layer li { opacity: 1; transform: none; transition: color .2s; }
+  .skills-scene .p2-layer:before { transform: scaleX(var(--layer-entry)); transition: none; }
+  /* Keyboard navigation always exposes the focused layer. */
+  .skills-scene .p2-layer:focus-within { opacity: 1; transform: none; }
+}
+@media (max-width: 1100px), (max-height: 759px), (pointer: coarse) {
+  .hero-photo { transform: scale(1.025) translate3d(0, calc(var(--travel) * 8px), 0); }
+  .hero .lead { transform: translate3d(0, calc(var(--travel) * -5px), 0); }
+  .project-scene .main-media,
+  .project-scene .main-card:hover .main-media { transform: scale(1.025) translate3d(0, calc(var(--travel) * 7px), 0); }
+  [data-depth] { translate: 0 calc(var(--travel, 0) * (4px + var(--i, 0) * 2px)); }
+  [data-drift]:before { transform: translate3d(0, calc(var(--travel, 0) * 8px), 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .p2 *, .p2 *:before, .p2 *:after { animation: none !important; transition: none !important; }
+  .hero-photo, .hero .lead, .hero:before, .project-scene .main-media,
+  .project-scene .main-card:hover .main-media, .project-scene .main-copy,
+  .p2 [data-depth], [data-drift]:before, .skills-scene .p2-layer {
+    transform: none !important;
+    translate: none !important;
+    opacity: 1 !important;
+  }
+  .p2-layer:before { transform: scaleX(1); }
 }

@@ -24,6 +24,7 @@ import LoopVideo from "@/components/loop-video";
 import { SoundButton } from "@/components/sound";
 import { Markdown } from "@/components/markdown";
 import "./portfolio2.css";
+import { useScrollScenes } from "@/components/scroll-scenes";
 
 const body = Geist({ subsets: ["latin"], variable: "--p2-sans" });
 
@@ -573,6 +574,8 @@ function ServicesVideo({ label }: { label: string }) {
 
 export default function Page({ initialLang = "en" }: { initialLang?: Lang }) {
   const lang = initialLang;
+  const sceneRoot = useRef<HTMLDivElement>(null);
+  useScrollScenes(sceneRoot);
   const [menu, setMenu] = useState(false);
   const [query, setQuery] = useState("");
   const [armed, setArmed] = useState(false);
@@ -661,6 +664,7 @@ export default function Page({ initialLang = "en" }: { initialLang?: Lang }) {
 
   return (
     <div
+      ref={sceneRoot}
       className={body.variable + " p2" + (armed ? " armed" : "")}
       dir={lang === "ar" ? "rtl" : "ltr"}
     >
@@ -728,7 +732,9 @@ export default function Page({ initialLang = "en" }: { initialLang?: Lang }) {
         </div>
       </header>
       <main id="main">
-        <section id="top" className="hero">
+        <div className="hero-scene" data-scene="hero" id="top">
+        <section className="hero">
+          <div className="hero-photo">
           <Image
             className="portrait"
             src="/ouss-office.png"
@@ -737,6 +743,7 @@ export default function Page({ initialLang = "en" }: { initialLang?: Lang }) {
             preload
             alt="Oussama Benberkane"
           />
+          </div>
           <div className="lead">
             <p className="caption" data-load style={idx(0)}>
               {t.eyebrow}
@@ -803,14 +810,15 @@ export default function Page({ initialLang = "en" }: { initialLang?: Lang }) {
           </div>
         </section>
 
+        </div>
+
         <section id="work" aria-label={t.nav[0]}>
           <div className="pair">
             {main.map((p, i) => (
+              <div className="project-scene" data-scene="project" key={p.title} style={idx(i)}>
               <Link
-                key={p.title}
                 href={"/projects/" + projectSlug(p.title)}
                 className="main-card"
-                data-reveal
                 style={idx(i)}
               >
                 {p.video ? (
@@ -826,7 +834,7 @@ export default function Page({ initialLang = "en" }: { initialLang?: Lang }) {
                     src="/projects/sila-cover.webp"
                     fill
                     alt=""
-                    sizes="(max-width:800px) 100vw, 50vw"
+                    sizes="100vw"
                   />
                 )}
                 <div className="main-copy">
@@ -851,6 +859,7 @@ export default function Page({ initialLang = "en" }: { initialLang?: Lang }) {
                   </span>
                 </div>
               </Link>
+              </div>
             ))}
           </div>
 
@@ -865,6 +874,7 @@ export default function Page({ initialLang = "en" }: { initialLang?: Lang }) {
                   <article
                     key={p.title}
                     className="card"
+                    data-depth
                     data-reveal
                     style={idx(i % 4)}
                   >
@@ -905,7 +915,8 @@ export default function Page({ initialLang = "en" }: { initialLang?: Lang }) {
           </div>
         </section>
 
-        <section className="p2-skills band" id="skills">
+        <section className="skills-scene" data-scene="skills" id="skills">
+        <div className="p2-skills band">
           <div className="band-in">
             <div className="p2-skills-intro" data-reveal>
               <header className="sec-head">
@@ -937,9 +948,10 @@ export default function Page({ initialLang = "en" }: { initialLang?: Lang }) {
               ))}
             </div>
           </div>
+        </div>
         </section>
 
-        <section className="p2-journey band" id="journey">
+        <section className="p2-journey band" data-drift id="journey">
           <div className="band-in">
             <header className="sec-head" data-reveal>
               <p className="caption">{t.journeyLabel}</p>
@@ -982,7 +994,7 @@ export default function Page({ initialLang = "en" }: { initialLang?: Lang }) {
           </div>
         </section>
 
-        <section className="p2-about band" id="about">
+        <section className="p2-about band" data-drift id="about">
           <div className="band-in p2-about-grid">
             <div data-reveal>
               <p className="caption">{t.aboutLabel}</p>
@@ -1001,7 +1013,7 @@ export default function Page({ initialLang = "en" }: { initialLang?: Lang }) {
           </div>
         </section>
 
-        <section className="p2-contact band" id="contact">
+        <section className="p2-contact band" data-drift id="contact">
           <div className="band-in">
             <div data-reveal>
               <p className="caption">{t.contactLabel}</p>
