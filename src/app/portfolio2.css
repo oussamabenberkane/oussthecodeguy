@@ -414,34 +414,43 @@
 }
 
 /* ---- headline projects ---------------------------------------------- */
-.pair {
+.p2 .pair {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  background: var(--sea);
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(2rem, 6vw, 6rem);
+  padding: clamp(2rem, 5vw, 5rem) var(--pad);
+  background: var(--deep);
   color: white;
+}
+.project-scene {
+  position: relative;
+  min-width: 0;
+  /* Keep the outer scene unclipped for future sticky/parallax positioning. */
+}
+.p2 .project-scene + .project-scene {
+  margin-top: 0;
 }
 .main-card {
   isolation: isolate;
   background: var(--sea);
   position: relative;
-  overflow: hidden;
-  min-height: calc(100svh - var(--peek));
+  overflow: clip;
+  min-height: clamp(36rem, 78svh, 56rem);
   display: flex;
   align-items: flex-end;
-  padding: calc(var(--nav) + 1rem) max(3vw, 1.5rem) clamp(2rem, 7svh, 4rem);
-}
-.pair .main-card:first-child {
-  padding-inline-start: var(--pad);
+  padding: clamp(1.5rem, 5vw, 4.5rem);
+  border: 1px solid var(--line);
+  border-radius: 20px;
 }
 .main-card:after {
   background: linear-gradient(
-    #051b2b40 0%,
-    #051b2bb3 42%,
+    #051b2b00 15%,
+    #051b2b66 45%,
     #061b2df7 100%
   );
 }
-.main-card + .main-card {
-  border-inline-start: 1px solid #ffffff1f;
+.main-card:focus-visible {
+  outline-offset: 6px;
 }
 .main-media {
   position: absolute !important;
@@ -450,6 +459,10 @@
   object-fit: cover;
 }
 .main-card .main-media {
+  /* Overscan leaves room for a later scroll-driven media transform. */
+  inset: -5% 0 !important;
+  width: 100%;
+  height: 110% !important;
   transition: transform 1.2s var(--ease);
 }
 .main-card:hover .main-media {
@@ -467,11 +480,12 @@
   }
 }
 .main-copy {
+  position: relative;
   width: 100%;
-  max-width: 30rem;
+  max-width: 38rem;
 }
 .main-copy h2 {
-  font-size: clamp(2.2rem, 4vw, 3.6rem);
+  font-size: clamp(2.8rem, 6vw, 5rem);
 }
 .main-text {
   margin: 0.8rem 0 1.1rem;
@@ -1483,14 +1497,17 @@
   .study-editorial {
     grid-template-columns: 1fr;
   }
-  .main-card,
-  .pair .main-card:first-child {
-    min-height: min(560px, calc(100svh - var(--peek)));
-    padding-inline: var(--pad);
+  .p2 .pair {
+    gap: 1.5rem;
+    padding-block: 1.5rem;
   }
-  .main-card + .main-card {
-    border-inline-start: 0;
-    border-top: 1px solid #ffffff1f;
+  .main-card {
+    min-height: 34rem;
+    padding: clamp(1.25rem, 4vw, 2rem);
+    border-radius: 14px;
+  }
+  .main-card:after {
+    background: linear-gradient(#051b2b26, #061b2dcc 45%, #061b2d 100%);
   }
   .band {
     min-height: 0;
