@@ -137,7 +137,7 @@ export function SoundProvider({ children }: { children: ReactNode }) {
   return (
     <SoundContext.Provider value={value}>
       {children}
-      <audio ref={audio} src={SRC} loop preload="auto" />
+      <audio ref={audio} src={SRC} loop preload="none" />
     </SoundContext.Provider>
   );
 }

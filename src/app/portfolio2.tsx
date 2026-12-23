@@ -2,8 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { Geist } from "next/font/google";
 import {
+  memo,
   type CSSProperties,
   FormEvent,
   useCallback,
@@ -22,9 +24,10 @@ import { projectSlug } from "@/lib/case-studies";
 import { getTrackIds, initTracking, trackSection } from "@/lib/track";
 import LoopVideo from "@/components/loop-video";
 import { SoundButton } from "@/components/sound";
-import { Markdown } from "@/components/markdown";
 import "./portfolio2.css";
 import { useScrollScenes } from "@/components/scroll-scenes";
+
+const Markdown = dynamic(() => import("@/components/markdown").then((mod) => mod.Markdown));
 
 const body = Geist({ subsets: ["latin"], variable: "--p2-sans" });
 
@@ -314,6 +317,7 @@ function useCompanion({ lang }: { lang: Lang }) {
   }, [messages, busy, mounted]);
 
   const openChat = useCallback(() => {
+    void import("@/components/markdown");
     window.clearTimeout(closing.current);
     setMounted(true);
     setOpen(true);
@@ -812,6 +816,30 @@ export default function Page({ initialLang = "en" }: { initialLang?: Lang }) {
 
         </div>
 
+        <PortfolioSections lang={lang} />
+      </main>
+      <footer className="p2-footer">
+        <span>© 2026 Oussama Benberkane</span>
+        <a href="#top">{home} ↑</a>
+      </footer>
+      {activeSection !== "top" && !chatOpen && (
+        <button className="p2-ai-launch" onClick={openChat}>
+          <span className="p2-spark" aria-hidden="true">
+            ✦
+          </span>
+          {t.assistant}
+        </button>
+      )}
+      {panel}
+    </div>
+  );
+}
+
+// Keep static portfolio content out of chat, navigation, and input updates.
+const PortfolioSections = memo(function PortfolioSections({ lang }: { lang: Lang }) {
+  const t = translations[lang];
+  return (
+    <>
         <section id="work" aria-label={t.nav[0]}>
           <div className="pair">
             {main.map((p, i) => (
@@ -1049,20 +1077,6 @@ export default function Page({ initialLang = "en" }: { initialLang?: Lang }) {
             </div>
           </div>
         </section>
-      </main>
-      <footer className="p2-footer">
-        <span>© 2026 Oussama Benberkane</span>
-        <a href="#top">{home} ↑</a>
-      </footer>
-      {activeSection !== "top" && !chatOpen && (
-        <button className="p2-ai-launch" onClick={openChat}>
-          <span className="p2-spark" aria-hidden="true">
-            ✦
-          </span>
-          {t.assistant}
-        </button>
-      )}
-      {panel}
-    </div>
+    </>
   );
-}
+});

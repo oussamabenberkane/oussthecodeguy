@@ -39,6 +39,7 @@ export default function LoopVideo({
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     let visible = false;
     let raf = 0;
+    let pauseTimer = 0;
     let active: "a" | "b" = "a";
     const vids = () => ({ a: a.current, b: b.current });
 
@@ -52,7 +53,8 @@ export default function LoopVideo({
       void to.play().catch(() => {});
       from.style.opacity = "0";
       active = active === "a" ? "b" : "a";
-      window.setTimeout(() => {
+      window.clearTimeout(pauseTimer);
+      pauseTimer = window.setTimeout(() => {
         if (from !== vids()[active]) from.pause();
       }, FADE * 1000 + 100);
     };
@@ -67,7 +69,7 @@ export default function LoopVideo({
     const run = () => {
       cancelAnimationFrame(raf);
       const cur = vids()[active];
-      if (visible && !reduce.matches && cur) {
+      if (visible && !document.hidden && !reduce.matches && cur) {
         cur.style.opacity = "1";
         void cur.play().catch(() => {});
         raf = requestAnimationFrame(tick);
@@ -77,19 +79,34 @@ export default function LoopVideo({
       }
     };
 
-    const io = new IntersectionObserver(
+    // Warm nearby clips, but only decode and animate clips in the viewport.
+    const preload = new IntersectionObserver(
       ([entry]) => {
-        visible = entry.isIntersecting;
-        if (visible) setNear(true);
-        run();
+        if (entry.isIntersecting && !reduce.matches) setNear(true);
       },
       { rootMargin: "200px 0px" },
     );
+    const io = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible && !reduce.matches) setNear(true);
+      run();
+    });
+    preload.observe(el);
     io.observe(el);
-    reduce.addEventListener("change", run);
+    const onMotion = () => {
+      if (visible && !reduce.matches) setNear(true);
+      run();
+    };
+    document.addEventListener("visibilitychange", run);
+    reduce.addEventListener("change", onMotion);
     return () => {
       io.disconnect();
-      reduce.removeEventListener("change", run);
+      preload.disconnect();
+      document.removeEventListener("visibilitychange", run);
+      reduce.removeEventListener("change", onMotion);
+      window.clearTimeout(pauseTimer);
+      vids().a?.pause();
+      vids().b?.pause();
       cancelAnimationFrame(raf);
     };
   }, [near]);
