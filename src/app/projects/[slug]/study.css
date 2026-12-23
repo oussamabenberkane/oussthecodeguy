@@ -38,7 +38,7 @@
 }
 .study-media {
   padding: 0 var(--pad);
-  background: linear-gradient(var(--sea) 50%, transparent 50%);
+  background: linear-gradient(var(--sea), var(--bg2));
 }
 .study-media :is(video, img) {
   width: 100%;
@@ -66,9 +66,12 @@
 .study-media .loopvideo[data-blend-backdrop] {
   isolation: auto;
   background-color: transparent;
+  filter: contrast(1.25);
+  box-shadow: none;
 }
 .study-media .loopvideo[data-blend-backdrop] video {
   background: transparent;
+  box-shadow: none;
 }
 .study-editorial {
   border-bottom: 1px solid var(--line);
