@@ -1626,3 +1626,78 @@
   }
   .p2-layer:before { transform: scaleX(1); }
 }
+
+.hero { --face-x: 75%; --face-y: max(19vw, 34%); }
+@media (max-width: 800px) {
+  .hero { --face-x: 54%; --face-y: calc(40px + 37vw); }
+}
+.hero:before { pointer-events: none; }
+.photo-half {
+  position: absolute;
+  inset: 0;
+  transition: translate .65s var(--ease);
+}
+.photo-half.left { clip-path: inset(0 calc(100% - var(--face-x) - .5px) 0 0); }
+.photo-half.right { clip-path: inset(0 0 0 var(--face-x)); }
+[dir="rtl"] .hero-photo { --face-x: 25%; }
+@media (max-width: 800px) {
+  [dir="rtl"] .hero-photo { --face-x: 46%; }
+}
+[data-open="true"] .left { translate: -9rem; }
+[data-open="true"] .right { translate: 9rem; }
+.face-trigger {
+  position: absolute;
+  inset-inline-start: var(--face-x);
+  top: var(--face-y);
+  translate: -50% -50%;
+  width: max(19vw, 32vh);
+  height: max(24vw, 39vh);
+  max-width: 42vw;
+  max-height: 48vw;
+  border-radius: 50%;
+  background: transparent;
+  border: 0;
+  touch-action: manipulation;
+  user-select: none;
+}
+[dir="rtl"] .face-trigger { translate: 50% -50%; }
+.face-code {
+  position: fixed;
+  inset: auto;
+  top: clamp(9rem, var(--face-y), 75vh);
+  left: clamp(9rem, var(--face-x), 100% - 9rem);
+  translate: -50% -50%;
+  margin: 0;
+  width: 16rem;
+  padding: 1rem;
+  color: var(--ink2);
+  background: var(--deep);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+}
+[dir="rtl"] .face-code { left: clamp(9rem, 100% - var(--face-x), 100% - 9rem); }
+.face-code::backdrop { background: #06162666; }
+.face-code[open] { animation: reveal-code .5s var(--ease) both; }
+@keyframes reveal-code { from { opacity: 0; scale: .7; } }
+.face-code form {
+  display: grid;
+  grid-template-columns: 1fr 44px;
+  align-items: center;
+  gap: .4rem;
+}
+.face-code button, .face-code input {
+  border: 0;
+  border-radius: .6rem;
+  color: inherit;
+  background: transparent;
+  font-size: 1.4rem;
+  height: 44px;
+}
+.face-code input {
+  min-width: 0;
+  text-align: center;
+  letter-spacing: .45rem;
+  padding-inline-start: .45rem;
+  background: var(--panel);
+}
+.face-code button:last-child { background: var(--lime); color: var(--deep); }

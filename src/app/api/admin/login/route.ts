@@ -1,5 +1,5 @@
-// POST /api/admin/login — exchange the admin password for a session cookie.
-// DELETE — log out. Login attempts are rate limited hard (it's a password gate).
+// POST /api/admin/login — exchange the portrait PIN for a session cookie.
+// DELETE — log out. Login attempts are rate limited hard.
 
 import type { NextRequest } from "next/server";
 import { cookies } from "next/headers";
@@ -7,7 +7,7 @@ import {
   ADMIN_COOKIE,
   adminConfigured,
   sessionToken,
-  verifyPassword,
+  verifyPortraitPin,
 } from "@/lib/admin-auth";
 
 export const runtime = "nodejs";
@@ -46,16 +46,16 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  let password = "";
+  let valid = false;
   try {
-    const body = (await req.json()) as { password?: unknown };
-    if (typeof body.password === "string") password = body.password;
+    const body = await req.json();
+    valid = typeof body?.pin === "string" && verifyPortraitPin(body.pin);
   } catch {
     return Response.json({ error: "Invalid JSON body." }, { status: 400 });
   }
 
-  if (!password || !verifyPassword(password)) {
-    return Response.json({ error: "Wrong password." }, { status: 401 });
+  if (!valid) {
+    return Response.json({ error: "Wrong code." }, { status: 401 });
   }
 
   const token = sessionToken();

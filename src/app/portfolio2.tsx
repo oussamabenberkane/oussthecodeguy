@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Portrait from "./portrait";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { Geist } from "next/font/google";
@@ -738,16 +739,7 @@ export default function Page({ initialLang = "en" }: { initialLang?: Lang }) {
       <main id="main">
         <div className="hero-scene" data-scene="hero" id="top">
         <section className="hero">
-          <div className="hero-photo">
-          <Image
-            className="portrait"
-            src="/ouss-office.png"
-            fill
-            sizes="100vw"
-            preload
-            alt="Oussama Benberkane"
-          />
-          </div>
+          <Portrait lang={lang} />
           <div className="lead">
             <p className="caption" data-load style={idx(0)}>
               {t.eyebrow}

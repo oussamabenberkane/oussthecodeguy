@@ -7,10 +7,9 @@
 
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { ADMIN_COOKIE, adminConfigured, verifyAdminCookie } from "@/lib/admin-auth";
+import { ADMIN_COOKIE, verifyAdminCookie } from "@/lib/admin-auth";
 import { database } from "@/lib/database";
 import { notOwner } from "@/lib/owner";
-import LoginForm from "./login-form";
 import { LabelEditor } from "./controls";
 import AdminShell from "./shell";
 import {
@@ -139,20 +138,18 @@ export default async function AdminPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  if (!adminConfigured()) {
-    return (
-      <Notice title="Admin isn't set up yet">
-        <p>
-          Set <code>ADMIN_PASSWORD</code> (at least 8 characters) in the server environment, then
-          restart the server.
-        </p>
-      </Notice>
-    );
-  }
-
   const store = await cookies();
   if (!verifyAdminCookie(store.get(ADMIN_COOKIE)?.value)) {
-    return <LoginForm />;
+    return (
+      <main className="adm-center">
+        <section className="adm-detour">
+          <span aria-hidden="true">ಠ_ಠ</span>
+          <h1>What the hell are you doing here?</h1>
+          <p>You typed <code>/admin</code> and thought you were pretty smart, huh?</p>
+          <Link href="/">Let’s pretend this never happened ↩</Link>
+        </section>
+      </main>
+    );
   }
 
   const db = database();

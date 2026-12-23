@@ -1,4 +1,4 @@
-// Admin session auth — single password from ADMIN_PASSWORD, no user table.
+// Admin sessions are signed with ADMIN_PASSWORD, after portrait PIN verification.
 //
 // The session cookie value is HMAC-SHA256(password, fixed label): stateless,
 // verifiable on any instance, and rotating the password invalidates every
@@ -7,7 +7,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 export const ADMIN_COOKIE = "ouss-admin-session";
-const TOKEN_LABEL = "ouss-admin-session-v1";
+const TOKEN_LABEL = "ouss-portrait-session-v2";
 
 function secret(): string | null {
   const pw = process.env.ADMIN_PASSWORD;
@@ -32,9 +32,9 @@ function safeEqual(a: string, b: string): boolean {
   return ab.length === bb.length && timingSafeEqual(ab, bb);
 }
 
-export function verifyPassword(candidate: string): boolean {
-  const s = secret();
-  return s !== null && safeEqual(candidate, s);
+export function verifyPortraitPin(candidate: string): boolean {
+  const pin = process.env.ADMIN_PORTRAIT_PIN?.trim();
+  return !!pin && /^\d{5}$/.test(candidate) && safeEqual(candidate, pin);
 }
 
 export function verifyAdminCookie(value: string | null | undefined): boolean {
