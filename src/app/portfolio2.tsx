@@ -821,35 +821,35 @@ export default function Page({ initialLang = "en" }: { initialLang?: Lang }) {
                 className="main-card"
                 style={idx(i)}
               >
-                {p.video ? (
-                  <LoopVideo
-                    className="main-media"
-                    src={p.video}
-                    poster={p.poster!}
-                    label={p.title}
-                  />
-                ) : (
-                  <Image
-                    className="main-media pan"
-                    src="/projects/sila-cover.webp"
-                    fill
-                    alt=""
-                    sizes="100vw"
-                  />
-                )}
+                <div className="main-media">
+                  {p.video ? (
+                    <LoopVideo
+                      src={p.video}
+                      poster={p.poster!}
+                      label={p.title}
+                    />
+                  ) : (
+                    <Image
+                      src="/projects/sila-cover.webp"
+                      fill
+                      alt=""
+                      sizes="100vw"
+                    />
+                  )}
+                </div>
                 <div className="main-copy">
                   <p className="caption">
                     {t.mainLabel} / {p.year}
                   </p>
                   <h2>{p.title.replace(" Platform", "")}</h2>
                   <p className="main-text">{projectSummaries[lang][p.title]}</p>
+                  {p.metric && (
+                    <p className="metric">
+                      <b>{p.metric.value}</b>{" "}
+                      {t.metrics[p.metric.label] ?? p.metric.label}
+                    </p>
+                  )}
                   <ul className="chips">
-                    {p.metric && (
-                      <li className="metric">
-                        <b>{p.metric.value}</b>{" "}
-                        {t.metrics[p.metric.label] ?? p.metric.label}
-                      </li>
-                    )}
                     {p.stack.slice(0, 4).map((s) => (
                       <li key={s}>{s}</li>
                     ))}

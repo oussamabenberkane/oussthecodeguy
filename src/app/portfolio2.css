@@ -300,8 +300,7 @@
   object-fit: cover;
   object-position: 75% top;
 }
-.hero:before,
-.main-card:after {
+.hero:before {
   content: "";
   position: absolute;
   inset: 0;
@@ -420,119 +419,77 @@
 
 /* ---- headline projects ---------------------------------------------- */
 .p2 .pair {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: clamp(2rem, 6vw, 6rem);
-  padding: clamp(2rem, 5vw, 5rem) var(--pad);
   background: var(--deep);
-  color: white;
-}
-.project-scene {
-  position: relative;
-  min-width: 0;
-}
-.p2 .project-scene + .project-scene {
-  margin-top: 0;
+  color: var(--ink2);
 }
 .main-card {
-  isolation: isolate;
-  background: var(--sea);
-  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: center;
+  gap: 5vw;
+  min-height: calc(100svh - var(--peek));
+  padding: calc(var(--nav) + 4rem) var(--pad) 5rem;
+  background: radial-gradient(ellipse at 80% 50%, #194564, transparent 65%), var(--deep);
   overflow: clip;
-  min-height: clamp(36rem, 78svh, 56rem);
-  display: flex;
-  align-items: flex-end;
-  padding: clamp(1.5rem, 5vw, 4.5rem);
-  border: 1px solid var(--line);
-  border-radius: 20px;
 }
-.main-card:after {
-  background: linear-gradient(
-    #051b2b00 15%,
-    #051b2b66 45%,
-    #061b2df7 100%
-  );
+.project-scene:nth-child(even) .main-card {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  background: radial-gradient(ellipse at 20% 50%, #15483d, transparent 68%), #07242a;
 }
-.main-card:focus-visible {
-  outline-offset: 6px;
-}
+.main-card:focus-visible { outline-offset: -5px; }
 .main-media {
-  position: absolute !important;
-  inset: 0;
-  z-index: -2;
-  object-fit: cover;
-}
-.main-card .main-media {
-  /* Keep both edges covered through the full vertical travel. */
-  inset: -10% 0 !important;
-  width: 100%;
-  height: 120% !important;
-}
-.pan {
-  animation: pan 26s ease-in-out infinite alternate;
-}
-@keyframes pan {
-  from {
-    transform: scale(1.05) translate(0, 0);
-  }
-  to {
-    transform: scale(1.16) translate(-2.5%, -2%);
-  }
-}
-.main-copy {
   position: relative;
-  width: 100%;
-  max-width: 38rem;
+  isolation: isolate;
+  aspect-ratio: 16 / 9;
+  border-radius: clamp(12px, 1.5vw, 24px);
+  overflow: hidden;
+  background: var(--sea);
+  box-shadow: 0 24px 60px #0004;
+  outline: 1px solid #ffffff24;
 }
-.main-copy h2 {
-  font-size: clamp(2.8rem, 6vw, 5rem);
-}
+.project-scene:nth-child(odd) .main-media { order: 1; }
+.main-copy h2 { font-size: clamp(4rem, 7.5vw, 7rem); }
 .main-text {
-  margin: 0.8rem 0 1.1rem;
-  color: #e6edf1;
-  max-width: 26rem;
+  margin: 1rem 0 1.4rem;
+  font-size: clamp(1rem, 1.25vw, 1.2rem);
+  max-width: 36ch;
 }
+.main-copy .metric { color: var(--lime); font-size: 1rem; }
+.main-copy .metric b { font-size: 1.4em; }
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
-  margin-bottom: 1.3rem;
-  font-size: 0.78rem;
-}
-.chips li {
-  padding: 0.22rem 0.7rem;
-  border: 1px solid #ffffff4d;
-  border-radius: 99px;
-  background: #06192a66;
-  backdrop-filter: blur(6px);
-}
-.chips .metric {
-  border-color: var(--lime);
-  background: var(--lime);
-  color: var(--sea);
+  gap: .4rem 1rem;
+  margin: .65rem 0 2rem;
+  font-size: .85rem;
+  color: var(--soft);
 }
 .cta {
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 1rem;
+  padding: .75rem 1.15rem;
+  background: var(--ink2);
+  color: var(--deep);
+  border-radius: 7px;
   font-weight: 600;
-  font-size: 0.88rem;
-  padding: 0.6rem 1.05rem;
-  border: 1px solid #ffffff98;
-  border-radius: 6px;
-  background: #ffffff12;
-  transition:
-    background 0.25s,
-    color 0.25s,
-    gap 0.25s var(--ease);
+  transition: background .25s;
 }
-.cta i {
-  font-style: normal;
-}
-.main-card:hover .cta {
-  background: white;
-  color: var(--sea);
-  gap: 0.9rem;
+.cta i { font-style: normal; transition: transform .25s var(--ease); }
+.main-card:is(:hover, :focus-visible) .cta { background: var(--lime); }
+.main-card:is(:hover, :focus-visible) .cta i { transform: translate(2px, -2px); }
+
+@media (max-width: 900px) {
+  .main-card, .project-scene:nth-child(even) .main-card {
+    grid-template-columns: 1fr;
+    align-content: center;
+    gap: 2.5rem;
+    min-height: auto;
+    padding-block: 5rem;
+  }
+  .project-scene:nth-child(odd) .main-media { order: 0; }
+  .main-copy h2 { font-size: clamp(3.5rem, 10vw, 5rem); }
+  .main-text { max-width: 48ch; }
 }
 
 /* ---- more projects --------------------------------------------------- */
@@ -1497,18 +1454,6 @@
   .study-editorial {
     grid-template-columns: 1fr;
   }
-  .p2 .pair {
-    gap: 1.5rem;
-    padding-block: 1.5rem;
-  }
-  .main-card {
-    min-height: 34rem;
-    padding: clamp(1.25rem, 4vw, 2rem);
-    border-radius: 14px;
-  }
-  .main-card:after {
-    background: linear-gradient(#051b2b26, #061b2dcc 45%, #061b2d 100%);
-  }
   .band {
     min-height: 0;
     padding-block: 3.5rem 2.5rem;
@@ -1577,15 +1522,13 @@
   html {
     scroll-behavior: auto;
   }
-  .pan,
   .p2-spark,
   .p2-ai-launch:after,
   .p2-sound .p2-eq i {
     animation: none !important;
   }
   .preview img,
-  .preview .loopvideo,
-  .main-card .main-media {
+  .preview .loopvideo {
     transition: none;
   }
   .p2.armed [data-reveal]:not([data-in]) {
@@ -1616,12 +1559,11 @@
   transform: translate3d(0, calc(var(--travel) * 16% - var(--pin) * 5%), 0)
     scale(calc(1 + var(--travel) * .06 + var(--pin) * .05));
 }
-.p2 .pair { display: block; }
-.project-scene .main-card { min-height: calc(100svh - var(--peek)); padding-inline: var(--pad); }
 .project-scene .main-media {
-  animation: none;
-  transform: translate3d(0, calc(var(--travel) * 8% + var(--pin) * 3%), 0)
-    scale(calc(1.04 + var(--pin) * .03));
+  transform: translate3d(0, calc(var(--travel) * 10% + var(--pin) * 4% - 2%), 0);
+}
+@media (max-width: 900px) {
+  .project-scene .main-media { transform: translateY(calc(var(--travel) * 7%)); }
 }
 [data-depth] { translate: 0 calc(var(--travel, 0) * (12px + var(--i, 0) * 7px)); }
 [data-drift] { position: relative; isolation: isolate; overflow: clip; }
@@ -1639,7 +1581,6 @@
   .hero-scene .hero { position: sticky; top: 0; min-height: 100svh; }
   #work { position: relative; z-index: 1; background: var(--sea); }
   .project-scene { height: 140svh; --pin: var(--progress); }
-  .p2 .pair { padding: 0; }
   .p2 .pair .project-scene + .project-scene { margin-top: -12svh; }
   .project-scene .main-card { position: sticky; top: 0; min-height: 100svh; }
   .project-scene:last-child { z-index: 1; }
