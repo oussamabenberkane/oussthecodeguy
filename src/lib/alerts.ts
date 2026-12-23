@@ -1,6 +1,6 @@
 import "server-only";
 
-// Alerts — raised from /api/track when something worth knowing happens:
+// Alerts — raised from /api/track and /api/chat when something worth knowing happens:
 //   campaign  a tagged application link was opened
 //   watchlist a visitor from a watched company's network arrived
 //   hot       a visitor's engagement score crossed HOT_THRESHOLD
@@ -10,6 +10,7 @@ import "server-only";
 // ignored instead of alerting twice.
 
 import { database } from "./database";
+import { HOT_THRESHOLD, HOT_WINDOW_DAYS, loadSignals, scoreVisitor } from "./engagement";
 import { notOwner } from "./owner";
 
 export type AlertKind = "campaign" | "watchlist" | "hot";
@@ -104,6 +105,33 @@ export async function raiseAlert(a: {
     else console.error("[alerts] email failed:", err);
   } catch (err) {
     console.error("[alerts] raise failed:", err instanceof Error ? err.message : err);
+  }
+}
+
+/**
+ * Raises the "hot" alert once a visitor's score reaches HOT_THRESHOLD, at most
+ * once a day each. Call it after anything scoreVisitor() counts. Never throws.
+ */
+export async function checkHot(sessionId: string | null, visitorId: string) {
+  const db = database();
+  if (!db) return;
+  try {
+    const [signals] = await loadSignals(db, HOT_WINDOW_DAYS, visitorId);
+    if (!signals) return;
+    const scored = scoreVisitor(signals);
+    if (scored.score < HOT_THRESHOLD) return;
+    const who = scored.label || scored.company || "A visitor";
+    const place = [scored.city, scored.country].filter(Boolean).join(", ");
+    await raiseAlert({
+      kind: "hot",
+      ref: `${visitorId}:${new Date().toISOString().slice(0, 10)}`,
+      title: `${who} is highly engaged`,
+      body: `${scored.reasons.join(", ")}.${place ? ` From ${place}.` : ""}`,
+      visitorId,
+      sessionId,
+    });
+  } catch {
+    // best-effort
   }
 }
 

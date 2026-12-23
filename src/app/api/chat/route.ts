@@ -18,6 +18,7 @@
 
 import type { NextRequest } from "next/server";
 import { after } from "next/server";
+import { checkHot } from "@/lib/alerts";
 import { buildSystemPrompt } from "@/lib/chat-context";
 import { database } from "@/lib/database";
 import { isOwnerRequest } from "@/lib/owner";
@@ -292,7 +293,12 @@ export async function POST(req: NextRequest) {
   try {
     const reply = (await generateReply(trimmed, token)) || EMPTY_FALLBACK;
     const lastQuestion = [...trimmed].reverse().find((m) => m.role === "user")?.content ?? "";
-    if (!isOwnerRequest(req)) after(() => logChat(lastQuestion, reply, "ok", visitorId, sessionId));
+    if (!isOwnerRequest(req)) {
+      after(async () => {
+        await logChat(lastQuestion, reply, "ok", visitorId, sessionId);
+        if (visitorId) await checkHot(sessionId, visitorId);
+      });
+    }
     return Response.json({ reply });
   } catch (err) {
     // Log the real error server-side only — never leak provider errors out.

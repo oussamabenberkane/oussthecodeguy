@@ -23,8 +23,7 @@ import type { NextRequest } from "next/server";
 import { after } from "next/server";
 import { database } from "@/lib/database";
 import { isOwnerRequest } from "@/lib/owner";
-import { raiseAlert } from "@/lib/alerts";
-import { HOT_THRESHOLD, HOT_WINDOW_DAYS, loadSignals, scoreVisitor } from "@/lib/engagement";
+import { checkHot, raiseAlert } from "@/lib/alerts";
 
 export const runtime = "nodejs";
 
@@ -218,28 +217,6 @@ async function checkWatchlist(sessionId: string, visitorId: string, org: string)
   }
 }
 
-async function checkHot(sessionId: string, visitorId: string) {
-  const db = database();
-  if (!db) return;
-  try {
-    const [signals] = await loadSignals(db, HOT_WINDOW_DAYS, visitorId);
-    if (!signals) return;
-    const scored = scoreVisitor(signals);
-    if (scored.score < HOT_THRESHOLD) return;
-    const who = scored.label || scored.company || "A visitor";
-    await raiseAlert({
-      kind: "hot",
-      ref: `${visitorId}:${today()}`,
-      title: `${who} is highly engaged`,
-      body: `${scored.reasons.join(", ")}.${scored.city || scored.country ? ` From ${[scored.city, scored.country].filter(Boolean).join(", ")}.` : ""}`,
-      visitorId,
-      sessionId,
-    });
-  } catch {
-    // best-effort
-  }
-}
-
 // ─────────────────────────────────────────────────────────────────────────────
 // POST — ingest
 // ─────────────────────────────────────────────────────────────────────────────
@@ -371,6 +348,7 @@ export async function POST(req: NextRequest) {
           const code = session.ref_code;
           after(() => checkCampaign(sid, vid, code));
         }
+        after(() => checkHot(sid, vid)); // a return visit can be what tips the score
       }
       return ok();
     }
@@ -401,6 +379,7 @@ export async function POST(req: NextRequest) {
       await db`update sessions set last_seen_at = now(),
         duration_ms = ${valid ? db`greatest(coalesce(duration_ms, 0), ${Math.round(duration)}::bigint)` : db`duration_ms`}
         where id = ${sid}`;
+      after(() => checkHot(sid, vid)); // time on site and sections read count too
       return ok();
     }
 
