@@ -430,7 +430,6 @@
 .project-scene {
   position: relative;
   min-width: 0;
-  /* Keep the outer scene unclipped for future sticky/parallax positioning. */
 }
 .p2 .project-scene + .project-scene {
   margin-top: 0;
@@ -464,14 +463,10 @@
   object-fit: cover;
 }
 .main-card .main-media {
-  /* Overscan leaves room for a later scroll-driven media transform. */
-  inset: -5% 0 !important;
+  /* Keep both edges covered through the full vertical travel. */
+  inset: -10% 0 !important;
   width: 100%;
-  height: 110% !important;
-  transition: transform 1.2s var(--ease);
-}
-.main-card:hover .main-media {
-  transform: scale(1.04);
+  height: 120% !important;
 }
 .pan {
   animation: pan 26s ease-in-out infinite alternate;
@@ -1610,27 +1605,24 @@
   position: relative;
   --progress: 0;
   --travel: 0;
-  --entry: 1;
+  --pin: 0;
 }
 .p2 { --motion-direction: 1; }
 .p2[dir="rtl"] { --motion-direction: -1; }
 #top, #work, #skills, #journey, #about, #contact { scroll-margin-top: 60px; }
 .hero { overflow: clip; }
-.hero-photo { transform: scale(calc(1.025 + var(--progress) * .09)); }
-.hero .lead { transform: translate3d(0, calc(var(--progress) * -55px), 0); }
-.hero:before { translate: 0 calc(var(--progress) * -18px); }
+.hero-photo {
+  transform-origin: center top;
+  transform: translate3d(0, calc(var(--travel) * 16% - var(--pin) * 5%), 0)
+    scale(calc(1 + var(--travel) * .06 + var(--pin) * .05));
+}
 .p2 .pair { display: block; }
 .project-scene .main-card { min-height: calc(100svh - var(--peek)); padding-inline: var(--pad); }
 .project-scene .main-media {
   animation: none;
-  transition: none;
-  transform: scale(calc(1.025 + var(--progress) * .1));
+  transform: translate3d(0, calc(var(--travel) * 8% + var(--pin) * 3%), 0)
+    scale(calc(1.04 + var(--pin) * .03));
 }
-.project-scene .main-copy {
-  opacity: var(--entry);
-  transform: translate3d(calc((1 - var(--entry)) * 32px * var(--motion-direction)), calc((1 - var(--entry)) * 28px), 0);
-}
-.project-scene .main-card:hover .main-media { transform: scale(calc(1.025 + var(--progress) * .1)); }
 [data-depth] { translate: 0 calc(var(--travel, 0) * (12px + var(--i, 0) * 7px)); }
 [data-drift] { position: relative; isolation: isolate; overflow: clip; }
 [data-drift]:before {
@@ -1643,22 +1635,22 @@
   transform: translate3d(0, calc(var(--travel, 0) * 24px), 0);
 }
 @media (min-width: 1101px) and (min-height: 760px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .hero-scene { height: 155svh; }
+  .hero-scene { height: 125svh; --pin: var(--progress); }
   .hero-scene .hero { position: sticky; top: 0; min-height: 100svh; }
   #work { position: relative; z-index: 1; background: var(--sea); }
-  .project-scene { height: 185svh; }
+  .project-scene { height: 140svh; --pin: var(--progress); }
   .p2 .pair { padding: 0; }
-  .p2 .pair .project-scene + .project-scene { margin-top: -50svh; }
+  .p2 .pair .project-scene + .project-scene { margin-top: -12svh; }
   .project-scene .main-card { position: sticky; top: 0; min-height: 100svh; }
   .project-scene:last-child { z-index: 1; }
   .gallery { position: relative; z-index: 2; background: var(--bg2); }
-  .skills-scene { min-height: 230svh; background: var(--panel); }
+  .skills-scene { min-height: 155svh; background: var(--panel); }
   .skills-scene .p2-skills { position: sticky; top: 0; min-height: 100svh; }
   .skills-scene .p2-skills-intro video { max-height: 22svh; width: auto; max-width: 100%; justify-self: end; }
   .p2[data-scenes-ready="true"] .skills-scene .p2-layer {
-    --layer-entry: clamp(0, calc(var(--progress) * 7 - var(--i) + .5), 1);
+    --layer-entry: clamp(0, calc(var(--progress) * 5 - var(--i) + 1), 1);
     opacity: var(--layer-entry);
-    transform: translate3d(calc((1 - var(--layer-entry)) * 20px * var(--motion-direction)), calc((1 - var(--layer-entry)) * 65px), 0) scale(calc(.96 + var(--layer-entry) * .04));
+    transform: translate3d(calc((1 - var(--layer-entry)) * 20px * var(--motion-direction)), calc((1 - var(--layer-entry)) * 22px), 0) scale(calc(.96 + var(--layer-entry) * .04));
     transition: none;
   }
   .skills-scene .p2-layer li { opacity: 1; transform: none; transition: color .2s; }
@@ -1667,17 +1659,12 @@
   .skills-scene .p2-layer:focus-within { opacity: 1; transform: none; }
 }
 @media (max-width: 1100px), (max-height: 759px), (pointer: coarse) {
-  .hero-photo { transform: scale(1.025) translate3d(0, calc(var(--travel) * 8px), 0); }
-  .hero .lead { transform: translate3d(0, calc(var(--travel) * -5px), 0); }
-  .project-scene .main-media,
-  .project-scene .main-card:hover .main-media { transform: scale(1.025) translate3d(0, calc(var(--travel) * 7px), 0); }
   [data-depth] { translate: 0 calc(var(--travel, 0) * (4px + var(--i, 0) * 2px)); }
   [data-drift]:before { transform: translate3d(0, calc(var(--travel, 0) * 8px), 0); }
 }
 @media (prefers-reduced-motion: reduce) {
   .p2 *, .p2 *:before, .p2 *:after { animation: none !important; transition: none !important; }
-  .hero-photo, .hero .lead, .hero:before, .project-scene .main-media,
-  .project-scene .main-card:hover .main-media, .project-scene .main-copy,
+  .hero-photo, .project-scene .main-media,
   .p2 [data-depth], [data-drift]:before, .skills-scene .p2-layer {
     transform: none !important;
     translate: none !important;

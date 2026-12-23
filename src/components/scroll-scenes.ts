@@ -19,12 +19,15 @@ export function useScrollScenes(root: RefObject<HTMLDivElement | null>) {
       const y = window.scrollY;
       for (const { el, top, height } of geometry) {
         // Include endpoints so jumping via an anchor leaves no stale transforms.
-        const progress = clamp((y - top) / Math.max(1, height - viewport));
-        const travel = Math.max(-1, Math.min(1, (y + viewport / 2 - top - height / 2) / viewport));
-        el.style.setProperty("--progress", progress.toFixed(4));
+        // Track media from first to last visible pixel, including sticky travel.
+        const offset = y - top;
+        const travel = el.dataset.scene === "hero"
+          ? clamp(offset / height)
+          : 2 * clamp((offset + viewport) / (height + viewport)) - 1;
         el.style.setProperty("--travel", travel.toFixed(4));
-        if (el.dataset.scene === "project") {
-          el.style.setProperty("--entry", clamp((y + viewport - top) / (viewport * 0.65)).toFixed(4));
+        if (el.dataset.scene) {
+          const progress = clamp(offset / Math.max(1, height - viewport));
+          el.style.setProperty("--progress", progress.toFixed(4));
         }
       }
     };
@@ -46,7 +49,7 @@ export function useScrollScenes(root: RefObject<HTMLDivElement | null>) {
       });
       if (reduce.matches) {
         targets.forEach((el) => {
-          ["--progress", "--travel", "--entry"].forEach((key) => el.style.removeProperty(key));
+          ["--progress", "--travel"].forEach((key) => el.style.removeProperty(key));
         });
       } else queue();
     };
