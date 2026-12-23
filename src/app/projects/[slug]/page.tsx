@@ -7,6 +7,7 @@ import { projects, profile } from "@/lib/portfolio";
 import { Geist } from "next/font/google";
 import LoopVideo from "@/components/loop-video";
 import { SoundButton } from "@/components/sound";
+import StudyTracker from "@/components/study-tracker";
 import "../../portfolio2.css";
 import "./study.css";
 const body = Geist({ subsets: ["latin"], variable: "--p2-sans" });
@@ -36,6 +37,7 @@ export default async function StudyPage({ params }: Props) {
     projects[(projects.findIndex((p) => p === project) + 1) % projects.length];
   return (
     <main className={body.variable + " study-page"}>
+      <StudyTracker slug={slug} />
       <a className="study-skip" href="#story">
         Skip to case study
       </a>

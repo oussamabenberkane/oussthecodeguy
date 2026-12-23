@@ -86,7 +86,7 @@ function post(payload: Record<string, unknown>) {
   }
 }
 
-/** Log a discrete event (mode_toggle, cv_download, shell_command, …). */
+/** Log a discrete event (cv_download, contact_click, project_view, …). */
 export function trackEvent(type: string, payload?: Record<string, unknown>) {
   if (!initialized || !trackingEnabled()) return;
   const { vid, sid } = getTrackIds();
@@ -99,6 +99,11 @@ export function trackSection(section: string) {
   if (!section || section === lastSection) return;
   lastSection = section;
   trackEvent("section_view", { section });
+}
+
+/** A case study was opened, from the home page or directly. */
+export function trackProject(slug: string) {
+  trackEvent("project_view", { slug });
 }
 
 /** Classify link clicks globally — one listener instead of edits at every anchor. */
@@ -137,7 +142,8 @@ function onDocumentClick(e: MouseEvent) {
 /**
  * Boot the tracker: mint ids, report the session start (with referrer,
  * ?ref= campaign code, and utm params), and install unload + click listeners.
- * Call once from the root component's mount effect.
+ * Call from the mount effect of every public page; only the first call of a page
+ * load does anything.
  */
 export function initTracking(mode: string) {
   if (initialized || !trackingEnabled()) return;
@@ -151,6 +157,8 @@ export function initTracking(mode: string) {
   try {
     resumed = window.sessionStorage.getItem(SID_KEY) !== null;
     if (resumed) earlierMs = Number(window.sessionStorage.getItem(MS_KEY)) || 0;
+    // Opened in a new tab from this site: a new session, but not a return visit.
+    if (document.referrer && new URL(document.referrer).host === window.location.host) resumed = true;
   } catch {}
   const sid = ensureId(window.sessionStorage, SID_KEY);
   if (!vid || !sid) return;

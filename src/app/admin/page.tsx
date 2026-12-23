@@ -10,6 +10,8 @@ import { cookies } from "next/headers";
 import { ADMIN_COOKIE, verifyAdminCookie } from "@/lib/admin-auth";
 import { database } from "@/lib/database";
 import { notOwner } from "@/lib/owner";
+import { projectSlug } from "@/lib/case-studies";
+import { projects } from "@/lib/portfolio";
 import { LabelEditor } from "./controls";
 import AdminShell from "./shell";
 import {
@@ -79,6 +81,8 @@ function sectionName(raw: string): string {
   const label = (name || view).replace(/^./, (c) => c.toUpperCase());
   return view === "page" ? label : `${label} (${view} view)`;
 }
+
+const PROJECT_TITLES = new Map(projects.map((p) => [projectSlug(p.title), p.title]));
 
 function referrerHost(referrer: string | null): string | null {
   if (!referrer) return "(direct)";
@@ -207,6 +211,8 @@ export default async function AdminPage({
       if (sec === "work") reach(e.session_id, 1);
       else if (sec === "skills" || sec === "journey" || sec === "about") reach(e.session_id, 2);
       else if (sec === "contact") reach(e.session_id, 3);
+    } else if (e.type === "project_view") {
+      reach(e.session_id, 1);
     } else if (e.type === "cv_download" || e.type === "contact_click") {
       reach(e.session_id, 4);
     }
@@ -232,6 +238,11 @@ export default async function AdminPage({
       .filter((e) => e.type === "section_view")
       .map((e) => (typeof e.payload?.section === "string" ? sectionName(e.payload.section) : null)),
   );
+  const projectViews = events
+    .filter((e) => e.type === "project_view")
+    .map((e) => String(e.payload?.slug ?? ""))
+    .map((slug) => PROJECT_TITLES.get(slug) ?? slug);
+  const topProjects = topN(projectViews, 10);
   const shellCmds = topN(
     events
       .filter((e) => e.type === "shell_command")
@@ -377,6 +388,13 @@ export default async function AdminPage({
           <div className="adm-grid">
             <Panel title="Sections viewed">
               <MeterList items={sections} total={events.length} />
+            </Panel>
+            <Panel title="Projects opened" note="Case-study pages">
+              <MeterList
+                items={topProjects}
+                total={projectViews.length}
+                empty="No case study opened in this range yet."
+              />
             </Panel>
             {modes.length > 0 && (
               <Panel title="Entry mode">
