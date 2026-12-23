@@ -8,6 +8,9 @@
 //   event — append to the events table, bump the session's last_seen_at.
 //   end   — record session duration (sent via sendBeacon on page hide).
 //
+// One session can send several starts: a reload or a language switch is a full
+// page load. Where the visit came from is therefore written once and kept.
+//
 // Alerts (see lib/alerts.ts) are raised from here, always after the response:
 // a tagged ?ref= link opened, a watched company's network arriving, a visitor
 // crossing the "hot" engagement score.
@@ -342,8 +345,25 @@ export async function POST(req: NextRequest) {
           screen: str(body.screen, 20),
           is_bot: isBot,
       };
+      // A later page load of the same session: refresh the device facts, but keep
+      // the original source. A new ?ref= or utm may replace it; a missing one never does.
+      const seenAgain = {
+        last_seen_at: session.last_seen_at,
+        ip,
+        country: geo.country,
+        city: geo.city,
+        region: geo.region,
+        user_agent: session.user_agent,
+        browser,
+        os,
+        device,
+        screen: session.screen,
+        is_bot: isBot,
+      };
       await db`insert into sessions ${db(session)} on conflict (id)
-        do update set ${db(session)}`;
+        do update set ${db(seenAgain)},
+        ref_code = coalesce(excluded.ref_code, sessions.ref_code),
+        utm = coalesce(excluded.utm, sessions.utm)`;
 
       if (!isBot) {
         after(() => enrichSession(sid, vid, ip));
@@ -376,12 +396,11 @@ export async function POST(req: NextRequest) {
 
     if (body.kind === "end") {
       const duration = Number(body.duration);
-      await db`update sessions set ${db({
-          last_seen_at: new Date(now).toISOString(),
-          ...(Number.isFinite(duration) && duration > 0 && duration < 24 * 3_600_000
-            ? { duration_ms: Math.round(duration) }
-            : {}),
-        })} where id = ${sid}`;
+      const valid = Number.isFinite(duration) && duration > 0 && duration < 24 * 3_600_000;
+      // Beacons can arrive out of order, so the recorded time only ever grows.
+      await db`update sessions set last_seen_at = now(),
+        duration_ms = ${valid ? db`greatest(coalesce(duration_ms, 0), ${Math.round(duration)}::bigint)` : db`duration_ms`}
+        where id = ${sid}`;
       return ok();
     }
 

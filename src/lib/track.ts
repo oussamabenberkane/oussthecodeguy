@@ -13,12 +13,14 @@
 
 const VID_KEY = "ouss-portfolio-vid";
 const SID_KEY = "ouss-portfolio-sid";
+const MS_KEY = "ouss-portfolio-ms"; // time already spent in this session, in ms
 
 // Old single-PDF path kept so cached pages still classify as a CV download.
 const CV_PATHS = ["/cven-software.pdf", "/cvfr-software.pdf", "/cvar-software.pdf", "/cven.pdf", "/cvfr.pdf", "/resume-ouss.pdf"];
 
 let initialized = false;
-let sessionStart = 0;
+let pageStart = 0;
+let earlierMs = 0; // from previous page loads of the same session
 let lastSection = "";
 
 function uuid(): string {
@@ -140,7 +142,7 @@ function onDocumentClick(e: MouseEvent) {
 export function initTracking(mode: string) {
   if (initialized || !trackingEnabled()) return;
   initialized = true;
-  sessionStart = Date.now();
+  pageStart = Date.now();
 
   const vid = ensureId(window.localStorage, VID_KEY);
   // If a sid already exists, this is a reload of the same session — the server
@@ -148,6 +150,7 @@ export function initTracking(mode: string) {
   let resumed = false;
   try {
     resumed = window.sessionStorage.getItem(SID_KEY) !== null;
+    if (resumed) earlierMs = Number(window.sessionStorage.getItem(MS_KEY)) || 0;
   } catch {}
   const sid = ensureId(window.sessionStorage, SID_KEY);
   if (!vid || !sid) return;
@@ -178,7 +181,11 @@ export function initTracking(mode: string) {
   const reportEnd = () => {
     const { vid: v, sid: s } = getTrackIds();
     if (!v || !s) return;
-    post({ kind: "end", vid: v, sid: s, duration: Date.now() - sessionStart });
+    const duration = earlierMs + Date.now() - pageStart;
+    try {
+      window.sessionStorage.setItem(MS_KEY, String(duration));
+    } catch {}
+    post({ kind: "end", vid: v, sid: s, duration });
   };
   window.addEventListener("pagehide", reportEnd);
   document.addEventListener("visibilitychange", () => {
