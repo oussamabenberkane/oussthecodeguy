@@ -49,6 +49,8 @@
   box-shadow: 0 15px 45px #00101f66;
 }
 .study-media .loopvideo {
+  isolation: isolate;
+  background-color: var(--bg2);
   position: relative;
   inset: auto;
   aspect-ratio: 16 / 9;
@@ -59,7 +61,14 @@
 }
 .study-media .loopvideo video {
   object-fit: contain;
-  background: #000;
+  background: var(--bg2);
+}
+.study-media .loopvideo[data-blend-backdrop] {
+  isolation: auto;
+  background-color: transparent;
+}
+.study-media .loopvideo[data-blend-backdrop] video {
+  background: transparent;
 }
 .study-editorial {
   border-bottom: 1px solid var(--line);

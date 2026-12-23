@@ -153,15 +153,6 @@ export type Project = {
 
 export const projects: Project[] = [
   {
-    title: "FlowZone",
-    blurb: "An AI-powered productivity workspace built around an immersive river experience.",
-    year: "2026",
-    tags: ["Personal project", "AI", "Productivity"],
-    stack: ["Next.js", "AI", "UX"],
-    href: "https://flowzone-eta.vercel.app/",
-    poster: "/projects/flowzone.jpg",
-  },
-  {
     title: "Wedey",
     blurb:
       "AI-powered recruitment SaaS, built end-to-end as founding engineer. Job management, skill matching, and multi-role organization dashboards on a Next.js 15 / Supabase / PostgreSQL stack — with AI-driven candidate screening and onboarding flows from waitlist to interactive demo.",
@@ -207,15 +198,17 @@ export const projects: Project[] = [
     poster: "/projects/orkestra-poster.jpg",
   },
   {
-    title: "Sila",
-    poster: "/projects/sila.jpg",
+    title: "IDS Delivery Management",
     blurb:
-      "Real-estate platform for Global Immo Béjaïa — property projects, apartments and land on a map, plus events and articles, with a French-first, multilingual interface.",
-    line: "Real-estate platform for property projects, apartments and land, on a map.",
-    year: "2026",
-    tags: ["Product", "Real estate"],
-    stack: ["Next.js", "PostgreSQL", "Redis"],
-    href: "https://sila.globalimmobejaia.com",
+      "End-to-end delivery platform for a Canadian logistics company — proof-of-delivery photos, automatic geolocation per transaction, and a management dashboard with monthly statistics and Excel export.",
+    line: "Delivery platform for a Canadian logistics company, with proof-of-delivery photos and geolocation.",
+    year: "2024",
+    tags: ["Product", "Full-stack"],
+    stack: ["Java", "Spring Boot", "PostgreSQL", "React", "React Native", "Tailwind"],
+    metric: { label: "pharmacies onboarded", value: "100+" },
+    href: "https://idslivraisonexpress.com",
+    video: "/projects/ids.mp4",
+    poster: "/projects/ids-poster.jpg",
   },
   {
     title: "EimaraCo",
@@ -227,6 +220,17 @@ export const projects: Project[] = [
     tags: ["Product", "PWA"],
     stack: ["Next.js", "PostgreSQL", "Redis", "AI"],
     href: "https://eimaraco.com",
+  },
+  {
+    title: "Sila",
+    poster: "/projects/sila.jpg",
+    blurb:
+      "Real-estate platform for Global Immo Béjaïa — property projects, apartments and land on a map, plus events and articles, with a French-first, multilingual interface.",
+    line: "Real-estate platform for property projects, apartments and land, on a map.",
+    year: "2026",
+    tags: ["Product", "Real estate"],
+    stack: ["Next.js", "PostgreSQL", "Redis"],
+    href: "https://sila.globalimmobejaia.com",
   },
   {
     title: "Esprit Livre",
@@ -253,19 +257,6 @@ export const projects: Project[] = [
     poster: "/projects/barreau-poster.jpg",
   },
   {
-    title: "IDS Delivery Management",
-    blurb:
-      "End-to-end delivery platform for a Canadian logistics company — proof-of-delivery photos, automatic geolocation per transaction, and a management dashboard with monthly statistics and Excel export.",
-    line: "Delivery platform for a Canadian logistics company, with proof-of-delivery photos and geolocation.",
-    year: "2024",
-    tags: ["Product", "Full-stack"],
-    stack: ["Java", "Spring Boot", "PostgreSQL", "React", "React Native", "Tailwind"],
-    metric: { label: "pharmacies onboarded", value: "100+" },
-    href: "https://idslivraisonexpress.com",
-    video: "/projects/ids.mp4",
-    poster: "/projects/ids-poster.jpg",
-  },
-  {
     title: "MyStay",
     poster: "/projects/mystay.jpg",
     blurb:
@@ -275,6 +266,15 @@ export const projects: Project[] = [
     tags: ["Product", "Web"],
     stack: ["Next.js", "TypeScript", "Supabase", "Tailwind"],
     href: "https://mystay.website",
+  },
+  {
+    title: "FlowZone",
+    blurb: "An AI-powered productivity workspace built around an immersive river experience.",
+    year: "2026",
+    tags: ["Personal project", "AI", "Productivity"],
+    stack: ["Next.js", "AI", "UX"],
+    href: "https://flowzone-eta.vercel.app/",
+    poster: "/projects/flowzone.jpg",
   },
 ];
 

@@ -241,8 +241,8 @@ const projectSummaries: Record<Lang, Record<string, string>> = {
   },
 };
 
-// Voteer and Sila are the two headline projects; everything else goes in the grid.
-const mainTitles = ["Voteer Platform", "Sila"];
+// Lead with the strongest work; the remaining projects keep their editorial order.
+const mainTitles = ["Wedey", "Voteer Platform"];
 const main = mainTitles.map((t) => projects.find((p) => p.title === t)!);
 const others = projects.filter((p) => !mainTitles.includes(p.title));
 const anchors = ["work", "skills", "journey", "about", "contact"];

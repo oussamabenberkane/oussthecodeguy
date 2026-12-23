@@ -422,6 +422,7 @@
 }
 .main-card {
   isolation: isolate;
+  background: var(--sea);
   position: relative;
   overflow: hidden;
   min-height: calc(100svh - var(--peek));
@@ -535,6 +536,13 @@
   object-fit: cover;
   transition: opacity 0.7s linear;
 }
+/* Lift the baked-in #141414 backdrop to black, then composite both the
+   poster and the crossfading videos over their local navy surface. */
+.loopvideo[data-blend-backdrop] {
+  background-color: transparent;
+  filter: contrast(1.18);
+  mix-blend-mode: screen;
+}
 .projects {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -544,6 +552,7 @@
   display: block;
 }
 .preview {
+  isolation: isolate;
   position: relative;
   aspect-ratio: 16 / 10;
   overflow: hidden;
@@ -567,6 +576,9 @@
 }
 .preview .loopvideo {
   filter: brightness(0.9);
+}
+.preview .loopvideo[data-blend-backdrop] {
+  filter: contrast(1.18);
 }
 .preview:after {
   content: "";
