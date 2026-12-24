@@ -31,7 +31,7 @@ export function Work({ lang, t, projects }: Props & { projects: SiteProject[] })
     <section id="work" aria-label={t.nav[0]}>
       <div className="pair">
         {main.map((p, i) => (
-          <div className="project-scene" data-scene="project" key={p.slug} style={idx(i)}>
+          <div className="project-scene" data-scene="project" data-project={p.slug} key={p.slug} style={idx(i)}>
             <Link href={link(p)} className="main-card" style={idx(i)}>
               <div className="main-media">
                 <Media project={p} sizes="(max-width:900px) 95vw, 60vw" />
