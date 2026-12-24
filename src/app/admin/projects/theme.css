@@ -405,6 +405,13 @@
     border-bottom-color: var(--lime);
     color: var(--ink);
   }
+  /* The new devis fields sit in pairs, so the button is there without scrolling. */
+  .wk-hall .wk-newquote {
+    gap: 0.7rem;
+  }
+  .wk-hall .wk-details.wk-newquote > :not(.wk-wide) {
+    grid-column: span 6;
+  }
   .wk-hall .wk-after {
     margin-block: 0.8rem;
   }
@@ -663,6 +670,14 @@
     }
     .wk-hall .wk-one .wk-scroll {
       overflow-x: hidden;
+      padding-inline-end: 0.35rem;
+    }
+    /* A short screen scrolls the new devis form under its button. */
+    .wk-hall .wk-one .wk-newquote > :last-child {
+      position: sticky;
+      bottom: 0;
+      padding-block: 0.5rem 0.1rem;
+      background: var(--deep);
     }
     /* The music panel sits in the corner: only the right pane ends above it,
        not the whole page (player.css). */

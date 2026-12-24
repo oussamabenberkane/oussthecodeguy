@@ -114,7 +114,7 @@ export function NewQuote({
 
   return (
     <form
-      className="wk-details"
+      className="wk-details wk-newquote"
       onSubmit={async (e) => {
         e.preventDefault();
         setBusy(true);
@@ -139,7 +139,7 @@ export function NewQuote({
           <span>What the client asked for</span>
           <textarea
             className="adm-input"
-            rows={6}
+            rows={4}
             maxLength={8000}
             required
             value={value.brief}
