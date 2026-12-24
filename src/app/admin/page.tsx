@@ -1,5 +1,5 @@
-// /admin — what needs you today: unanswered messages, new alerts, applications
-// to follow up and answers to check. Signed-out visitors get the detour page.
+// /admin — what needs you today: project deadlines, unanswered messages, new
+// alerts, applications to follow up and answers to check. Signed-out visitors get the detour page.
 
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -7,6 +7,8 @@ import { figures } from "@/lib/admin-data";
 import { isCmsAdmin } from "@/lib/cms-auth";
 import { database } from "@/lib/database";
 import { notOwner } from "@/lib/owner";
+import { addDays, dueLabel } from "@/lib/work";
+import { dueItems } from "@/lib/work-data";
 import AdminShell from "./shell";
 import { Compare, Notice, Panel, Section, dayKey, fmtDuration, fmtWhen } from "./ui";
 
@@ -31,13 +33,14 @@ type Db = NonNullable<ReturnType<typeof database>>;
 
 async function loadAttention(db: Db) {
   const today = dayKey(new Date());
-  const [messages, alerts, followUps, answers] = await Promise.all([
+  const [due, messages, alerts, followUps, answers] = await Promise.all([
+    dueItems(db, addDays(today, 1)),
     db<{ id: string; message: string; reply_to: string | null; created_at: Date; total: number }[]>`
       select id::text as id, message, reply_to, created_at, count(*) over ()::int as total
       from contact_messages where done_at is null order by created_at desc limit ${SHOWN}`,
     db<{ id: string; title: string; body: string | null; visitor_id: string | null; created_at: Date; total: number }[]>`
       select id::text as id, title, body, visitor_id, created_at, count(*) over ()::int as total
-      from alerts where read_at is null and kind <> 'message' and ${notOwner(db, "alerts.visitor_id")}
+      from alerts where read_at is null and kind not in ('message', 'work') and ${notOwner(db, "alerts.visitor_id")}
       order by created_at desc limit ${SHOWN}`,
     db<{ id: string; company: string; role: string | null; due: string; total: number }[]>`
       select id::text as id, company, role, follow_up_on::text as due, count(*) over ()::int as total
@@ -54,6 +57,16 @@ async function loadAttention(db: Db) {
   const at = (d: Date) => fmtWhen(new Date(d).toISOString());
   const group = (rows: { total: number }[], items: Item[]) => ({ total: rows[0]?.total ?? 0, items });
   return {
+    due: {
+      total: due.length,
+      items: due.slice(0, SHOWN).map((d) => ({
+        id: d.id,
+        title: d.what === "quote" ? `Devis ${d.title}` : d.title,
+        body: d.project,
+        href: d.href,
+        when: d.what === "quote" ? `Expires ${d.due === today ? "today" : "tomorrow"}` : dueLabel(d.due, today),
+      })),
+    },
     messages: group(messages, messages.map((m) => ({
       id: m.id,
       title: m.reply_to ? `Message from ${m.reply_to}` : "Message without a reply address",
@@ -164,8 +177,8 @@ export default async function AdminHome() {
     );
   }
 
-  const { messages, alerts, followUps, answers } = attention;
-  const open = messages.total + alerts.total + followUps.total + answers.total;
+  const { due, messages, alerts, followUps, answers } = attention;
+  const open = due.total + messages.total + alerts.total + followUps.total + answers.total;
   const { now, before } = week;
 
   return (
@@ -184,6 +197,7 @@ export default async function AdminHome() {
 
         {open > 0 && (
           <div className="adm-stack">
+            <Feed title="Due on your projects" all="/admin/projects" {...due} />
             <Feed title="Messages to answer" all="/admin/messages" {...messages} />
             <Feed title="Applications to follow up" all="/admin/outreach" {...followUps} />
             <Feed title="New alerts" all="/admin/alerts" {...alerts} />

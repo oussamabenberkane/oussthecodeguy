@@ -19,7 +19,7 @@ export const STATUS_LABELS: Record<string, string> = {
   closed: "Closed",
 };
 
-function useRefresh() {
+export function useRefresh() {
   const router = useRouter();
   const [pending, start] = useTransition();
   return { pending, refresh: () => start(() => router.refresh()) };
@@ -262,11 +262,12 @@ export function ApplicationActions({
   );
 }
 
-/** Two-step delete: the first click asks, the second removes. */
-export function RemoveButton({ url, what }: { url: string; what: string }) {
+/** Two-step delete: the first click asks, the second removes. `then` is the page to open afterwards. */
+export function RemoveButton({ url, what, then }: { url: string; what: string; then?: string }) {
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
   const { refresh } = useRefresh();
+  const router = useRouter();
 
   if (!asking) {
     return (
@@ -292,8 +293,9 @@ export function RemoveButton({ url, what }: { url: string; what: string }) {
           setBusy(true);
           const res = await send(url, "DELETE");
           setBusy(false);
-          if (res.ok) refresh();
-          else setAsking(false);
+          if (!res.ok) return setAsking(false);
+          if (then) router.push(then);
+          else refresh();
         }}
       >
         {busy ? "Removing…" : `Remove ${what}`}

@@ -2,6 +2,9 @@
 // All styling lives in admin.css (shared tokens with the public site).
 
 import type { ReactNode } from "react";
+import { TZ } from "@/lib/timezone";
+
+export { dayKey } from "@/lib/timezone";
 
 // ── formatting helpers ───────────────────────────────────────────────────────
 
@@ -13,8 +16,6 @@ export function fmtDuration(ms: number | null): string {
   if (m < 60) return `${m}m${s % 60 ? ` ${s % 60}s` : ""}`;
   return `${Math.floor(m / 60)}h ${m % 60}m`;
 }
-
-const TZ = process.env.ADMIN_TZ || "Africa/Algiers";
 
 export function fmtWhen(iso: string): string {
   try {
@@ -28,16 +29,6 @@ export function fmtWhen(iso: string): string {
   } catch {
     return iso.slice(0, 16).replace("T", " ");
   }
-}
-
-/** Stable YYYY-MM-DD key in the admin timezone, for day-bucketing. */
-export function dayKey(d: Date): string {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: TZ,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(d);
 }
 
 // ── structural pieces ────────────────────────────────────────────────────────

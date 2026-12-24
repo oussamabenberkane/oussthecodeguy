@@ -31,6 +31,7 @@ const KIND: Record<AlertKind, { label: string; href: string }> = {
   watchlist: { label: "Watched company", href: "/admin/outreach" },
   hot: { label: "Engaged visitor", href: "/admin/outreach" },
   message: { label: "Messages", href: "/admin/messages" },
+  work: { label: "Projects", href: "/admin/projects" },
 };
 
 export default async function AlertsPage() {

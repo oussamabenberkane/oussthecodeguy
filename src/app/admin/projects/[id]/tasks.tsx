@@ -1,0 +1,331 @@
+"use client";
+
+// The project's tasks: add, tick off, reorder, edit, and plan a batch with AI.
+
+import { useState } from "react";
+import { dueLabel, hours, parseMinutes, parseTask, type Milestone, type Task } from "@/lib/work";
+import { send } from "../../client";
+import { RemoveButton, useRefresh } from "../../outreach/controls";
+import { Problem } from "../controls";
+import { useTimer } from "../timer";
+
+const URL = "/api/admin/work/tasks";
+
+function AddTask({ project }: { project: string }) {
+  const [value, setValue] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const { refresh } = useRefresh();
+  return (
+    <form
+      className="wk-add"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        const { title, estimate } = parseTask(value);
+        if (!title || busy) return;
+        setBusy(true);
+        const res = await send(URL, "POST", { project, tasks: [{ title, minutes: estimate }] });
+        setBusy(false);
+        setError(res.ok ? null : res.error);
+        if (!res.ok) return;
+        setValue("");
+        refresh();
+      }}
+    >
+      <label>
+        <span className="adm-sr">New task</span>
+        <input
+          className="adm-input"
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          maxLength={210}
+          placeholder="Add a task. End with ~2h to estimate it"
+        />
+      </label>
+      <button type="submit" className="adm-btn" disabled={busy || !value.trim()}>
+        {busy ? "Adding…" : "Add task"}
+      </button>
+      <Problem>{error}</Problem>
+    </form>
+  );
+}
+
+function EditTask({ task, milestones, close }: { task: Task; milestones: Milestone[]; close: () => void }) {
+  const [title, setTitle] = useState(task.title);
+  const [estimate, setEstimate] = useState(task.estimate_minutes ? hours(task.estimate_minutes * 60) : "");
+  const [due, setDue] = useState(task.due_on ?? "");
+  const [milestone, setMilestone] = useState(task.milestone_id ?? "");
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const { refresh } = useRefresh();
+  return (
+    <form
+      className="adm-inline-form wk-edit"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        const minutes = estimate.trim() ? parseMinutes(estimate) : null;
+        if (estimate.trim() && !minutes) return setError("Write the estimate as 2h, 1h30 or 45m.");
+        setBusy(true);
+        const res = await send(URL, "PATCH", { id: task.id, title, minutes, due_on: due, milestone });
+        setBusy(false);
+        if (!res.ok) return setError(res.error);
+        refresh();
+        close();
+      }}
+    >
+      <label className="wk-wide">
+        <span>Task</span>
+        <input className="adm-input" value={title} maxLength={200} required onChange={(e) => setTitle(e.target.value)} />
+      </label>
+      <label>
+        <span>Estimate</span>
+        <input className="adm-input" value={estimate} placeholder="2h" onChange={(e) => setEstimate(e.target.value)} />
+      </label>
+      <label>
+        <span>Due</span>
+        <input type="date" className="adm-input" value={due} onChange={(e) => setDue(e.target.value)} />
+      </label>
+      {milestones.length > 0 && (
+        <label>
+          <span>Milestone</span>
+          <select className="adm-select" value={milestone} onChange={(e) => setMilestone(e.target.value)}>
+            <option value="">None</option>
+            {milestones.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.title}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      <button type="submit" className="adm-btn" data-primary="" disabled={busy}>
+        {busy ? "Saving…" : "Save task"}
+      </button>
+      <button type="button" className="adm-btn" data-quiet="" onClick={close}>
+        Cancel
+      </button>
+      <RemoveButton url={`${URL}?id=${task.id}`} what="task" />
+      <Problem>{error}</Problem>
+    </form>
+  );
+}
+
+function TaskRow({
+  task,
+  project,
+  milestones,
+  today,
+  first,
+  on,
+}: {
+  task: Task;
+  project: string;
+  milestones: Milestone[];
+  today: string;
+  first: boolean;
+  on: boolean;
+}) {
+  const [done, setDone] = useState(task.done);
+  const [editing, setEditing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const { refresh } = useRefresh();
+  const { busy, start } = useTimer();
+  const patch = async (body: Record<string, unknown>) => {
+    const res = await send(URL, "PATCH", { id: task.id, ...body });
+    setError(res.ok ? null : res.error);
+    if (res.ok) refresh();
+    return res.ok;
+  };
+  if (editing) {
+    return (
+      <li>
+        <EditTask task={task} milestones={milestones} close={() => setEditing(false)} />
+      </li>
+    );
+  }
+  const estimate = task.estimate_minutes ? task.estimate_minutes * 60 : null;
+  const over = estimate !== null && task.seconds > estimate;
+  const milestone = milestones.find((m) => m.id === task.milestone_id);
+  return (
+    <li className="wk-task" data-done={done || undefined} data-on={on || undefined}>
+      <label className="wk-check">
+        <input
+          type="checkbox"
+          checked={done}
+          onChange={async () => {
+            setDone(!done);
+            if (!(await patch({ done: !done }))) setDone(done);
+          }}
+        />
+        <span className="adm-sr">{task.title} is done</span>
+      </label>
+      <div>
+        <p>{task.title}</p>
+        <small>
+          {(estimate || task.seconds > 0) && (
+            <span className="num" data-over={over || undefined}>
+              {estimate
+                ? task.seconds > 0
+                  ? `${hours(task.seconds)} of ${hours(estimate)}`
+                  : `${hours(estimate)} estimated`
+                : `${hours(task.seconds)} so far`}
+            </span>
+          )}
+          {task.due_on && !done && (
+            <span data-over={task.due_on <= today || undefined}>{dueLabel(task.due_on, today)}</span>
+          )}
+          {milestone && <span>{milestone.title}</span>}
+          {on && <span className="wk-on-text">Timer on</span>}
+        </small>
+        <Problem>{error}</Problem>
+      </div>
+      <span className="wk-row-actions">
+        {!done && !on && (
+          <button type="button" className="adm-btn" data-quiet="" disabled={busy} onClick={() => void start(project, task.id)}>
+            Start
+          </button>
+        )}
+        {!done && !first && (
+          <button type="button" className="adm-btn" data-quiet="" onClick={() => void patch({ next: true })}>
+            Do next
+          </button>
+        )}
+        <button type="button" className="adm-btn" data-quiet="" onClick={() => setEditing(true)}>
+          Edit
+        </button>
+      </span>
+    </li>
+  );
+}
+
+/** A brief goes in, tasks to choose from come out. Nothing is added before you say so. */
+function PlanWithAi({ project }: { project: string }) {
+  const [brief, setBrief] = useState("");
+  const [found, setFound] = useState<{ title: string; minutes: number | null; keep: boolean }[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const { refresh } = useRefresh();
+  const chosen = found.filter((t) => t.keep);
+
+  const call = async (url: string, body: unknown) => {
+    setBusy(true);
+    setError(null);
+    const res = await send(url, "POST", body);
+    setBusy(false);
+    if (!res.ok) setError(res.error);
+    return res.ok ? res.data : null;
+  };
+
+  return (
+    <details className="wk-more">
+      <summary>Plan tasks from a brief with AI</summary>
+      <form
+        className="wk-stack"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          const data = (await call("/api/admin/work/ai", { action: "tasks", project, brief })) as {
+            tasks: { title: string; minutes: number | null }[];
+          } | null;
+          if (data) setFound(data.tasks.map((t) => ({ ...t, keep: true })));
+        }}
+      >
+        <label>
+          <span>What needs to be built or done</span>
+          <textarea
+            className="adm-input"
+            rows={4}
+            maxLength={8000}
+            value={brief}
+            onChange={(e) => setBrief(e.target.value)}
+            placeholder="Paste a message, a spec or rough notes"
+          />
+        </label>
+        <button type="submit" className="adm-btn" disabled={busy || !brief.trim()}>
+          {busy && !found.length ? "Planning…" : found.length ? "Plan again" : "Suggest tasks"}
+        </button>
+      </form>
+      {found.length > 0 && (
+        <div className="wk-stack">
+          <ul className="wk-found">
+            {found.map((t, i) => (
+              <li key={i}>
+                <label className="wk-check">
+                  <input
+                    type="checkbox"
+                    checked={t.keep}
+                    onChange={() => setFound(found.map((o, n) => (n === i ? { ...o, keep: !o.keep } : o)))}
+                  />
+                  <span>{t.title}</span>
+                </label>
+                {t.minutes && <small className="num">{hours(t.minutes * 60)}</small>}
+              </li>
+            ))}
+          </ul>
+          <button
+            type="button"
+            className="adm-btn"
+            data-primary=""
+            disabled={busy || !chosen.length}
+            onClick={async () => {
+              if (!(await call(URL, { project, tasks: chosen }))) return;
+              setFound([]);
+              setBrief("");
+              refresh();
+            }}
+          >
+            Add {chosen.length} {chosen.length === 1 ? "task" : "tasks"}
+          </button>
+        </div>
+      )}
+      <Problem>{error}</Problem>
+    </details>
+  );
+}
+
+export function Tasks({
+  project,
+  tasks,
+  milestones,
+  today,
+  working,
+}: {
+  project: string;
+  tasks: Task[];
+  milestones: Milestone[];
+  today: string;
+  /** The task the timer is on. */
+  working: string | null;
+}) {
+  const open = tasks.filter((t) => !t.done);
+  const done = tasks.filter((t) => t.done);
+  const row = (t: Task, i: number) => (
+    <TaskRow
+      key={`${t.id}:${t.done}`}
+      task={t}
+      project={project}
+      milestones={milestones}
+      today={today}
+      first={i === 0}
+      on={t.id === working}
+    />
+  );
+  return (
+    <>
+      <AddTask project={project} />
+      {open.length > 0 ? (
+        <ul className="wk-tasks">{open.map(row)}</ul>
+      ) : (
+        <p className="adm-empty">
+          {done.length ? "Every task is done." : "No tasks yet. Add the first thing to do above."}
+        </p>
+      )}
+      <PlanWithAi project={project} />
+      {done.length > 0 && (
+        <details className="wk-more">
+          <summary>Done ({done.length})</summary>
+          <ul className="wk-tasks">{done.map(row)}</ul>
+        </details>
+      )}
+    </>
+  );
+}

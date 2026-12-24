@@ -26,7 +26,8 @@ create index if not exists login_attempts_created_idx on login_attempts(created_
 alter table campaigns add column if not exists follow_up_on date;
 alter table campaigns add column if not exists target text not null default '/';
 
--- Alerts can now be raised by a contact message too.
+-- Alerts can now be raised by a contact message too. 'work' belongs to 06.sql: it is
+-- listed here so that running this file again accepts the alerts raised since.
 alter table alerts drop constraint if exists alerts_kind_check;
 alter table alerts add constraint alerts_kind_check
-  check (kind in ('campaign','watchlist','hot','message'));
+  check (kind in ('campaign','watchlist','hot','message','work'));

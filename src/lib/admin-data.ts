@@ -6,6 +6,8 @@ import { database } from "./database";
 import { projectSlug } from "./case-studies";
 import { notOwner } from "./owner";
 import { projects } from "./portfolio";
+import type { ActiveTimer } from "./work";
+import { activeTimer, dueItems, today } from "./work-data";
 
 type Db = NonNullable<ReturnType<typeof database>>;
 
@@ -65,17 +67,27 @@ export async function figures(
   };
 }
 
-/** Numbers for the sidebar badges. Messages have their own page, so they aren't counted twice. */
-export async function openCounts(): Promise<{ alerts: number; messages: number }> {
+/**
+ * Numbers for the sidebar badges. Messages and project reminders have their own
+ * pages, so they aren't counted twice.
+ */
+export async function openCounts(): Promise<{ alerts: number; messages: number; projects: number }> {
   const db = database();
-  if (!db) return { alerts: 0, messages: 0 };
+  if (!db) return { alerts: 0, messages: 0, projects: 0 };
   const count = (rows: Promise<{ n: number }[]>) => rows.then(([r]) => r?.n ?? 0).catch(() => 0);
-  const [alerts, messages] = await Promise.all([
+  const [alerts, messages, projects] = await Promise.all([
     count(db<{ n: number }[]>`select count(*)::int as n from alerts
-      where read_at is null and kind <> 'message' and ${notOwner(db, "alerts.visitor_id")}`),
+      where read_at is null and kind not in ('message', 'work') and ${notOwner(db, "alerts.visitor_id")}`),
     count(db<{ n: number }[]>`select count(*)::int as n from contact_messages where done_at is null`),
+    dueItems(db, today()).then((items) => items.length).catch(() => 0),
   ]);
-  return { alerts, messages };
+  return { alerts, messages, projects };
+}
+
+/** The project timer that is on, for the sidebar. */
+export async function runningTimer(): Promise<ActiveTimer | null> {
+  const db = database();
+  return db && activeTimer(db).catch(() => null);
 }
 
 const TITLES = new Map(projects.map((p) => [projectSlug(p.title), p.title]));

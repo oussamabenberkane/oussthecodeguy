@@ -1,7 +1,7 @@
 // /api/admin/alerts
 //   POST {action:"read"}            mark every alert as read
 //   POST {action:"test"}            send a test email through Resend
-//   PUT  {campaign,watchlist,hot,message,email}   save which alerts are on
+//   PUT  {campaign,watchlist,hot,message,work,email}   save which alerts are on
 
 import type { NextRequest } from "next/server";
 import { guard, readBody } from "@/lib/admin-api";
@@ -47,6 +47,7 @@ export async function PUT(req: NextRequest) {
       watchlist: flag(body?.watchlist),
       hot: flag(body?.hot),
       message: flag(body?.message),
+      work: flag(body?.work),
       email: flag(body?.email),
     });
     return Response.json({ ok: true });

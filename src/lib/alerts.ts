@@ -5,6 +5,7 @@ import "server-only";
 //   watchlist a visitor from a watched company's network arrived
 //   hot       a visitor's engagement score crossed HOT_THRESHOLD
 //   message   someone wrote through the contact popup
+//   work      a project deadline or a forgotten timer (see reminders.ts)
 //
 // Every alert lands in the admin feed. If email is set up (Gmail, or else
 // Resend) it is also emailed. (kind, ref) is unique in the table, so a repeat of the same event is
@@ -15,13 +16,14 @@ import { alertEmail } from "./email-template";
 import { HOT_THRESHOLD, HOT_WINDOW_DAYS, loadSignals, scoreVisitor } from "./engagement";
 import { gmailAddress, sendGmail } from "./gmail";
 
-export type AlertKind = "campaign" | "watchlist" | "hot" | "message";
+export type AlertKind = "campaign" | "watchlist" | "hot" | "message" | "work";
 
 export interface AlertSettings {
   campaign: boolean;
   watchlist: boolean;
   hot: boolean;
   message: boolean;
+  work: boolean;
   email: boolean;
 }
 
@@ -30,6 +32,7 @@ export const ALERT_DEFAULTS: AlertSettings = {
   watchlist: true,
   hot: true,
   message: true,
+  work: true,
   email: true,
 };
 

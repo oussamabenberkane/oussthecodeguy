@@ -6,13 +6,14 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { send } from "../client";
 
-type Settings = { campaign: boolean; watchlist: boolean; hot: boolean; message: boolean; email: boolean };
+type Settings = { campaign: boolean; watchlist: boolean; hot: boolean; message: boolean; work: boolean; email: boolean };
 
 const ROWS: { key: keyof Settings; title: string; hint: string }[] = [
   { key: "campaign", title: "Application link opened", hint: "Someone opens one of your ?ref= links." },
   { key: "watchlist", title: "Watched company visits", hint: "A visitor from a company on your watchlist." },
   { key: "hot", title: "Highly engaged visitor", hint: "A visitor downloads your CV or clicks contact after enough activity." },
   { key: "message", title: "New message", hint: "Someone writes to you from the contact popup." },
+  { key: "work", title: "Project reminders", hint: "Something is due today or tomorrow, or a timer has run for over 4 hours." },
   { key: "email", title: "Also send by email", hint: "Every alert above is emailed as well as shown here." },
 ];
 
