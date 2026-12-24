@@ -1,11 +1,11 @@
 "use client";
 
-// The interactive frame around the home page: navbar, scroll effects, visit
+// The interactive frame around the home page: navbar, reveals, visit
 // tracking and the chat. The sections themselves are server-rendered children.
 
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import LanguageSelect from "@/components/language-select";
-import { useScrollScenes } from "@/components/scroll-scenes";
+import { useHeroLean } from "@/components/hero-lean";
 import { SoundButton } from "@/components/sound";
 import { dirOf, type Lang } from "@/lib/i18n";
 import { initTracking, trackSection } from "@/lib/track";
@@ -30,7 +30,7 @@ export default function HomeShell({
   children: ReactNode;
 }) {
   const root = useRef<HTMLDivElement>(null);
-  useScrollScenes(root);
+  useHeroLean(root);
   const [menu, setMenu] = useState(false);
   const [armed, setArmed] = useState(false);
   const [activeSection, setActiveSection] = useState("top");
@@ -40,15 +40,10 @@ export default function HomeShell({
     const sections = ["top", ...anchors]
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => !!el);
-    // Pinned scenes overlap, so the topmost section is the last one in view.
-    const seen = new Set<Element>();
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries)
-          if (entry.isIntersecting) seen.add(entry.target);
-          else seen.delete(entry.target);
-        const top = sections.findLast((el) => seen.has(el));
-        if (top) setActiveSection(top.id);
+          if (entry.isIntersecting) setActiveSection(entry.target.id);
       },
       { rootMargin: "-20% 0px -55% 0px" },
     );

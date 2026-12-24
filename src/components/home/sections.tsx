@@ -32,7 +32,7 @@ export function Work({ lang, t, projects }: Props & { projects: SiteProject[] })
     <section id="work" aria-label={t.nav[0]}>
       <div className="pair">
         {main.map((p, i) => (
-          <div className="project-scene" data-scene="project" data-project={p.slug} key={p.slug} style={idx(i)}>
+          <div className="project-scene" data-project={p.slug} key={p.slug} style={idx(i)}>
             <Link href={link(p)} className="main-card" style={idx(i)}>
               <div className="main-media">
                 <Media project={p} sizes="(max-width:900px) 95vw, 60vw" />
@@ -64,13 +64,13 @@ export function Work({ lang, t, projects }: Props & { projects: SiteProject[] })
 
       <div className="gallery band">
         <div className="band-in">
-          <header className="sec-head" data-lag data-reveal>
+          <header className="sec-head" data-reveal>
             <p className="caption">{t.projectsLabel}</p>
             <h2>{t.projectsTitle}</h2>
           </header>
           <div className="projects">
             {others.slice(0, CARDS).map((p, i) => (
-              <article key={p.slug} className="card" data-lag data-reveal style={idx(i % 2)}>
+              <article key={p.slug} className="card" data-reveal style={idx(i % 2)}>
                 <Link href={link(p)}>
                   <div className="preview">
                     <Media project={p} sizes="(max-width:700px) 95vw, 45vw" hover />
@@ -134,7 +134,7 @@ function Media({ project: p, sizes, hover }: { project: SiteProject; sizes: stri
 
 export function Skills({ lang, t }: Props) {
   return (
-    <section className="p2-skills" data-drift id="skills">
+    <section className="p2-skills" id="skills">
       <SkillsTabs title={t.skillsLabel} names={t.skillsTabs}>
         <ServicesStage copy={t.services} talk={t.ui.talk} rtl={lang === "ar"} />
         <div>
@@ -165,9 +165,9 @@ export function Journey({ lang, t, experience }: Props & { experience: Experienc
   const period = (start: string, end: string) =>
     `${formatMonth(start, lang)} — ${formatMonth(end, lang)}`;
   return (
-    <section className="p2-journey band" data-drift id="journey">
+    <section className="p2-journey band" id="journey">
       <div className="band-in">
-        <header className="sec-head" data-lag data-reveal>
+        <header className="sec-head" data-reveal>
           <p className="caption">{t.journeyLabel}</p>
           <h2>{t.journeyTitle}</h2>
         </header>
@@ -176,7 +176,7 @@ export function Journey({ lang, t, experience }: Props & { experience: Experienc
             .map((x) => localize(x, lang))
             .map((job, i) => (
               <li key={job.company + job.start} data-reveal style={idx(i % 4)}>
-                <span className="p2-job-period" data-lag>
+                <span className="p2-job-period">
                   {period(job.start, job.end)}
                   <small>{job.location}</small>
                 </span>
@@ -225,7 +225,7 @@ export function Journey({ lang, t, experience }: Props & { experience: Experienc
 
 export function About({ lang, t }: Props) {
   return (
-    <section className="p2-about band" data-drift id="about" aria-label={t.aboutTitle}>
+    <section className="p2-about band" id="about" aria-label={t.aboutTitle}>
       <PassionsStage
         copy={t.passions}
         caption={t.aboutLabel}
@@ -239,7 +239,7 @@ export function About({ lang, t }: Props) {
 
 export function Contact({ lang, t, profile }: Props & { profile: Profile }) {
   return (
-    <section className="p2-contact band" data-scene="contact" id="contact">
+    <section className="p2-contact band" id="contact">
       <div className="band-in">
         <div data-reveal>
           <p className="caption">{t.contactLabel}</p>

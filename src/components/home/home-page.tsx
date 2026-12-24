@@ -22,7 +22,7 @@ export default async function HomePage({ lang }: { lang: Lang }) {
   return (
     <HomeShell lang={lang} ui={t.ui} nav={t.nav} home={t.home} privacy={t.privacy}>
       <main id="main">
-        <div className="hero-scene" data-scene="hero" id="top">
+        <div className="hero-scene" id="top">
           <section className="hero">
             <Portrait lang={lang} />
             <div className="lead">

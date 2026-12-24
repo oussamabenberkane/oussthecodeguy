@@ -1852,127 +1852,32 @@
     height: var(--nav);
   }
 }
-/* ---- scroll scenes ---------------------------------------------------
-   scroll-scenes.ts writes the numbers (its comment explains each one), the
-   rules here turn them into movement. Near things move more than far ones.
-   Without JS the defaults show every scene at rest. */
-[data-scene] {
-  position: relative;
-  --in: 1;
-  --out: 0;
-  --progress: 0;
-  --mx: 0;
-  --my: 0;
-}
-/* How much of the full movement this screen gets. */
-.p2 { --depth: 1; }
 #top, #work, #skills, #journey, #about, #contact { scroll-margin-top: 60px; }
 
 /* The hero photo is two layers, cut by scripts/hero/layers.py: the room, and
-   Oussama in front of it. Both are a little oversized, so no edge ever shows. */
+   Oussama in front of it. hero-lean.ts moves them with the mouse, in opposite
+   directions. Both are a little oversized, so no edge ever shows. */
 .hero { overflow: clip; }
-.hero-scene { --go: var(--out); }
 .photo-room, .photo-person {
   position: absolute;
   inset: 0;
 }
 .photo-room {
-  transform:
-    translate3d(calc(var(--mx) * -9px), calc(var(--my) * -5px + var(--go) * 5%), 0)
-    scale(calc(1.04 + var(--go) * .02));
+  transform: translate3d(calc(var(--mx, 0) * -9px), calc(var(--my, 0) * -5px), 0) scale(1.04);
   animation: room-in 1.8s var(--ease) both;
 }
 .photo-person {
   transform-origin: 72% 100%;
-  transform:
-    translate3d(calc(var(--mx) * 8px), calc(var(--my) * 4px + 4px), 0)
-    scale(calc(1.03 + var(--go) * .05));
+  transform: translate3d(calc(var(--mx, 0) * 8px), calc(var(--my, 0) * 4px + 4px), 0) scale(1.03);
   animation: person-in 1.8s var(--ease) both;
 }
+.hero .lead { transform: translate3d(calc(var(--mx, 0) * 3px), 0, 0); }
 @keyframes room-in { from { scale: 1.05; } }
 @keyframes person-in { from { translate: 0 2.5%; } }
-
-.project-scene .main-media { transform: translate3d(0, calc((1 - var(--in)) * -20px + var(--out) * 24px), 0); }
-
-/* Same direction as the scroll, a little faster or slower than the page. */
-[data-lag] { translate: 0 calc(var(--travel, 0) * var(--depth) * var(--lag, -28px)); }
-.card { --lag: calc(14px - var(--i, 0) * 52px); }
-.p2-job-period { --lag: 12px; }
-.svc-copy { --lag: -44px; }
-
-/* A pool of light behind each lower section, far away, so it hardly follows. */
-[data-drift] { position: relative; isolation: isolate; overflow: clip; }
-[data-drift]:before {
-  content: "";
-  position: absolute;
-  inset: -160px 0;
-  z-index: -1;
-  pointer-events: none;
-  background: radial-gradient(ellipse 60% 50% at var(--glow, 80%) 45%, #2b6f9440, transparent);
-  transform: translate3d(0, calc(var(--travel, 0) * var(--depth) * 150px), 0);
-}
-#journey { --glow: 12%; }
-[dir="rtl"] #journey { --glow: 88%; }
-
-/* About lifts off the contact section, which was waiting underneath. */
-.p2-contact { overflow: clip; }
-.p2-contact .band-in { transform: translate3d(0, calc((1 - var(--in)) * var(--depth) * -22svh), 0); }
-
-@media (min-width: 1101px) and (min-height: 760px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  /* Each scene stays pinned for a moment, then for one more screen while the
-     next one slides over it. That last screen is the negative margin. */
-  .hero-scene { --pinned: 1; --go: var(--progress); height: 215svh; }
-  .project-scene { --pinned: 1; height: 225svh; }
-  .hero-scene .hero, .project-scene .main-card { position: sticky; top: 0; min-height: 100svh; }
-  #work, .p2 .pair .project-scene + .project-scene, .gallery { margin-top: -100svh; }
-  #work { position: relative; z-index: 1; background: var(--sea); scroll-margin-top: 0; }
-  .pair { isolation: isolate; }
-  .project-scene + .project-scene { z-index: 1; }
-  .gallery { position: relative; z-index: 2; background: var(--bg2); }
-  .pair, .project-scene + .project-scene .main-card, .gallery { box-shadow: 0 -24px 70px #00101f8c; }
-
-  .photo-room, .photo-person, .main-media, .main-copy { will-change: transform; }
-  .photo-person {
-    transform:
-      translate3d(calc(var(--mx) * 8px), calc(var(--my) * 4px + 4px), 0)
-      scale(calc(1.03 + var(--go) * .13));
-  }
-  .hero .lead {
-    transform: translate3d(calc(var(--mx) * 3px), calc(var(--go) * -26svh), 0);
-    opacity: calc(1.7 - var(--out) * 2.6);
-  }
-  /* What gets covered sinks into the dark. */
-  .hero:after, .main-card:after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    background: #020d16;
-    opacity: calc(var(--out) * .6);
-    pointer-events: none;
-  }
-  /* Both start high, the picture more, so a card never arrives empty. */
-  .project-scene .main-media {
-    transform:
-      translate3d(0, calc((1 - var(--in)) * -19svh + var(--out) * -9svh), 0)
-      scale(calc(1 - var(--out) * .07));
-  }
-  .main-copy { transform: translate3d(0, calc((1 - var(--in)) * -9svh + var(--out) * -16svh), 0); }
-}
-@media (max-width: 1100px), (max-height: 759px), (pointer: coarse) {
-  .p2 { --depth: .4; }
-}
-/* One column: neighbours must not drift into each other. */
-@media (max-width: 800px) {
-  .card { --lag: 12px; }
-  .p2-job-period { --lag: 0px; }
-}
 @media (prefers-reduced-motion: reduce) {
   .p2 *, .p2 *:before, .p2 *:after { animation: none !important; transition: none !important; }
-  .photo-room, .photo-person, .project-scene .main-media, .p2-contact .band-in,
-  .p2 [data-lag], [data-drift]:before, .p2-layer {
+  .photo-room, .photo-person, .hero .lead, .p2-layer {
     transform: none !important;
-    translate: none !important;
     opacity: 1 !important;
   }
   .p2-layer:before { transform: scaleX(1); }
