@@ -71,23 +71,23 @@ describe("projects", () => {
 
 describe("published edits", () => {
   const key = "project:Wedey";
-  const publish = (data: unknown) => mergeContent(new Map([[key, data]])).projects[0];
+  const publish = (data: unknown) => mergeContent(new Map([[key, data]])).projects[1];
 
   it("leave everything as built in when there are none", () => {
     expect(builtinContent.projects.map((p) => p.title)).toEqual(projects.map((p) => p.title));
-    expect(builtinContent.projects[0]).toMatchObject({ slug: "wedey", href: "https://wedey.ai" });
+    expect(builtinContent.projects[1]).toMatchObject({ slug: "wedey", href: "https://wedey.ai" });
   });
 
   it("replace the fields they contain and keep the page's address", () => {
     const p = publish({ title: "Wedey 2", tags: ["AI"], translations: { fr: { summary: "Nouveau" } } });
     expect(p).toMatchObject({ title: "Wedey 2", slug: "wedey", tags: ["AI"], year: "2026" });
     expect(localize(p, "fr").summary).toBe("Nouveau");
-    expect(localize(p, "ar").summary).toBe(projects[0].translations.ar.summary);
+    expect(localize(p, "ar").summary).toBe(projects[1].translations.ar.summary);
   });
 
   it("can't break the page or inject a script link", () => {
     const p = publish({ title: "", tags: "oops", href: "javascript:alert(1)", poster: "https://evil.test/x.png" });
-    expect(p).toMatchObject({ title: "Wedey", tags: projects[0].tags, href: "https://wedey.ai", poster: projects[0].poster });
+    expect(p).toMatchObject({ title: "Wedey", tags: projects[1].tags, href: "https://wedey.ai", poster: projects[1].poster });
   });
 
   it("can empty an optional field", () => {

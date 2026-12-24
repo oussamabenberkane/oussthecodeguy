@@ -294,22 +294,6 @@ export type Project = ProjectText & {
 // project page when there is no full case study in case-studies.ts.
 export const projects: Project[] = [
   {
-    title: "Wedey",
-    summary:
-      "AI-assisted recruitment, connecting candidate workflows, company teams, and product intelligence.",
-    year: "2026",
-    tags: ["Product", "AI", "SaaS"],
-    stack: ["Next.js", "TypeScript", "Supabase", "PostgreSQL", "AI"],
-    metric: { label: "tenants", value: "80+" },
-    href: "https://wedey.ai",
-    video: "/projects/wedey.mp4",
-    poster: "/projects/wedey-poster.jpg",
-    translations: {
-      fr: { summary: "Le recrutement assisté par l’IA, au service des candidats et des équipes." },
-      ar: { summary: "توظيف مدعوم بالذكاء الاصطناعي يربط المرشحين وفرق العمل." },
-    },
-  },
-  {
     title: "Voteer Platform",
     summary:
       "A distributed voting platform powered by a Spring Boot backend for multiple frontend experiences.",
@@ -323,6 +307,22 @@ export const projects: Project[] = [
     translations: {
       fr: { summary: "Une plateforme de vote distribuée, basée sur Spring Boot et plusieurs interfaces." },
       ar: { summary: "منصة تصويت موزعة تعتمد على Spring Boot وتخدم واجهات متعددة." },
+    },
+  },
+  {
+    title: "Wedey",
+    summary:
+      "AI-assisted recruitment, connecting candidate workflows, company teams, and product intelligence.",
+    year: "2026",
+    tags: ["Product", "AI", "SaaS"],
+    stack: ["Next.js", "TypeScript", "Supabase", "PostgreSQL", "AI"],
+    metric: { label: "tenants", value: "80+" },
+    href: "https://wedey.ai",
+    video: "/projects/wedey.mp4",
+    poster: "/projects/wedey-poster.jpg",
+    translations: {
+      fr: { summary: "Le recrutement assisté par l’IA, au service des candidats et des équipes." },
+      ar: { summary: "توظيف مدعوم بالذكاء الاصطناعي يربط المرشحين وفرق العمل." },
     },
   },
   {
