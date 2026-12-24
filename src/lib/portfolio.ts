@@ -361,9 +361,8 @@ export const projects: Project[] = [
     stack: ["Next.js", "TypeScript", "Mistral", "Odoo", "BrokerStar", "Infomaniak"],
     metric: { label: "data sync", value: "every 3 min" },
     href: "https://orkestra-cockpit.vercel.app",
-    video: "/projects/orkestra.mp4",
-    videoStart: 5.6,
-    poster: "/projects/orkestra-poster.jpg",
+    video: "/projects/orkestra-cockpit.mp4",
+    poster: "/projects/orkestra-cockpit-poster.jpg",
     translations: {
       fr: { summary: "Un cockpit métier réunissant les outils et processus des courtiers." },
       ar: { summary: "لوحة موحدة لعمليات الوسطاء وأنظمة الأعمال." },

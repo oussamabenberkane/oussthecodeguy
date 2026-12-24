@@ -95,8 +95,8 @@ describe("published edits", () => {
   });
 
   it("drop the details of a file that was replaced", () => {
-    const at = projects.findIndex((p) => p.title === "Orkestra");
-    const p = mergeContent(new Map([["project:Orkestra", { video: "/projects/new.mp4" }]])).projects[at];
+    const at = projects.findIndex((p) => p.title === "IDS Delivery Management");
+    const p = mergeContent(new Map([["project:IDS Delivery Management", { video: "/projects/new.mp4" }]])).projects[at];
     expect(projects[at].videoStart).toBeGreaterThan(0);
     expect(p.videoStart).toBeUndefined();
   });

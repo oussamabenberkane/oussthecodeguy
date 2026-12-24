@@ -15,7 +15,7 @@ def b64img(p):
 LOGO = b64img(REPO / "public" / "ouss-logo.png")
 POSTER_W = b64img(REPO / "public" / "projects" / "wedey-app-poster.jpg")
 POSTER_V = b64img(REPO / "public" / "projects" / "voteer-poster.jpg")
-POSTER_O = b64img(REPO / "public" / "projects" / "orkestra-poster.jpg")
+POSTER_O = b64img(REPO / "public" / "projects" / "orkestra-cockpit-poster.jpg")
 
 e = html.escape
 
