@@ -167,7 +167,7 @@ export const caseStudies: CaseStudy[] = [
     edges: [[0, 1], [1, 2], [1, 3]],
     en: {
       eyebrow: "Real estate · Discovery",
-      context: "A real-estate platform connecting property projects, listings and interested clients.",
+      context: "A real-estate platform connecting property projects, listings and interested clients. The video opens with a cinematic 3D render I made from the platform’s own model of Résidence AURA, then shows the real app.",
       challenge: "Organize diverse property information into intuitive browsing and discovery flows.",
       approach: [
         "Project and apartment discovery interfaces.",
@@ -181,7 +181,7 @@ export const caseStudies: CaseStudy[] = [
     },
     fr: {
       eyebrow: "Immobilier · Recherche",
-      context: "Une plateforme immobilière qui met en relation projets, annonces et clients intéressés.",
+      context: "Une plateforme immobilière qui met en relation projets, annonces et clients intéressés. La vidéo s’ouvre sur un rendu 3D cinématographique que j’ai réalisé à partir de la maquette de la Résidence AURA utilisée par la plateforme, puis montre la vraie application.",
       challenge: "Organiser des informations immobilières variées en parcours de recherche intuitifs.",
       approach: [
         "Des interfaces pour découvrir les projets et les appartements.",
@@ -195,7 +195,7 @@ export const caseStudies: CaseStudy[] = [
     },
     ar: {
       eyebrow: "العقارات · الاستكشاف",
-      context: "منصة عقارية تربط المشاريع والإعلانات بالعملاء المهتمين.",
+      context: "منصة عقارية تربط المشاريع والإعلانات بالعملاء المهتمين. يبدأ الفيديو بمشهد سينمائي ثلاثي الأبعاد أنجزته انطلاقًا من مجسّم إقامة AURA المستخدم في المنصة، ثم يعرض التطبيق الحقيقي.",
       challenge: "تنظيم معلومات عقارية متنوعة في مسارات تصفح واستكشاف سهلة.",
       approach: [
         "واجهات لاستكشاف المشاريع والشقق.",
