@@ -499,7 +499,7 @@ export const projects: Project[] = [
 ];
 
 /** Slugs of the two projects shown full-width at the top of the home page. */
-export const headline = ["wedey", "voteer-platform"];
+export const headline = ["voteer-platform", "wedey"];
 
 type DegreeText = { institution: string; degree: string };
 
