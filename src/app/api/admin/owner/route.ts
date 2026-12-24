@@ -3,10 +3,10 @@
 import { cookies } from "next/headers";
 import { guard, readBody } from "@/lib/admin-api";
 import { OWNER_COOKIE } from "@/lib/owner";
+import { asUuid } from "@/lib/request";
 
 export const runtime = "nodejs";
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_AGE_S = 400 * 24 * 3600; // the longest browsers allow; renewed on each admin visit
 
 export async function POST(req: Request) {
@@ -22,9 +22,9 @@ export async function POST(req: Request) {
     maxAge: MAX_AGE_S,
   });
 
-  const vid = (await readBody(req))?.vid;
-  if (typeof vid === "string" && UUID_RE.test(vid)) {
-    await db`insert into admin_settings (key, value) values (${`owner:${vid.toLowerCase()}`}, 'true'::jsonb)
+  const vid = asUuid((await readBody(req))?.vid);
+  if (vid) {
+    await db`insert into admin_settings (key, value) values (${`owner:${vid}`}, 'true'::jsonb)
       on conflict (key) do nothing`;
   }
   return new Response(null, { status: 204 });

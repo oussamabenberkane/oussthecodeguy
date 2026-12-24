@@ -2,10 +2,9 @@
 
 import type { NextRequest } from "next/server";
 import { guard, readBody, text } from "@/lib/admin-api";
+import { asUuid } from "@/lib/request";
 
 export const runtime = "nodejs";
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function POST(req: NextRequest) {
   const g = await guard();
@@ -29,8 +28,8 @@ export async function POST(req: NextRequest) {
 export async function DELETE(req: NextRequest) {
   const g = await guard();
   if (g.res) return g.res;
-  const id = req.nextUrl.searchParams.get("id") ?? "";
-  if (!UUID_RE.test(id)) return Response.json({ error: "Unknown company." }, { status: 400 });
+  const id = asUuid(req.nextUrl.searchParams.get("id"));
+  if (!id) return Response.json({ error: "Unknown company." }, { status: 400 });
   try {
     await g.db`delete from watchlist where id = ${id}`;
     return Response.json({ ok: true });

@@ -2,39 +2,18 @@
 // ("Acme recruiter", "my mom", …). Admin-cookie gated.
 
 import type { NextRequest } from "next/server";
-import { cookies } from "next/headers";
-import { ADMIN_COOKIE, verifyAdminCookie } from "@/lib/admin-auth";
-import { database } from "@/lib/database";
+import { guard, readBody, text } from "@/lib/admin-api";
+import { asUuid } from "@/lib/request";
 
 export const runtime = "nodejs";
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 export async function POST(req: NextRequest) {
-  const store = await cookies();
-  if (!verifyAdminCookie(store.get(ADMIN_COOKIE)?.value)) {
-    return Response.json({ error: "Not signed in." }, { status: 401 });
-  }
-  const db = database();
-  if (!db) {
-    return Response.json({ error: "Database is not configured." }, { status: 503 });
-  }
-
-  let body: { visitorId?: unknown; label?: unknown };
-  try {
-    body = (await req.json()) as typeof body;
-  } catch {
-    return Response.json({ error: "Invalid JSON body." }, { status: 400 });
-  }
-
-  const visitorId = typeof body.visitorId === "string" ? body.visitorId : "";
-  if (!UUID_RE.test(visitorId)) {
-    return Response.json({ error: "Invalid visitor id." }, { status: 400 });
-  }
-  const label =
-    typeof body.label === "string" && body.label.trim()
-      ? body.label.trim().slice(0, 80)
-      : null;
+  const { db, res } = await guard();
+  if (res) return res;
+  const body = await readBody(req);
+  const visitorId = asUuid(body?.visitorId);
+  if (!visitorId) return Response.json({ error: "Invalid visitor id." }, { status: 400 });
+  const label = text(body?.label, 80);
 
   try {
     await db`update visitors set label = ${label} where id = ${visitorId}`;
