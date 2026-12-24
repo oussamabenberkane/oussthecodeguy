@@ -40,10 +40,15 @@ export default function HomeShell({
     const sections = ["top", ...anchors]
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => !!el);
+    // Pinned scenes overlap, so the topmost section is the last one in view.
+    const seen = new Set<Element>();
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries)
-          if (entry.isIntersecting) setActiveSection(entry.target.id);
+          if (entry.isIntersecting) seen.add(entry.target);
+          else seen.delete(entry.target);
+        const top = sections.findLast((el) => seen.has(el));
+        if (top) setActiveSection(top.id);
       },
       { rootMargin: "-20% 0px -55% 0px" },
     );

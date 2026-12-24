@@ -246,7 +246,7 @@ export default function ReelStage({ copy, rtl, load: open, opening, ending, chil
       </div>
       {children}
       <div className="svc-in">
-        <div className="svc-copy" aria-live={auto ? "off" : "polite"}>
+        <div className="svc-copy" data-lag aria-live={auto ? "off" : "polite"}>
           {copy.scenes.map((scene, i) => (
             <div key={scene.tab} data-on={i === active} aria-hidden={i !== active}>
               {i === 0 && opening ? opening : (

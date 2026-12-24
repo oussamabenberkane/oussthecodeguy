@@ -42,6 +42,7 @@ export default function LoopVideo({
     const el = box.current;
     if (!el) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const scene = el.closest("[data-scene]"); // may be covered by the next one
     let visible = false;
     let turn = !hover;
     let raf = 0;
@@ -75,7 +76,7 @@ export default function LoopVideo({
     const run = () => {
       cancelAnimationFrame(raf);
       const cur = vids()[active];
-      if (turn && visible && !document.hidden && !reduce.matches && cur) {
+      if (turn && visible && !scene?.hasAttribute("data-covered") && !document.hidden && !reduce.matches && cur) {
         cur.style.opacity = "1";
         void cur.play().catch(() => {});
         raf = requestAnimationFrame(tick);
@@ -111,12 +112,14 @@ export default function LoopVideo({
       if (visible && !reduce.matches) setNear(true);
       run();
     };
+    scene?.addEventListener("cover", run);
     document.addEventListener("visibilitychange", run);
     reduce.addEventListener("change", onMotion);
     return () => {
       leave?.();
       io.disconnect();
       preload.disconnect();
+      scene?.removeEventListener("cover", run);
       document.removeEventListener("visibilitychange", run);
       reduce.removeEventListener("change", onMotion);
       window.clearTimeout(pauseTimer);

@@ -136,11 +136,16 @@ export default function Portrait({ lang }: { lang: keyof typeof labels }) {
       <div className="hero-photo">
         <div className="photo-frame">
           <div className="photo-plane">
-            <Image className="portrait" src="/ouss-office.png" fill sizes="100vw"
-              ref={photo} preload draggable={false} alt="Oussama Benberkane" />
-            <canvas ref={canvas} style={faceBounds} aria-hidden="true" />
-            <button className="face-trigger" style={faceBounds} aria-label="Oussama Benberkane"
-              aria-haspopup="dialog" onClick={tap} />
+            <div className="photo-room">
+              <Image src="/hero/room.webp" fill sizes="100vw" preload draggable={false} alt="" />
+            </div>
+            <div className="photo-person">
+              <Image className="portrait" src="/hero/person.webp" fill sizes="100vw"
+                ref={photo} preload draggable={false} alt="Oussama Benberkane" />
+              <canvas ref={canvas} style={faceBounds} aria-hidden="true" />
+              <button className="face-trigger" style={faceBounds} aria-label="Oussama Benberkane"
+                aria-haspopup="dialog" onClick={tap} />
+            </div>
           </div>
         </div>
       </div>
