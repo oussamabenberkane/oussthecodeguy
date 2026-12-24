@@ -5,6 +5,7 @@ import Link from "next/link";
 import { siteContent } from "@/lib/site-content";
 import { addDays, dayLabel, dueLabel, hours, KINDS } from "@/lib/work";
 import { activeTimer, clipFile, projectSummaries, secondsPerDay, today, weekStart, type ProjectSummary } from "@/lib/work-data";
+import { Pending } from "../pending";
 import AdminShell from "../shell";
 import { Empty, Panel, Section } from "../ui";
 import { ClipForm } from "./clip";
@@ -24,7 +25,10 @@ function Row({ p, day, on }: { p: ProjectSummary; day: string; on: boolean }) {
     <li className="wk-project" data-on={on || undefined}>
       <div className="wk-project-name">
         <h3>
-          <Link href={`/admin/projects/${p.id}`}>{p.name}</Link>
+          <Link href={`/admin/projects/${p.id}`}>
+            {p.name}
+            <Pending />
+          </Link>
         </h3>
         <p>
           <span className="adm-pill">{KINDS[p.kind]}</span>

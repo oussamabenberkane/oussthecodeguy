@@ -7,6 +7,7 @@ import { openCounts, runningTimer } from "@/lib/admin-data";
 import type { ActiveTimer } from "@/lib/work";
 import { LogoutButton } from "./controls";
 import { OwnerMark } from "./owner-mark";
+import { Pending } from "./pending";
 import { TimerChip } from "./projects/timer";
 
 export type AdminSection = "home" | "projects" | "messages" | "analytics" | "outreach" | "chat" | "alerts" | "content";
@@ -59,6 +60,7 @@ export default async function AdminShell({
                 <path d={item.icon} />
               </svg>
               {item.label}
+              <Pending />
               {open > 0 && (
                 <b className="adm-badge" aria-label={`${open} new`}>
                   {open > 99 ? "99+" : open}

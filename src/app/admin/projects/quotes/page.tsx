@@ -7,6 +7,7 @@ import { listQuotes, quoteProfile } from "@/lib/quote-data";
 import { asUuid } from "@/lib/request";
 import { dayLabel } from "@/lib/work";
 import { projectSummaries, today } from "@/lib/work-data";
+import { Pending } from "../../pending";
 import AdminShell from "../../shell";
 import { Empty, Panel, Section } from "../../ui";
 import { ready, Tabs } from "../ready";
@@ -80,6 +81,7 @@ export default async function QuotesPage({
                             <td>
                               <Link className="adm-text-link" href={`/admin/projects/quotes/${q.id}`}>
                                 {q.number}
+                                <Pending />
                               </Link>
                             </td>
                             <td className="ellip">{q.client_name}</td>

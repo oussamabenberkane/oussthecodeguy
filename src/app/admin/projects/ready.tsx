@@ -7,7 +7,11 @@ import type { ReactNode } from "react";
 import { isCmsAdmin } from "@/lib/cms-auth";
 import { database } from "@/lib/database";
 import type { Db } from "@/lib/work-data";
+import { Pending } from "../pending";
 import { Notice } from "../ui";
+
+/** Once the tables are there they stay, so each server instance only looks until it finds them. */
+let migrated = false;
 
 export async function ready(): Promise<{ db: Db; notice?: undefined } | { db?: undefined; notice: ReactNode }> {
   if (!(await isCmsAdmin())) redirect("/admin");
@@ -23,8 +27,11 @@ export async function ready(): Promise<{ db: Db; notice?: undefined } | { db?: u
       ),
     };
   }
-  const [row] = await db<{ there: boolean }[]>`select to_regclass('work_quotes') is not null as there`;
-  if (row.there) return { db };
+  if (!migrated) {
+    const [row] = await db<{ there: boolean }[]>`select to_regclass('work_quotes') is not null as there`;
+    migrated = row.there;
+  }
+  if (migrated) return { db };
   return {
     notice: (
       <Notice title="Projects need a database update">
@@ -51,6 +58,7 @@ export function Tabs({ active }: { active: (typeof TABS)[number]["id"] }) {
       {TABS.map((tab) => (
         <Link key={tab.id} href={tab.href} aria-current={tab.id === active ? "true" : undefined}>
           {tab.label}
+          <Pending />
         </Link>
       ))}
     </nav>

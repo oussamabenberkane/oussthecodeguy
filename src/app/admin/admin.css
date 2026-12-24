@@ -261,6 +261,22 @@
   background: var(--lime);
   color: var(--sea);
 }
+/* A link whose page is still on its way (pending.tsx). */
+.adm a:has(> .adm-pending) {
+  cursor: progress;
+  animation: adm-pending 0.9s ease-in-out infinite alternate;
+}
+@keyframes adm-pending {
+  to {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .adm a:has(> .adm-pending) {
+    animation: none;
+    opacity: 0.5;
+  }
+}
 .adm-toggle {
   display: inline-flex;
   align-items: center;
