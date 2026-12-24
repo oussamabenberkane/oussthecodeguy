@@ -42,7 +42,7 @@ export default function PassionsStage({ copy, caption, title, text, rtl }: Props
       <Image
         ref={picture}
         className="svc-photo"
-        src="/ouss-basketball.png"
+        src="/ouss-room.webp"
         alt="Oussama"
         width={1536}
         height={1024}

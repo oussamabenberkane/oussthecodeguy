@@ -75,7 +75,7 @@ const en = {
   aboutLabel: "About",
   aboutTitle: "More than the stack.",
   aboutText:
-    "I’m based in Béjaïa, Algeria. Off the clock, I play basketball and guitar. Coaching and teaching have taught me how to explain a difficult idea and when to step back and listen.",
+    "I’m based in Béjaïa, Algeria. Off the clock, I play basketball and guitar, and I like a good film or book. Coaching and teaching have taught me how to explain a difficult idea and when to step back and listen.",
   passions: {
     label: "Off the clock, interactive presentation",
     hint: "Drag to look around",
@@ -272,7 +272,7 @@ const fr: Translation = {
   aboutLabel: "À propos",
   aboutTitle: "Plus qu'une stack.",
   aboutText:
-    "J'aime concevoir des systèmes, mais surtout comprendre ceux qui les utilisent. Le basketball, le coaching, l'enseignement et la musique nourrissent mon approche.",
+    "J'aime concevoir des systèmes, mais surtout comprendre ceux qui les utilisent. Le basketball, le coaching, l'enseignement et la musique nourrissent mon approche. Et j'aime les bons films et les bons livres.",
   passions: {
     label: "En dehors du travail, présentation interactive",
     hint: "Glissez pour explorer",
@@ -472,7 +472,7 @@ const ar: Translation = {
   aboutLabel: "عني",
   aboutTitle: "أكثر من تقنيات.",
   aboutText:
-    "أهتم بالأنظمة وبالأشخاص الذين يستخدمونها. كرة السلة والتدريب والتعليم والموسيقى تمنحني نظرة تعاونية ومتوازنة.",
+    "أهتم بالأنظمة وبالأشخاص الذين يستخدمونها. كرة السلة والتدريب والتعليم والموسيقى تمنحني نظرة تعاونية ومتوازنة. وأحب الأفلام الجيدة والكتب.",
   passions: {
     label: "خارج العمل، عرض تفاعلي",
     hint: "اسحب للاستكشاف",

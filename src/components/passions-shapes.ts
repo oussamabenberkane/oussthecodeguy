@@ -15,7 +15,7 @@ type Rgb = readonly [number, number, number];
 const hex = (value: string): Rgb => [1, 3, 5].map((i) => parseInt(value.slice(i, i + 2), 16) / 255) as unknown as Rgb;
 const dim = (c: Rgb, k: number): Rgb => [c[0] * k, c[1] * k, c[2] * k];
 
-// The court photo's evening, from golden hour to lamplight.
+// Evening light, from golden hour to lamplight.
 const gold = hex("#ffc163"), ember = hex("#ff7433"), rust = hex("#c8401f"), rose = hex("#ff6f86");
 const cream = hex("#ffe9cb"), dusk = hex("#9a86ff"), sea = hex("#56c4cf"), leaf = hex("#b9c95a");
 
@@ -88,7 +88,7 @@ const edge = (ring: number[], x: number, y: number) => {
 
 /* ------------------------------------------------------------------ photo */
 
-/** The court photo itself, 3 wide and 2 tall, so it can take the real picture's place. */
+/** The About photo itself, 3 wide and 2 tall, so it can take the real picture's place. */
 export function photo(count: number, picture: HTMLImageElement | null): Shape {
   const c = cloud(count, 1, ember);
   const w = 240, h = 160;
