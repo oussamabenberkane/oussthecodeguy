@@ -425,25 +425,26 @@ export const projects: Project[] = [
   {
     title: "Esprit Livre",
     summary:
-      "Mobile-first bookstore for an Algerian retailer, in French, English and Arabic with full RTL.",
+      "Mobile-first bookstore for an Algerian retailer, in French and English.",
     intro:
-      "Mobile-first bookstore platform for an Algerian retailer — full catalog browsing, search, filters, secure checkout, and an admin panel for books, orders, and analytics. Multilingual (FR/EN/AR) with full RTL support.",
+      "Mobile-first bookstore platform for an Algerian retailer — full catalog browsing, search, filters, secure checkout, and an admin panel for books, orders, and analytics. Available in French and English.",
     year: "2024",
     tags: ["Product", "E-commerce"],
     stack: ["Java", "Spring Boot", "PostgreSQL", "React", "Tailwind"],
     href: "https://espritlivre.com",
-    poster: "/projects/el.png",
+    video: "/projects/esprit-livre.mp4",
+    poster: "/projects/esprit-livre-poster.jpg",
     translations: {
       fr: {
         summary:
-          "Librairie en ligne pensée pour le mobile, pour un commerçant algérien, en français, anglais et arabe.",
+          "Librairie en ligne pensée pour le mobile, pour un commerçant algérien, en français et en anglais.",
         intro:
-          "Librairie en ligne pensée pour le mobile, pour un commerçant algérien : catalogue complet, recherche, filtres, paiement sécurisé et administration des livres, commandes et statistiques. En français, anglais et arabe, avec affichage de droite à gauche.",
+          "Librairie en ligne pensée pour le mobile, pour un commerçant algérien : catalogue complet, recherche, filtres, paiement sécurisé et administration des livres, commandes et statistiques. En français et en anglais.",
       },
       ar: {
-        summary: "متجر كتب مصمم للهاتف أولًا لبائع جزائري، بالعربية والفرنسية والإنجليزية.",
+        summary: "متجر كتب مصمم للهاتف أولًا لبائع جزائري، بالفرنسية والإنجليزية.",
         intro:
-          "متجر كتب مصمم للهاتف أولًا لبائع جزائري: فهرس كامل وبحث وتصفية ودفع آمن ولوحة لإدارة الكتب والطلبات والإحصاءات. متاح بالعربية والفرنسية والإنجليزية مع دعم كامل للكتابة من اليمين إلى اليسار.",
+          "متجر كتب مصمم للهاتف أولًا لبائع جزائري: فهرس كامل وبحث وتصفية ودفع آمن ولوحة لإدارة الكتب والطلبات والإحصاءات. متاح بالفرنسية والإنجليزية.",
       },
     },
   },
