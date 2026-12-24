@@ -294,22 +294,6 @@ export type Project = ProjectText & {
 // project page when there is no full case study in case-studies.ts.
 export const projects: Project[] = [
   {
-    title: "Voteer Platform",
-    summary:
-      "A distributed voting platform powered by a Spring Boot backend for multiple frontend experiences.",
-    year: "2024",
-    tags: ["Product", "Backend"],
-    stack: ["Java", "Spring Boot", "PostgreSQL", "AWS", "Hazelcast"],
-    metric: { label: "concurrent users", value: "100+" },
-    href: "https://voteer.com",
-    video: "/projects/voteer.mp4",
-    poster: "/projects/voteer-poster.jpg",
-    translations: {
-      fr: { summary: "Une plateforme de vote distribuée, basée sur Spring Boot et plusieurs interfaces." },
-      ar: { summary: "منصة تصويت موزعة تعتمد على Spring Boot وتخدم واجهات متعددة." },
-    },
-  },
-  {
     title: "Wedey",
     summary:
       "AI-assisted recruitment, connecting candidate workflows, company teams, and product intelligence.",
@@ -326,19 +310,19 @@ export const projects: Project[] = [
     },
   },
   {
-    title: "Orkestra",
-    summary: "An operational cockpit unifying broker workflows and business systems.",
-    year: "2025",
-    tags: ["Product", "AI", "B2B"],
-    stack: ["Next.js", "TypeScript", "Mistral", "Odoo", "BrokerStar", "Infomaniak"],
-    metric: { label: "data sync", value: "every 3 min" },
-    href: "https://orkestra-cockpit.vercel.app",
-    video: "/projects/orkestra.mp4",
-    videoStart: 5.6,
-    poster: "/projects/orkestra-poster.jpg",
+    title: "Voteer Platform",
+    summary:
+      "A distributed voting platform powered by a Spring Boot backend for multiple frontend experiences.",
+    year: "2024",
+    tags: ["Product", "Backend"],
+    stack: ["Java", "Spring Boot", "PostgreSQL", "AWS", "Hazelcast"],
+    metric: { label: "concurrent users", value: "100+" },
+    href: "https://voteer.com",
+    video: "/projects/voteer.mp4",
+    poster: "/projects/voteer-poster.jpg",
     translations: {
-      fr: { summary: "Un cockpit métier réunissant les outils et processus des courtiers." },
-      ar: { summary: "لوحة موحدة لعمليات الوسطاء وأنظمة الأعمال." },
+      fr: { summary: "Une plateforme de vote distribuée, basée sur Spring Boot et plusieurs interfaces." },
+      ar: { summary: "منصة تصويت موزعة تعتمد على Spring Boot وتخدم واجهات متعددة." },
     },
   },
   {
@@ -370,6 +354,48 @@ export const projects: Project[] = [
     },
   },
   {
+    title: "Orkestra",
+    summary: "An operational cockpit unifying broker workflows and business systems.",
+    year: "2025",
+    tags: ["Product", "AI", "B2B"],
+    stack: ["Next.js", "TypeScript", "Mistral", "Odoo", "BrokerStar", "Infomaniak"],
+    metric: { label: "data sync", value: "every 3 min" },
+    href: "https://orkestra-cockpit.vercel.app",
+    video: "/projects/orkestra.mp4",
+    videoStart: 5.6,
+    poster: "/projects/orkestra-poster.jpg",
+    translations: {
+      fr: { summary: "Un cockpit métier réunissant les outils et processus des courtiers." },
+      ar: { summary: "لوحة موحدة لعمليات الوسطاء وأنظمة الأعمال." },
+    },
+  },
+  {
+    title: "Esprit Livre",
+    summary:
+      "Mobile-first bookstore for an Algerian retailer, in French and English.",
+    intro:
+      "Mobile-first bookstore platform for an Algerian retailer — full catalog browsing, search, filters, secure checkout, and an admin panel for books, orders, and analytics. Available in French and English.",
+    year: "2024",
+    tags: ["Product", "E-commerce"],
+    stack: ["Java", "Spring Boot", "PostgreSQL", "React", "Tailwind"],
+    href: "https://espritlivre.com",
+    video: "/projects/esprit-livre.mp4",
+    poster: "/projects/esprit-livre-poster.jpg",
+    translations: {
+      fr: {
+        summary:
+          "Librairie en ligne pensée pour le mobile, pour un commerçant algérien, en français et en anglais.",
+        intro:
+          "Librairie en ligne pensée pour le mobile, pour un commerçant algérien : catalogue complet, recherche, filtres, paiement sécurisé et administration des livres, commandes et statistiques. En français et en anglais.",
+      },
+      ar: {
+        summary: "متجر كتب مصمم للهاتف أولًا لبائع جزائري، بالفرنسية والإنجليزية.",
+        intro:
+          "متجر كتب مصمم للهاتف أولًا لبائع جزائري: فهرس كامل وبحث وتصفية ودفع آمن ولوحة لإدارة الكتب والطلبات والإحصاءات. متاح بالفرنسية والإنجليزية.",
+      },
+    },
+  },
+  {
     title: "FlowZone",
     summary: "A calm daily planner for people who struggle to focus, where your tasks float down a living river.",
     intro:
@@ -391,6 +417,30 @@ export const projects: Project[] = [
         summary: "مخطط يومي هادئ لمن يجدون صعوبة في التركيز، تنساب فيه المهام على نهر حي.",
         intro:
           "مخطط يومي هادئ لمن يجدون صعوبة في التركيز. تنساب مهامك على نهر حي: اختر بعضها لليوم، وأنجز واحدة، فيتقدم القارب. وحوله وضع للتركيز، وإضافة المهام بلغة طبيعية، ودفتر يوميات، ودعم للإقلاع عن العادات، ومساعد ذكاء اصطناعي يبقى متوقفًا حتى تشغّله.",
+      },
+    },
+  },
+  {
+    title: "MyStay",
+    summary: "Guest-service and hotel management for a 5-star beachfront hotel in Béjaïa.",
+    intro:
+      "Hotel management and guest service platform for a 5-star beachfront property in Béjaïa — three-role access (admin, staff, guest), in-app check-in and check-out, live order tracking, and an interface in English, French and Arabic.",
+    year: "2024",
+    tags: ["Product", "Web"],
+    stack: ["Next.js", "TypeScript", "Supabase", "Tailwind"],
+    href: "https://mystay.website",
+    video: "/projects/mystay.mp4",
+    poster: "/projects/mystay-poster.jpg",
+    translations: {
+      fr: {
+        summary: "Services aux clients et gestion d’un hôtel 5 étoiles en bord de mer à Béjaïa.",
+        intro:
+          "Plateforme de gestion hôtelière et de services aux clients pour un hôtel 5 étoiles en bord de mer à Béjaïa : trois rôles (administration, personnel, client), arrivée et départ dans l’application, suivi des commandes en direct et interface en anglais, français et arabe.",
+      },
+      ar: {
+        summary: "خدمة النزلاء وإدارة فندق خمس نجوم على شاطئ بجاية.",
+        intro:
+          "منصة لإدارة الفندق وخدمة النزلاء في فندق خمس نجوم على شاطئ بجاية: ثلاثة أدوار (الإدارة والموظفون والنزلاء)، وتسجيل الدخول والمغادرة من التطبيق، وتتبّع الطلبات لحظة بلحظة، وواجهة بالإنجليزية والفرنسية والعربية.",
       },
     },
   },
@@ -423,32 +473,6 @@ export const projects: Project[] = [
     },
   },
   {
-    title: "Esprit Livre",
-    summary:
-      "Mobile-first bookstore for an Algerian retailer, in French and English.",
-    intro:
-      "Mobile-first bookstore platform for an Algerian retailer — full catalog browsing, search, filters, secure checkout, and an admin panel for books, orders, and analytics. Available in French and English.",
-    year: "2024",
-    tags: ["Product", "E-commerce"],
-    stack: ["Java", "Spring Boot", "PostgreSQL", "React", "Tailwind"],
-    href: "https://espritlivre.com",
-    video: "/projects/esprit-livre.mp4",
-    poster: "/projects/esprit-livre-poster.jpg",
-    translations: {
-      fr: {
-        summary:
-          "Librairie en ligne pensée pour le mobile, pour un commerçant algérien, en français et en anglais.",
-        intro:
-          "Librairie en ligne pensée pour le mobile, pour un commerçant algérien : catalogue complet, recherche, filtres, paiement sécurisé et administration des livres, commandes et statistiques. En français et en anglais.",
-      },
-      ar: {
-        summary: "متجر كتب مصمم للهاتف أولًا لبائع جزائري، بالفرنسية والإنجليزية.",
-        intro:
-          "متجر كتب مصمم للهاتف أولًا لبائع جزائري: فهرس كامل وبحث وتصفية ودفع آمن ولوحة لإدارة الكتب والطلبات والإحصاءات. متاح بالفرنسية والإنجليزية.",
-      },
-    },
-  },
-  {
     title: "Barreau de Béjaïa",
     summary: "Portal for 1,000+ regional lawyers: announcements, council updates, documents.",
     intro:
@@ -474,34 +498,10 @@ export const projects: Project[] = [
       },
     },
   },
-  {
-    title: "MyStay",
-    summary: "Guest-service and hotel management for a 5-star beachfront hotel in Béjaïa.",
-    intro:
-      "Hotel management and guest service platform for a 5-star beachfront property in Béjaïa — three-role access (admin, staff, guest), in-app check-in and check-out, live order tracking, and an interface in English, French and Arabic.",
-    year: "2024",
-    tags: ["Product", "Web"],
-    stack: ["Next.js", "TypeScript", "Supabase", "Tailwind"],
-    href: "https://mystay.website",
-    video: "/projects/mystay.mp4",
-    poster: "/projects/mystay-poster.jpg",
-    translations: {
-      fr: {
-        summary: "Services aux clients et gestion d’un hôtel 5 étoiles en bord de mer à Béjaïa.",
-        intro:
-          "Plateforme de gestion hôtelière et de services aux clients pour un hôtel 5 étoiles en bord de mer à Béjaïa : trois rôles (administration, personnel, client), arrivée et départ dans l’application, suivi des commandes en direct et interface en anglais, français et arabe.",
-      },
-      ar: {
-        summary: "خدمة النزلاء وإدارة فندق خمس نجوم على شاطئ بجاية.",
-        intro:
-          "منصة لإدارة الفندق وخدمة النزلاء في فندق خمس نجوم على شاطئ بجاية: ثلاثة أدوار (الإدارة والموظفون والنزلاء)، وتسجيل الدخول والمغادرة من التطبيق، وتتبّع الطلبات لحظة بلحظة، وواجهة بالإنجليزية والفرنسية والعربية.",
-      },
-    },
-  },
 ];
 
 /** Slugs of the two projects shown full-width at the top of the home page. */
-export const headline = ["voteer-platform", "wedey"];
+export const headline = ["wedey", "voteer-platform"];
 
 type DegreeText = { institution: string; degree: string };
 
