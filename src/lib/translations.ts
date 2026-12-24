@@ -58,7 +58,7 @@ const en = {
       },
     ],
   },
-  skillsTitle: "How I build software.",
+  skillsTabs: ["Services", "Tools"],
   skillsText: "Five layers, one engineer. The tool in color is the one I reach for first.",
   systemNames: ["Experience", "Application", "Intelligence", "Data", "Infrastructure"],
   systemInfo: [
@@ -206,7 +206,7 @@ const fr: Translation = {
       },
     ],
   },
-  skillsTitle: "Comment je construis un logiciel.",
+  skillsTabs: ["Services", "Outils"],
   skillsText: "Cinq couches, un seul ingénieur. L'outil en couleur est celui que j'utilise en premier.",
   systemNames: ["Expérience", "Application", "Intelligence", "Données", "Infrastructure"],
   systemInfo: [
@@ -357,7 +357,7 @@ const ar: Translation = {
       },
     ],
   },
-  skillsTitle: "كيف أبني البرمجيات.",
+  skillsTabs: ["الخدمات", "الأدوات"],
   skillsText: "خمس طبقات ومهندس واحد. الأداة الملوّنة هي أول ما أستخدمه.",
   systemNames: ["التجربة", "التطبيق", "الذكاء", "البيانات", "البنية التحتية"],
   systemInfo: [

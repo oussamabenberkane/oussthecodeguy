@@ -654,13 +654,56 @@
 
 /* ---- skills -------------------------------------------------------- */
 .p2-skills {
-  padding: calc(var(--nav) + 1.5rem) var(--pad) clamp(3rem, 9svh, 6rem);
+  --stage: clamp(440px, 66svh, 720px);
+  padding: calc(var(--nav) + 1.5rem) var(--pad) clamp(1.5rem, 5svh, 3rem);
 }
-.p2-skills-intro .sec-head {
-  margin-bottom: clamp(1.2rem, 3svh, 2rem);
+.p2-skills-head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.p2 .p2-skills-head h2 {
+  margin-bottom: 0;
+  font: 600 0.7rem / 1.55 var(--p2-sans), Arial, sans-serif;
+  letter-spacing: 0.12em;
+}
+.p2[dir="rtl"] .p2-skills-head h2 {
+  letter-spacing: normal;
+}
+.p2-tabs {
+  display: flex;
+  padding: 3px;
+  border-radius: 99px;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.p2-tabs button {
+  min-height: 40px;
+  padding-inline: 1.15rem;
+  border-radius: 99px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--soft);
+  cursor: pointer;
+  transition: color 0.2s, background 0.2s;
+}
+.p2-tabs button:hover {
+  color: var(--ink2);
+}
+.p2-tabs button[aria-selected="true"] {
+  background: var(--ink2);
+  color: var(--deep);
+}
+/* Both views share a height on wide screens, so switching never moves the page. */
+.p2-skills-panel:not([hidden]) {
+  display: grid;
+  align-items: center;
+  min-height: var(--stage);
 }
 .p2-skills-text {
-  margin-block: clamp(2rem, 6svh, 3.5rem) 1.4rem;
+  margin-block: 1.4rem;
   max-width: 34em;
   color: var(--soft);
 }
@@ -1765,14 +1808,12 @@
   }
 }
 /* Native scroll scenes. Reserve sticky travel in CSS before hydration. */
-.hero-scene, .project-scene, .skills-scene {
+.hero-scene, .project-scene {
   position: relative;
   --progress: 0;
   --travel: 0;
   --pin: 0;
 }
-.p2 { --motion-direction: 1; }
-.p2[dir="rtl"] { --motion-direction: -1; }
 #top, #work, #skills, #journey, #about, #contact { scroll-margin-top: 60px; }
 .hero { overflow: clip; }
 .hero-photo {
@@ -1806,16 +1847,6 @@
   .project-scene .main-card { position: sticky; top: 0; min-height: 100svh; }
   .project-scene:last-child { z-index: 1; }
   .gallery { position: relative; z-index: 2; background: var(--bg2); }
-  .p2[data-scenes-ready="true"] .skills-scene .p2-layer {
-    --layer-entry: clamp(0, calc((var(--travel) + .82) * 9 - var(--i) * .7), 1);
-    opacity: var(--layer-entry);
-    transform: translate3d(calc((1 - var(--layer-entry)) * 20px * var(--motion-direction)), calc((1 - var(--layer-entry)) * 22px), 0) scale(calc(.96 + var(--layer-entry) * .04));
-    transition: none;
-  }
-  .skills-scene .p2-layer li { opacity: 1; transform: none; transition: color .2s; }
-  .skills-scene .p2-layer:before { transform: scaleX(var(--layer-entry)); transition: none; }
-  /* Keyboard navigation always exposes the focused layer. */
-  .skills-scene .p2-layer:focus-within { opacity: 1; transform: none; }
 }
 @media (max-width: 1100px), (max-height: 759px), (pointer: coarse) {
   [data-depth] { translate: 0 calc(var(--travel, 0) * (4px + var(--i, 0) * 2px)); }
@@ -1824,7 +1855,7 @@
 @media (prefers-reduced-motion: reduce) {
   .p2 *, .p2 *:before, .p2 *:after { animation: none !important; transition: none !important; }
   .hero-photo, .project-scene .main-media,
-  .p2 [data-depth], [data-drift]:before, .skills-scene .p2-layer {
+  .p2 [data-depth], [data-drift]:before, .p2-layer {
     transform: none !important;
     translate: none !important;
     opacity: 1 !important;

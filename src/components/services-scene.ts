@@ -1,4 +1,4 @@
-/** Raw WebGL renderer for the services stage. No library: two small programs and a backdrop. */
+/** Raw WebGL renderer for the services stage. No library: two small programs on a transparent canvas. */
 import { anchors, shapes, signal, type Shape, type Vec3 } from "./services-shapes";
 
 export type Frame = {
@@ -98,7 +98,8 @@ void main() {
   float r = length(gl_PointCoord * 2. - 1.);
   float sharp = exp(-r * r * 4.5) * smoothstep(1., .8, r);
   float bokeh = smoothstep(1., .82, r) * (.35 + .3 * r);
-  gl_FragColor = vec4(v_color.rgb * mix(sharp, bokeh, v_blur), 1.);
+  vec3 light = min(v_color.rgb * mix(sharp, bokeh, v_blur), 1.);
+  gl_FragColor = vec4(light, max(light.r, max(light.g, light.b)));
 }`;
 
 const trailVertex = `
@@ -113,24 +114,6 @@ void main() {
   gl_PointSize = u_scale * mix(.018 + .05 * left, .42, head) / gl_Position.w;
   v_blur = 0.;
   v_color = vec4(mix(vec3(.5, .8, .1) * left * left * .28, vec3(.8, 1., .3), head), 1.);
-}`;
-
-const backVertex = `
-attribute vec2 a_corner;
-varying vec2 v_uv;
-void main() { v_uv = a_corner; gl_Position = vec4(a_corner, 0., 1.); }`;
-
-const backFragment = `
-precision highp float;
-varying vec2 v_uv;
-uniform vec4 u_back;
-void main() {
-  vec2 d = (v_uv - u_back.xy) * vec2(u_back.z, 1.);
-  float glow = exp(-dot(d, d) * .75);
-  vec3 color = mix(vec3(.018, .085, .14), vec3(.05, .235, .33), glow * (.8 + .5 * u_back.w));
-  color *= 1. - .38 * smoothstep(.55, 1.5, length(v_uv * vec2(.85, 1.)));
-  float grain = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
-  gl_FragColor = vec4(color + (grain - .5) * .012, 1.);
 }`;
 
 function build(gl: WebGLRenderingContext, vertex: string, fragment: string) {
@@ -163,13 +146,12 @@ const ease = (t: number) => t * t * (3 - 2 * t);
 const blend = (a: number, b: number, t: number) => a + (b - a) * t;
 
 export function createScene(canvas: HTMLCanvasElement): Scene | null {
-  const gl = canvas.getContext("webgl", { alpha: false, antialias: false, depth: false, powerPreference: "low-power" });
+  const gl = canvas.getContext("webgl", { alpha: true, antialias: false, depth: false, powerPreference: "low-power" });
   if (!gl) return null;
   const small = window.matchMedia("(max-width: 900px), (pointer: coarse)").matches;
   const count = small ? 8000 : 16000;
   const points = build(gl, pointsVertex, pointsFragment);
   const trail = build(gl, trailVertex, pointsFragment);
-  const back = build(gl, backVertex, backFragment);
 
   const upload = (data: Float32Array) => {
     const buffer = gl.createBuffer();
@@ -180,7 +162,6 @@ export function createScene(canvas: HTMLCanvasElement): Scene | null {
   const seeds = new Float32Array(count * 4);
   for (let i = 0; i < seeds.length; i++) seeds[i] = Math.random();
   const seedBuffer = upload(seeds);
-  const corners = upload(new Float32Array([-1, -1, 3, -1, -1, 3]));
   const trailData = new Float32Array(TRAIL * 4);
   const trailBuffer = gl.createBuffer();
 
@@ -234,8 +215,8 @@ export function createScene(canvas: HTMLCanvasElement): Scene | null {
     const stacked = width < 760;
     // Portrait screens put the shape above the words; wide ones put it beside them.
     const shiftX = stacked ? 0 : (rtl ? -1 : 1) * 0.4;
-    const shiftY = (stacked ? 0.36 : 0.04) + blend(a.lift, b.lift, t);
-    const room = stacked ? Math.max(1.2, 1.2 / aspect) : Math.max(1, 1.75 / aspect);
+    const shiftY = (stacked ? 0.25 : -0.08) + blend(a.lift, b.lift, t);
+    const room = stacked ? Math.max(1.3, 1.3 / aspect) : Math.max(1.12, 1.75 / aspect);
 
     const sway = Math.sin(time * 0.22);
     const turn = blend(a.yaw + a.sway * sway, b.yaw + b.sway * sway, t) + yaw + rush * 0.55;
@@ -254,15 +235,11 @@ export function createScene(canvas: HTMLCanvasElement): Scene | null {
       gl.uniform1f(p.u("u_scale"), scale);
     };
 
-    gl.disable(gl.BLEND);
-    gl.useProgram(back.program);
-    attribute(back.at("a_corner"), corners, 2);
-    gl.uniform4f(back.u("u_back"), shiftX, shiftY, aspect, rush);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-
+    // The canvas is see-through: only the points land on the page behind it.
+    // Screen the colors, so dense lime stays lime instead of clipping to white.
+    gl.clear(gl.COLOR_BUFFER_BIT);
     gl.enable(gl.BLEND);
-    // Screen rather than add, so dense lime stays lime instead of clipping to white.
-    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR);
+    gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_COLOR, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     lens(points);
     gl.uniform1f(points.u("u_mix"), mix);
     gl.uniform1f(points.u("u_time"), time);
@@ -317,8 +294,8 @@ export function createScene(canvas: HTMLCanvasElement): Scene | null {
     draw,
     dispose: () => {
       for (const b of buffers) if (b) { gl.deleteBuffer(b.start); gl.deleteBuffer(b.end); }
-      for (const b of [seedBuffer, corners, trailBuffer]) gl.deleteBuffer(b);
-      for (const p of [points, trail, back]) gl.deleteProgram(p.program);
+      for (const b of [seedBuffer, trailBuffer]) gl.deleteBuffer(b);
+      for (const p of [points, trail]) gl.deleteProgram(p.program);
     },
   };
 }

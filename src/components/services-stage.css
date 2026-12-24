@@ -1,20 +1,22 @@
-/* Interactive services reel: a full-bleed strip inside the skills section. */
+/* Interactive services reel: it floats on the skills section, with no box of its own. */
 .svc {
   --played: 0;
   position: relative;
   isolation: isolate;
   margin-inline: calc(var(--pad) * -1);
-  height: clamp(440px, 60svh, 680px);
-  overflow: hidden;
-  background: radial-gradient(ellipse at 70% 48%, #0d3c54, var(--deep) 70%);
+  height: var(--stage);
+  /* The picture reaches up behind the section tabs, so it has no visible edge. */
+  --rise: 5.5rem;
 }
 .svc canvas {
   position: absolute;
-  inset: 0;
+  inset: calc(var(--rise) * -1) 0 0;
   width: 100%;
-  height: 100%;
+  height: calc(100% + var(--rise));
   opacity: 0;
   cursor: grab;
+  /* Points dissolve before they reach the top and bottom edges. */
+  mask-image: linear-gradient(transparent, rgb(0 0 0 / 0.3) 7%, #000 17%, #000 82%, transparent);
   /* Sideways drags turn the shape; vertical ones still scroll the page. */
   touch-action: pan-y;
   transition: opacity 1.2s var(--ease);
@@ -27,7 +29,7 @@
 }
 .svc-labels {
   position: absolute;
-  inset: 0;
+  inset: calc(var(--rise) * -1) 0 0;
   pointer-events: none;
 }
 .svc-labels span {
@@ -39,7 +41,7 @@
   font-size: 0.8rem;
   font-weight: 500;
   color: var(--ink2);
-  text-shadow: 0 0 8px var(--deep), 0 0 3px var(--deep);
+  text-shadow: 0 0 8px var(--panel), 0 0 3px var(--panel);
 }
 .svc-labels bdi {
   display: block;

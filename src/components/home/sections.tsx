@@ -6,6 +6,7 @@ import type { CSSProperties, ReactNode } from "react";
 import ContactButton from "@/components/contact-button";
 import LoopVideo from "@/components/loop-video";
 import ServicesStage from "@/components/services-stage";
+import SkillsTabs from "@/components/home/skills-tabs";
 import { caseStudy } from "@/lib/case-studies";
 import { formatMonth, pathFor, type Lang } from "@/lib/i18n";
 import { education, headline, localize, skillLayers, type Experience, type Profile } from "@/lib/portfolio";
@@ -133,34 +134,28 @@ function Media({ project: p, sizes }: { project: SiteProject; sizes: string }) {
 export function Skills({ lang, t }: Props) {
   return (
     <section className="p2-skills" id="skills">
-      <div className="p2-skills-intro">
-        <header className="sec-head" data-reveal>
-          <p className="caption">{t.skillsLabel}</p>
-          <h2>{t.skillsTitle}</h2>
-        </header>
+      <SkillsTabs title={t.skillsLabel} names={t.skillsTabs}>
         <ServicesStage copy={t.services} talk={t.ui.talk} rtl={lang === "ar"} />
-      </div>
-      <div className="skills-scene" data-scene="skills">
-        <p className="p2-skills-text" data-reveal>
-          {t.skillsText}
-        </p>
-        <div className="p2-layers">
-          {t.systemNames.map((name, i) => (
-            <article className="p2-layer" key={name} data-reveal style={idx(i)}>
-              <h3>{name}</h3>
-              <p>{t.systemInfo[i]}</p>
-              <strong className="p2-lead" dir="ltr">
-                {skillLayers[i].lead}
-              </strong>
-              <ul dir="ltr">
-                {skillLayers[i].tools.map((tool) => (
-                  <li key={tool}>{tool}</li>
-                ))}
-              </ul>
-            </article>
-          ))}
+        <div>
+          <p className="p2-skills-text">{t.skillsText}</p>
+          <div className="p2-layers">
+            {t.systemNames.map((name, i) => (
+              <article className="p2-layer" key={name} data-reveal style={idx(i)}>
+                <h3>{name}</h3>
+                <p>{t.systemInfo[i]}</p>
+                <strong className="p2-lead" dir="ltr">
+                  {skillLayers[i].lead}
+                </strong>
+                <ul dir="ltr">
+                  {skillLayers[i].tools.map((tool) => (
+                    <li key={tool}>{tool}</li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+          </div>
         </div>
-      </div>
+      </SkillsTabs>
     </section>
   );
 }
