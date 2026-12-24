@@ -5,7 +5,6 @@ import { joinHoverPlay } from "@/components/hover-play";
 
 const FADE = 0.7; // seconds of crossfade at the loop point
 const CHARCOAL_BACKDROP_CLIPS = new Set([
-  "/projects/barreau.mp4",
   "/projects/ids-delivery.mp4",
 ]);
 
