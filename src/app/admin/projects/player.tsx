@@ -2,10 +2,12 @@
 
 // The song's player, on every admin page while the timer runs. It sits in the
 // admin layout: inside a page it would be rebuilt, and restart, on each visit.
-// YouTube asks for a visible player of at least 200 by 200.
+// YouTube's own picture is kept out of sight: the owner asked for sound only,
+// although YouTube's terms want it shown. On the projects pages the panel takes
+// the style that is on there (theme.css, sand.css, noir.css).
 
 import { useRouter } from "next/navigation";
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore, type CSSProperties } from "react";
 import {
   applyLoudness,
   currentMusic,
@@ -25,10 +27,10 @@ import { useStored } from "./timer";
 function says({ wanted, player, elsewhere }: Music): string {
   if (elsewhere) return "Playing in another tab";
   if (wanted === "off") return "The timer is on";
-  if (player === "failed") return "YouTube couldn’t play it. The timer still runs.";
+  if (player === "failed") return "The song didn’t load. The timer still runs.";
   if (wanted === "paused") return "Paused";
   if (player === "blocked") return "Your browser blocked the sound";
-  if (player === "stopped") return "Paused in the player";
+  if (player === "stopped") return "Paused";
   return player === "playing" ? "Playing" : "Loading…";
 }
 
@@ -48,17 +50,42 @@ export function MusicPlayer() {
   const sounding = wanted === "playing" && (player === "playing" || player === "loading");
   const offer = running && !sounding;
   const open = wanted !== "off";
+  const volume = storedVolume ?? DEFAULT_VOLUME;
+  const move = docked ? "Keep in the corner" : "Move below the page";
 
   return (
-    <aside className="mp" aria-label="Music" hidden={!open && !offer} data-open={open || undefined} data-docked={docked ?? undefined}>
-      <div className="mp-screen" ref={holdPlayer} hidden={!open || player === "failed"} />
+    <aside
+      className="mp"
+      aria-label="Music"
+      hidden={!open && !offer}
+      data-open={open || undefined}
+      data-sounding={(sounding && !muted) || undefined}
+      data-docked={docked ?? undefined}
+    >
+      <div className="mp-source" ref={holdPlayer} inert />
       <div className="mp-bar">
-        <p>
-          <strong>{SONG.title}</strong>
-          <span role="status">{says(music)}</span>
-        </p>
+        <div className="mp-head">
+          <p>
+            <strong>{SONG.title}</strong>
+            <span role="status">{says(music)}</span>
+          </p>
+          {open && (
+            <button
+              type="button"
+              className="adm-btn"
+              data-quiet=""
+              aria-label={move}
+              title={move}
+              onClick={() => setDocked(docked ? null : "1")}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d={docked ? "M12 16V5M7 10l5-5 5 5M5 20h14" : "M12 4v11M7 10l5 5 5-5M5 20h14"} />
+              </svg>
+            </button>
+          )}
+        </div>
         {offer && (
-          <button type="button" className="adm-btn" onClick={playMusic}>
+          <button type="button" className="adm-btn mp-play" data-primary="" onClick={playMusic}>
             {player === "failed" ? "Try again" : "Play music"}
           </button>
         )}
@@ -81,18 +108,14 @@ export function MusicPlayer() {
             max={100}
             step={5}
             aria-label="Volume"
-            value={storedVolume ?? DEFAULT_VOLUME}
+            value={volume}
+            style={{ "--level": `${volume}%` } as CSSProperties}
             onChange={(e) => {
               setVolume(e.target.value);
               if (muted) setMute(null);
             }}
           />
         </div>
-        {open && (
-          <button type="button" className="adm-btn mp-dock" data-quiet="" onClick={() => setDocked(docked ? null : "1")}>
-            {docked ? "Keep in the corner" : "Move below the page"}
-          </button>
-        )}
       </div>
     </aside>
   );

@@ -1,8 +1,9 @@
 /* ------------------------------------------------------------------
    What the two styles of the projects pages share. The look itself is in
    sand.css and noir.css: each sets the colours and shapes for its own
-   .wk-hall[data-style]. All of it sits inside .wk-hall and @media screen:
-   the sidebar, the other pages and the paper time sheet never see it.
+   .wk-hall[data-style]. All of it sits inside @media screen and .wk-hall, or
+   reaches the music panel and the sidebar's timer while .wk-hall is on the page.
+   The rest of the sidebar, the other pages and the paper time sheet never see it.
 ------------------------------------------------------------------- */
 .wk-clip {
   display: flex;
@@ -114,6 +115,81 @@
   }
   .adm .wk-hall .adm-panel:has(.wk-tip) {
     position: relative;
+  }
+
+  /* ---- the music panel, which the admin layout holds ------------------------- */
+  .adm:has(.wk-hall) > .mp {
+    border-color: var(--line-strong);
+    border-radius: 0;
+    background: var(--deep);
+  }
+  .adm:has(.wk-hall) > .mp[data-sounding] {
+    border-color: var(--lime);
+  }
+  .adm:has(.wk-hall) > .mp :focus-visible {
+    border-radius: 0;
+  }
+  .adm:has(.wk-hall) > .mp .mp-head strong {
+    font-family: var(--display);
+    line-height: 1.05;
+  }
+  .adm:has(.wk-hall) > .mp .mp-head span {
+    margin-top: 0.2rem;
+  }
+  .adm:has(.wk-hall) > .mp .adm-btn {
+    border-color: transparent;
+    border-radius: 0;
+    background: none;
+  }
+  /* A square-cut slider: the filled part is lit, the handle is a plain block. */
+  .adm:has(.wk-hall) > .mp .mp-sound input {
+    --fill: var(--lime);
+    appearance: none;
+    background: linear-gradient(90deg, var(--fill) var(--level), var(--line-strong) 0) center / 100% 6px no-repeat;
+    cursor: pointer;
+  }
+  .adm:has(.wk-hall) > .mp .mp-sound [aria-pressed="true"] + input {
+    --fill: var(--mute);
+  }
+  .adm:has(.wk-hall) > .mp .mp-sound input::-webkit-slider-thumb {
+    appearance: none;
+    width: 10px;
+    height: 22px;
+    border: 0;
+    border-radius: 0;
+    background: var(--ink);
+  }
+  .adm:has(.wk-hall) > .mp .mp-sound input::-moz-range-thumb {
+    width: 10px;
+    height: 22px;
+    border: 0;
+    border-radius: 0;
+    background: var(--ink);
+  }
+  .adm:has(.wk-hall) > .mp .mp-sound input::-moz-range-track {
+    background: none;
+  }
+
+  /* ---- the timer in the sidebar ------------------------------------------------ */
+  .adm:has(.wk-hall) .wk-chip {
+    border-color: transparent;
+    border-radius: 0;
+    background: none;
+  }
+  .adm:has(.wk-hall) .wk-chip :focus-visible {
+    border-radius: 0;
+  }
+  .adm:has(.wk-hall) .wk-chip strong {
+    color: var(--ink);
+    font-family: var(--display);
+    font-variant-numeric: lining-nums tabular-nums;
+    letter-spacing: 0;
+    line-height: 0.95;
+  }
+  .adm:has(.wk-hall) .wk-chip button {
+    border-color: transparent;
+    border-radius: 0;
+    background: none;
   }
 
   /* ---- the desk: hourglass, clock, controls --------------------------------- */

@@ -1,6 +1,7 @@
 // The look of the projects pages, in one of two styles: Sand (sand.css) or Noir
-// (noir.css). Everything is scoped to this wrapper and to the screen, so the
-// sidebar, the rest of the admin and the printed time sheet stay as they are.
+// (noir.css). Everything is scoped to the screen and to this wrapper, plus the
+// music panel and the sidebar's timer while the wrapper is on the page. The rest of
+// the sidebar, the rest of the admin and the printed time sheet stay as they are.
 
 import { Grenze, Sofia_Sans_Extra_Condensed } from "next/font/google";
 import { cookies } from "next/headers";
@@ -19,11 +20,17 @@ const headline = Sofia_Sans_Extra_Condensed({
   variable: "--hall-headline",
 });
 
+/** The music panel and the sidebar's timer sit outside the wrapper that carries the fonts. */
+const PANEL_FONTS = `.mp,.wk-chip{--hall-display:${blade.style.fontFamily};--hall-headline:${headline.style.fontFamily}}`;
+
 export async function Hall({ children }: { children: ReactNode }) {
   const saved = (await cookies()).get(STYLE_COOKIE)?.value;
   return (
-    <StyledHall saved={asStyle(saved)} fonts={`${blade.variable} ${headline.variable}`}>
-      {children}
-    </StyledHall>
+    <>
+      <style dangerouslySetInnerHTML={{ __html: PANEL_FONTS }} />
+      <StyledHall saved={asStyle(saved)} fonts={`${blade.variable} ${headline.variable}`}>
+        {children}
+      </StyledHall>
+    </>
   );
 }

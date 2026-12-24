@@ -4,7 +4,9 @@
    textures are drawn here, in SVG. What both styles share is in theme.css.
 ------------------------------------------------------------------- */
 @media screen {
-  .adm .wk-hall[data-style="sand"] {
+  .adm .wk-hall[data-style="sand"],
+  .adm:has(.wk-hall[data-style="sand"]) > .mp,
+  .adm:has(.wk-hall[data-style="sand"]) .wk-chip {
     --deep: #0b0b0c;
     --bg: #111214;
     --panel: #1b1a1a;
@@ -36,7 +38,8 @@
     --plate-gold-hover: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Cpath d='M.5 7 3 5l1-3 4-1.5h20l2 2 3 .5 2.5 5v20l-2 2-.5 3-5 2.5H7l-2-2-3-1L.5 28z' fill='%23ffc566' stroke='%23fff0c4'/%3E%3C/svg%3E");
     --plate-blood: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Cpath d='M.5 7 3 5l1-3 4-1.5h20l2 2 3 .5 2.5 5v20l-2 2-.5 3-5 2.5H7l-2-2-3-1L.5 28z' fill='%236d1713' stroke='%23c4463a'/%3E%3C/svg%3E");
     --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .06' numOctaves='5' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .62 0 0 0 0 .55 0 0 0 0 .48 .9 .3 0 0 -.52'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23s)' opacity='.34'/%3E%3C/svg%3E");
-
+  }
+  .adm .wk-hall[data-style="sand"] {
     background: var(--grain) var(--bg);
   }
 
@@ -247,6 +250,73 @@
   }
   .adm .wk-hall[data-style="sand"] .wk-tape i:not([data-here]) {
     background: #7a6a5b;
+  }
+
+  /* ---- the music panel: a small slab, lit while the song plays ------------------- */
+  .adm:has(.wk-hall[data-style="sand"]) > .mp .mp-head strong {
+    font-size: 1.3rem;
+    font-weight: 800;
+  }
+  .adm:has(.wk-hall[data-style="sand"]) > .mp .adm-btn {
+    border-image: var(--plate) 12 fill / 10px stretch;
+  }
+  .adm:has(.wk-hall[data-style="sand"]) > .mp .adm-btn:hover {
+    border-image-source: var(--plate-hover);
+  }
+  .adm:has(.wk-hall[data-style="sand"]) > .mp .adm-btn[data-primary] {
+    border-image-source: var(--plate-gold);
+    font-weight: 700;
+  }
+  .adm:has(.wk-hall[data-style="sand"]) > .mp .adm-btn[data-primary]:hover {
+    border-image-source: var(--plate-gold-hover);
+  }
+  .adm:has(.wk-hall[data-style="sand"]) > .mp .adm-btn[data-quiet] {
+    border-image: none;
+  }
+  .adm:has(.wk-hall[data-style="sand"]) > .mp .adm-btn[data-quiet]:hover {
+    background: #f0a33a1f;
+  }
+  @media (min-width: 781px) {
+    .adm:has(.wk-hall[data-style="sand"]) > .mp:not([data-docked]) {
+      border-color: transparent;
+      border-image: var(--slab-deep) 30 fill / 22px stretch;
+      background: none;
+      box-shadow: none;
+    }
+    .adm:has(.wk-hall[data-style="sand"]) > .mp[data-sounding]:not([data-docked]) {
+      border-image-source: var(--slab-lit);
+    }
+    .adm:has(.wk-hall[data-style="sand"]) > .mp:not([data-docked]) .mp-bar {
+      padding: 1rem 1.1rem 1.1rem;
+    }
+  }
+
+  /* ---- the timer in the sidebar ---------------------------------------------------- */
+  .adm:has(.wk-hall[data-style="sand"]) .wk-chip {
+    border-image: var(--slab-lit) 30 fill / 20px stretch;
+  }
+  .adm:has(.wk-hall[data-style="sand"]) .wk-chip:is([data-paused], [data-rest]) {
+    border-image-source: var(--slab-deep);
+  }
+  .adm:has(.wk-hall[data-style="sand"]) .wk-chip strong {
+    color: var(--lime-hover);
+    font-size: 2.1rem;
+    font-weight: 800;
+  }
+  .adm:has(.wk-hall[data-style="sand"]) .wk-chip:is([data-paused], [data-rest]) strong {
+    color: var(--soft);
+  }
+  .adm:has(.wk-hall[data-style="sand"]) .wk-chip button {
+    border-image: var(--plate) 12 fill / 10px stretch;
+  }
+  .adm:has(.wk-hall[data-style="sand"]) .wk-chip button:hover:not(:disabled) {
+    border-image-source: var(--plate-hover);
+    background: none;
+  }
+  @media (max-width: 780px) {
+    .adm:has(.wk-hall[data-style="sand"]) .wk-chip strong {
+      font-size: 1.6rem;
+    }
   }
 
   @media (max-width: 620px) {

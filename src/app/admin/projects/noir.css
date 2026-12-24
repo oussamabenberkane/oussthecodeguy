@@ -5,7 +5,9 @@
    marks what is active. What both styles share is in theme.css.
 ------------------------------------------------------------------- */
 @media screen {
-  .adm .wk-hall[data-style="noir"] {
+  .adm .wk-hall[data-style="noir"],
+  .adm:has(.wk-hall[data-style="noir"]) > .mp,
+  .adm:has(.wk-hall[data-style="noir"]) .wk-chip {
     --deep: #080a0d;
     --bg: #12161c;
     --panel: #181e26;
@@ -43,7 +45,8 @@
     --block-danger: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Cpath d='M1 1 35 1 35 25 25 35 1 35z' fill='%23080a0d' stroke='%23d0161f' stroke-width='2'/%3E%3C/svg%3E");
     /* Film grain. */
     --film: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .8 0 0 0 0 .88 0 0 0 0 1 1.6 0 0 0 -.72'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23f)' opacity='.22'/%3E%3C/svg%3E");
-
+  }
+  .adm .wk-hall[data-style="noir"] {
     background: var(--film) var(--bg);
   }
 
@@ -337,6 +340,80 @@
     margin-inline-start: -2px;
     background: var(--lime);
     box-shadow: 0 0 0 1px var(--deep);
+  }
+
+  /* ---- the music panel: a frame of its own, edged in red while the song plays ------- */
+  .adm:has(.wk-hall[data-style="noir"]) > .mp .mp-head strong {
+    font-size: 1.55rem;
+    font-weight: 900;
+  }
+  .adm:has(.wk-hall[data-style="noir"]) > .mp .adm-btn {
+    border-image: var(--block) 12 fill / 12px stretch;
+  }
+  .adm:has(.wk-hall[data-style="noir"]) > .mp .adm-btn:hover {
+    border-image-source: var(--block-hover);
+    color: var(--print);
+  }
+  .adm:has(.wk-hall[data-style="noir"]) > .mp .adm-btn[data-primary] {
+    border-image-source: var(--block-red);
+    font-weight: 700;
+  }
+  .adm:has(.wk-hall[data-style="noir"]) > .mp .adm-btn[data-primary]:hover {
+    border-image-source: var(--block-red-hover);
+    color: var(--sea);
+  }
+  .adm:has(.wk-hall[data-style="noir"]) > .mp .adm-btn[data-quiet] {
+    border-image: none;
+  }
+  .adm:has(.wk-hall[data-style="noir"]) > .mp .adm-btn[data-quiet]:hover {
+    background: #ffffff14;
+    color: var(--ink);
+  }
+  @media (min-width: 781px) {
+    .adm:has(.wk-hall[data-style="noir"]) > .mp:not([data-docked]) {
+      border-color: transparent;
+      border-image: var(--stage) 30 fill / 26px stretch;
+      background: none;
+      box-shadow: none;
+    }
+    .adm:has(.wk-hall[data-style="noir"]) > .mp[data-sounding]:not([data-docked]) {
+      border-image-source: var(--stage-on);
+    }
+    .adm:has(.wk-hall[data-style="noir"]) > .mp:not([data-docked]) .mp-bar {
+      padding: 1.1rem 1.6rem 1.4rem 1.2rem;
+    }
+  }
+
+  /* ---- the timer in the sidebar ---------------------------------------------------- */
+  .adm:has(.wk-hall[data-style="noir"]) .wk-chip {
+    padding: 0.95rem 1.2rem 1.15rem 0.95rem;
+    border-image: var(--stage-on) 30 fill / 22px stretch;
+  }
+  .adm:has(.wk-hall[data-style="noir"]) .wk-chip[data-paused] {
+    border-image-source: var(--stage-held);
+  }
+  .adm:has(.wk-hall[data-style="noir"]) .wk-chip[data-rest] {
+    border-image-source: var(--stage);
+  }
+  .adm:has(.wk-hall[data-style="noir"]) .wk-chip strong {
+    font-size: 2.5rem;
+    font-weight: 900;
+  }
+  .adm:has(.wk-hall[data-style="noir"]) .wk-chip button {
+    border-image: var(--block) 12 fill / 12px stretch;
+  }
+  .adm:has(.wk-hall[data-style="noir"]) .wk-chip button:hover:not(:disabled) {
+    border-image-source: var(--block-hover);
+    background: none;
+    color: var(--print);
+  }
+  @media (max-width: 780px) {
+    .adm:has(.wk-hall[data-style="noir"]) .wk-chip {
+      padding: 0.55rem 1.1rem 0.8rem 0.9rem;
+    }
+    .adm:has(.wk-hall[data-style="noir"]) .wk-chip strong {
+      font-size: 1.8rem;
+    }
   }
 
   @media (max-width: 620px) {
