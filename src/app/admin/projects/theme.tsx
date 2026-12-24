@@ -3,7 +3,7 @@
 // music panel and the sidebar's timer while the wrapper is on the page. The rest of
 // the sidebar, the rest of the admin and the printed time sheet stay as they are.
 
-import { Grenze, Sofia_Sans_Extra_Condensed } from "next/font/google";
+import localFont from "next/font/local";
 import { cookies } from "next/headers";
 import type { ReactNode } from "react";
 import { asStyle, STYLE_COOKIE } from "./styles";
@@ -12,11 +12,18 @@ import "./theme.css";
 import "./sand.css";
 import "./noir.css";
 
-const blade = Grenze({ subsets: ["latin", "latin-ext"], weight: ["600", "800"], variable: "--hall-display" });
-// Chosen for its figures too: with tabular-nums they share one width and height.
-const headline = Sofia_Sans_Extra_Condensed({
-  subsets: ["latin", "latin-ext"],
-  weight: ["900"],
+// Kept here instead of next/font/google: Google serves both weights of Grenze as one
+// file, and Turbopack then fails to resolve it.
+const blade = localFont({
+  src: [
+    { path: "./fonts/grenze-600.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/grenze-800.woff2", weight: "800", style: "normal" },
+  ],
+  variable: "--hall-display",
+});
+// Sofia Sans Extra Condensed, chosen for its figures too: with tabular-nums they share one width and height.
+const headline = localFont({
+  src: [{ path: "./fonts/sofia-sans-extra-condensed-900.woff2", weight: "900", style: "normal" }],
   variable: "--hall-headline",
 });
 
