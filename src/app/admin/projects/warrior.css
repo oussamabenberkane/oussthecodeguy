@@ -28,3 +28,23 @@
     }
   }
 }
+
+/* On the one-screen desk (theme.css) the panes end where their words do, so the
+   warrior has the space underneath. A long list still fills the screen and scrolls. */
+@media screen and (min-width: 1180px) and (min-height: 640px) {
+  .adm .wk-hall .wk-one .wk-board > :is(.wk-pane, .wk-stacked) {
+    align-self: start;
+    max-height: 100%;
+  }
+  .adm .wk-hall .wk-one .wk-board .wk-pane > .wk-scroll {
+    flex: 0 1 auto;
+  }
+  /* The strip under "Create devis" takes the panel's colour, not a black block. */
+  .adm .wk-hall[data-style] .wk-one .wk-newquote > :last-child {
+    background: var(--panel);
+  }
+  /* theme.css keeps the right pane above the music panel with a margin. */
+  .adm:has(> .mp:not([hidden], [data-docked])) .wk-hall .wk-one .wk-board > .wk-side {
+    max-height: calc(100% - 11.5rem);
+  }
+}
