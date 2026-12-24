@@ -73,7 +73,7 @@ export function Work({ lang, t, projects }: Props & { projects: SiteProject[] })
               <article key={p.slug} className="card" data-depth data-reveal style={idx(i % 2)}>
                 <Link href={link(p)}>
                   <div className="preview">
-                    <Media project={p} sizes="(max-width:700px) 95vw, 45vw" />
+                    <Media project={p} sizes="(max-width:700px) 95vw, 45vw" hover />
                     <span className="peek">
                       {read(p)} <i aria-hidden="true">↗</i>
                     </span>
@@ -115,10 +115,10 @@ export function Work({ lang, t, projects }: Props & { projects: SiteProject[] })
   );
 }
 
-function Media({ project: p, sizes }: { project: SiteProject; sizes: string }) {
+function Media({ project: p, sizes, hover }: { project: SiteProject; sizes: string; hover?: boolean }) {
   if (!p.poster) return null;
   if (p.video) {
-    return <LoopVideo src={p.video} start={p.videoStart} poster={p.poster} label={p.title} />;
+    return <LoopVideo src={p.video} start={p.videoStart} poster={p.poster} label={p.title} hover={hover} />;
   }
   return (
     <Image

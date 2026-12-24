@@ -507,6 +507,37 @@
   filter: contrast(1.18);
   mix-blend-mode: screen;
 }
+/* says a waiting card holds a video; gone while it plays */
+.play-mark {
+  position: absolute;
+  z-index: 1;
+  top: 0.7rem;
+  right: 0.7rem;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  background: #04131fb8;
+  border: 1px solid #ffffff40;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+.play-mark::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto 0.55rem auto 0.72rem;
+  height: 0.7rem;
+  background: #fff;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.loopvideo[data-playing] .play-mark {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .play-mark {
+    display: none;
+  }
+}
 .projects {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
