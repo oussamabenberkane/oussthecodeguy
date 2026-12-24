@@ -370,22 +370,26 @@ export const projects: Project[] = [
   },
   {
     title: "FlowZone",
-    summary: "An AI-powered productivity workspace built around an immersive river experience.",
-    intro: "An AI-powered productivity workspace built around an immersive river experience.",
+    summary: "A calm daily planner for people who struggle to focus, where your tasks float down a living river.",
+    intro:
+      "A calm daily planner for people who struggle to focus. Your tasks float down a living river: pick a few for today, finish one, and the boat sails on. Around it are a focus mode, plain-language capture, a journal, support for quitting a habit, and an AI assistant that stays off until you turn it on.",
     year: "2026",
     tags: ["Personal project", "AI", "Productivity"],
-    stack: ["Next.js", "AI", "UX"],
+    stack: ["Next.js", "TypeScript", "PostgreSQL", "Drizzle", "WebGL", "AI"],
     href: "https://flowzone-eta.vercel.app/",
+    video: "/projects/flowzone.mp4",
     poster: "/projects/flowzone.jpg",
-    blendPicture: true,
     translations: {
       fr: {
-        summary: "Un espace de productivité avec IA, construit autour d’une rivière immersive.",
-        intro: "Un espace de productivité avec IA, construit autour d’une rivière immersive.",
+        summary:
+          "Un planificateur apaisant pour les personnes qui ont du mal à se concentrer, où les tâches descendent une rivière vivante.",
+        intro:
+          "Un planificateur apaisant pour les personnes qui ont du mal à se concentrer. Vos tâches descendent une rivière vivante : choisissez-en quelques-unes pour la journée, terminez-en une, et le bateau avance. Autour : un mode concentration, la saisie en langage naturel, un journal, une aide pour arrêter une habitude et un assistant IA qui reste désactivé tant que vous ne l’activez pas.",
       },
       ar: {
-        summary: "مساحة عمل للإنتاجية مدعومة بالذكاء الاصطناعي، مبنية حول تجربة نهر غامرة.",
-        intro: "مساحة عمل للإنتاجية مدعومة بالذكاء الاصطناعي، مبنية حول تجربة نهر غامرة.",
+        summary: "مخطط يومي هادئ لمن يجدون صعوبة في التركيز، تنساب فيه المهام على نهر حي.",
+        intro:
+          "مخطط يومي هادئ لمن يجدون صعوبة في التركيز. تنساب مهامك على نهر حي: اختر بعضها لليوم، وأنجز واحدة، فيتقدم القارب. وحوله وضع للتركيز، وإضافة المهام بلغة طبيعية، ودفتر يوميات، ودعم للإقلاع عن العادات، ومساعد ذكاء اصطناعي يبقى متوقفًا حتى تشغّله.",
       },
     },
   },
