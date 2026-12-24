@@ -658,6 +658,8 @@
       min-height: 0;
     }
     .wk-hall .wk-one :is(.wk-timer-col, .wk-scroll) {
+      /* Holds the absolute .adm-sr labels, which would otherwise stretch the page. */
+      position: relative;
       overflow-y: auto;
       overscroll-behavior: contain;
     }
