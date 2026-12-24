@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 
 const FADE = 0.7; // seconds of crossfade at the loop point
 const CHARCOAL_BACKDROP_CLIPS = new Set([
-  "/projects/wedey.mp4",
   "/projects/orkestra.mp4",
   "/projects/barreau.mp4",
   "/projects/ids.mp4",
