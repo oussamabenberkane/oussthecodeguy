@@ -610,24 +610,16 @@
 }
 
 /* ---- skills -------------------------------------------------------- */
-.p2-skills-intro {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: center;
-  gap: clamp(1.4rem, 4vw, 4rem);
-  margin-bottom: clamp(1.4rem, 4svh, 2.4rem);
+.p2-skills {
+  padding: calc(var(--nav) + 1.5rem) var(--pad) clamp(3rem, 9svh, 6rem);
 }
 .p2-skills-intro .sec-head {
-  margin-bottom: 0;
+  margin-bottom: clamp(1.2rem, 3svh, 2rem);
 }
-.p2-skills-intro video {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 9;
-  border-radius: 12px;
-  background: var(--deep);
-  box-shadow: 0 0 0 1px var(--line);
+.p2-skills-text {
+  margin-block: clamp(2rem, 6svh, 3.5rem) 1.4rem;
+  max-width: 34em;
+  color: var(--soft);
 }
 .p2-layers {
   display: grid;
@@ -1447,7 +1439,6 @@
     min-height: 38px;
   }
   .pair,
-  .p2-skills-intro,
   .p2-about-grid,
   .p2-contact .band-in,
   .study-editorial {
@@ -1584,11 +1575,8 @@
   .project-scene .main-card { position: sticky; top: 0; min-height: 100svh; }
   .project-scene:last-child { z-index: 1; }
   .gallery { position: relative; z-index: 2; background: var(--bg2); }
-  .skills-scene { min-height: 155svh; background: var(--panel); }
-  .skills-scene .p2-skills { position: sticky; top: 0; min-height: 100svh; }
-  .skills-scene .p2-skills-intro video { max-height: 22svh; width: auto; max-width: 100%; justify-self: end; }
   .p2[data-scenes-ready="true"] .skills-scene .p2-layer {
-    --layer-entry: clamp(0, calc(var(--progress) * 5 - var(--i) + 1), 1);
+    --layer-entry: clamp(0, calc((var(--travel) + .82) * 9 - var(--i) * .7), 1);
     opacity: var(--layer-entry);
     transform: translate3d(calc((1 - var(--layer-entry)) * 20px * var(--motion-direction)), calc((1 - var(--layer-entry)) * 22px), 0) scale(calc(.96 + var(--layer-entry) * .04));
     transition: none;

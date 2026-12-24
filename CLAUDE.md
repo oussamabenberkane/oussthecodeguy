@@ -23,6 +23,7 @@ Single-page dark-only portfolio (no light mode, no theme toggle). Three language
 - [src/app/portfolio2.css](src/app/portfolio2.css) — all styling, shared with the case-study pages. Every `.band` is `100svh - --peek` tall so the next section peeks in.
 - [src/app/projects/[slug]/page.tsx](src/app/projects/[slug]/page.tsx) — case studies (`study.css`).
 - [src/components/loop-video.tsx](src/components/loop-video.tsx) — muted auto-playing video that crossfades two copies for a seamless loop; plays only when visible and never under reduced motion.
+- [src/components/services-stage.tsx](src/components/services-stage.tsx) — interactive WebGL services reel at the top of `#skills` (tabs, autoplay until someone interacts, pause, translated copy from `services` in the translations). [services-scene.ts](src/components/services-scene.ts) is the raw WebGL renderer (no library, loaded only when near the viewport); [services-shapes.ts](src/components/services-shapes.ts) builds the five point clouds, caption anchors and the lime signal's path. Without WebGL the copy and tabs still work.
 - [src/components/sound.tsx](src/components/sound.tsx) — `SoundProvider` (mounted in the root layout so music survives navigation) and `SoundButton` (navbar). Plays `/everything.mp3` by default; browsers need a first click/tap/key before audio can start. Opt-out is remembered in localStorage (`p2-sound`). Silent on `/admin`.
 - [src/lib/portfolio.ts](src/lib/portfolio.ts) — content (`profile`, `projects`, `experience`, `education`, `skillLayers`, …). [src/lib/case-studies.ts](src/lib/case-studies.ts) — case-study copy and slugs.
 - [src/app/layout.tsx](src/app/layout.tsx) — root layout and metadata. Site URL is `https://oussamabenberkane.com`.
@@ -33,4 +34,4 @@ Single-page dark-only portfolio (no light mode, no theme toggle). Three language
 
 - Path alias `@/*` → `./src/*` (see [tsconfig.json](tsconfig.json)). TypeScript `strict: true`.
 - Fonts: Geist via `next/font/google` in portfolio2.tsx (`--p2-sans`); headings use Georgia.
-- Motion is CSS-only (reveals use `[data-reveal]` + an IntersectionObserver); `prefers-reduced-motion` disables auto-play video, reveals and loops.
+- Motion is CSS-only except the WebGL services reel (reveals use `[data-reveal]` + an IntersectionObserver); `prefers-reduced-motion` disables auto-play video, reveals and loops.

@@ -24,6 +24,7 @@ import {
 import { projectSlug } from "@/lib/case-studies";
 import { getTrackIds, initTracking, trackSection } from "@/lib/track";
 import LoopVideo from "@/components/loop-video";
+import ServicesStage from "@/components/services-stage";
 import { SoundButton } from "@/components/sound";
 import "./portfolio2.css";
 import { useScrollScenes } from "@/components/scroll-scenes";
@@ -48,7 +49,44 @@ const translations = {
     viewCase: "Read the case study",
     visit: "Visit live product",
     skillsLabel: "Skills",
-    servicesVideo: "Full-stack development, AI automation and cloud infrastructure · 20 seconds",
+    services: {
+      label: "Services, interactive presentation",
+      hint: "Drag to look around",
+      pause: "Pause animation",
+      play: "Play animation",
+      scenes: [
+        {
+          tab: "Overview",
+          title: "Software, built end to end.",
+          text: "Software engineer and product builder in Béjaïa, working with teams remotely.",
+          labels: ["Béjaïa"],
+        },
+        {
+          tab: "Full-stack",
+          title: "From interface to database.",
+          text: "Full-stack platforms, APIs and data models built around real workflows.",
+          labels: ["Next.js", "Spring Boot", "PostgreSQL"],
+        },
+        {
+          tab: "AI",
+          title: "AI that works in your product.",
+          text: "LLM integrations and automation for practical, everyday tasks.",
+          labels: ["Input", "Model", "Output"],
+        },
+        {
+          tab: "Cloud",
+          title: "Cloud systems ready to scale.",
+          text: "Backend architecture, AWS, Docker and reliable delivery pipelines.",
+          labels: ["Gateway", "Services", "Database"],
+        },
+        {
+          tab: "Contact",
+          title: "Let’s build something sharp.",
+          text: "Available for projects and collaborations.",
+          labels: [],
+        },
+      ],
+    },
     skillsTitle: "How I build software.",
     skillsText:
       "Five layers, one engineer. The tool in color is the one I reach for first.",
@@ -108,7 +146,44 @@ const translations = {
     viewCase: "Lire l'étude de cas",
     visit: "Voir le produit",
     skillsLabel: "Compétences",
-    servicesVideo: "Développement full-stack, automatisation par IA et infrastructure cloud · 20 s en anglais",
+    services: {
+      label: "Services, présentation interactive",
+      hint: "Glissez pour explorer",
+      pause: "Mettre l’animation en pause",
+      play: "Lancer l’animation",
+      scenes: [
+        {
+          tab: "Aperçu",
+          title: "Des logiciels, de bout en bout.",
+          text: "Ingénieur logiciel et créateur de produits à Béjaïa, en télétravail avec des équipes partout.",
+          labels: ["Béjaïa"],
+        },
+        {
+          tab: "Full-stack",
+          title: "De l’interface à la base de données.",
+          text: "Plateformes full-stack, API et modèles de données conçus autour de vrais processus métier.",
+          labels: ["Next.js", "Spring Boot", "PostgreSQL"],
+        },
+        {
+          tab: "IA",
+          title: "Une IA utile dans votre produit.",
+          text: "Intégration de LLM et automatisation de tâches concrètes du quotidien.",
+          labels: ["Entrée", "Modèle", "Sortie"],
+        },
+        {
+          tab: "Cloud",
+          title: "Des systèmes cloud prêts à grandir.",
+          text: "Architecture backend, AWS, Docker et déploiements fiables.",
+          labels: ["Passerelle", "Services", "Base de données"],
+        },
+        {
+          tab: "Contact",
+          title: "Construisons quelque chose de solide.",
+          text: "Disponible pour des projets et des collaborations.",
+          labels: [],
+        },
+      ],
+    },
     skillsTitle: "Comment je construis un logiciel.",
     skillsText:
       "Cinq couches, un seul ingénieur. L'outil en couleur est celui que j'utilise en premier.",
@@ -171,7 +246,44 @@ const translations = {
     viewCase: "اقرأ دراسة المشروع",
     visit: "زيارة المنتج",
     skillsLabel: "المهارات",
-    servicesVideo: "تطوير التطبيقات والأتمتة بالذكاء الاصطناعي والبنية التحتية السحابية · ٢٠ ثانية بالإنجليزية",
+    services: {
+      label: "الخدمات، عرض تفاعلي",
+      hint: "اسحب للاستكشاف",
+      pause: "إيقاف الحركة مؤقتًا",
+      play: "تشغيل الحركة",
+      scenes: [
+        {
+          tab: "نظرة عامة",
+          title: "برمجيات متكاملة من البداية إلى النهاية.",
+          text: "مهندس برمجيات وصانع منتجات في بجاية، أعمل عن بُعد مع الفرق.",
+          labels: ["بجاية"],
+        },
+        {
+          tab: "التطوير",
+          title: "من الواجهة إلى قاعدة البيانات.",
+          text: "منصات متكاملة وواجهات برمجية ونماذج بيانات مبنية حول سير عمل فعلي.",
+          labels: ["Next.js", "Spring Boot", "PostgreSQL"],
+        },
+        {
+          tab: "الذكاء",
+          title: "ذكاء اصطناعي يعمل داخل منتجك.",
+          text: "دمج النماذج اللغوية وأتمتة المهام اليومية العملية.",
+          labels: ["المدخلات", "النموذج", "المخرجات"],
+        },
+        {
+          tab: "السحابة",
+          title: "أنظمة سحابية جاهزة للتوسع.",
+          text: "هندسة الخوادم وAWS وDocker ومسارات نشر موثوقة.",
+          labels: ["البوابة", "الخدمات", "قاعدة البيانات"],
+        },
+        {
+          tab: "التواصل",
+          title: "لنبنِ شيئًا متقنًا.",
+          text: "متاح للمشاريع والتعاون.",
+          labels: [],
+        },
+      ],
+    },
     skillsTitle: "كيف أبني البرمجيات.",
     skillsText: "خمس طبقات ومهندس واحد. الأداة الملوّنة هي أول ما أستخدمه.",
     systemNames: ["التجربة", "التطبيق", "الذكاء", "البيانات", "البنية التحتية"],
@@ -518,64 +630,6 @@ function useCompanion({ lang }: { lang: Lang }) {
 }
 
 /* ------------------------------------------------------------------ page */
-
-function ServicesVideo({ label }: { label: string }) {
-  const ref = useRef<HTMLVideoElement>(null);
-
-  useEffect(() => {
-    const video = ref.current;
-    if (!video || !("IntersectionObserver" in window)) return;
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let visible = false;
-    let resume = true;
-    const sync = () => {
-      if (!visible || motion.matches || document.hidden) {
-        video.pause();
-      } else if (resume) {
-        void video.play().catch(() => {});
-      }
-    };
-    // Preserve a manual pause when the visitor scrolls away and back.
-    const onPause = () => {
-      if (visible && !motion.matches && !document.hidden) resume = false;
-    };
-    const onPlay = () => { resume = true; };
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.intersectionRatio >= 0.35;
-      sync();
-    }, { threshold: 0.35 });
-    observer.observe(video);
-    video.addEventListener("play", onPlay);
-    video.addEventListener("pause", onPause);
-    motion.addEventListener("change", sync);
-    document.addEventListener("visibilitychange", sync);
-    return () => {
-      observer.disconnect();
-      video.removeEventListener("play", onPlay);
-      video.removeEventListener("pause", onPause);
-      motion.removeEventListener("change", sync);
-      document.removeEventListener("visibilitychange", sync);
-    };
-  }, []);
-
-  return (
-    <video
-      ref={ref}
-      aria-label={label}
-      src="/services/oussama.mp4"
-      poster="/services/poster.jpg"
-      width={1280}
-      height={720}
-      preload="none"
-      muted
-      playsInline
-      loop
-      controls
-    >
-      <a href="/services/oussama.mp4">{label}</a>
-    </video>
-  );
-}
 
 export default function Page({ initialLang = "en" }: { initialLang?: Lang }) {
   const lang = initialLang;
@@ -937,17 +991,16 @@ const PortfolioSections = memo(function PortfolioSections({ lang }: { lang: Lang
           </div>
         </section>
 
-        <section className="skills-scene" data-scene="skills" id="skills">
-        <div className="p2-skills band">
-          <div className="band-in">
-            <div className="p2-skills-intro" data-reveal>
-              <header className="sec-head">
-                <p className="caption">{t.skillsLabel}</p>
-                <h2>{t.skillsTitle}</h2>
-                <p>{t.skillsText}</p>
-              </header>
-              <ServicesVideo label={t.servicesVideo} />
-            </div>
+        <section className="p2-skills" id="skills">
+          <div className="p2-skills-intro">
+            <header className="sec-head" data-reveal>
+              <p className="caption">{t.skillsLabel}</p>
+              <h2>{t.skillsTitle}</h2>
+            </header>
+            <ServicesStage copy={t.services} talk={t.talk} rtl={lang === "ar"} />
+          </div>
+          <div className="skills-scene" data-scene="skills">
+            <p className="p2-skills-text" data-reveal>{t.skillsText}</p>
             <div className="p2-layers">
               {t.systemNames.map((name, i) => (
                 <article
@@ -970,7 +1023,6 @@ const PortfolioSections = memo(function PortfolioSections({ lang }: { lang: Lang
               ))}
             </div>
           </div>
-        </div>
         </section>
 
         <section className="p2-journey band" data-drift id="journey">

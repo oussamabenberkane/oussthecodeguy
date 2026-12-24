@@ -1,0 +1,218 @@
+/* Interactive services reel: a full-bleed strip inside the skills section. */
+.svc {
+  --played: 0;
+  position: relative;
+  isolation: isolate;
+  margin-inline: calc(var(--pad) * -1);
+  height: clamp(440px, 60svh, 680px);
+  overflow: hidden;
+  background: radial-gradient(ellipse at 70% 48%, #0d3c54, var(--deep) 70%);
+}
+.svc canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: grab;
+  /* Sideways drags turn the shape; vertical ones still scroll the page. */
+  touch-action: pan-y;
+  transition: opacity 1.2s var(--ease);
+}
+.svc canvas:active {
+  cursor: grabbing;
+}
+.svc[data-ready="true"] canvas {
+  opacity: 1;
+}
+.svc-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.svc-labels span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  white-space: nowrap;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--ink2);
+  text-shadow: 0 0 8px var(--deep), 0 0 3px var(--deep);
+}
+.svc-labels bdi {
+  display: block;
+  transform: translate(-50%, 0.5rem);
+}
+/* Globe and stack captions sit beside their point. */
+.svc-labels div:nth-child(-n + 2) bdi {
+  transform: translate(0.75rem, -50%);
+}
+.svc-in {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1rem var(--pad) 1.1rem;
+  pointer-events: none;
+}
+.svc-in :is(a, button) {
+  pointer-events: auto;
+}
+.svc-copy {
+  display: grid;
+  flex: 1;
+  align-items: center;
+  width: min(25rem, 42%);
+}
+.svc-copy > div {
+  grid-area: 1 / 1;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(14px);
+  transition: opacity 0.45s, transform 0.45s, visibility 0s 0.45s;
+}
+.svc-copy > div[data-on="true"] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.9s 0.75s, transform 1.1s var(--ease) 0.75s, visibility 0s;
+}
+.svc-copy h3 {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(1.9rem, 3.5vw, 3.25rem);
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.svc-copy p {
+  margin-top: 1rem;
+  max-width: 24rem;
+  color: var(--soft);
+  font-size: 1rem;
+}
+.svc-copy a {
+  display: inline-block;
+  margin-top: 1.2rem;
+  padding: 0.65rem 1.2rem;
+  border-radius: 6px;
+  background: var(--lime);
+  color: var(--deep);
+  font-weight: 600;
+}
+.svc-copy a:hover {
+  background: #d0fa6c;
+}
+[dir="rtl"] .svc-copy h3 {
+  line-height: 1.3;
+  letter-spacing: normal;
+}
+.svc-bar {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+.svc-tabs {
+  display: flex;
+  gap: 1.6rem;
+}
+.svc-tabs button {
+  position: relative;
+  min-height: 44px;
+  font-size: 0.88rem;
+  color: var(--soft);
+  cursor: pointer;
+  transition: color 0.2s;
+}
+/* Short names such as "AI" still get a comfortable tap area. */
+.svc-tabs button:before {
+  content: "";
+  position: absolute;
+  inset: 0 -0.5rem;
+}
+.svc-tabs button:is(:hover, [aria-current="true"]) {
+  color: var(--ink2);
+}
+.svc-tabs button:after {
+  content: "";
+  position: absolute;
+  inset: auto 0 6px;
+  height: 2px;
+  background: var(--lime);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+[dir="rtl"] .svc-tabs button:after {
+  transform-origin: right;
+}
+.svc-tabs button[aria-current="true"]:after {
+  transform: scaleX(var(--played));
+}
+.svc-hint {
+  margin-inline-start: auto;
+  font-size: 0.82rem;
+  color: var(--soft);
+  transition: opacity 0.5s;
+}
+.svc[data-auto="false"] .svc-hint,
+.svc[data-ready="false"] .svc-hint {
+  opacity: 0;
+}
+.svc-play {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--ink2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.svc-play:hover {
+  background: #ffffff14;
+}
+@media (max-width: 759px) {
+  .svc {
+    height: clamp(560px, 84svh, 680px);
+  }
+  .svc-copy {
+    align-items: end;
+    width: 100%;
+    padding-bottom: 0.8rem;
+  }
+  .svc-copy > div {
+    align-self: end;
+  }
+  .svc-copy h3 {
+    font-size: clamp(1.75rem, 8vw, 2.2rem);
+  }
+  .svc-copy p {
+    margin-top: 0.6rem;
+    font-size: 0.94rem;
+  }
+  .svc-bar {
+    gap: 0.6rem;
+    justify-content: space-between;
+  }
+  .svc-tabs {
+    flex: 1;
+    gap: 0.4rem;
+    justify-content: space-between;
+  }
+  .svc-tabs button {
+    font-size: 0.8rem;
+  }
+  .svc-hint {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .svc-play,
+  .svc-hint {
+    display: none;
+  }
+}
