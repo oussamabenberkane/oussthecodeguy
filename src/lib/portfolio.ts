@@ -343,15 +343,16 @@ export const projects: Project[] = [
   },
   {
     title: "Sila",
-    summary: "A map-driven discovery experience for property projects, apartments, and land.",
+    summary: "Explore developments and land on a map, then choose an apartment and take a 3D tour.",
     year: "2026",
     tags: ["Product", "Real estate"],
-    stack: ["Next.js", "PostgreSQL", "Redis"],
+    stack: ["React", "Vite", "Leaflet", "Three.js", "NestJS", "MongoDB"],
     href: "https://sila.globalimmobejaia.com",
-    poster: "/projects/sila.jpg",
+    video: "/projects/sila.mp4",
+    poster: "/projects/sila-poster.jpg",
     translations: {
-      fr: { summary: "La découverte de projets immobiliers et terrains grâce à une interface cartographique." },
-      ar: { summary: "استكشاف المشاريع والعقارات والأراضي عبر الخرائط." },
+      fr: { summary: "Repérez des programmes immobiliers et des terrains sur la carte, puis choisissez un appartement et visitez-le en 3D." },
+      ar: { summary: "اعثر على المشاريع العقارية والأراضي على الخريطة، واستكشف المباني وتجول داخل الشقق بتقنية ثلاثية الأبعاد." },
     },
   },
   {

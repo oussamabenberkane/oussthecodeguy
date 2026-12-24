@@ -557,6 +557,23 @@
   background: linear-gradient(transparent 40%, #061c2dc4);
   pointer-events: none;
 }
+/* Keep the map and 3D controls inside the wider 16:9 recording. */
+.preview:has(.loopvideo[data-framed]):after {
+  background: none;
+}
+.preview .loopvideo[data-framed] {
+  inset: 50% 2% auto;
+  translate: 0 -50%;
+  aspect-ratio: 16 / 9;
+  filter: none;
+}
+.loopvideo[data-framed] {
+  border-radius: 8px;
+  mask-image:
+    linear-gradient(to right, transparent, black 1%, black 99%, transparent),
+    linear-gradient(to bottom, transparent, black 1.8%, black 98.2%, transparent);
+  mask-composite: intersect;
+}
 .card:hover .preview {
   transform: translateY(-4px);
   border-color: #bdf34580;

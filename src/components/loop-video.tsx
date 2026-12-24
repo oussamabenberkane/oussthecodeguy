@@ -127,6 +127,7 @@ export default function LoopVideo({
       className={"loopvideo " + (className ?? "")}
       data-ready={ready}
       data-blend-backdrop={CHARCOAL_BACKDROP_CLIPS.has(src) || undefined}
+      data-framed={src === "/projects/sila.mp4" || undefined}
       style={{ backgroundImage: `url(${poster})` }}
       role="img"
       aria-label={label}

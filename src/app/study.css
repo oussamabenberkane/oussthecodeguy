@@ -63,6 +63,10 @@
   object-fit: contain;
   background: var(--bg2);
 }
+.study-media .loopvideo[data-framed] {
+  width: min(96%, 142svh);
+  box-shadow: none;
+}
 .study-media .loopvideo[data-blend-backdrop] {
   isolation: auto;
   background-color: transparent;
