@@ -2,9 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties } from "react";
 import ContactButton from "@/components/contact-button";
 import LoopVideo from "@/components/loop-video";
+import PassionsStage from "@/components/passions-stage";
 import ServicesStage from "@/components/services-stage";
 import SkillsTabs from "@/components/home/skills-tabs";
 import { caseStudy } from "@/lib/case-studies";
@@ -222,17 +223,16 @@ export function Journey({ lang, t, experience }: Props & { experience: Experienc
   );
 }
 
-export function About({ t, photo }: { t: Translation; photo: ReactNode }) {
+export function About({ lang, t }: Props) {
   return (
-    <section className="p2-about band" data-drift id="about">
-      <div className="band-in p2-about-grid">
-        <div data-reveal>
-          <p className="caption">{t.aboutLabel}</p>
-          <h2>{t.aboutTitle}</h2>
-          <p>{t.aboutText}</p>
-        </div>
-        {photo}
-      </div>
+    <section className="p2-about band" data-drift id="about" aria-label={t.aboutTitle}>
+      <PassionsStage
+        copy={t.passions}
+        caption={t.aboutLabel}
+        title={t.aboutTitle}
+        text={t.aboutText}
+        rtl={lang === "ar"}
+      />
     </section>
   );
 }

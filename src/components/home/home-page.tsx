@@ -1,7 +1,6 @@
 // The home page, rendered on the server in one language. Interactive parts are
 // small client components: the shell (navbar, chat), portrait, videos, contact.
 
-import Image from "next/image";
 import type { CSSProperties } from "react";
 import Portrait from "@/app/portrait";
 import SiteFooter from "@/components/site-footer";
@@ -49,24 +48,10 @@ export default async function HomePage({ lang }: { lang: Lang }) {
         <Work lang={lang} t={t} projects={content.projects} />
         <Skills lang={lang} t={t} />
         <Journey lang={lang} t={t} experience={content.experience} />
-        <About t={t} photo={<BasketballPhoto />} />
+        <About lang={lang} t={t} />
         <Contact lang={lang} t={t} profile={content.profile} />
       </main>
       <SiteFooter lang={lang} href="#top" label={`${t.home} ↑`} />
     </HomeShell>
-  );
-}
-
-function BasketballPhoto() {
-  return (
-    <Image
-      data-reveal
-      style={load(1)}
-      src="/ouss-basketball.png"
-      alt="Oussama"
-      width={1536}
-      height={1024}
-      sizes="(max-width:800px) 100vw, 40vw"
-    />
   );
 }

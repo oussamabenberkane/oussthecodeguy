@@ -913,26 +913,17 @@
 }
 
 /* ---- about / contact --------------------------------------------------- */
-.p2-about-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 5vw;
-  align-items: center;
+.p2-about {
+  --stage: clamp(480px, calc(100svh - var(--peek) - var(--nav) - 6rem), 860px);
+  /* Leaves room for the chat button under the reel's own controls. */
+  padding-bottom: 4.5rem;
 }
-.p2-about-grid p:not(.caption),
 .p2-contact p:not(.caption) {
   font-size: 1.02rem;
   max-width: 32em;
   line-height: 1.65;
   margin-top: 1rem;
   color: #dbe5ea;
-}
-.p2-about-grid img {
-  border-radius: 12px;
-  width: 100%;
-  height: auto;
-  max-height: 62svh;
-  object-fit: cover;
 }
 .p2-contact,
 .p2-footer {
@@ -1682,7 +1673,6 @@
     min-height: 38px;
   }
   .pair,
-  .p2-about-grid,
   .p2-contact .band-in,
   .study-editorial {
     grid-template-columns: 1fr;

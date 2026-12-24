@@ -1,6 +1,6 @@
 /** Point clouds for the services stage. Every particle belongs to all five shapes. */
+import { TAU, inside, lerp, random, type Vec3 } from "./reel-gl";
 
-export type Vec3 = [number, number, number];
 export type Shape = {
   /** xyz = start, w = arc height over a sphere (> 0), endless loop (< 0) or plain (0). */
   start: Float32Array;
@@ -8,23 +8,7 @@ export type Shape = {
   end: Float32Array;
 };
 
-const TAU = Math.PI * 2;
 const GLOBE = 1.42;
-
-function random(seed: number) {
-  return () => {
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-const lerp = (a: Vec3, b: Vec3, t: number): Vec3 => [
-  a[0] + (b[0] - a[0]) * t,
-  a[1] + (b[1] - a[1]) * t,
-  a[2] + (b[2] - a[2]) * t,
-];
 
 /** Collects particles, then turns whatever is left over into drifting dust. */
 function cloud(count: number, seed: number) {
@@ -121,16 +105,6 @@ const land = [
   [131,-1,141,-2.7,150.5,-10.5,143,-9,138,-8],
 ];
 const caspian = [47,45,53,46,53,41,54,37,49,37.5,49,41];
-
-function inside(ring: number[], lon: number, lat: number) {
-  let hit = false;
-  for (let i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2) {
-    const yi = ring[i + 1], yj = ring[j + 1];
-    if (yi > lat !== yj > lat && lon < ((ring[j] - ring[i]) * (lat - yi)) / (yj - yi) + ring[i])
-      hit = !hit;
-  }
-  return hit;
-}
 
 function place(lon: number, lat: number, r = GLOBE): Vec3 {
   const a = (lon * Math.PI) / 180, b = (lat * Math.PI) / 180;

@@ -1,28 +1,7 @@
 /** Raw WebGL renderer for the services stage. No library: two small programs on a transparent canvas. */
-import { anchors, shapes, signal, type Shape, type Vec3 } from "./services-shapes";
+import { FOCAL, blend, build, camera, ease, pointsFragment, surface, type Frame, type Label, type Scene, type Vec3 } from "./reel-gl";
+import { anchors, shapes, signal, type Shape } from "./services-shapes";
 
-export type Frame = {
-  from: number;
-  to: number;
-  /** 0 = `from` at rest, 1 = `to` at rest. */
-  mix: number;
-  time: number;
-  yaw: number;
-  pitch: number;
-  /** Clip-space pointer position and how strongly it is felt. */
-  pointer: [number, number, number];
-  rtl: boolean;
-};
-export type Label = { x: number; y: number; opacity: number };
-export type Scene = {
-  resize: () => void;
-  /** Builds one shape ahead of time. Returns false when all are ready. */
-  prepare: () => boolean;
-  draw: (frame: Frame) => Label[];
-  dispose: () => void;
-};
-
-const FOCAL = 3.3;
 const TRAIL = 110;
 
 /** One framing per shape. sway = how far the shot drifts around it. */
@@ -33,18 +12,6 @@ const shots = [
   { yaw: 0.5, pitch: 0.42, dist: 7.5, sway: 0.2, lift: 0.02 },
   { yaw: 0, pitch: 0.1, dist: 6.6, sway: 0.22, lift: 0 },
 ];
-
-const camera = `
-uniform vec4 u_turn;
-uniform vec4 u_lens;
-uniform vec4 u_view;
-vec4 project(vec3 p) {
-  p.xz = vec2(p.x * u_turn.x + p.z * u_turn.y, p.z * u_turn.x - p.x * u_turn.y);
-  p.yz = vec2(p.y * u_turn.z - p.z * u_turn.w, p.y * u_turn.w + p.z * u_turn.z);
-  p.xy = vec2(p.x * u_view.x - p.y * u_view.y, p.x * u_view.y + p.y * u_view.x);
-  float d = u_lens.x - p.z;
-  return vec4(vec2(p.x / u_lens.y, p.y) * ${FOCAL.toFixed(2)} + u_view.zw * d, 0., d);
-}`;
 
 const pointsVertex = `
 attribute vec4 a_start, a_end, b_start, b_end, a_seed;
@@ -90,18 +57,6 @@ void main() {
   v_color = vec4(color * light * fade * (1. + push * 1.2), 1.);
 }`;
 
-const pointsFragment = `
-precision mediump float;
-varying vec4 v_color;
-varying float v_blur;
-void main() {
-  float r = length(gl_PointCoord * 2. - 1.);
-  float sharp = exp(-r * r * 4.5) * smoothstep(1., .8, r);
-  float bokeh = smoothstep(1., .82, r) * (.35 + .3 * r);
-  vec3 light = min(v_color.rgb * mix(sharp, bokeh, v_blur), 1.);
-  gl_FragColor = vec4(light, max(light.r, max(light.g, light.b)));
-}`;
-
 const trailVertex = `
 attribute vec4 a_point;
 uniform float u_scale;
@@ -115,35 +70,6 @@ void main() {
   v_blur = 0.;
   v_color = vec4(mix(vec3(.5, .8, .1) * left * left * .28, vec3(.8, 1., .3), head), 1.);
 }`;
-
-function build(gl: WebGLRenderingContext, vertex: string, fragment: string) {
-  const program = gl.createProgram();
-  for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]] as const) {
-    const shader = gl.createShader(type)!;
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    gl.attachShader(program, shader);
-    gl.deleteShader(shader);
-  }
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    // A lost context also fails to link; the caller falls back to text only.
-    const reason = gl.getAttachedShaders(program)?.map((s) => gl.getShaderInfoLog(s)).join("\n");
-    throw new Error(`Services stage shader: ${gl.getProgramInfoLog(program)} ${reason}`);
-  }
-  const uniforms = new Map<string, WebGLUniformLocation | null>();
-  return {
-    program,
-    at: (name: string) => gl.getAttribLocation(program, name),
-    u: (name: string) => {
-      if (!uniforms.has(name)) uniforms.set(name, gl.getUniformLocation(program, name));
-      return uniforms.get(name)!;
-    },
-  };
-}
-
-const ease = (t: number) => t * t * (3 - 2 * t);
-const blend = (a: number, b: number, t: number) => a + (b - a) * t;
 
 export function createScene(canvas: HTMLCanvasElement): Scene | null {
   const gl = canvas.getContext("webgl", { alpha: true, antialias: false, depth: false, powerPreference: "low-power" });
@@ -181,34 +107,11 @@ export function createScene(canvas: HTMLCanvasElement): Scene | null {
     gl.vertexAttribPointer(location, size, gl.FLOAT, false, 0, 0);
   };
 
-  let width = 1, height = 1, dpr = 1;
-  let limit = small ? 1.75 : 2;
-  const resize = () => {
-    width = Math.max(1, canvas.clientWidth);
-    height = Math.max(1, canvas.clientHeight);
-    dpr = Math.min(window.devicePixelRatio || 1, limit);
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(height * dpr);
-    gl.viewport(0, 0, canvas.width, canvas.height);
-  };
-  resize();
-
-  // Give up resolution before giving up smoothness.
-  let last = 0, slow = 0;
-  const watch = () => {
-    const now = performance.now(), gap = now - last;
-    last = now;
-    if (gap > 200) return;
-    slow = gap > 26 ? slow + 1 : Math.max(0, slow - 1);
-    if (slow > 45 && limit > 0.75) {
-      limit = Math.max(0.75, Math.min(limit, dpr) * 0.75);
-      slow = 0;
-      resize();
-    }
-  };
+  const screen = surface(gl, canvas, small);
 
   const draw = ({ from, to, mix, time, yaw, pitch, pointer, rtl }: Frame): Label[] => {
-    watch();
+    screen.watch();
+    const { width, height, dpr } = screen;
     const a = shots[from], b = shots[to];
     const t = ease(mix), rush = Math.sin(Math.PI * mix);
     const aspect = width / height;
@@ -285,7 +188,7 @@ export function createScene(canvas: HTMLCanvasElement): Scene | null {
   };
 
   return {
-    resize,
+    resize: screen.resize,
     prepare: () => {
       const next = shapes.findIndex((_, i) => !buffers[i]);
       if (next >= 0) shape(next);

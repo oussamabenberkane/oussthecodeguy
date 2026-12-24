@@ -26,7 +26,9 @@ Dark-only portfolio (no light mode, no theme toggle) in three languages, plus an
 - [src/components/study-page.tsx](src/components/study-page.tsx) — project pages. Projects without a write-up show their summary and media. [privacy-page.tsx](src/components/privacy-page.tsx), [site-document.tsx](src/components/site-document.tsx) (shared `<html>`), [contact-button.tsx](src/components/contact-button.tsx) (message popup).
 - [src/app/portfolio2.css](src/app/portfolio2.css) — shared styling; [study.css](src/app/study.css) for project and privacy pages. Every `.band` is `100svh - --peek` tall so the next section peeks in.
 - [src/components/loop-video.tsx](src/components/loop-video.tsx) — muted auto-playing video that crossfades two copies for a seamless loop; plays only when visible and never under reduced motion.
+- [src/components/reel-stage.tsx](src/components/reel-stage.tsx) — the stage both WebGL reels share: scene tabs, autoplay, dragging, taps, pause. [reel-gl.ts](src/components/reel-gl.ts) has their common GLSL and helpers.
 - [src/components/services-stage.tsx](src/components/services-stage.tsx) — interactive WebGL services reel, the default tab of `#skills` ([skills-tabs.tsx](src/components/home/skills-tabs.tsx); the other tab holds the five `skillLayers` columns). It draws on a transparent canvas over the section background (scene tabs, autoplay until someone interacts, pause). [services-scene.ts](src/components/services-scene.ts) is the raw WebGL renderer (no library, loaded only when near the viewport); [services-shapes.ts](src/components/services-shapes.ts) builds the five point clouds, caption anchors and the lime signal's path. Without WebGL the copy and tabs still work.
+- [src/components/passions-stage.tsx](src/components/passions-stage.tsx) — the `#about` reel: the court photo, then music, basketball, gaming, coding and books. [passions-shapes.ts](src/components/passions-shapes.ts) builds the colored point clouds and marks their moving parts; [passions-scene.ts](src/components/passions-scene.ts) moves them, fades the real photo over its particles, and runs one action per scene. Strings sound ([guitar.ts](src/components/guitar.ts)) only when the site's sound is on.
 - [src/components/sound.tsx](src/components/sound.tsx) — `SoundProvider` and `SoundButton` (navbar). `/everything.mp3` plays only after someone turns sound on; the choice is remembered in localStorage (`p2-sound`).
 
 **Content**
@@ -59,4 +61,4 @@ Dark-only portfolio (no light mode, no theme toggle) in three languages, plus an
 
 - Path alias `@/*` → `./src/*` (see [tsconfig.json](tsconfig.json)). TypeScript `strict: true`.
 - Fonts: Geist via `next/font/google` in site-document.tsx (`--p2-sans`); headings use Georgia.
-- Motion is CSS-only except the WebGL services reel (reveals use `[data-reveal]` + an IntersectionObserver); `prefers-reduced-motion` disables auto-play video, reveals and loops.
+- Motion is CSS-only except the two WebGL reels (reveals use `[data-reveal]` + an IntersectionObserver); `prefers-reduced-motion` disables auto-play video, reveals and loops.
