@@ -13,7 +13,7 @@ const YEAR = 365 * 24 * 60 * 60;
 const Style = createContext<HallStyle>("sand");
 export const useHallStyle = () => useContext(Style);
 
-const chosen = () =>
+const saidByCookie = () =>
   asStyle(
     document.cookie
       .split("; ")
@@ -21,9 +21,14 @@ const chosen = () =>
       ?.slice(STYLE_COOKIE.length + 1),
   );
 
+/** Only set when the browser wouldn't keep the cookie: the switch still works until a reload. */
+let unsaved: HallStyle | null = null;
+const chosen = () => unsaved ?? saidByCookie();
+
 function choose(style: HallStyle) {
   const secure = location.protocol === "https:" ? "; secure" : "";
   document.cookie = `${STYLE_COOKIE}=${style}; path=${STYLE_PATH}; max-age=${YEAR}; samesite=lax${secure}`;
+  unsaved = saidByCookie() === style ? null : style;
   window.dispatchEvent(new Event(CHANGED));
 }
 
@@ -44,20 +49,12 @@ export function StyledHall({ saved, fonts, children }: { saved: HallStyle; fonts
   return (
     <Style value={style}>
       <div className={`wk-hall ${fonts}`} data-style={style}>
-        <div className="wk-switch" role="radiogroup" aria-labelledby={title}>
+        <div className="wk-switch" role="group" aria-labelledby={title}>
           <span id={title}>Style</span>
           {STYLES.map(({ id, name }) => (
-            <label key={id}>
-              <input
-                type="radio"
-                name="wk-style"
-                value={id}
-                autoComplete="off"
-                checked={style === id}
-                onChange={() => choose(id)}
-              />
-              <span>{name}</span>
-            </label>
+            <button key={id} type="button" aria-pressed={style === id} onClick={() => choose(id)}>
+              {name}
+            </button>
           ))}
         </div>
         {children}

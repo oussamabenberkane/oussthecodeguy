@@ -49,44 +49,27 @@
     margin-inline-end: 0.7rem;
     color: var(--soft);
   }
-  .wk-switch label {
+  .wk-switch button {
     position: relative;
-  }
-  .wk-switch label:focus-within {
-    z-index: 1;
-  }
-  .wk-switch input {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    opacity: 0;
-    cursor: pointer;
-  }
-  .wk-switch label span {
-    display: grid;
-    place-items: center;
     min-height: 36px;
     padding-inline: 0.95rem;
     border: 1px solid var(--line-strong);
     background: var(--deep);
     color: var(--soft);
   }
-  .wk-switch label + label span {
+  .wk-switch button + button {
     border-inline-start: 0;
   }
-  .wk-switch label:hover span {
+  .wk-switch button:hover {
     color: var(--ink);
   }
-  .wk-switch input:checked + span {
+  .wk-switch button[aria-pressed="true"] {
     border-color: var(--lime);
     background: var(--lime);
     color: var(--sea);
   }
-  .wk-switch input:focus-visible + span {
-    outline: 2px solid var(--focus);
-    outline-offset: 2px;
+  .wk-switch button:focus-visible {
+    z-index: 1;
   }
   .adm .wk-hall .adm-page {
     padding-top: clamp(0.8rem, 1.6vw, 1.4rem);

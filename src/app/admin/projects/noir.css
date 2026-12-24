@@ -170,10 +170,10 @@
   .adm .wk-hall[data-style="noir"] .adm-seg a:not([aria-current="true"]):hover {
     background: var(--raise);
   }
-  .adm .wk-hall[data-style="noir"] .wk-switch label span {
+  .adm .wk-hall[data-style="noir"] .wk-switch button {
     border-color: var(--edge);
   }
-  .adm .wk-hall[data-style="noir"] .wk-switch input:checked + span {
+  .adm .wk-hall[data-style="noir"] .wk-switch button[aria-pressed="true"] {
     border-color: var(--lime);
   }
   .adm .wk-hall[data-style="noir"] .wk-modes span {
