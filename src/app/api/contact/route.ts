@@ -1,7 +1,7 @@
 // POST /api/contact — a message from the contact popup.
 //
 // It is saved before the visitor is told it was sent. The alert (admin feed,
-// plus email when Resend is set up) follows after the response.
+// plus email when it is set up) follows after the response.
 
 import type { NextRequest } from "next/server";
 import { after } from "next/server";

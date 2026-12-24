@@ -6,12 +6,13 @@ import "server-only";
 //   hot       a visitor's engagement score crossed HOT_THRESHOLD
 //   message   someone wrote through the contact popup
 //
-// Every alert lands in the admin feed. If Resend is configured it is also
-// emailed. (kind, ref) is unique in the table, so a repeat of the same event is
+// Every alert lands in the admin feed. If email is set up (Gmail, or else
+// Resend) it is also emailed. (kind, ref) is unique in the table, so a repeat of the same event is
 // ignored instead of alerting twice.
 
 import { database } from "./database";
 import { HOT_THRESHOLD, HOT_WINDOW_DAYS, loadSignals, scoreVisitor } from "./engagement";
+import { gmailAddress, sendGmail } from "./gmail";
 import { SITE } from "./i18n";
 
 export type AlertKind = "campaign" | "watchlist" | "hot" | "message";
@@ -32,8 +33,12 @@ export const ALERT_DEFAULTS: AlertSettings = {
   email: true,
 };
 
+/** Who alerts are emailed to: ALERT_EMAIL_TO, or the Gmail account itself. */
+const recipients = () =>
+  (process.env.ALERT_EMAIL_TO || gmailAddress() || "").split(",").map((s) => s.trim()).filter(Boolean);
+
 export function emailConfigured(): boolean {
-  return Boolean(process.env.RESEND_API_KEY && process.env.ALERT_EMAIL_TO);
+  return recipients().length > 0 && Boolean(gmailAddress() || process.env.RESEND_API_KEY);
 }
 
 export async function getAlertSettings(): Promise<AlertSettings> {
@@ -55,13 +60,16 @@ export async function saveAlertSettings(next: AlertSettings) {
     on conflict (key) do update set value = excluded.value`;
 }
 
-/** Sends one plain-text email through Resend. Returns an error message, or null on success. */
+/** Emails the owner, through Gmail or else Resend. Returns an error message, or null on success. */
 export async function sendEmail(
   subject: string,
   text: string,
   replyTo?: string | null,
 ): Promise<string | null> {
   if (!emailConfigured()) return "Email isn't configured.";
+  if (gmailAddress()) {
+    return sendGmail({ to: recipients(), subject, text, replyTo, fromName: "Portfolio alerts" });
+  }
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -71,7 +79,7 @@ export async function sendEmail(
       },
       body: JSON.stringify({
         from: process.env.ALERT_EMAIL_FROM || "Portfolio alerts <onboarding@resend.dev>",
-        to: process.env.ALERT_EMAIL_TO!.split(",").map((s) => s.trim()).filter(Boolean),
+        to: recipients(),
         subject,
         text,
         ...(replyTo ? { reply_to: replyTo } : {}),

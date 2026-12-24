@@ -41,9 +41,9 @@ export function privacyText(lang: Lang, autoDelete: boolean): PrivacyText {
         {
           title: "Qui d’autre traite ces données",
           points: [
-            "Vercel héberge le site et transmet les questions au modèle d’IA. Neon héberge la base de données.",
+            "Vercel héberge le site et transmet les questions au modèle d’IA, ainsi que votre message si l’IA m’aide à rédiger la réponse. Neon héberge la base de données.",
             "ipwho.is reçoit l’adresse IP pour trouver le nom du réseau.",
-            "Resend peut m’envoyer par e-mail une alerte ou votre message.",
+            "Gmail envoie mes réponses. Gmail ou Resend peuvent m’envoyer une alerte ou votre message.",
           ],
         },
         {
@@ -94,9 +94,9 @@ export function privacyText(lang: Lang, autoDelete: boolean): PrivacyText {
         {
           title: "من يعالج هذه البيانات أيضًا",
           points: [
-            "تستضيف Vercel الموقع وتمرر الأسئلة إلى نموذج الذكاء الاصطناعي، وتستضيف Neon قاعدة البيانات.",
+            "تستضيف Vercel الموقع وتمرر الأسئلة إلى نموذج الذكاء الاصطناعي، وكذلك رسالتك إذا ساعدني في كتابة الرد، وتستضيف Neon قاعدة البيانات.",
             "يتلقى ipwho.is عنوان IP لمعرفة اسم الشبكة.",
-            "قد ترسل لي Resend تنبيهًا أو رسالتك عبر البريد الإلكتروني.",
+            "تُرسل ردودي عبر Gmail، وقد يصلني تنبيه أو رسالتك عبر Gmail أو Resend.",
           ],
         },
         {
@@ -146,9 +146,9 @@ export function privacyText(lang: Lang, autoDelete: boolean): PrivacyText {
       {
         title: "Who else handles this data",
         points: [
-          "Vercel hosts the site and passes questions to the AI model. Neon hosts the database.",
+          "Vercel hosts the site and passes questions to the AI model, and your message too if AI helps me write the reply. Neon hosts the database.",
           "ipwho.is receives the IP address to look up the network name.",
-          "Resend may email me an alert or your message.",
+          "Gmail sends my replies. Gmail or Resend may email me an alert or your message.",
         ],
       },
       {

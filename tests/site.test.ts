@@ -25,7 +25,7 @@ describe.skipIf(!hasDatabase || !process.env.TEST_BUILD)("the built site", () =>
     const port = await freePort();
     origin = `http://127.0.0.1:${port}`;
     server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", `${port}`], {
-      env: { ...process.env, NODE_ENV: "production", RESEND_API_KEY: "", SITE_ORIGIN: origin },
+      env: { ...process.env, NODE_ENV: "production", RESEND_API_KEY: "", GMAIL_USER: "", SITE_ORIGIN: origin },
       stdio: "ignore",
     });
     await vi.waitFor(() => fetch(`${origin}/robots.txt`), { timeout: 30_000, interval: 250 });

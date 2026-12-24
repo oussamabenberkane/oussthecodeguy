@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
   if (body?.action === "test") {
     if (!emailConfigured()) {
       return Response.json(
-        { error: "Set RESEND_API_KEY and ALERT_EMAIL_TO on the server, then restart it." },
+        { error: "Set GMAIL_USER and GMAIL_APP_PASSWORD on the server, then redeploy." },
         { status: 400 },
       );
     }

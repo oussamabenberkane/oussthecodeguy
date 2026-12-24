@@ -727,6 +727,7 @@ textarea.adm-input {
 }
 .adm-messages {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* long addresses wrap, not widen */
   margin: 0;
   padding: 0;
   list-style: none;
@@ -765,6 +766,61 @@ textarea.adm-input {
   color: var(--soft);
   overflow-wrap: anywhere;
   white-space: pre-wrap;
+}
+/* ---- email composer --------------------------------------------------- */
+.adm-compose {
+  flex-basis: 100%;
+  order: 1; /* under the row of buttons that opens it */
+}
+.adm-compose form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.9rem;
+  max-width: 46rem;
+  padding: 1.1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+}
+.adm-compose label {
+  display: grid;
+  gap: 0.35rem;
+  color: var(--soft);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.adm-compose textarea {
+  line-height: 1.6;
+}
+.adm-compose [readonly] {
+  opacity: 0.6;
+}
+.adm-compose-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.adm-compose-actions .adm-btn {
+  min-height: 44px;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.adm-compose .adm-msg {
+  margin: 0;
+}
+.adm-compose .adm-msg[data-sent] {
+  scroll-margin-block: 8rem; /* clear of the sticky bar on phones */
+  color: var(--lime);
+  font-weight: 600;
+}
+.adm-compose .adm-msg:empty {
+  display: none;
+}
+.adm .adm-compose-hint {
+  margin: 0;
+  color: var(--mute);
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
 }
 .adm-facts {
   display: grid;

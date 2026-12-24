@@ -18,6 +18,7 @@
 
 import type { NextRequest } from "next/server";
 import { after } from "next/server";
+import { askModel, gatewayToken, modelId } from "@/lib/ai";
 import { checkHot } from "@/lib/alerts";
 import { buildSystemPrompt } from "@/lib/chat-context";
 import { database } from "@/lib/database";
@@ -36,62 +37,20 @@ const MAX_INPUT_CHARS = 500;
 const MAX_HISTORY = 8;
 const MAX_BODY_BYTES = 32 * 1024;
 const MAX_OUTPUT_TOK = 600;
-const TIMEOUT_MS = 30_000;
 
 // Graceful reply when the model returns nothing, so the UI never shows an empty
 // bubble.
 const EMPTY_FALLBACK =
   "Hmm, I didn't quite get that. Could you say it another way?";
 
-function gatewayToken(req: NextRequest): string | null {
-  return process.env.AI_GATEWAY_API_KEY ||
-    req.headers.get("x-vercel-oidc-token") ||
-    process.env.VERCEL_OIDC_TOKEN || null;
-}
-
-function modelId(): string {
-  return process.env.CHAT_MODEL || "openai/gpt-oss-120b";
-}
-
-interface OpenAIResponse {
-  output?: Array<{
-    type?: string;
-    content?: Array<{ type?: string; text?: string }>;
-  }>;
-}
-
 async function generateReply(messages: ChatMessage[], token: string): Promise<string> {
   const content = await siteContent().catch(() => builtinContent);
-  const response = await fetch("https://ai-gateway.vercel.sh/v1/responses", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      model: modelId(),
-      instructions: buildSystemPrompt(content, new Date().toISOString().slice(0, 10)),
-      input: messages,
-      reasoning: { effort: "low" },
-      max_output_tokens: MAX_OUTPUT_TOK,
-      store: false,
-    }),
-    signal: AbortSignal.timeout(TIMEOUT_MS),
+  const { text } = await askModel(token, {
+    instructions: buildSystemPrompt(content, new Date().toISOString().slice(0, 10)),
+    input: messages,
+    maxTokens: MAX_OUTPUT_TOK,
   });
-
-  if (!response.ok) {
-    // Avoid logging the provider response: it can include account details.
-    throw new Error(`AI Gateway returned HTTP ${response.status}`);
-  }
-
-  const result = (await response.json()) as OpenAIResponse;
-  return (result.output ?? [])
-    .filter((item) => item.type === "message")
-    .flatMap((item) => item.content ?? [])
-    .filter((part) => part.type === "output_text")
-    .map((part) => part.text ?? "")
-    .join("\n")
-    .trim();
+  return text;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

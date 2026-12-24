@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { emailConfigured, getAlertSettings, type AlertKind } from "@/lib/alerts";
+import { gmailAddress } from "@/lib/gmail";
 import { isCmsAdmin } from "@/lib/cms-auth";
 import { database } from "@/lib/database";
 import { notOwner } from "@/lib/owner";
@@ -131,32 +132,28 @@ export default async function AlertsPage() {
               {emailReady ? (
                 <>
                   <p className="adm-lede">
-                    Alerts go to the address in <code>ALERT_EMAIL_TO</code> through Resend.
+                    Alerts are emailed to <code>{process.env.ALERT_EMAIL_TO || gmailAddress()}</code> through{" "}
+                    {gmailAddress() ? "your Gmail" : "Resend"}.
                   </p>
                   <TestEmail />
                 </>
               ) : (
                 <>
                   <p className="adm-lede">
-                    Alerts still appear in the feed. To get them by email too, add the following to
-                    the server environment and restart it:
+                    Alerts still appear in the feed. To get them by email, and to answer messages from
+                    the admin, add these to the server environment and redeploy:
                   </p>
                   <ul className="adm-steps">
-                    {!process.env.RESEND_API_KEY && (
-                      <li>
-                        <code>RESEND_API_KEY</code> from your Resend dashboard
-                      </li>
-                    )}
-                    {!process.env.ALERT_EMAIL_TO && (
-                      <li>
-                        <code>ALERT_EMAIL_TO</code> the address that should receive them
-                      </li>
-                    )}
+                    <li>
+                      <code>GMAIL_USER</code> your Gmail address
+                    </li>
+                    <li>
+                      <code>GMAIL_APP_PASSWORD</code> an app password from{" "}
+                      <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noreferrer">
+                        your Google account
+                      </a>
+                    </li>
                   </ul>
-                  <p className="adm-lede">
-                    Without a verified domain, Resend only delivers to the email you signed up with.
-                    Set <code>ALERT_EMAIL_FROM</code> once you verify one.
-                  </p>
                 </>
               )}
             </Panel>

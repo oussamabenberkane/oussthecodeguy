@@ -1,12 +1,15 @@
-// /admin/messages — what people wrote through the contact popup.
+// /admin/messages — what people wrote through the contact popup, and the email
+// composer for answering them or writing to anyone else.
 
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { isCmsAdmin } from "@/lib/cms-auth";
 import { database } from "@/lib/database";
+import { gmailAddress } from "@/lib/gmail";
 import { RemoveButton } from "../outreach/controls";
 import AdminShell from "../shell";
 import { Empty, Notice, Panel, Section, fmtWhen } from "../ui";
+import { EmailButton } from "./composer";
 import { DoneButton } from "./controls";
 
 export const dynamic = "force-dynamic";
@@ -53,6 +56,7 @@ export default async function MessagesPage() {
             <h1>Messages</h1>
             <p>What people wrote to you from the site.</p>
           </div>
+          <EmailButton label="Write an email" sender={gmailAddress()} />
         </header>
         <Panel title="To answer" note={`${open.length}`}>
           {open.length ? (
@@ -89,9 +93,12 @@ function List({ rows }: { rows: MessageRow[] }) {
           <p dir="auto">{m.message}</p>
           <footer>
             {m.reply_to && (
-              <a className="adm-btn" data-primary={m.done_at ? undefined : ""} href={`mailto:${encodeURIComponent(m.reply_to).replace("%40", "@")}`}>
-                Reply by email
-              </a>
+              <EmailButton
+                label={m.done_at ? "Write again" : "Reply"}
+                primary={!m.done_at}
+                sender={gmailAddress()}
+                reply={{ id: m.id, to: m.reply_to }}
+              />
             )}
             <DoneButton id={m.id} done={!!m.done_at} />
             <RemoveButton url={`/api/admin/messages?id=${m.id}`} what="message" />

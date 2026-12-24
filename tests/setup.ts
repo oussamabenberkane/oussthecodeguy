@@ -22,13 +22,13 @@ vi.mock("next/headers", () => ({
     delete: (name: string) => void jar.delete(name),
   }),
 }));
-// Nothing in a test may reach the network (ipwho.is, Resend).
+// Nothing in a test may reach the network (ipwho.is, the AI, Gmail, Resend).
 vi.stubGlobal("fetch", async () => new Response("{}", { status: 503 }));
 
 process.env.DATABASE_URL = inject("databaseUrl");
 process.env.ADMIN_PASSWORD = "test-signing-secret";
 process.env.ADMIN_PORTRAIT_PIN = "24680";
-delete process.env.RESEND_API_KEY;
+for (const key of ["RESEND_API_KEY", "GMAIL_USER", "GMAIL_APP_PASSWORD"]) delete process.env[key];
 
 afterEach(() => {
   later.length = 0;
