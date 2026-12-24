@@ -11,9 +11,9 @@ import "server-only";
 // ignored instead of alerting twice.
 
 import { database } from "./database";
+import { alertEmail } from "./email-template";
 import { HOT_THRESHOLD, HOT_WINDOW_DAYS, loadSignals, scoreVisitor } from "./engagement";
 import { gmailAddress, sendGmail } from "./gmail";
-import { SITE } from "./i18n";
 
 export type AlertKind = "campaign" | "watchlist" | "hot" | "message";
 
@@ -61,14 +61,12 @@ export async function saveAlertSettings(next: AlertSettings) {
 }
 
 /** Emails the owner, through Gmail or else Resend. Returns an error message, or null on success. */
-export async function sendEmail(
-  subject: string,
-  text: string,
-  replyTo?: string | null,
-): Promise<string | null> {
+export async function sendEmail(mail: Parameters<typeof alertEmail>[0]): Promise<string | null> {
   if (!emailConfigured()) return "Email isn't configured.";
+  const { title: subject, replyTo } = mail;
+  const { text, html } = alertEmail(mail);
   if (gmailAddress()) {
-    return sendGmail({ to: recipients(), subject, text, replyTo, fromName: "Portfolio alerts" });
+    return sendGmail({ to: recipients(), subject, text, html, replyTo, fromName: "Portfolio alerts" });
   }
   try {
     const res = await fetch("https://api.resend.com/emails", {
@@ -82,6 +80,7 @@ export async function sendEmail(
         to: recipients(),
         subject,
         text,
+        html,
         ...(replyTo ? { reply_to: replyTo } : {}),
       }),
       signal: AbortSignal.timeout(8_000),
@@ -115,7 +114,12 @@ export async function raiseAlert(a: {
       on conflict (kind, ref) do nothing
       returning id::int as id`;
     if (!row || !settings.email || !emailConfigured()) return;
-    const err = await sendEmail(a.title, `${a.body ? `${a.body}\n\n` : ""}Open the admin: ${SITE}/admin`, a.replyTo);
+    const err = await sendEmail({
+      title: a.title,
+      body: a.body,
+      quoted: a.kind === "message",
+      replyTo: a.replyTo,
+    });
     if (!err) await db`update alerts set emailed_at = now() where id = ${row.id}`;
     else console.error("[alerts] email failed:", err);
   } catch (err) {

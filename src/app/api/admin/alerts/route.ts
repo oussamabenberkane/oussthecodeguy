@@ -26,10 +26,10 @@ export async function POST(req: NextRequest) {
         { status: 400 },
       );
     }
-    const err = await sendEmail(
-      "Test alert from your portfolio",
-      "If you're reading this, email alerts are working.",
-    );
+    const err = await sendEmail({
+      title: "Test alert from your portfolio",
+      body: "If you're reading this, email alerts are working.",
+    });
     return err ? Response.json({ error: err }, { status: 502 }) : Response.json({ ok: true });
   }
 

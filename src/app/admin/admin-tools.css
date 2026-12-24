@@ -794,6 +794,34 @@ textarea.adm-input {
 .adm-compose [readonly] {
   opacity: 0.6;
 }
+.adm-compose-signature {
+  display: grid;
+  gap: 0.6rem;
+}
+.adm-compose .adm-compose-signature label {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: fit-content;
+  min-height: 1.75rem;
+  cursor: pointer;
+}
+.adm-compose-signature input {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--lime);
+}
+.adm-compose-signature > div {
+  padding: 1rem;
+  overflow-x: auto;
+  border-radius: 8px;
+  background: white; /* what most people will read it on */
+}
+.adm-compose-signature > p {
+  margin: 0;
+  color: var(--mute);
+  font-size: 0.82rem;
+}
 .adm-compose-actions {
   display: flex;
   flex-wrap: wrap;

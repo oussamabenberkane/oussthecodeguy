@@ -1,7 +1,5 @@
-// Turning rough notes into an email: what the model is asked, how its answer is
-// read, and how the final text is laid out. No network here, so it can be tested.
-
-import type { Lang } from "./i18n";
+// Turning rough notes into an email: what the model is asked and how its answer
+// is read. email-template.ts lays it out. No network here, so it can be tested.
 
 export interface Draft {
   subject: string;
@@ -13,7 +11,7 @@ export function draftInstructions(name: string, today: string): string {
 
 - Keep everything the notes say. Add nothing they don't: no facts, dates, prices, links, promises or availability of your own. If something is missing, leave it out. Never write a placeholder such as [name].
 - If the notes ask for a language, use it. Otherwise use the language of the message being answered, or of the notes when there is no message.
-- Start with a greeting, by name only if the notes or the message give the name. Then short paragraphs with a blank line between them, one closing line, and ${name} on the last line.
+- Start with a greeting, by name only if the notes or the message give the name. Then short paragraphs with a blank line between them, and one closing line, such as "Best regards," in the email's language. Stop there: ${name}'s name and signature are added below it, so never write them.
 - Use a list, one "- " line each, only for three or more separate points.
 - Sound like a person: warm, direct and brief. Plain text only, with no markdown and no emoji.
 - If the notes are already a finished email, change only what is wrong or unclear.
@@ -50,37 +48,3 @@ export function parseDraft(answer: string): Draft | null {
 }
 
 export const oneLine = (s: string) => s.replace(/\s+/g, " ").trim().slice(0, 200);
-
-const WROTE: Record<Lang, (date: string) => string> = {
-  en: (date) => `On ${date}, you wrote on my site:`,
-  fr: (date) => `Le ${date}, vous avez écrit sur mon site :`,
-  ar: (date) => `كتبت على موقعي في ${date}:`,
-};
-
-/** The message under the reply. It came from a form, so its writer has no copy. */
-export function quoted(message: string, sentAt: Date, lang: Lang): string {
-  const date = new Intl.DateTimeFormat(lang === "en" ? "en-GB" : lang, {
-    dateStyle: "long",
-    timeZone: process.env.ADMIN_TZ || "Africa/Algiers",
-  }).format(sentAt);
-  return `${WROTE[lang](date)}\n${message.replace(/^/gm, "> ")}`;
-}
-
-const escape = (s: string) =>
-  s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
-
-/** The same text as simple HTML, so each paragraph gets its own direction (Arabic). */
-export function toHtml(body: string, quote?: string): string {
-  const paragraphs = (s: string) =>
-    s
-      .split(/\n{2,}/)
-      .map((p) => `<p dir="auto" style="margin:0 0 1em">${escape(p).replace(/\n/g, "<br>")}</p>`)
-      .join("\n");
-  if (!quote) return paragraphs(body);
-  const [intro, ...lines] = quote.split("\n");
-  return `${paragraphs(body)}
-<p dir="auto" style="margin:2em 0 .5em;color:#666">${escape(intro)}</p>
-<blockquote dir="auto" style="margin:0;padding:0 1em;border-inline-start:2px solid #ccc;color:#666">${paragraphs(
-    lines.map((l) => l.slice(2)).join("\n"),
-  )}</blockquote>`;
-}

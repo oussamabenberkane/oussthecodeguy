@@ -1,11 +1,13 @@
 // POST /api/admin/email — sends one email from the owner's Gmail.
 //   {id, subject, body}  answers a contact message, then marks it done
 //   {to, subject, body}  writes to anyone
+// signed: false leaves the signature out; the email then ends with the name.
 // Admin-cookie gated. A reply's address comes from the database, not the request.
 
 import type { NextRequest } from "next/server";
 import { guard, readBody, text } from "@/lib/admin-api";
-import { oneLine, quoted, toHtml } from "@/lib/email-draft";
+import { oneLine } from "@/lib/email-draft";
+import { languageOf, personalEmail } from "@/lib/email-template";
 import { sendGmail } from "@/lib/gmail";
 import { LANGS } from "@/lib/i18n";
 import { rateLimiter } from "@/lib/request";
@@ -40,15 +42,18 @@ export async function POST(req: NextRequest) {
   if (!to || !ADDRESS_RE.test(to)) return bad("That email address doesn't look right.");
   if (wait("owner")) return bad("That's 30 emails in an hour. Try again later.", 429);
 
-  const quote =
-    message &&
-    quoted(message.message, new Date(message.created_at), LANGS.find((l) => l === message.lang) ?? "en");
-  const error = await sendGmail({
-    to: [to],
-    subject,
-    text: quote ? `${content}\n\n${quote}` : content,
-    html: toHtml(content, quote ?? undefined),
+  const siteLang = LANGS.find((l) => l === message?.lang);
+  const email = personalEmail({
+    body: content,
+    lang: languageOf(content, siteLang),
+    signed: body?.signed !== false,
+    quote: message && {
+      message: message.message,
+      sentAt: new Date(message.created_at),
+      lang: languageOf(message.message, siteLang),
+    },
   });
+  const error = await sendGmail({ to: [to], subject, ...email });
   if (error) return bad(error, 502);
 
   // It has gone out, so a failure here must not look like a failed send.

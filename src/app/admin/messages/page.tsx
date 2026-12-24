@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { isCmsAdmin } from "@/lib/cms-auth";
 import { database } from "@/lib/database";
 import { gmailAddress } from "@/lib/gmail";
+import { LANGS } from "@/lib/i18n";
 import { RemoveButton } from "../outreach/controls";
 import AdminShell from "../shell";
 import { Empty, Notice, Panel, Section, fmtWhen } from "../ui";
@@ -97,7 +98,7 @@ function List({ rows }: { rows: MessageRow[] }) {
                 label={m.done_at ? "Write again" : "Reply"}
                 primary={!m.done_at}
                 sender={gmailAddress()}
-                reply={{ id: m.id, to: m.reply_to }}
+                reply={{ id: m.id, to: m.reply_to, lang: LANGS.find((l) => l === m.lang) }}
               />
             )}
             <DoneButton id={m.id} done={!!m.done_at} />

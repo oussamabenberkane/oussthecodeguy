@@ -6,9 +6,13 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
+import { languageOf, personalEmail, signatureHtml } from "@/lib/email-template";
+import type { Lang } from "@/lib/i18n";
 import { send } from "../client";
 
 type Busy = "" | "draft" | "send";
+/** The message being answered. `lang` is the site language it was written on. */
+type Reply = { id: string; to: string; lang?: Lang };
 
 /** A button that opens the composer under it. What was typed survives closing it. */
 export function EmailButton({
@@ -20,7 +24,7 @@ export function EmailButton({
   label: string;
   /** The Gmail address it goes out from, or null while sending isn't set up. */
   sender: string | null;
-  reply?: { id: string; to: string };
+  reply?: Reply;
   primary?: boolean;
 }) {
   const [open, setOpen] = useState<boolean | null>(null); // null: never opened
@@ -44,11 +48,12 @@ export function EmailButton({
   );
 }
 
-function Composer({ sender, reply }: { sender: string | null; reply?: { id: string; to: string } }) {
+function Composer({ sender, reply }: { sender: string | null; reply?: Reply }) {
   const router = useRouter();
   const [to, setTo] = useState(reply?.to ?? "");
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
+  const [signed, setSigned] = useState(true);
   const [before, setBefore] = useState<{ subject: string; body: string } | null>(null);
   const [busy, setBusy] = useState<Busy>("");
   const [note, setNote] = useState<{ text: string; bad?: boolean; sent?: boolean } | null>(null);
@@ -81,20 +86,23 @@ function Composer({ sender, reply }: { sender: string | null; reply?: { id: stri
   const submit = async () => {
     setBusy("send");
     setNote(null);
-    const res = await send("/api/admin/email", "POST", { id: reply?.id, to, subject, body });
+    const res = await send("/api/admin/email", "POST", { id: reply?.id, to, subject, body, signed });
     setBusy("");
     if (!res.ok) return setNote({ text: res.error, bad: true });
     setNote({ text: `Sent to ${to}. There's a copy in your Gmail Sent folder.`, sent: true });
     setSubject("");
     setBody("");
     setBefore(null);
+    setSigned(true);
     if (reply) refresh.current = setTimeout(() => router.refresh(), 3000); // it moves to Done
     else setTo("");
   };
 
   const written = body.trim() !== "";
   const ready = written && subject.trim() !== "" && to.trim() !== "";
-  const gmail = `https://mail.google.com/mail/?${new URLSearchParams({ view: "cm", fs: "1", to, su: subject, body })}`;
+  const lang = languageOf(body, reply?.lang); // the server picks it the same way
+  const { text } = personalEmail({ body, lang, signed });
+  const gmail = `https://mail.google.com/mail/?${new URLSearchParams({ view: "cm", fs: "1", to, su: subject, body: text })}`;
 
   const status = (
     <p
@@ -157,6 +165,23 @@ function Composer({ sender, reply }: { sender: string | null; reply?: { id: stri
           dir="auto"
         />
       </label>
+      <div className="adm-compose-signature">
+        <label>
+          <input
+            type="checkbox"
+            checked={signed}
+            disabled={busy !== ""}
+            onChange={(e) => setSigned(e.target.checked)}
+          />
+          Add my signature
+        </label>
+        {signed ? (
+          // inert: a click on a link in it would leave the page and lose the draft.
+          <div inert dangerouslySetInnerHTML={{ __html: signatureHtml(lang) }} />
+        ) : (
+          <p>The email ends with your name only.</p>
+        )}
+      </div>
       <div className="adm-compose-actions">
         <button
           type="button"
@@ -210,7 +235,7 @@ function Composer({ sender, reply }: { sender: string | null; reply?: { id: stri
         ) : (
           <>
             To send from here, add <code>GMAIL_USER</code> and <code>GMAIL_APP_PASSWORD</code> on the server. Until then,
-            Open in Gmail carries your text over.
+            Open in Gmail carries your text over, with the signature as plain text.
           </>
         )}
       </p>
