@@ -3,14 +3,16 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { unreadAlertCount } from "@/lib/alerts";
+import { openCounts } from "@/lib/admin-data";
 import { LogoutButton } from "./controls";
 import { OwnerMark } from "./owner-mark";
 
-export type AdminSection = "analytics" | "outreach" | "chat" | "alerts" | "content";
+export type AdminSection = "home" | "messages" | "analytics" | "outreach" | "chat" | "alerts" | "content";
 
 const NAV: { id: AdminSection; href: string; label: string; icon: string }[] = [
-  { id: "analytics", href: "/admin", label: "Analytics", icon: "M4 20V10M10 20V4M16 20v-7M22 20H2" },
+  { id: "home", href: "/admin", label: "Home", icon: "M4 11 12 4l8 7v9h-5v-6H9v6H4z" },
+  { id: "messages", href: "/admin/messages", label: "Messages", icon: "M3 6h18v12H3zM3 7l9 7 9-7" },
+  { id: "analytics", href: "/admin/analytics", label: "Analytics", icon: "M4 20V10M10 20V4M16 20v-7M22 20H2" },
   { id: "outreach", href: "/admin/outreach", label: "Outreach", icon: "M21 4 3 11l7 2.5L12.5 21 21 4zM10 13.5 21 4" },
   { id: "chat", href: "/admin/chat", label: "Ask Ouss", icon: "M4 5h16v11H10l-4 4v-4H4z" },
   { id: "alerts", href: "/admin/alerts", label: "Alerts", icon: "M6 17v-6a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4" },
@@ -21,10 +23,11 @@ export default async function AdminShell({
   active,
   children,
 }: {
-  active: AdminSection;
+  /** Left out on pages that aren't in the sidebar, such as one visitor. */
+  active?: AdminSection;
   children: ReactNode;
 }) {
-  const unread = await unreadAlertCount();
+  const counts: Partial<Record<AdminSection, number>> = await openCounts();
 
   return (
     <div className="adm-shell">
@@ -38,7 +41,9 @@ export default async function AdminShell({
         </div>
 
         <nav className="adm-nav" aria-label="Admin sections">
-          {NAV.map((item) => (
+          {NAV.map((item) => {
+            const open = counts[item.id] ?? 0;
+            return (
             <Link
               key={item.id}
               href={item.href}
@@ -48,13 +53,14 @@ export default async function AdminShell({
                 <path d={item.icon} />
               </svg>
               {item.label}
-              {item.id === "alerts" && unread > 0 && (
-                <b className="adm-badge" aria-label={`${unread} unread`}>
-                  {unread > 99 ? "99+" : unread}
+              {open > 0 && (
+                <b className="adm-badge" aria-label={`${open} new`}>
+                  {open > 99 ? "99+" : open}
                 </b>
               )}
             </Link>
-          ))}
+            );
+          })}
         </nav>
 
         <div className="adm-side-foot">

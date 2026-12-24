@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { isCmsAdmin } from "@/lib/cms-auth";
 import { database } from "@/lib/database";
 import { notOwner } from "@/lib/owner";
+import { asUuid } from "@/lib/request";
 import AdminShell from "../shell";
 import { Empty, Notice, Panel, Section, fmtWhen } from "../ui";
 import { Markdown } from "@/components/markdown";
@@ -14,7 +15,6 @@ import { FlagControl } from "./controls";
 export const dynamic = "force-dynamic";
 
 const PAGE = 20;
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const FILTERS = [
   { id: "all", label: "All" },
   { id: "failed", label: "Failed replies" },
@@ -88,7 +88,7 @@ export default async function ChatPage({
   const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
   const q = one(sp.q).trim().slice(0, 80);
   const filter = FILTERS.some((f) => f.id === one(sp.filter)) ? one(sp.filter) : "all";
-  const visitor = UUID_RE.test(one(sp.visitor)) ? one(sp.visitor).toLowerCase() : "";
+  const visitor = asUuid(one(sp.visitor)) ?? "";
   const page = Math.max(1, Math.floor(Number(one(sp.page))) || 1);
 
   const like = `%${q.replace(/[\\%_]/g, "\\$&")}%`;
@@ -309,6 +309,8 @@ export default async function ChatPage({
                               <Link href={href({ visitor: c.visitor_id, page: 1 })}>
                                 All their questions
                               </Link>
+                              {" · "}
+                              <Link href={`/admin/visitors/${c.visitor_id}`}>Everything they did</Link>
                             </>
                           )}
                         </p>

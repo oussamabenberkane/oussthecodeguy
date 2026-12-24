@@ -5,7 +5,9 @@
 // page so the derived numbers (visits, last visit) stay truthful.
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
+import type { Lang } from "@/lib/i18n";
+import { LINK_PAGES, LINK_TARGETS, applicationLink } from "@/lib/link-target";
 import { send } from "../client";
 
 export const STATUS_LABELS: Record<string, string> = {
@@ -23,9 +25,51 @@ function useRefresh() {
   return { pending, refresh: () => start(() => router.refresh()) };
 }
 
+const LANGUAGES: Record<Lang, string> = { en: "English", fr: "French", ar: "Arabic" };
+
+/** Which page a link opens, and in which language. */
+function TargetPicker({ value, change }: { value: string; change: (target: string) => void }) {
+  const current = LINK_TARGETS.find((t) => t.target === value) ?? LINK_TARGETS[0];
+  const pick = (lang: Lang, path: string) =>
+    change(LINK_TARGETS.find((t) => t.lang === lang && t.path === path)!.target);
+  return (
+    <>
+      <label>
+        <span>Opens</span>
+        <select
+          className="adm-select"
+          value={current.path}
+          onChange={(e) => pick(current.lang, e.target.value)}
+        >
+          {LINK_PAGES.map((p) => (
+            <option key={p.path} value={p.path}>
+              {p.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        <span>Language</span>
+        <select
+          className="adm-select"
+          value={current.lang}
+          onChange={(e) => pick(e.target.value as Lang, current.path)}
+        >
+          {Object.entries(LANGUAGES).map(([lang, label]) => (
+            <option key={lang} value={lang}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </label>
+    </>
+  );
+}
+
 export function NewApplication() {
   const [company, setCompany] = useState("");
   const [role, setRole] = useState("");
+  const [target, setTarget] = useState("/");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const { refresh } = useRefresh();
@@ -35,7 +79,7 @@ export function NewApplication() {
     if (busy || !company.trim()) return;
     setBusy(true);
     setError(null);
-    const res = await send("/api/admin/campaigns", "POST", { company, role });
+    const res = await send("/api/admin/campaigns", "POST", { company, role, target });
     setBusy(false);
     if (!res.ok) return setError(res.error);
     setCompany("");
@@ -66,6 +110,7 @@ export function NewApplication() {
           maxLength={80}
         />
       </label>
+      <TargetPicker value={target} change={setTarget} />
       <button type="submit" className="adm-btn" data-primary="" disabled={busy || !company.trim()}>
         {busy ? "Creating…" : "Create link"}
       </button>
@@ -81,14 +126,21 @@ export function NewApplication() {
 export function ApplicationActions({
   id,
   status,
-  link,
+  code,
+  target,
+  followUp,
   notes,
 }: {
   id: string;
   status: string;
-  link: string;
+  code: string;
+  target: string;
+  followUp: string | null;
   notes: string | null;
 }) {
+  const [page, setPage] = useState(target);
+  const [day, setDay] = useState(followUp ?? "");
+  const link = applicationLink(page, code);
   const [current, setCurrent] = useState(status);
   const [note, setNote] = useState(notes ?? "");
   const [savedNote, setSavedNote] = useState(notes ?? "");
@@ -106,6 +158,34 @@ export function ApplicationActions({
       return setError(res.error);
     }
     refresh();
+  };
+
+  const changePage = async (next: string) => {
+    const prev = page;
+    setPage(next);
+    setError(null);
+    const res = await send("/api/admin/campaigns", "PATCH", { id, target: next });
+    if (res.ok) return refresh();
+    setPage(prev);
+    setError(res.error);
+  };
+
+  // A date typed by hand passes through years like 0002, so wait for a pause
+  // and a real year. Picking one from the calendar saves the same way.
+  const savingDay = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const pickDay = (next: string) => {
+    setDay(next);
+    clearTimeout(savingDay.current);
+    if (next && next < "2000") return;
+    savingDay.current = setTimeout(() => void saveDay(next), 600);
+  };
+  const saveDay = async (next: string) => {
+    if (next === (followUp ?? "")) return;
+    setError(null);
+    const res = await send("/api/admin/campaigns", "PATCH", { id, follow_up_on: next });
+    if (res.ok) return refresh();
+    setDay(followUp ?? "");
+    setError(res.error);
   };
 
   const saveNote = async () => {
@@ -132,7 +212,7 @@ export function ApplicationActions({
   return (
     <div className="adm-app-actions" aria-busy={pending}>
       <label>
-        <span className="adm-sr">Status</span>
+        <span>Status</span>
         <select
           className="adm-select"
           value={current}
@@ -145,6 +225,16 @@ export function ApplicationActions({
           ))}
         </select>
       </label>
+      <label>
+        <span>Follow up on</span>
+        <input
+          type="date"
+          className="adm-select"
+          value={day}
+          onChange={(e) => pickDay(e.target.value)}
+        />
+      </label>
+      <TargetPicker value={page} change={(next) => void changePage(next)} />
       <button type="button" className="adm-btn" onClick={copy}>
         {copied ? "Copied" : "Copy link"}
       </button>
@@ -154,7 +244,7 @@ export function ApplicationActions({
         <input
           className="adm-input"
           value={note}
-          placeholder="Notes: who you sent it to, follow-up date…"
+          placeholder="Notes: who you sent it to, what they said…"
           maxLength={400}
           onChange={(e) => setNote(e.target.value)}
           onBlur={saveNote}

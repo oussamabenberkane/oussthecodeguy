@@ -117,6 +117,26 @@ export function Notice({
   );
 }
 
+/** How a figure moved against the period before it. Renders nothing without one. */
+export function Compare({
+  now,
+  before,
+  format = String,
+}: {
+  now: number;
+  before: number | undefined;
+  format?: (n: number) => string;
+}) {
+  if (before === undefined) return null;
+  const same = format(now) === format(before);
+  const up = now > before;
+  return (
+    <small className="adm-compare" data-up={(!same && up) || undefined}>
+      {same ? "same as before" : `${up ? "▲ up" : "▼ down"} from ${before ? format(before) : "0"}`}
+    </small>
+  );
+}
+
 // ── charts ───────────────────────────────────────────────────────────────────
 
 /**

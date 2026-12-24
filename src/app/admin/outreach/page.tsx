@@ -2,18 +2,19 @@
 // to it, the companies you're watching for, and the visitors who engaged most.
 
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { isCmsAdmin } from "@/lib/cms-auth";
 import { database } from "@/lib/database";
 import { notOwner } from "@/lib/owner";
+import { applicationLink } from "@/lib/link-target";
 import { HOT_THRESHOLD, HOT_WINDOW_DAYS, loadSignals, scoreVisitor } from "@/lib/engagement";
 import { LabelEditor } from "../controls";
 import AdminShell from "../shell";
-import { Empty, Notice, Panel, Section, fmtWhen } from "../ui";
+import { Empty, Notice, Panel, Section, dayKey, fmtWhen } from "../ui";
 import { ApplicationActions, NewApplication, NewWatch, RemoveButton } from "./controls";
 
 export const dynamic = "force-dynamic";
 
-const SITE = "https://oussamabenberkane.com";
 const REPLIED = ["replied", "interview", "offer"];
 
 interface AppRow {
@@ -23,6 +24,8 @@ interface AppRow {
   role: string | null;
   status: string;
   notes: string | null;
+  target: string;
+  follow_up_on: string | null;
   visits: number;
   visitors: number;
   last_visit: Date | null;
@@ -86,7 +89,8 @@ export default async function OutreachPage() {
           where ref_code is not null and not coalesce(is_bot,false)
             and ${notOwner(db, "sessions.visitor_id")}
         )
-        select c.id, c.code, c.company, c.role, c.status, c.notes,
+        select c.id, c.code, c.company, c.role, c.status, c.notes, c.target,
+               c.follow_up_on::text as follow_up_on,
                count(h.id)::int as visits, count(distinct h.visitor_id)::int as visitors,
                max(h.started_at) as last_visit,
                (select count(*)::int from events e join hits h2 on h2.id = e.session_id
@@ -123,6 +127,7 @@ export default async function OutreachPage() {
     );
   }
 
+  const today = dayKey(new Date());
   const opened = apps.filter((a) => a.visits > 0).length;
   const sent = apps.filter((a) => a.status !== "planned").length;
 
@@ -161,7 +166,9 @@ export default async function OutreachPage() {
           ) : (
             <ul className="adm-apps">
               {apps.map((a) => {
-                const link = `${SITE}/?ref=${a.code}`;
+                const link = applicationLink(a.target, a.code);
+                const due =
+                  !!a.follow_up_on && a.follow_up_on <= today && !["closed", "offer"].includes(a.status);
                 const last = iso(a.last_visit);
                 return (
                   <li key={a.id} className="adm-app" data-opened={a.visits > 0}>
@@ -169,9 +176,14 @@ export default async function OutreachPage() {
                       <div>
                         <h3>{a.company}</h3>
                         {a.role && <p>{a.role}</p>}
+                        {due && (
+                          <span className="adm-pill" data-warn="">
+                            Follow up now
+                          </span>
+                        )}
                       </div>
                       <code className="adm-link" dir="ltr" title={link}>
-                        /?ref={a.code}
+                        {a.target}?ref={a.code}
                       </code>
                     </div>
                     <Rail app={a} />
@@ -196,7 +208,14 @@ export default async function OutreachPage() {
                         <dd className="num">{a.contact}</dd>
                       </div>
                     </dl>
-                    <ApplicationActions id={a.id} status={a.status} link={link} notes={a.notes} />
+                    <ApplicationActions
+                      id={a.id}
+                      status={a.status}
+                      code={a.code}
+                      target={a.target}
+                      followUp={a.follow_up_on}
+                      notes={a.notes}
+                    />
                   </li>
                 );
               })}
@@ -286,7 +305,11 @@ export default async function OutreachPage() {
                         </li>
                       ))}
                     </ul>
-                    <time className="num">{fmtWhen(v.lastSeen)}</time>
+                    <time className="num">
+                      <Link className="adm-text-link" href={`/admin/visitors/${v.id}`}>
+                        {fmtWhen(v.lastSeen)}
+                      </Link>
+                    </time>
                   </li>
                 ))}
               </ol>

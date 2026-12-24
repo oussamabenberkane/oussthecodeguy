@@ -6,12 +6,13 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { send } from "../client";
 
-type Settings = { campaign: boolean; watchlist: boolean; hot: boolean; email: boolean };
+type Settings = { campaign: boolean; watchlist: boolean; hot: boolean; message: boolean; email: boolean };
 
 const ROWS: { key: keyof Settings; title: string; hint: string }[] = [
   { key: "campaign", title: "Application link opened", hint: "Someone opens one of your ?ref= links." },
   { key: "watchlist", title: "Watched company visits", hint: "A visitor from a company on your watchlist." },
   { key: "hot", title: "Highly engaged visitor", hint: "A visitor downloads your CV or clicks contact after enough activity." },
+  { key: "message", title: "New message", hint: "Someone writes to you from the contact popup." },
   { key: "email", title: "Also send by email", hint: "Every alert above is emailed as well as shown here." },
 ];
 
@@ -64,6 +65,70 @@ export function AlertSettings({
       <p className="adm-msg" role="status" aria-live="polite" data-ok={saved || undefined} data-bad={error ? "" : undefined}>
         {error ?? (saved ? "Saved" : "")}
       </p>
+    </div>
+  );
+}
+
+/** Automatic deletion of old personal data. Turning it on asks first: it can't be undone. */
+export function AutoDelete({
+  initial,
+  due,
+  rules,
+}: {
+  initial: boolean;
+  due: string;
+  rules: string;
+}) {
+  const [on, setOn] = useState(initial);
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const router = useRouter();
+
+  const save = async (next: boolean) => {
+    setBusy(true);
+    setError(null);
+    const res = await send("/api/admin/retention", "PUT", { on: next });
+    setBusy(false);
+    setAsking(false);
+    if (!res.ok) return setError(res.error);
+    setOn(next);
+    router.refresh();
+  };
+
+  return (
+    <div>
+      <p className="adm-lede">
+        {on ? `On. ${rules}` : `Off. Everything is kept until you delete it. When on: ${rules}`}
+      </p>
+      {asking && (
+        <p className="adm-lede" role="alert">
+          {due} This can&apos;t be undone.
+        </p>
+      )}
+      <div className="adm-test">
+        {on ? (
+          <button type="button" className="adm-btn" disabled={busy} onClick={() => void save(false)}>
+            {busy ? "Saving…" : "Turn off"}
+          </button>
+        ) : asking ? (
+          <span className="adm-confirm">
+            <button type="button" className="adm-btn" data-danger="" disabled={busy} onClick={() => void save(true)}>
+              {busy ? "Saving…" : "Turn on and delete"}
+            </button>
+            <button type="button" className="adm-btn" data-quiet="" onClick={() => setAsking(false)}>
+              Cancel
+            </button>
+          </span>
+        ) : (
+          <button type="button" className="adm-btn" onClick={() => setAsking(true)}>
+            Turn on automatic deletion
+          </button>
+        )}
+        <p className="adm-msg" role="status" data-bad={error ? "" : undefined}>
+          {error}
+        </p>
+      </div>
     </div>
   );
 }

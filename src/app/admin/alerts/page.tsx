@@ -3,19 +3,21 @@
 
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { emailConfigured, getAlertSettings } from "@/lib/alerts";
+import { emailConfigured, getAlertSettings, type AlertKind } from "@/lib/alerts";
 import { isCmsAdmin } from "@/lib/cms-auth";
 import { database } from "@/lib/database";
 import { notOwner } from "@/lib/owner";
+import { CHAT_MONTHS, IP_DAYS, autoDeleteOn, dueForDeletion } from "@/lib/retention";
 import AdminShell from "../shell";
 import { Empty, Notice, Panel, Section, fmtWhen } from "../ui";
-import { AlertSettings, MarkAllRead, TestEmail } from "./controls";
+import { AlertSettings, AutoDelete, MarkAllRead, TestEmail } from "./controls";
 
 export const dynamic = "force-dynamic";
 
 interface AlertRow {
   id: number;
-  kind: "campaign" | "watchlist" | "hot";
+  kind: AlertKind;
+  visitor_id: string | null;
   title: string;
   body: string | null;
   created_at: Date;
@@ -23,11 +25,12 @@ interface AlertRow {
   emailed_at: Date | null;
 }
 
-const KIND = {
+const KIND: Record<AlertKind, { label: string; href: string }> = {
   campaign: { label: "Application link", href: "/admin/outreach" },
   watchlist: { label: "Watched company", href: "/admin/outreach" },
   hot: { label: "Engaged visitor", href: "/admin/outreach" },
-} as const;
+  message: { label: "Messages", href: "/admin/messages" },
+};
 
 export default async function AlertsPage() {
   if (!(await isCmsAdmin())) redirect("/admin");
@@ -45,7 +48,7 @@ export default async function AlertsPage() {
   let alerts: AlertRow[];
   try {
     alerts = await db<AlertRow[]>`
-      select id::int as id, kind, title, body, created_at, read_at, emailed_at
+      select id::int as id, kind, visitor_id, title, body, created_at, read_at, emailed_at
       from alerts where ${notOwner(db, "alerts.visitor_id")} order by created_at desc limit 60`;
   } catch {
     return (
@@ -60,7 +63,11 @@ export default async function AlertsPage() {
     );
   }
 
-  const settings = await getAlertSettings();
+  const [settings, autoDelete, due] = await Promise.all([
+    getAlertSettings(),
+    autoDeleteOn(),
+    dueForDeletion().catch(() => ({ visits: 0, chats: 0 })),
+  ]);
   const emailReady = emailConfigured();
   const unread = alerts.filter((a) => !a.read_at).length;
 
@@ -97,6 +104,12 @@ export default async function AlertsPage() {
                       </p>
                       {a.body && <p className="adm-feed-body">{a.body}</p>}
                       <p className="adm-feed-meta">
+                        {a.visitor_id && (
+                          <>
+                            <Link href={`/admin/visitors/${a.visitor_id}`}>See this visitor</Link>
+                            {" · "}
+                          </>
+                        )}
                         <Link href={KIND[a.kind].href}>{KIND[a.kind].label}</Link>
                         {a.emailed_at && " · Emailed"}
                       </p>
@@ -148,6 +161,19 @@ export default async function AlertsPage() {
               )}
             </Panel>
           </div>
+        </Section>
+
+        <Section
+          title="Stored data"
+          intro="The site's privacy page says whether automatic deletion is on, and updates with this switch."
+        >
+          <Panel title="Automatic deletion" note={autoDelete ? "On" : "Off"}>
+            <AutoDelete
+              initial={autoDelete}
+              rules={`IP addresses and browser details are cleared from visits after ${IP_DAYS} days, and Ask Ouss questions are deleted after ${CHAT_MONTHS} months.`}
+              due={`Turning this on clears the IP address from ${due.visits} ${due.visits === 1 ? "visit" : "visits"} and deletes ${due.chats} ${due.chats === 1 ? "question" : "questions"} now.`}
+            />
+          </Panel>
         </Section>
       </main>
     </AdminShell>
