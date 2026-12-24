@@ -454,9 +454,8 @@ export const projects: Project[] = [
     stack: ["Java", "Spring Boot", "PostgreSQL", "React", "React Native", "Tailwind"],
     metric: { label: "pharmacies onboarded", value: "100+" },
     href: "https://idslivraisonexpress.com",
-    video: "/projects/ids.mp4",
-    videoStart: 18.6,
-    poster: "/projects/ids-poster.jpg",
+    video: "/projects/ids-delivery.mp4",
+    poster: "/projects/ids-delivery-poster.jpg",
     translations: {
       fr: {
         summary:
