@@ -478,22 +478,23 @@ export const projects: Project[] = [
     title: "MyStay",
     summary: "Guest-service and hotel management for a 5-star beachfront hotel in Béjaïa.",
     intro:
-      "Hotel management and guest service platform for a 5-star beachfront property in Béjaïa — three-role access (admin, staff, guest), real-time room status, and multilingual service ordering (EN/FR/AR).",
+      "Hotel management and guest service platform for a 5-star beachfront property in Béjaïa — three-role access (admin, staff, guest), in-app check-in and check-out, live order tracking, and an interface in English, French and Arabic.",
     year: "2024",
     tags: ["Product", "Web"],
     stack: ["Next.js", "TypeScript", "Supabase", "Tailwind"],
     href: "https://mystay.website",
-    poster: "/projects/mystay.jpg",
+    video: "/projects/mystay.mp4",
+    poster: "/projects/mystay-poster.jpg",
     translations: {
       fr: {
         summary: "Services aux clients et gestion d’un hôtel 5 étoiles en bord de mer à Béjaïa.",
         intro:
-          "Plateforme de gestion hôtelière et de services aux clients pour un hôtel 5 étoiles en bord de mer à Béjaïa : trois rôles (administration, personnel, client), état des chambres en temps réel et commande de services en anglais, français et arabe.",
+          "Plateforme de gestion hôtelière et de services aux clients pour un hôtel 5 étoiles en bord de mer à Béjaïa : trois rôles (administration, personnel, client), arrivée et départ dans l’application, suivi des commandes en direct et interface en anglais, français et arabe.",
       },
       ar: {
         summary: "خدمة النزلاء وإدارة فندق خمس نجوم على شاطئ بجاية.",
         intro:
-          "منصة لإدارة الفندق وخدمة النزلاء في فندق خمس نجوم على شاطئ بجاية: ثلاثة أدوار (الإدارة والموظفون والنزلاء)، وحالة الغرف لحظة بلحظة، وطلب الخدمات بالإنجليزية والفرنسية والعربية.",
+          "منصة لإدارة الفندق وخدمة النزلاء في فندق خمس نجوم على شاطئ بجاية: ثلاثة أدوار (الإدارة والموظفون والنزلاء)، وتسجيل الدخول والمغادرة من التطبيق، وتتبّع الطلبات لحظة بلحظة، وواجهة بالإنجليزية والفرنسية والعربية.",
       },
     },
   },
