@@ -24,7 +24,7 @@ import {
 } from "@/lib/quote";
 import { send } from "../../../client";
 import { RemoveButton } from "../../../outreach/controls";
-import { Panel } from "../../../ui";
+import { SideTabs } from "../../side-tabs";
 import { NumberInput } from "../controls";
 
 const LANGS: Record<QuoteLang, string> = { fr: "French", en: "English" };
@@ -191,254 +191,277 @@ export function QuoteEditor({ initial }: { initial: Quote }) {
         </p>
       )}
 
-      <Panel title="Client and dates">
-        <div className="wk-details">
-          <label className="wk-half">
-            <span>Client</span>
-            <input
-              className="adm-input"
-              maxLength={120}
-              value={quote.client_name}
-              onChange={(e) => change({ client_name: e.target.value })}
-            />
-          </label>
-          <label className="wk-half">
-            <span>Their address and contact</span>
-            <textarea
-              className="adm-input"
-              rows={3}
-              maxLength={600}
-              value={quote.client_details ?? ""}
-              onChange={(e) => change({ client_details: e.target.value })}
-            />
-          </label>
-          <label>
-            <span>Issued on</span>
-            <input
-              type="date"
-              className="adm-input"
-              value={quote.issued_on}
-              onChange={(e) => e.target.value && change({ issued_on: e.target.value })}
-            />
-          </label>
-          <label>
-            <span>Valid until</span>
-            <input
-              type="date"
-              className="adm-input"
-              value={quote.valid_until ?? ""}
-              onChange={(e) => change({ valid_until: e.target.value || null })}
-            />
-          </label>
-          <label>
-            <span>Currency</span>
-            <select
-              className="adm-select"
-              value={quote.currency}
-              onChange={(e) => change({ currency: e.target.value as Quote["currency"] })}
-            >
-              {CURRENCIES.map((c) => (
-                <option key={c}>{c}</option>
+      <div className="wk-board" data-two="">
+        <section className="adm-panel wk-pane wk-main" aria-label="Lines">
+          <header>
+            <h3>Lines</h3>
+            <span>{`${quote.lines.length} in all`}</span>
+          </header>
+          <div className="wk-scroll">
+            <ol className="wk-lines">
+              {quote.lines.map((l, i) => (
+                <li key={l.id}>
+                  <div className="wk-line-text" lang={lang}>
+                    <input
+                      className="adm-input"
+                      aria-label={`Title of line ${i + 1}`}
+                      maxLength={200}
+                      value={l[lang].title}
+                      placeholder={l[from].title || "What the client gets"}
+                      onChange={(e) => setLine(l.id, { [lang]: { ...l[lang], title: e.target.value } })}
+                    />
+                    <textarea
+                      className="adm-input"
+                      aria-label={`Details of line ${i + 1}`}
+                      rows={2}
+                      maxLength={1000}
+                      value={l[lang].detail}
+                      placeholder={l[from].detail || "What is included"}
+                      onChange={(e) => setLine(l.id, { [lang]: { ...l[lang], detail: e.target.value } })}
+                    />
+                  </div>
+                  <label>
+                    <span>Quantity</span>
+                    <NumberInput value={l.qty} onChange={(qty) => setLine(l.id, { qty })} />
+                  </label>
+                  <label>
+                    <span>Unit</span>
+                    <select
+                      className="adm-select"
+                      value={l.unit}
+                      onChange={(e) => setLine(l.id, { unit: e.target.value as Unit })}
+                    >
+                      {(["hour", "day", "item"] as const).map((u) => (
+                        <option key={u} value={u}>
+                          {LABELS[lang].units[u][0]}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    <span>Unit price</span>
+                    <NumberInput value={l.price} onChange={(price) => setLine(l.id, { price })} />
+                  </label>
+                  <strong className="num">{money(lineTotal(l))}</strong>
+                  <span className="wk-row-actions">
+                    <button type="button" className="adm-btn" data-quiet="" disabled={i === 0} onClick={() => move(i, -1)}>
+                      Up
+                    </button>
+                    <button
+                      type="button"
+                      className="adm-btn"
+                      data-quiet=""
+                      disabled={i === quote.lines.length - 1}
+                      onClick={() => move(i, 1)}
+                    >
+                      Down
+                    </button>
+                    <button
+                      type="button"
+                      className="adm-btn"
+                      data-quiet=""
+                      onClick={() => change({ lines: quote.lines.filter((o) => o.id !== l.id) })}
+                    >
+                      Remove
+                    </button>
+                  </span>
+                </li>
               ))}
-            </select>
-          </label>
-          <label>
-            <span>Tax (%)</span>
-            <NumberInput max={100} value={initial.tax_rate} onChange={(n) => change({ tax_rate: Math.min(100, n) })} />
-          </label>
-          <label>
-            <span>Deposit (%)</span>
-            <NumberInput
-              max={100}
-              step={1}
-              value={initial.deposit_percent}
-              onChange={(n) => change({ deposit_percent: Math.min(100, Math.round(n)) })}
-            />
-          </label>
-        </div>
-      </Panel>
-
-      <Panel title={`Wording in ${LANGS[lang]}`}>
-        <div className="wk-details" lang={lang}>
-          <label className="wk-wide">
-            <span>Title</span>
-            <input
-              className="adm-input"
-              maxLength={200}
-              value={words.title}
-              placeholder={quote.texts[from].title}
-              onChange={(e) => setText({ title: e.target.value })}
-            />
-          </label>
-          <label className="wk-wide">
-            <span>Introduction</span>
-            <textarea
-              className="adm-input"
-              rows={3}
-              maxLength={3000}
-              value={words.intro}
-              placeholder={quote.texts[from].intro}
-              onChange={(e) => setText({ intro: e.target.value })}
-            />
-          </label>
-        </div>
-      </Panel>
-
-      <Panel title="Lines" note={`${quote.lines.length} in all`}>
-        <ol className="wk-lines">
-          {quote.lines.map((l, i) => (
-            <li key={l.id}>
-              <div className="wk-line-text" lang={lang}>
-                <input
-                  className="adm-input"
-                  aria-label={`Title of line ${i + 1}`}
-                  maxLength={200}
-                  value={l[lang].title}
-                  placeholder={l[from].title || "What the client gets"}
-                  onChange={(e) => setLine(l.id, { [lang]: { ...l[lang], title: e.target.value } })}
-                />
-                <textarea
-                  className="adm-input"
-                  aria-label={`Details of line ${i + 1}`}
-                  rows={2}
-                  maxLength={1000}
-                  value={l[lang].detail}
-                  placeholder={l[from].detail || "What is included"}
-                  onChange={(e) => setLine(l.id, { [lang]: { ...l[lang], detail: e.target.value } })}
-                />
+            </ol>
+            <button
+              type="button"
+              className="adm-btn"
+              disabled={quote.lines.length >= 60}
+              onClick={() =>
+                change({
+                  lines: [
+                    ...quote.lines,
+                    {
+                      id: crypto.randomUUID(),
+                      qty: 1,
+                      unit: quote.lines.at(-1)?.unit ?? "hour",
+                      price: quote.lines.at(-1)?.price ?? 0,
+                      fr: emptyLine(),
+                      en: emptyLine(),
+                    },
+                  ],
+                })
+              }
+            >
+              Add a line
+            </button>
+            <dl className="wk-totals num">
+              {quote.tax_rate > 0 && (
+                <>
+                  <div>
+                    <dt>Before tax</dt>
+                    <dd>{money(sum.net)}</dd>
+                  </div>
+                  <div>
+                    <dt>Tax</dt>
+                    <dd>{money(sum.tax)}</dd>
+                  </div>
+                </>
+              )}
+              <div data-total="">
+                <dt>Total</dt>
+                <dd>{money(sum.gross)}</dd>
               </div>
-              <label>
-                <span>Quantity</span>
-                <NumberInput value={l.qty} onChange={(qty) => setLine(l.id, { qty })} />
-              </label>
-              <label>
-                <span>Unit</span>
-                <select
-                  className="adm-select"
-                  value={l.unit}
-                  onChange={(e) => setLine(l.id, { unit: e.target.value as Unit })}
-                >
-                  {(["hour", "day", "item"] as const).map((u) => (
-                    <option key={u} value={u}>
-                      {LABELS[lang].units[u][0]}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                <span>Unit price</span>
-                <NumberInput value={l.price} onChange={(price) => setLine(l.id, { price })} />
-              </label>
-              <strong className="num">{money(lineTotal(l))}</strong>
-              <span className="wk-row-actions">
-                <button type="button" className="adm-btn" data-quiet="" disabled={i === 0} onClick={() => move(i, -1)}>
-                  Up
-                </button>
-                <button
-                  type="button"
-                  className="adm-btn"
-                  data-quiet=""
-                  disabled={i === quote.lines.length - 1}
-                  onClick={() => move(i, 1)}
-                >
-                  Down
-                </button>
-                <button
-                  type="button"
-                  className="adm-btn"
-                  data-quiet=""
-                  onClick={() => change({ lines: quote.lines.filter((o) => o.id !== l.id) })}
-                >
-                  Remove
-                </button>
-              </span>
-            </li>
-          ))}
-        </ol>
-        <button
-          type="button"
-          className="adm-btn"
-          disabled={quote.lines.length >= 60}
-          onClick={() =>
-            change({
-              lines: [
-                ...quote.lines,
-                {
-                  id: crypto.randomUUID(),
-                  qty: 1,
-                  unit: quote.lines.at(-1)?.unit ?? "hour",
-                  price: quote.lines.at(-1)?.price ?? 0,
-                  fr: emptyLine(),
-                  en: emptyLine(),
-                },
-              ],
-            })
-          }
-        >
-          Add a line
-        </button>
-        <dl className="wk-totals num">
-          {quote.tax_rate > 0 && (
-            <>
-              <div>
-                <dt>Before tax</dt>
-                <dd>{money(sum.net)}</dd>
-              </div>
-              <div>
-                <dt>Tax</dt>
-                <dd>{money(sum.tax)}</dd>
-              </div>
-            </>
-          )}
-          <div data-total="">
-            <dt>Total</dt>
-            <dd>{money(sum.gross)}</dd>
+              {quote.deposit_percent > 0 && (
+                <div>
+                  <dt>Deposit</dt>
+                  <dd>{money(sum.deposit)}</dd>
+                </div>
+              )}
+            </dl>
           </div>
-          {quote.deposit_percent > 0 && (
-            <div>
-              <dt>Deposit</dt>
-              <dd>{money(sum.deposit)}</dd>
-            </div>
-          )}
-        </dl>
-      </Panel>
-
-      <Panel title={`Terms in ${LANGS[lang]}`}>
-        <label lang={lang}>
-          <span className="adm-sr">Terms</span>
-          <textarea
-            className="adm-input"
-            rows={4}
-            maxLength={3000}
-            value={words.terms}
-            placeholder={quote.texts[from].terms || "Delivery time, what is included, what happens with changes"}
-            onChange={(e) => setText({ terms: e.target.value })}
-          />
-        </label>
-      </Panel>
-
-      <div className="wk-details-foot">
-        {quote.project_id ? (
-          <Link className="adm-btn" href={`/admin/projects/${quote.project_id}`}>
-            Open its project
-          </Link>
-        ) : (
-          <button
-            type="button"
-            className="adm-btn"
-            disabled={!!busy || !quote.lines.length}
-            onClick={async () => {
-              setBusy("project");
-              const res = (await save()) ? await send(URL, "POST", { action: "project", id: quote.id }) : null;
-              setBusy(null);
-              if (res?.ok) router.push(`/admin/projects/${(res.data as { project: string }).project}`);
-              else if (res) setError(res.error);
-            }}
-          >
-            {busy === "project" ? "Creating…" : "Start a project from it"}
-          </button>
-        )}
-        <RemoveButton url={`${URL}?id=${quote.id}`} what="devis" then="/admin/projects/quotes" />
+        </section>
+        <SideTabs
+          label="Client, wording and terms"
+          tabs={[
+            {
+              id: "client",
+              label: "Client and dates",
+              content: (
+                <>
+                  <div className="wk-details">
+                    <label className="wk-half">
+                      <span>Client</span>
+                      <input
+                        className="adm-input"
+                        maxLength={120}
+                        value={quote.client_name}
+                        onChange={(e) => change({ client_name: e.target.value })}
+                      />
+                    </label>
+                    <label className="wk-half">
+                      <span>Their address and contact</span>
+                      <textarea
+                        className="adm-input"
+                        rows={3}
+                        maxLength={600}
+                        value={quote.client_details ?? ""}
+                        onChange={(e) => change({ client_details: e.target.value })}
+                      />
+                    </label>
+                    <label>
+                      <span>Issued on</span>
+                      <input
+                        type="date"
+                        className="adm-input"
+                        value={quote.issued_on}
+                        onChange={(e) => e.target.value && change({ issued_on: e.target.value })}
+                      />
+                    </label>
+                    <label>
+                      <span>Valid until</span>
+                      <input
+                        type="date"
+                        className="adm-input"
+                        value={quote.valid_until ?? ""}
+                        onChange={(e) => change({ valid_until: e.target.value || null })}
+                      />
+                    </label>
+                    <label>
+                      <span>Currency</span>
+                      <select
+                        className="adm-select"
+                        value={quote.currency}
+                        onChange={(e) => change({ currency: e.target.value as Quote["currency"] })}
+                      >
+                        {CURRENCIES.map((c) => (
+                          <option key={c}>{c}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      <span>Tax (%)</span>
+                      <NumberInput max={100} value={initial.tax_rate} onChange={(n) => change({ tax_rate: Math.min(100, n) })} />
+                    </label>
+                    <label>
+                      <span>Deposit (%)</span>
+                      <NumberInput
+                        max={100}
+                        step={1}
+                        value={initial.deposit_percent}
+                        onChange={(n) => change({ deposit_percent: Math.min(100, Math.round(n)) })}
+                      />
+                    </label>
+                  </div>
+                  <div className="wk-details-foot">
+                    {quote.project_id ? (
+                      <Link className="adm-btn" href={`/admin/projects/${quote.project_id}`}>
+                        Open its project
+                      </Link>
+                    ) : (
+                      <button
+                        type="button"
+                        className="adm-btn"
+                        disabled={!!busy || !quote.lines.length}
+                        onClick={async () => {
+                          setBusy("project");
+                          const res = (await save()) ? await send(URL, "POST", { action: "project", id: quote.id }) : null;
+                          setBusy(null);
+                          if (res?.ok) router.push(`/admin/projects/${(res.data as { project: string }).project}`);
+                          else if (res) setError(res.error);
+                        }}
+                      >
+                        {busy === "project" ? "Creating…" : "Start a project from it"}
+                      </button>
+                    )}
+                    <RemoveButton url={`${URL}?id=${quote.id}`} what="devis" then="/admin/projects/quotes" />
+                  </div>
+                </>
+              ),
+            },
+            {
+              id: "wording",
+              label: "Wording",
+              content: (
+                  <div className="wk-details" lang={lang}>
+                    <label className="wk-wide">
+                      <span>Title</span>
+                      <input
+                        className="adm-input"
+                        maxLength={200}
+                        value={words.title}
+                        placeholder={quote.texts[from].title}
+                        onChange={(e) => setText({ title: e.target.value })}
+                      />
+                    </label>
+                    <label className="wk-wide">
+                      <span>Introduction</span>
+                      <textarea
+                        className="adm-input"
+                        rows={3}
+                        maxLength={3000}
+                        value={words.intro}
+                        placeholder={quote.texts[from].intro}
+                        onChange={(e) => setText({ intro: e.target.value })}
+                      />
+                    </label>
+                  </div>
+              ),
+            },
+            {
+              id: "terms",
+              label: "Terms",
+              content: (
+                  <label lang={lang}>
+                    <span className="adm-sr">Terms</span>
+                    <textarea
+                      className="adm-input"
+                      rows={4}
+                      maxLength={3000}
+                      value={words.terms}
+                      placeholder={quote.texts[from].terms || "Delivery time, what is included, what happens with changes"}
+                      onChange={(e) => setText({ terms: e.target.value })}
+                    />
+                  </label>
+              ),
+            },
+          ]}
+        />
       </div>
     </div>
   );

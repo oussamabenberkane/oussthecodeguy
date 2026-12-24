@@ -2,11 +2,12 @@
 
 // The project's tasks: add, tick off, reorder, edit, and plan a batch with AI.
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { dueLabel, hours, parseMinutes, parseTask, type Milestone, type Task } from "@/lib/work";
 import { send } from "../../client";
 import { RemoveButton, useRefresh } from "../../outreach/controls";
 import { Problem } from "../controls";
+import { useShortcuts } from "../keys";
 import { useTimer } from "../timer";
 
 const URL = "/api/admin/work/tasks";
@@ -16,6 +17,12 @@ function AddTask({ project }: { project: string }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const { refresh } = useRefresh();
+  const field = useRef<HTMLInputElement>(null);
+  useShortcuts((e) => {
+    if (e.key.toLowerCase() !== "n" || e.shiftKey) return false;
+    field.current?.focus();
+    return true;
+  });
   return (
     <form
       className="wk-add"
@@ -35,15 +42,17 @@ function AddTask({ project }: { project: string }) {
       <label>
         <span className="adm-sr">New task</span>
         <input
+          ref={field}
           className="adm-input"
           value={value}
+          aria-keyshortcuts="N"
           onChange={(e) => setValue(e.target.value)}
           maxLength={210}
-          placeholder="Add a task. End with ~2h to estimate it"
+          placeholder="Add a task (N). ~2h estimates it"
         />
       </label>
       <button type="submit" className="adm-btn" disabled={busy || !value.trim()}>
-        {busy ? "Adding…" : "Add task"}
+        {busy ? "Adding…" : "Add"}
       </button>
       <Problem>{error}</Problem>
     </form>
@@ -110,6 +119,17 @@ function EditTask({ task, milestones, close }: { task: Task; milestones: Milesto
   );
 }
 
+/** A small icon button; its words are read aloud and shown on hover. */
+function Act({ label, d, ...rest }: { label: string; d: string; disabled?: boolean; onClick: () => void }) {
+  return (
+    <button type="button" className="adm-btn wk-act" data-quiet="" aria-label={label} title={label} {...rest}>
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <path d={d} />
+      </svg>
+    </button>
+  );
+}
+
 function TaskRow({
   task,
   project,
@@ -154,6 +174,8 @@ function TaskRow({
           checked={done}
           onChange={async () => {
             setDone(!done);
+            // The page's backdrop answers to a finished task.
+            if (!done) window.dispatchEvent(new Event("work:done"));
             if (!(await patch({ done: !done }))) setDone(done);
           }}
         />
@@ -181,18 +203,12 @@ function TaskRow({
       </div>
       <span className="wk-row-actions">
         {!done && !on && (
-          <button type="button" className="adm-btn" data-quiet="" disabled={busy} onClick={() => void start(project, task.id)}>
-            Start
-          </button>
+          <Act label={`Start the timer on ${task.title}`} disabled={busy} onClick={() => void start(project, task.id)} d="M5 3.5 13 8l-8 4.5z" />
         )}
         {!done && !first && (
-          <button type="button" className="adm-btn" data-quiet="" onClick={() => void patch({ next: true })}>
-            Do next
-          </button>
+          <Act label={`Do ${task.title} next`} onClick={() => void patch({ next: true })} d="M8 13V3.5M3.5 8 8 3.5 12.500 8" />
         )}
-        <button type="button" className="adm-btn" data-quiet="" onClick={() => setEditing(true)}>
-          Edit
-        </button>
+        <Act label={`Edit ${task.title}`} onClick={() => setEditing(true)} d="M3 13l.7-3L11 2.700 13.300 5 6 12.300zM9.500 4.200l2.300 2.300" />
       </span>
     </li>
   );
@@ -312,20 +328,22 @@ export function Tasks({
   return (
     <>
       <AddTask project={project} />
-      {open.length > 0 ? (
-        <ul className="wk-tasks">{open.map(row)}</ul>
-      ) : (
-        <p className="adm-empty">
-          {done.length ? "Every task is done." : "No tasks yet. Add the first thing to do above."}
-        </p>
-      )}
-      <PlanWithAi project={project} />
-      {done.length > 0 && (
-        <details className="wk-more">
-          <summary>Done ({done.length})</summary>
-          <ul className="wk-tasks">{done.map(row)}</ul>
-        </details>
-      )}
+      <div className="wk-scroll">
+        {open.length > 0 ? (
+          <ul className="wk-tasks">{open.map(row)}</ul>
+        ) : (
+          <p className="adm-empty">
+            {done.length ? "Every task is done." : "No tasks yet. Add the first thing to do above."}
+          </p>
+        )}
+        <PlanWithAi project={project} />
+        {done.length > 0 && (
+          <details className="wk-more">
+            <summary>Done ({done.length})</summary>
+            <ul className="wk-tasks">{done.map(row)}</ul>
+          </details>
+        )}
+      </div>
     </>
   );
 }

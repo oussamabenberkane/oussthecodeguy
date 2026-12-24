@@ -6,9 +6,10 @@ import { asUuid } from "@/lib/request";
 import { addDays, asDay, dayLabel, daysBetween, hours } from "@/lib/work";
 import { projectSummaries, secondsPerDay, secondsPerProject, sessions, today, weekStart } from "@/lib/work-data";
 import AdminShell from "../../shell";
-import { Empty, Panel, Section } from "../../ui";
+import { Empty, Panel } from "../../ui";
 import { AddSession, SessionList } from "../controls";
 import { HoursChart, ready, Tabs } from "../ready";
+import { Filter } from "./filter";
 import { PrintButton } from "./print";
 import { Hall } from "../theme";
 
@@ -57,19 +58,36 @@ export default async function TimePage({
   return (
     <AdminShell active="projects">
       <Hall>
-        <main className="adm-page wk-sheet">
-          <header className="adm-head">
-            <div>
+        <main className="adm-page wk-page wk-one wk-sheet">
+          <header className="wk-top">
+            <Tabs active="time" />
+          </header>
+
+          <div className="wk-toolbar">
+            <div className="wk-title">
               <h1>Time</h1>
               <p>
                 {period}
                 {name ? `, ${name} only` : ""}.
               </p>
             </div>
-            <Tabs active="time" />
-          </header>
-
-          <form className="wk-filter" method="get">
+            <div className="wk-export">
+              {total > 0 && (
+                <>
+                  <a className="adm-btn" href={`/api/admin/work/export${link(from, to)}`} download>
+                    Download CSV
+                  </a>
+                  <PrintButton />
+                </>
+              )}
+              {projects.length > 0 && (
+                <button type="button" className="adm-btn" popoverTarget="wk-add-session">
+                  Add hours
+                </button>
+              )}
+            </div>
+          </div>
+          <Filter>
             <span className="adm-seg">
               {presets.map((p) => (
                 <Link
@@ -103,13 +121,22 @@ export default async function TimePage({
             <button type="submit" className="adm-btn">
               Show
             </button>
-          </form>
+          </Filter>
+
+          {projects.length > 0 && (
+            <div id="wk-add-session" popover="auto" className="wk-pop adm-panel">
+              <header>
+                <h3>Add a session by hand</h3>
+              </header>
+              <AddSession projects={projects.map(({ id, name }) => ({ id, name }))} today={day} />
+            </div>
+          )}
 
           {total === 0 ? (
-            <Empty>Nothing was tracked in this period. Start a timer on a project, or add a session below.</Empty>
+            <Empty>Nothing was tracked in this period. Start a timer on a project, or add hours by hand.</Empty>
           ) : (
-            <>
-              <div className="adm-overview">
+            <div className="wk-board" data-two="">
+              <div className="wk-scroll wk-stacked">
                 <Panel title="Hours per day">
                   <p className="adm-hero-num">
                     <strong>{hours(total)}</strong>
@@ -133,34 +160,16 @@ export default async function TimePage({
                   </ul>
                 </Panel>
               </div>
-
-              <Section title="Sessions">
-                <Panel
-                  title={`${hours(total)} in detail`}
-                  note={list.length === SHOWN ? `The latest ${SHOWN}. The CSV has them all.` : undefined}
-                >
-                  <div className="wk-export">
-                    <a
-                      className="adm-btn"
-                      href={`/api/admin/work/export${link(from, to)}`}
-                      download
-                    >
-                      Download CSV
-                    </a>
-                    <PrintButton />
-                  </div>
+              <section className="adm-panel wk-pane wk-side" aria-label="Sessions">
+                <header>
+                  <h3>Sessions</h3>
+                  {list.length === SHOWN && <span>The latest {SHOWN}. The CSV has them all.</span>}
+                </header>
+                <div className="wk-scroll">
                   <SessionList sessions={list} today={day} named={!project} />
-                </Panel>
-              </Section>
-            </>
-          )}
-
-          {projects.length > 0 && (
-            <Section title="Forgot the timer?">
-              <Panel title="Add a session by hand">
-                <AddSession projects={projects.map(({ id, name }) => ({ id, name }))} today={day} />
-              </Panel>
-            </Section>
+                </div>
+              </section>
+            </div>
           )}
         </main>
       </Hall>

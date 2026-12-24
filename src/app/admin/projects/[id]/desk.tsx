@@ -6,6 +6,7 @@ import { useState } from "react";
 import { clock, hours, ROUNDS, type ActiveTimer, type Task } from "@/lib/work";
 import { send } from "../../client";
 import { useRefresh } from "../../outreach/controls";
+import { useShortcuts } from "../keys";
 import { Clock, face, timerKey, useStored, useTimer } from "../timer";
 import { Hourglass } from "./hourglass";
 
@@ -119,6 +120,14 @@ export function Desk({
   const open = tasks.filter((t) => !t.done || t.id === here?.task_id);
   const round = ROUNDS.find((r) => String(r.work) === mode);
   const task = here ? here.task_id : open.some((t) => t.id === chosen) ? chosen : chosen === "" ? null : (open[0]?.id ?? null);
+  const toggle = () =>
+    void (here ? run({ action: here.paused ? "resume" : "pause", id: here.id }) : start(project, task, round?.work));
+
+  useShortcuts((e) => {
+    if (e.key !== " ") return false;
+    if (!busy) toggle();
+    return true;
+  });
 
   return (
     <section className="wk-desk" data-on={(here && !here.paused) || undefined} data-paused={here?.paused || undefined} aria-label="Timer">
@@ -196,7 +205,8 @@ export function Desk({
                   className="adm-btn"
                   data-primary=""
                   disabled={busy}
-                  onClick={() => void run({ action: here.paused ? "resume" : "pause", id: here.id })}
+                  aria-keyshortcuts="Space"
+                  onClick={toggle}
                 >
                   {here.paused ? "Resume" : "Pause"}
                 </button>
@@ -227,12 +237,16 @@ export function Desk({
                 className="adm-btn"
                 data-primary=""
                 disabled={busy}
-                onClick={() => void start(project, task, round?.work)}
+                aria-keyshortcuts="Space"
+                onClick={toggle}
               >
                 {busy ? "Starting…" : round ? "Start round" : "Start timer"}
               </button>
             )}
           </div>
+          <p className="wk-hint">
+            <kbd>Space</kbd> {here ? (here.paused ? "resumes" : "pauses") : "starts"}
+          </p>
           {error && (
             <p className="adm-msg" role="alert" data-bad="">
               {error}

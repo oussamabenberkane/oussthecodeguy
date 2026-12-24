@@ -9,7 +9,7 @@ import { dayLabel } from "@/lib/work";
 import { projectSummaries, today } from "@/lib/work-data";
 import { Pending } from "../../pending";
 import AdminShell from "../../shell";
-import { Empty, Panel, Section } from "../../ui";
+import { Empty } from "../../ui";
 import { ready, Tabs } from "../ready";
 import { NewQuote, ProfileForm } from "./controls";
 import { Hall } from "../theme";
@@ -34,9 +34,13 @@ export default async function QuotesPage({
   return (
     <AdminShell active="projects">
       <Hall>
-        <main className="adm-page">
-          <header className="adm-head">
-            <div>
+        <main className="adm-page wk-page wk-one">
+          <header className="wk-top">
+            <Tabs active="quotes" />
+          </header>
+
+          <div className="wk-toolbar">
+            <div className="wk-title">
               <h1>Devis</h1>
               <p>
                 {waiting
@@ -44,70 +48,83 @@ export default async function QuotesPage({
                   : "Quotes in French or English, from a client’s brief or a project’s tasks."}
               </p>
             </div>
-            <Tabs active="quotes" />
-          </header>
+            <button type="button" className="adm-btn" popoverTarget="wk-sender">
+              Your details
+            </button>
+          </div>
+          <div id="wk-sender" popover="auto" className="wk-pop adm-panel" data-wide="">
+            <header>
+              <h3>Sender and defaults</h3>
+              <span>Printed on every devis</span>
+            </header>
+            <ProfileForm initial={profile} />
+          </div>
 
-          <Panel title="New devis">
-            <NewQuote
-              projects={projects}
-              project={projects.some((p) => p.id === wanted) ? wanted : null}
-              rate={profile.rate}
-              currency={profile.currency}
-            />
-          </Panel>
-
-          <Section title="All devis">
-            {quotes.length === 0 ? (
-              <Empty>None yet. The first one you create appears here.</Empty>
-            ) : (
-              <Panel title={`${quotes.length} in all`}>
-                <div className="adm-table-wrap">
-                  <table className="adm-table">
-                    <thead>
-                      <tr>
-                        <th>Number</th>
-                        <th>Client</th>
-                        <th>Total</th>
-                        <th>Status</th>
-                        <th>Issued</th>
-                        <th>Valid until</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {quotes.map((q) => {
-                        const expired = q.status === "sent" && !!q.valid_until && q.valid_until < day;
-                        return (
-                          <tr key={q.id}>
-                            <td>
-                              <Link className="adm-text-link" href={`/admin/projects/quotes/${q.id}`}>
-                                {q.number}
-                                <Pending />
-                              </Link>
-                            </td>
-                            <td className="ellip">{q.client_name}</td>
-                            <td className="num">{formatMoney(totals(q).gross, q.currency, "en")}</td>
-                            <td>
-                              <span className="adm-pill" data-warn={expired ? "" : undefined}>
-                                {expired ? "Expired" : QUOTE_STATUSES[q.status]}
-                              </span>
-                            </td>
-                            <td>{dayLabel(q.issued_on, day)}</td>
-                            <td>{q.valid_until ? dayLabel(q.valid_until, day) : "No limit"}</td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              </Panel>
-            )}
-          </Section>
-
-          <Section title="Your details" intro="Printed on every devis, and what each new one starts from.">
-            <Panel title="Sender and defaults">
-              <ProfileForm initial={profile} />
-            </Panel>
-          </Section>
+          <div className="wk-board" data-two="">
+            <section className="adm-panel wk-pane wk-main" aria-label="All devis">
+              <header>
+                <h3>All devis</h3>
+                {quotes.length > 0 && <span>{quotes.length} in all</span>}
+              </header>
+              <div className="wk-scroll">
+                {quotes.length === 0 ? (
+                  <Empty>None yet. The first one you create appears here.</Empty>
+                ) : (
+                  <div className="adm-table-wrap">
+                    <table className="adm-table">
+                      <thead>
+                        <tr>
+                          <th>Number</th>
+                          <th>Client</th>
+                          <th>Total</th>
+                          <th>Status</th>
+                          <th>Issued</th>
+                          <th>Valid until</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {quotes.map((q) => {
+                          const expired = q.status === "sent" && !!q.valid_until && q.valid_until < day;
+                          return (
+                            <tr key={q.id}>
+                              <td>
+                                <Link className="adm-text-link" href={`/admin/projects/quotes/${q.id}`}>
+                                  {q.number}
+                                  <Pending />
+                                </Link>
+                              </td>
+                              <td className="ellip">{q.client_name}</td>
+                              <td className="num">{formatMoney(totals(q).gross, q.currency, "en")}</td>
+                              <td>
+                                <span className="adm-pill" data-warn={expired ? "" : undefined}>
+                                  {expired ? "Expired" : QUOTE_STATUSES[q.status]}
+                                </span>
+                              </td>
+                              <td>{dayLabel(q.issued_on, day)}</td>
+                              <td>{q.valid_until ? dayLabel(q.valid_until, day) : "No limit"}</td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            </section>
+            <section className="adm-panel wk-pane wk-side" aria-label="New devis">
+              <header>
+                <h3>New devis</h3>
+              </header>
+              <div className="wk-scroll">
+                <NewQuote
+                  projects={projects}
+                  project={projects.some((p) => p.id === wanted) ? wanted : null}
+                  rate={profile.rate}
+                  currency={profile.currency}
+                />
+              </div>
+            </section>
+          </div>
         </main>
       </Hall>
     </AdminShell>

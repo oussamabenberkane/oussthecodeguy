@@ -262,21 +262,3 @@ export function TimerChip({ active }: { active: ActiveTimer | null }) {
     </div>
   );
 }
-
-/** Starts the timer on a project straight from a list. */
-export function StartButton({ project, task, on }: { project: string; task: string | null; on: boolean }) {
-  const { busy, error, start } = useTimer();
-  if (on) return <span className="adm-pill wk-on">Timer on</span>;
-  return (
-    <span className="wk-start">
-      <button type="button" className="adm-btn" disabled={busy} onClick={() => void start(project, task)}>
-        {busy ? "Starting…" : "Start timer"}
-      </button>
-      {error && (
-        <span className="adm-msg" role="alert" data-bad="">
-          {error}
-        </span>
-      )}
-    </span>
-  );
-}

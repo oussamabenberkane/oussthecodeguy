@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 import { findQuote } from "@/lib/quote-data";
 import { asUuid } from "@/lib/request";
 import AdminShell from "../../../shell";
-import { ready } from "../../ready";
+import { ready, Tabs } from "../../ready";
 import { QuoteEditor } from "./editor";
 import { Hall } from "../../theme";
 
@@ -21,15 +21,18 @@ export default async function QuotePage({ params }: { params: Promise<{ id: stri
   return (
     <AdminShell active="projects">
       <Hall>
-        <main className="adm-page">
-          <header className="adm-head wk-head">
-            <div>
+        <main className="adm-page wk-page wk-one">
+          <header className="wk-top">
+            <Tabs active="quotes" />
+          </header>
+          <div className="wk-toolbar">
+            <div className="wk-title">
+              <h1>Devis {quote.number}</h1>
               <Link className="adm-text-link" href="/admin/projects/quotes">
                 All devis
               </Link>
-              <h1>Devis {quote.number}</h1>
             </div>
-          </header>
+          </div>
           <QuoteEditor initial={quote} />
         </main>
       </Hall>

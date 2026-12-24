@@ -47,7 +47,7 @@ export async function ready(): Promise<{ db: Db; notice?: undefined } | { db?: u
 }
 
 const TABS = [
-  { id: "projects", href: "/admin/projects", label: "Projects" },
+  { id: "desk", href: "/admin/projects", label: "Desk" },
   { id: "time", href: "/admin/projects/time", label: "Time" },
   { id: "quotes", href: "/admin/projects/quotes", label: "Devis" },
 ] as const;

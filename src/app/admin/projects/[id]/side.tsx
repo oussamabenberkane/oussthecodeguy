@@ -35,6 +35,16 @@ export function Notes({ project, initial }: { project: string; initial: string }
     setState(res.ok ? "saved" : "failed");
   };
 
+  // Switching project by keyboard or a link saves what is still waiting.
+  const typed = useRef(initial);
+  useEffect(
+    () => () => {
+      clearTimeout(timer.current);
+      if (typed.current !== saved.current) void send(PROJECTS, "PATCH", { id: project, notes: typed.current });
+    },
+    [project],
+  );
+
   // Closing the tab with something unsaved asks first.
   useEffect(() => {
     if (state !== "waiting" && state !== "failed") return;
@@ -55,6 +65,7 @@ export function Notes({ project, initial }: { project: string; initial: string }
           placeholder="Decisions, commands, things to remember"
           onChange={(e) => {
             const { value } = e.target;
+            typed.current = value;
             setState("waiting");
             clearTimeout(timer.current);
             timer.current = setTimeout(() => void save(value), 900);

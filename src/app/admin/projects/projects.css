@@ -61,8 +61,7 @@
   font-size: 0.8rem;
 }
 
-/* ---- list of projects ------------------------------------------------- */
-.wk-projects,
+/* ---- lists --------------------------------------------------------------- */
 .wk-tasks,
 .wk-sessions,
 .wk-milestones,
@@ -74,62 +73,6 @@
   margin: 0;
   padding: 0;
   list-style: none;
-}
-.wk-projects {
-  border-top: 1px solid var(--line-strong);
-}
-.wk-project {
-  display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.5fr) 9rem 8.5rem;
-  align-items: center;
-  gap: 0.8rem 1.6rem;
-  padding: 1.15rem 0;
-  border-bottom: 1px solid var(--line);
-}
-.wk-project h3 {
-  font-size: 1.45rem;
-  line-height: 1.15;
-}
-.wk-project h3 a:hover {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
-}
-.wk-project-name p {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.3rem 0.6rem;
-  margin-top: 0.4rem;
-  color: var(--soft);
-  font-size: 0.85rem;
-}
-.wk-project small {
-  color: var(--mute);
-  font-size: 0.8rem;
-}
-.wk-project-next p {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-}
-.wk-project-time strong {
-  display: block;
-  font-family: Georgia, serif;
-  font-size: 1.5rem;
-  font-weight: 400;
-  letter-spacing: -0.04em;
-  line-height: 1.15;
-}
-.wk-start {
-  display: grid;
-  justify-items: end;
-}
-.adm-pill.wk-on {
-  justify-self: end;
-  background: var(--lime);
-  color: var(--sea);
 }
 .wk-meter {
   display: block;
@@ -244,21 +187,6 @@
 }
 
 /* ---- the focus desk ------------------------------------------------------ */
-.wk-head {
-  margin-bottom: 1.4rem;
-}
-.adm-head .wk-pills {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem 0.8rem;
-  max-width: none;
-  margin-top: 0.8rem;
-  font-size: 0.88rem;
-}
-.wk-head h1 {
-  margin-top: 0.5rem;
-}
 .wk-desk {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -436,13 +364,6 @@
 }
 
 /* ---- tasks, milestones, notes --------------------------------------------- */
-.wk-columns {
-  display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
-  align-items: start;
-  gap: 1rem;
-  margin-top: 1rem;
-}
 .wk-add {
   display: flex;
   flex-wrap: wrap;
@@ -848,16 +769,6 @@
 
 /* ---- narrow screens ------------------------------------------------------------------- */
 @media (max-width: 1080px) {
-  .wk-project {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-  .wk-project-next {
-    grid-column: 1;
-    grid-row: 2;
-  }
-  .wk-project-time {
-    text-align: end;
-  }
   .wk-lines > li {
     grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.2fr);
   }
@@ -879,7 +790,6 @@
   }
 }
 @media (max-width: 960px) {
-  .wk-columns,
   .wk-desk-top {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -979,8 +889,15 @@
     display: block;
   }
   .adm:has(.wk-sheet) .adm-side,
-  .wk-sheet :is(.adm-seg, .wk-filter, .wk-export, .wk-row-actions, .adm-section:last-child) {
+  .wk-sheet :is(.wk-top, .wk-filter, .wk-export, .wk-row-actions) {
     display: none;
+  }
+  /* Everything on paper, whatever scrolls on screen. */
+  .wk-sheet :is(.wk-board, .wk-pane) {
+    display: block;
+  }
+  .wk-sheet .wk-scroll {
+    overflow: visible;
   }
   .wk-sheet .adm-panel {
     padding-inline: 0;

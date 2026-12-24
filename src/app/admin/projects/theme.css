@@ -72,7 +72,8 @@
     z-index: 1;
   }
   .adm .wk-hall .adm-page {
-    padding-top: clamp(0.8rem, 1.6vw, 1.4rem);
+    padding-block: 0.8rem 1rem;
+    padding-inline: clamp(0.8rem, 2vw, 1.6rem);
   }
 
   /* ---- lettering ------------------------------------------------------------ */
@@ -204,6 +205,535 @@
     .adm .wk-hall .wk-desk-top {
       grid-template-columns: 104px minmax(0, 1fr);
       gap: 1.3rem 1rem;
+    }
+  }
+
+  /* ==== the layout: everything on one screen ================================= */
+  .adm .wk-hall {
+    position: relative;
+  }
+  .wk-hall .wk-top {
+    display: flex;
+    align-items: center;
+    min-height: 38px;
+    margin-bottom: 0.7rem;
+  }
+  .wk-hall .wk-title h1 {
+    font-size: 2rem;
+    line-height: 1.05;
+    overflow-wrap: anywhere;
+  }
+  .adm .wk-hall .wk-title > p {
+    margin-top: 0.3rem;
+    color: var(--soft);
+    font-size: 0.85rem;
+  }
+  .adm .wk-hall .wk-title .wk-pills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem 0.7rem;
+  }
+  .wk-hall .wk-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.6rem 1.2rem;
+    margin-bottom: 0.8rem;
+  }
+  .wk-hall .wk-toolbar .wk-export {
+    margin: 0;
+  }
+  .wk-hall .wk-toolbar .wk-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.2rem 0.8rem;
+  }
+  .wk-hall .wk-one > .wk-filter {
+    margin-bottom: 0.8rem;
+  }
+
+  /* ---- the row of projects ---------------------------------------------- */
+  .wk-hall .wk-switcher {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.8rem;
+  }
+  .wk-hall .wk-switcher nav {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .wk-hall .wk-switcher ul {
+    display: flex;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 2px;
+    overflow-x: auto;
+    list-style: none;
+  }
+  .wk-hall .wk-switcher li {
+    display: flex;
+    flex: none;
+    align-items: stretch;
+    border: 1px solid var(--line-strong);
+    background: var(--deep);
+  }
+  .wk-hall .wk-switcher li[data-current] {
+    border-color: var(--lime);
+    box-shadow: inset 0 -3px 0 var(--lime);
+  }
+  .wk-hall .wk-switcher li a {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 40px;
+    padding-inline: 0.7rem;
+    white-space: nowrap;
+  }
+  .wk-hall .wk-switcher li a span {
+    max-width: 14rem;
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+  }
+  .wk-hall .wk-switcher small {
+    color: var(--mute);
+    font-size: 0.75rem;
+  }
+  .wk-hall kbd {
+    min-width: 1.3em;
+    padding-inline: 0.25em;
+    border: 1px solid var(--line-strong);
+    color: var(--mute);
+    font-family: inherit;
+    font-size: 0.7rem;
+    line-height: 1.5;
+    text-align: center;
+  }
+  .wk-hall .wk-switcher li > :is(button, .wk-dot) {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 38px;
+    border: 0;
+    border-inline-start: 1px solid var(--line);
+    background: none;
+    color: var(--soft);
+  }
+  .wk-hall .wk-switcher li > button:hover:not(:disabled) {
+    background: var(--lime);
+    color: var(--sea);
+  }
+  .wk-hall .wk-switcher svg {
+    width: 11px;
+    height: 11px;
+    fill: currentColor;
+  }
+  .wk-hall .wk-dot::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--lime);
+  }
+
+  /* ---- the board and its panes ------------------------------------------ */
+  .wk-hall .wk-board {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 0.8rem;
+  }
+  .wk-hall .wk-timer-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    min-width: 0;
+  }
+  .wk-hall .wk-stacked {
+    display: grid;
+    align-content: start;
+    gap: 0.8rem;
+  }
+  .adm .wk-hall .wk-pane {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 0.9rem 1rem 1rem;
+  }
+  .wk-hall .wk-pane > header {
+    margin-bottom: 0.6rem;
+  }
+  .wk-hall .wk-side {
+    container-type: inline-size;
+  }
+  .wk-hall .wk-main {
+    container-type: inline-size;
+  }
+  .wk-hall .wk-scroll {
+    min-width: 0;
+  }
+  /* A chart's hidden tooltip mustn't widen its pane. */
+  .wk-hall .wk-side .wk-scroll {
+    overflow-x: clip;
+  }
+
+  .wk-hall .wk-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    margin-bottom: 0.8rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .wk-hall .wk-tabs button {
+    min-height: 34px;
+    padding-inline: 0.55rem;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: none;
+    color: var(--soft);
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .wk-hall .wk-tabs button:hover {
+    color: var(--ink);
+  }
+  .wk-hall .wk-tabs button[aria-selected="true"] {
+    border-bottom-color: var(--lime);
+    color: var(--ink);
+  }
+  .wk-hall .wk-after {
+    margin-block: 0.8rem;
+  }
+  .wk-hall .wk-quick {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    margin-bottom: 0.8rem;
+  }
+  .wk-hall .wk-quick label {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--soft);
+    font-size: 0.8rem;
+  }
+  .wk-hall .wk-side .wk-plot {
+    height: 100px;
+  }
+  .wk-hall .wk-side .wk-notes {
+    min-height: 16rem;
+    resize: vertical;
+  }
+
+  /* ---- the timer column -------------------------------------------------- */
+  .adm .wk-hall .wk-one .wk-desk {
+    gap: 0.8rem;
+    padding: 1rem;
+  }
+  .adm .wk-hall .wk-one .wk-desk-top {
+    grid-template-columns: 84px minmax(0, 1fr);
+    gap: 0.8rem;
+  }
+  .adm .wk-hall .wk-one .wk-desk-side {
+    grid-column: 1 / -1;
+    gap: 0.6rem;
+  }
+  .adm .wk-hall[data-style] .wk-one .wk-clock {
+    font-size: clamp(2.6rem, 3.6vw, 3.3rem);
+    letter-spacing: -0.02em;
+  }
+  .adm .wk-hall .wk-one .wk-clock-note {
+    margin-top: 0.3rem;
+    font-size: 0.82rem;
+  }
+  .adm .wk-hall .wk-one .wk-modes {
+    gap: 0.25rem;
+  }
+  .adm .wk-hall .wk-one .wk-modes span {
+    padding: 0.3rem 0.4rem;
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+  .adm .wk-hall .wk-one .wk-desk :is(.adm-select, .adm-btn) {
+    min-height: 40px;
+  }
+  .adm .wk-hall .wk-one .wk-last {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 0.85rem;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+  .adm .wk-hall .wk-hint {
+    color: var(--mute);
+    font-size: 0.75rem;
+  }
+
+  /* ---- tasks ------------------------------------------------------------- */
+  .wk-hall .wk-one .wk-add {
+    flex-wrap: nowrap;
+  }
+  .wk-hall .wk-one .wk-add label {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .wk-hall .wk-one .wk-add .adm-input {
+    width: 100%;
+  }
+  .wk-hall .wk-one .wk-tasks {
+    margin-top: 0.4rem;
+  }
+  .wk-hall .wk-one .wk-tasks > li {
+    padding-block: 0.45rem;
+  }
+  .wk-hall .wk-one .wk-task {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .wk-hall .wk-one .wk-task .wk-row-actions {
+    grid-column: auto;
+    flex-wrap: nowrap;
+    margin: 0;
+  }
+  .adm .wk-hall .wk-one .wk-task .wk-act {
+    justify-content: center;
+    width: 34px;
+    min-height: 34px;
+    padding: 0;
+  }
+  .wk-hall .wk-act svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+
+  /* ---- pop-ups ------------------------------------------------------------ */
+  .adm .wk-hall[data-style] .wk-pop.adm-panel {
+    width: min(34rem, calc(100vw - 2rem));
+    max-height: 85dvh;
+    margin: auto;
+    overflow: auto;
+    background-color: var(--deep);
+    color: var(--ink);
+  }
+  .adm .wk-hall[data-style] .wk-pop.adm-panel[data-wide] {
+    width: min(60rem, calc(100vw - 2rem));
+  }
+  .wk-hall .wk-pop::backdrop {
+    background: #000b;
+  }
+
+  /* A narrow pane lays its contents out as a phone would. */
+  @container (max-width: 560px) {
+    .wk-hall .wk-details > :is(*, .wk-half, .wk-wide) {
+      grid-column: 1 / -1;
+    }
+    .wk-hall .wk-github {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .wk-hall .wk-sessions li {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .wk-hall .wk-sessions li > div {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+    .wk-hall .wk-sessions .wk-row-actions {
+      grid-column: 1 / -1;
+      justify-content: flex-start;
+      margin-inline-start: -0.6rem;
+    }
+    .wk-hall .wk-link-row {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .wk-hall .wk-link-row > :nth-child(2) {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+  }
+  .wk-hall .wk-github {
+    display: grid;
+    gap: 0.8rem;
+  }
+  @container (max-width: 800px) {
+    .wk-hall .wk-main .wk-lines > li {
+      grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.1fr);
+    }
+    .wk-hall .wk-main .wk-lines :is(.wk-line-text, .wk-row-actions) {
+      grid-column: 1 / -1;
+    }
+    .wk-hall .wk-main .wk-lines > li label {
+      margin-top: 0;
+    }
+    .wk-hall .wk-main .wk-lines > li label > span {
+      visibility: visible;
+    }
+    .wk-hall .wk-main .wk-lines > li .wk-line-text {
+      margin-top: 0;
+    }
+    .wk-hall .wk-main .wk-lines > li strong {
+      margin-top: 1.35rem;
+    }
+  }
+
+  /* Room for the style switch beside the section tabs. */
+  @media (min-width: 900px) {
+    .wk-hall .wk-switch {
+      position: absolute;
+      inset-block-start: 0.8rem;
+      inset-inline-end: calc(max(0px, (100% - 1180px) / 2) + clamp(0.8rem, 2vw, 1.6rem));
+      z-index: 2;
+      width: auto;
+      padding: 0;
+    }
+    .wk-hall .wk-board {
+      grid-template-columns: minmax(0, 18.5rem) minmax(0, 1fr);
+    }
+    .wk-hall .wk-board > .wk-side {
+      grid-column: 1 / -1;
+    }
+    .wk-hall .wk-board[data-two] {
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    }
+    .wk-hall .wk-board[data-two] > .wk-side {
+      grid-column: auto;
+    }
+  }
+
+  /* A laptop or larger: the page doesn't scroll, the panes do. */
+  @media (min-width: 1180px) and (min-height: 640px) {
+    .adm .wk-hall:has(.wk-one) {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+    }
+    .adm .wk-hall .wk-one {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .wk-hall .wk-one .wk-quote {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: 0.6rem;
+      min-height: 0;
+    }
+    .wk-hall .wk-one .wk-quote-bar {
+      position: static;
+      margin: 0;
+      padding: 0 0 0.6rem;
+      background: none;
+    }
+    .wk-hall .wk-one .wk-board {
+      flex: 1;
+      align-items: stretch;
+      grid-template-rows: minmax(0, 1fr);
+      grid-template-columns: minmax(0, 19rem) minmax(0, 1fr) minmax(0, 21rem);
+      min-height: 0;
+    }
+    .wk-hall .wk-one .wk-board > .wk-side {
+      grid-column: auto;
+    }
+    .wk-hall .wk-one .wk-board[data-two] {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    }
+    .wk-hall .wk-one :is(.wk-timer-col, .wk-pane, .wk-stacked) {
+      min-height: 0;
+    }
+    .wk-hall .wk-one :is(.wk-timer-col, .wk-scroll) {
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .wk-hall .wk-one .wk-timer-col > * {
+      flex: none;
+    }
+    .wk-hall .wk-one .wk-scroll {
+      flex: 1;
+      min-height: 0;
+    }
+    .wk-hall .wk-one .wk-scroll {
+      overflow-x: hidden;
+    }
+    /* The music panel sits in the corner: only the right pane ends above it,
+       not the whole page (player.css). */
+    .adm:has(> .mp[data-open]:not([data-docked])) .wk-hall .wk-one.adm-page {
+      padding-bottom: 1rem;
+    }
+    .adm:has(> .mp:not([hidden], [data-docked])) .wk-hall .wk-one .wk-board > .wk-side {
+      margin-bottom: 11.5rem;
+    }
+    /* A short window's sidebar, with the timer in it, must not add a scroll. */
+    .adm:has(.wk-hall .wk-one) .adm-side {
+      gap: 1.1rem;
+    }
+  }
+
+  /* A short laptop screen: the timer column closes up. */
+  @media (min-width: 1180px) and (max-height: 800px) {
+    .wk-hall .wk-one .wk-title h1 {
+      font-size: 1.6rem;
+    }
+    .adm .wk-hall .wk-one .wk-title > p:not(.wk-pills),
+    .wk-hall .wk-one .wk-hint {
+      display: none;
+    }
+    .wk-hall .wk-one .wk-timer-col {
+      gap: 0.4rem;
+    }
+    .adm .wk-hall .wk-one .wk-desk {
+      gap: 0.5rem;
+      padding: 0.7rem 0.9rem;
+    }
+    .adm .wk-hall .wk-one .wk-desk-top {
+      grid-template-columns: 62px minmax(0, 1fr);
+      gap: 0.5rem 0.8rem;
+    }
+    .adm .wk-hall .wk-one .wk-desk-side {
+      gap: 0.45rem;
+    }
+    .adm .wk-hall .wk-one .wk-desk :is(.adm-select, .adm-btn) {
+      min-height: 36px;
+    }
+    .adm .wk-hall .wk-one .wk-last {
+      -webkit-line-clamp: 2;
+    }
+  }
+
+  @media (pointer: coarse) {
+    .wk-hall :is(kbd, .wk-hint) {
+      display: none;
+    }
+    .adm .wk-hall .wk-one .wk-task .wk-act {
+      width: 44px;
+      min-height: 44px;
+    }
+    .wk-hall .wk-switcher li > :is(button, .wk-dot) {
+      width: 44px;
+    }
+    .wk-hall .wk-switcher li a {
+      min-height: 44px;
+    }
+  }
+  @media (max-width: 620px) {
+    .wk-hall .wk-one .wk-task {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+    .wk-hall .wk-one .wk-task .wk-row-actions {
+      grid-column: 2;
+      justify-content: flex-start;
+    }
+    .wk-hall .wk-switcher nav {
+      width: 100%;
     }
   }
 }

@@ -17,7 +17,14 @@ export function Problem({ children }: { children: string | null }) {
   ) : null;
 }
 
-export function NewProject({ portfolio }: { portfolio: { slug: string; title: string }[] }) {
+export function NewProject({
+  portfolio,
+  onDone,
+}: {
+  portfolio: { slug: string; title: string }[];
+  /** A new project is about to open. */
+  onDone?: () => void;
+}) {
   const router = useRouter();
   const [name, setName] = useState("");
   const [kind, setKind] = useState<ProjectKind>("product");
@@ -34,7 +41,11 @@ export function NewProject({ portfolio }: { portfolio: { slug: string; title: st
     if (!res.ok) return setError(res.error);
     // One of your own is opened to fill in; portfolio ones are often added in a row.
     if (body.slug) refresh();
-    else router.push(`/admin/projects/${(res.data as { id: string }).id}`);
+    else {
+      setName("");
+      onDone?.();
+      router.push(`/admin/projects/${(res.data as { id: string }).id}`);
+    }
   };
 
   return (
