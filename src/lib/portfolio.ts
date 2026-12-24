@@ -357,7 +357,7 @@ export const projects: Project[] = [
   },
   {
     title: "EimaraCo",
-    summary: "Digital services and communication for shared residential communities.",
+    summary: "One place to run a shared residence: charges, repairs, votes and bookings, on the web for managers and on mobile for residents.",
     year: "2026",
     tags: ["Product", "PWA"],
     stack: ["Laravel", "MySQL", "Flutter", "React", "Redis", "AI"],
@@ -365,8 +365,8 @@ export const projects: Project[] = [
     video: "/projects/eimaraco.mp4",
     poster: "/projects/eimaraco-poster.jpg",
     translations: {
-      fr: { summary: "Des services numériques pour les résidences et la communication entre copropriétaires." },
-      ar: { summary: "خدمات رقمية وتواصل لإدارة المجمعات السكنية." },
+      fr: { summary: "Toute la vie d’une résidence au même endroit : charges, interventions, votes et réservations, sur le web pour les gestionnaires et sur mobile pour les résidents." },
+      ar: { summary: "كل ما يخص الإقامة في مكان واحد: الرسوم والتدخلات والتصويت والحجوزات، على الويب للمسيّرين وعلى الهاتف للسكان." },
     },
   },
   {
