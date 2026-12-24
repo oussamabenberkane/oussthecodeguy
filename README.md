@@ -6,6 +6,7 @@ Next.js 16 / React 19 portfolio (EN / FR / AR), dark only, with an AI assistant,
 npm install
 npm run dev      # http://localhost:3000
 npm run lint
+npm test         # see tests/database.ts for the database tests
 npm run build
 ```
 

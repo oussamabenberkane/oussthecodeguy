@@ -13,25 +13,37 @@ This version (Next.js 16.2.4, React 19.2.4) has breaking changes — APIs, conve
 - `npm run start` — serve production build
 - `npm run lint` — ESLint (flat config in [eslint.config.mjs](eslint.config.mjs), extends `eslint-config-next/core-web-vitals` + `/typescript`)
 
-No test runner is configured.
+- `npm test` — Vitest ([tests/](tests)). The route tests need a throwaway Postgres on this machine and are skipped without one: set `TEST_DATABASE_URL` as shown in [tests/database.ts](tests/database.ts). After a build, `TEST_BUILD=1` also starts the built site and reads every page. CI runs them all.
 
 ## Architecture
 
-Single-page dark-only portfolio (no light mode, no theme toggle). Three languages: `/` (en), `/fr`, `/ar` all render the same component with `initialLang`.
+Dark-only portfolio (no light mode, no theme toggle) in three languages, plus an owner-only admin. English lives at `/`, French under `/fr`, Arabic (RTL) under `/ar`; every public page exists in all three.
 
-- [src/app/portfolio2.tsx](src/app/portfolio2.tsx) — the whole home UI (`"use client"`): hero, `#work` (Voteer + Sila headline pair, then a grid of the other projects), `#skills` (five layers from `skillLayers`), `#journey`, `#about`, `#contact`, the `Ask Ouss` chat (`useCompanion`, animated open/close, typing dots, word-by-word reply reveal) and the compact-on-scroll navbar (slim strip after the hero, unfolds on hover/focus). Translations live at the top of this file.
-- [src/app/portfolio2.css](src/app/portfolio2.css) — all styling, shared with the case-study pages. Every `.band` is `100svh - --peek` tall so the next section peeks in.
-- [src/app/projects/[slug]/page.tsx](src/app/projects/[slug]/page.tsx) — case studies (`study.css`).
+**Root layouts.** `src/app/(en)`, `src/app/fr`, `src/app/ar` and `src/app/admin` each have their own root layout, so `<html lang dir>` is right in the first response. There is no `src/app/layout.tsx`. Moving between them is a full page load. Unknown URLs render [global-not-found.tsx](src/app/global-not-found.tsx).
+
+**Public pages**
+- [src/components/home/](src/components/home) — the home page. `home-page.tsx` and `sections.tsx` are server components; `shell.tsx` (navbar, reveals, tracking) and `chat.tsx` (`Ask Ouss`) are the client parts.
+- [src/components/study-page.tsx](src/components/study-page.tsx) — project pages. Projects without a write-up show their summary and media. [privacy-page.tsx](src/components/privacy-page.tsx), [site-document.tsx](src/components/site-document.tsx) (shared `<html>`), [contact-button.tsx](src/components/contact-button.tsx) (message popup).
+- [src/app/portfolio2.css](src/app/portfolio2.css) — shared styling; [study.css](src/app/study.css) for project and privacy pages. Every `.band` is `100svh - --peek` tall so the next section peeks in.
 - [src/components/loop-video.tsx](src/components/loop-video.tsx) — muted auto-playing video that crossfades two copies for a seamless loop; plays only when visible and never under reduced motion.
-- [src/components/services-stage.tsx](src/components/services-stage.tsx) — interactive WebGL services reel at the top of `#skills` (tabs, autoplay until someone interacts, pause, translated copy from `services` in the translations). [services-scene.ts](src/components/services-scene.ts) is the raw WebGL renderer (no library, loaded only when near the viewport); [services-shapes.ts](src/components/services-shapes.ts) builds the five point clouds, caption anchors and the lime signal's path. Without WebGL the copy and tabs still work.
-- [src/components/sound.tsx](src/components/sound.tsx) — `SoundProvider` (mounted in the root layout so music survives navigation) and `SoundButton` (navbar). Plays `/everything.mp3` by default; browsers need a first click/tap/key before audio can start. Opt-out is remembered in localStorage (`p2-sound`). Silent on `/admin`.
-- [src/lib/portfolio.ts](src/lib/portfolio.ts) — content (`profile`, `projects`, `experience`, `education`, `skillLayers`, …). [src/lib/case-studies.ts](src/lib/case-studies.ts) — case-study copy and slugs.
-- [src/app/layout.tsx](src/app/layout.tsx) — root layout and metadata. Site URL is `https://oussamabenberkane.com`.
+- [src/components/services-stage.tsx](src/components/services-stage.tsx) — interactive WebGL services reel at the top of `#skills` (tabs, autoplay until someone interacts, pause). [services-scene.ts](src/components/services-scene.ts) is the raw WebGL renderer (no library, loaded only when near the viewport); [services-shapes.ts](src/components/services-shapes.ts) builds the five point clouds, caption anchors and the lime signal's path. Without WebGL the copy and tabs still work.
+- [src/components/sound.tsx](src/components/sound.tsx) — `SoundProvider` and `SoundButton` (navbar). `/everything.mp3` plays only after someone turns sound on; the choice is remembered in localStorage (`p2-sound`).
+
+**Content**
+- [src/lib/portfolio.ts](src/lib/portfolio.ts) (profile, projects, jobs, education, skills), [case-studies.ts](src/lib/case-studies.ts) and [translations.ts](src/lib/translations.ts) (interface text) are the built-in content, each with French and Arabic. Tests fail if a translation is missing or shaped differently.
+- [src/lib/site-content.ts](src/lib/site-content.ts) lays entries published from `/admin/content` over the built-in ones. Pages and the chat read `siteContent()`, never `portfolio.ts` directly. Publishing calls `revalidatePath("/", "layout")`; pages also refresh hourly.
+- Link previews in `public/og/` come from `scripts/og/gen.py`. Rerun it when a project's title or poster changes.
+
+**Admin** (`/admin`, opened with the portrait PIN): Home (what needs attention), Messages, Analytics, Outreach, Ask Ouss, Alerts, Content, and `/admin/visitors/[id]`. Queries shared between pages are in [admin-data.ts](src/lib/admin-data.ts). Every admin page and API route checks the session itself.
+
+**Data** — Postgres through [database.ts](src/lib/database.ts); the schema is `db/*.sql`. `scripts/apply-admin-migration.mjs` applies 04 and 05 and is safe to rerun. [track.ts](src/lib/track.ts) sends visits to `/api/track`; it is off on localhost, for the owner, and for anyone who opts out on the privacy page. Automatic deletion ([retention.ts](src/lib/retention.ts)) is off until it is switched on in Alerts, and the privacy page states which.
+
+[src/lib/i18n.ts](src/lib/i18n.ts) holds the site URL (`https://oussamabenberkane.com`), language paths and alternates.
 
 `public/everything.mp3` is a trimmed loop of the source track, cut from 0:34.8 (where the vocal enters). The full-length `public/music.mp3` is git-ignored on purpose; re-cut with ffmpeg if the start point needs to move.
 
 ## Conventions
 
 - Path alias `@/*` → `./src/*` (see [tsconfig.json](tsconfig.json)). TypeScript `strict: true`.
-- Fonts: Geist via `next/font/google` in portfolio2.tsx (`--p2-sans`); headings use Georgia.
+- Fonts: Geist via `next/font/google` in site-document.tsx (`--p2-sans`); headings use Georgia.
 - Motion is CSS-only except the WebGL services reel (reveals use `[data-reveal]` + an IntersectionObserver); `prefers-reduced-motion` disables auto-play video, reveals and loops.
