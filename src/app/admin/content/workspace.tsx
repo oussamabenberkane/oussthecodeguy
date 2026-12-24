@@ -6,7 +6,9 @@ const MIN_W = 220;
 const MAX_W = 520;
 
 type Fields = Record<string, unknown>;
-type Entry = { id: string; kind: string; slug: string | null; status: string; data: Fields; updated_at: string };
+type Entry = { id: string; kind: string; slug: string | null; status: string; data: Fields; updated_at: string; live: boolean; used: boolean };
+
+const LABELS: Record<string, string> = { href: "Link", poster: "Image", fr: "French", ar: "Arabic", stack: "Technologies", intro: "Introduction (project page)" };
 
 function title(entry: Entry) {
   return String(entry.data.title || entry.data.company || entry.data.name || entry.slug || entry.kind);
@@ -63,6 +65,18 @@ function ImageField({ label, value, change }: { label: string; value: string; ch
   </div>;
 }
 
+/** An empty item with the same fields, for "Add". */
+const blank = (sample: unknown): unknown =>
+  sample && typeof sample === "object" ? Object.fromEntries(Object.keys(sample).map(key => [key, ""])) : "";
+
+/** What the public site shows for this entry right now. */
+function liveNote(entry: Entry) {
+  if (!entry.used) return "The site no longer has a place for this entry, so publishing it changes nothing.";
+  if (entry.live && entry.status === "published") return "This version is on the public site.";
+  if (entry.live) return "The public site still shows the version you published before. Publish to replace it.";
+  return "The public site shows the original version. Publish to replace it with this one.";
+}
+
 const preview = (value: unknown): string => {
   if (typeof value === "string") return value.slice(0, 60);
   if (value && typeof value === "object")
@@ -73,7 +87,7 @@ const preview = (value: unknown): string => {
 function Field({ name, value, change, depth = 0 }: {
   name: string; value: unknown; change: (next: unknown) => void; depth?: number;
 }) {
-  const label = name.replace(/_/g, " ").replace(/^./, c => c.toUpperCase());
+  const label = LABELS[name] ?? name.replace(/_/g, " ").replace(/^./, c => c.toUpperCase());
   if (typeof value === "boolean") {
     return <label className="cms-check"><input type="checkbox" checked={value} onChange={e => change(e.target.checked)} /> {label}</label>;
   }
@@ -91,8 +105,15 @@ function Field({ name, value, change, depth = 0 }: {
       </summary>
       <div className="cms-group-body">
         {items
-          ? value.map((item, i) => <Field key={i} name={label + " " + (i + 1)} value={item} depth={depth + 1}
-              change={next => change(value.map((v, j) => j === i ? next : v))} />)
+          ? <>
+              {value.map((item, i) => <div className="cms-item" key={i}>
+                <Field name={label + " " + (i + 1)} value={item} depth={depth + 1}
+                  change={next => change(value.map((v, j) => j === i ? next : v))} />
+                <button type="button" className="adm-btn" aria-label={`Remove ${label} ${i + 1}`}
+                  onClick={() => change(value.filter((_, j) => j !== i))}>Remove</button>
+              </div>)}
+              <button type="button" className="adm-btn cms-add" onClick={() => change([...value, blank(value[0])])}>Add</button>
+            </>
           : Object.entries(value).map(([key, item]) => <Field key={key} name={key} value={item} depth={depth + 1}
               change={next => change({ ...value, [key]: next })} />)}
       </div>
@@ -106,7 +127,7 @@ function Field({ name, value, change, depth = 0 }: {
   </label>;
 }
 
-export default function ContentWorkspace({ initialEntries }: { initialEntries: Entry[] | null }) {
+export default function ContentWorkspace({ initialEntries, missing }: { initialEntries: Entry[] | null; missing: number }) {
   const [entries, setEntries] = useState(initialEntries ?? []);
   const [selected, select] = useState<Entry | undefined>(entries[0]);
   const [query, search] = useState("");
@@ -142,13 +163,13 @@ export default function ContentWorkspace({ initialEntries }: { initialEntries: E
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty, busy]);
 
-  async function submit(action: "import" | "save" | "publish") {
+  async function submit(action: "import" | "save" | "publish" | "restore") {
     setBusy(true);
-    report(action === "import" ? "Importing…" : action === "publish" ? "Publishing…" : "Saving…");
+    report(action === "import" ? "Importing…" : action === "publish" ? "Publishing…" : action === "restore" ? "Restoring…" : "Saving…");
     try {
       const response = await fetch("/api/admin/cms" + (action === "import" ? "/import" : ""), {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action, id: selected?.id, updated_at: selected?.updated_at, data: selected?.data }),
+        body: JSON.stringify({ action, kind: selected?.kind, id: selected?.id, updated_at: selected?.updated_at, data: selected?.data }),
       });
       if (response.status === 401) return report("Session expired. Sign in again in another tab, then retry.");
       const result = await response.json();
@@ -156,7 +177,7 @@ export default function ContentWorkspace({ initialEntries }: { initialEntries: E
       if (action === "import") return window.location.reload();
       setEntries(entries.map(e => e.id === result.id ? result : e));
       select(result);
-      report(action === "save" ? "Draft saved" : "Published in CMS");
+      report(action === "save" ? "Draft saved" : action === "restore" ? "The site is back to the original version" : "Published to the site");
     } catch {
       report("Could not confirm the change. Check your connection and retry.");
     } finally {
@@ -187,8 +208,11 @@ export default function ContentWorkspace({ initialEntries }: { initialEntries: E
             report("");
           }}>
           <strong>{title(e)}</strong>
-          <small>{e.kind} · {e.status}</small>
+          <small>{e.kind} · {!e.live ? "original" : e.status === "published" ? "published" : "unpublished changes"}</small>
         </button>)}
+        {!!entries.length && missing > 0 && <button disabled={busy} onClick={() => {
+          if (!dirty || confirm("Discard unsaved edits?")) submit("import");
+        }}><strong>Add {missing} new {missing === 1 ? "entry" : "entries"}</strong><small>On the site but not in the editor yet</small></button>}
         {!!entries.length && !filtered.length && <p className="adm-empty">No entries match. Try another search.</p>}
       </nav>
       </div>
@@ -214,7 +238,7 @@ export default function ContentWorkspace({ initialEntries }: { initialEntries: E
         <header>
           <span className="cms-tags"><small className="adm-pill" data-status={selected.status}>{selected.status}</small><small className="adm-pill">{selected.kind}</small></span>
           <h1>{title(selected) || "Untitled"}</h1>
-          <p>Publishing updates the CMS only. The public site still uses its original content.</p>
+          <p>{liveNote(original ?? selected)}</p>
         </header>
         <fieldset key={selected.id} disabled={busy} className="cms-fields">
           {Object.entries(selected.data).map(([key, value]) =>
@@ -225,6 +249,9 @@ export default function ContentWorkspace({ initialEntries }: { initialEntries: E
         </fieldset>
         <footer>
           <span role="status" data-dirty={dirty}>{message || (dirty ? "Unsaved changes" : "All changes saved")}</span>
+          {original?.live && <button className="adm-btn" disabled={busy} onClick={() => {
+            if (confirm("Show the original version on the site again? Your edits to this entry will be removed.")) submit("restore");
+          }}>Restore original</button>}
           <button className="adm-btn" disabled={busy || !dirty} onClick={() => submit("save")}>Save draft</button>
           <button className="adm-btn" data-primary="" disabled={busy || (!dirty && selected.status === "published")}
             onClick={() => submit("publish")}>Publish</button>

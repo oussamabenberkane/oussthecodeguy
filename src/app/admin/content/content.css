@@ -405,6 +405,15 @@
 .cms-static {
   color: var(--soft);
 }
+.cms-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0.6rem;
+}
+.cms-add {
+  justify-self: start;
+}
 .cms-static span {
   margin-inline-end: 0.5rem;
   font-weight: 600;
