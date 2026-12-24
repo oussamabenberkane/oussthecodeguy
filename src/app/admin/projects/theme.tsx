@@ -11,6 +11,7 @@ import { StyledHall } from "./switch";
 import "./theme.css";
 import "./sand.css";
 import "./noir.css";
+import "./warrior.css";
 
 // Kept here instead of next/font/google: Google serves both weights of Grenze as one
 // file, and Turbopack then fails to resolve it.

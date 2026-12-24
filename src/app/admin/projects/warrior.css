@@ -1,0 +1,30 @@
+/* The canvas behind the projects pages. It sits above the wrapper's own colour and
+   under everything written on it, and never takes a click. */
+.wk-warrior {
+  display: none;
+}
+
+@media screen {
+  .adm .wk-hall {
+    isolation: isolate;
+  }
+  /* Its left edge and width follow the wrapper (warrior-scene.ts). */
+  .wk-warrior {
+    display: block;
+    position: fixed;
+    inset-block: 0;
+    left: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .adm .wk-hall .wk-switch button {
+    padding-inline: 1rem;
+  }
+  @media (max-width: 780px) {
+    .wk-warrior {
+      opacity: 0.6;
+    }
+  }
+}

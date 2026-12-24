@@ -1,11 +1,13 @@
 "use client";
 
-// The wrapper of the projects pages and the switch between their two styles.
+// The wrapper of the projects pages, the warrior behind them, and the switch
+// between their two styles.
 // Switching only changes an attribute here: the page inside isn't rebuilt, so the
 // timer, the music and anything being typed carry on.
 
-import { createContext, useContext, useId, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, useContext, useSyncExternalStore, type ReactNode } from "react";
 import { asStyle, STYLE_COOKIE, STYLE_PATH, STYLES, type HallStyle } from "./styles";
+import { Warrior } from "./warrior";
 
 const CHANGED = "work-style-changed";
 const YEAR = 365 * 24 * 60 * 60;
@@ -45,12 +47,11 @@ function watch(notify: () => void) {
 /** `saved` is the cookie as the server read it, so the first paint is already right. */
 export function StyledHall({ saved, fonts, children }: { saved: HallStyle; fonts: string; children: ReactNode }) {
   const style = useSyncExternalStore(watch, chosen, () => saved);
-  const title = useId();
   return (
     <Style value={style}>
       <div className={`wk-hall ${fonts}`} data-style={style}>
-        <div className="wk-switch" role="group" aria-labelledby={title}>
-          <span id={title}>Style</span>
+        <Warrior style={style} />
+        <div className="wk-switch" role="group" aria-label="Style">
           {STYLES.map(({ id, name }) => (
             <button key={id} type="button" aria-pressed={style === id} onClick={() => choose(id)}>
               {name}
