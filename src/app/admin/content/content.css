@@ -183,6 +183,8 @@
 
 /* editor */
 .cms-editor {
+  /* Last column: a collapsed list is position:fixed, which would otherwise drop the editor into the 0px one. */
+  grid-column: -2;
   width: 100%;
   max-width: 860px;
   margin-inline: auto;
