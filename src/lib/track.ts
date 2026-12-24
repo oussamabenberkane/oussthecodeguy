@@ -144,6 +144,11 @@ function onDocumentClick(e: MouseEvent) {
   if (!(anchor instanceof HTMLAnchorElement)) return;
   const href = anchor.getAttribute("href") ?? "";
 
+  if (anchor.dataset.card) {
+    trackEvent("hero_card", { section: anchor.dataset.card });
+    return;
+  }
+
   if (href.startsWith("mailto:")) {
     trackEvent("contact_click", { channel: "email" });
     return;

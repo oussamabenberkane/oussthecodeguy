@@ -75,6 +75,8 @@ function describe(e: EventRow): ReactNode {
   switch (e.type) {
     case "project_view":
       return `Opened ${projectTitle(field(e, "slug"))}`;
+    case "hero_card":
+      return `Used the ${field(e, "section")} card in the hero`;
     case "cv_download":
       return `Downloaded the CV${field(e, "lang") ? ` (${field(e, "lang").toUpperCase()})` : ""}`;
     case "contact_click":

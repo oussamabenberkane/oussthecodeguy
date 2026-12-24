@@ -5,9 +5,11 @@ import type { CSSProperties } from "react";
 import Portrait from "@/app/portrait";
 import SiteFooter from "@/components/site-footer";
 import type { Lang } from "@/lib/i18n";
+import { localize } from "@/lib/portfolio";
 import { siteContent } from "@/lib/site-content";
 import { translations } from "@/lib/translations";
 import { AskForm } from "./chat";
+import HeroCards from "./hero-cards";
 import { About, Contact, Journey, Skills, Work } from "./sections";
 import HomeShell from "./shell";
 import "@/app/portfolio2.css";
@@ -36,8 +38,14 @@ export default async function HomePage({ lang }: { lang: Lang }) {
                 {t.subtitle}
               </p>
               <AskForm ui={t.ui} style={load(3)} />
-              <div className="quick" data-load style={load(4)}>
-                <a href="#work">{t.seeWork} ↓</a>
+              <HeroCards
+                lang={lang}
+                nav={t.nav}
+                projects={content.projects.length}
+                job={content.experience[0] && localize(content.experience[0], lang)}
+                style={load(4)}
+              />
+              <div className="quick" data-load style={load(5)}>
                 <a href={`/cv${lang}-software.pdf`} download>
                   {t.resume} ↗
                 </a>

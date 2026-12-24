@@ -1,0 +1,96 @@
+.hero-cards {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.hero-cards a {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  height: 100%;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #061c2db3;
+  transition:
+    border-color 0.2s var(--ease),
+    transform 0.2s var(--ease);
+}
+.hero-cards a:is(:hover, :focus-visible) {
+  border-color: var(--lime);
+  transform: translateY(-2px);
+}
+.hero-cards strong {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.hero-cards i {
+  color: var(--lime);
+  font-style: normal;
+}
+.hero-cards span {
+  color: var(--soft);
+  font-size: 0.72rem;
+  line-height: 1.35;
+}
+@media (max-width: 800px) {
+  .hero-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 0.75rem;
+  }
+  .hero-cards a {
+    padding: 0.45rem 0.65rem;
+  }
+  /* One line each, so the first screen still leaves the next section showing. */
+  .hero-cards span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+/* A phone has no room for two rows: one slim row, titles only. */
+@media (max-width: 600px) {
+  .hero-cards {
+    display: flex;
+    gap: 0.35rem;
+  }
+  .hero-cards li {
+    flex: 1 1 auto;
+  }
+  .hero-cards a {
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.3rem 0.4rem;
+  }
+  .hero-cards strong {
+    font-size: 0.78rem;
+  }
+  .hero-cards span,
+  .hero-cards i {
+    display: none;
+  }
+}
+/* Short phones: keep the Ask box to one row, so the résumé link below the cards
+   stays on the first screen. */
+@media (max-width: 600px) and (max-height: 700px) {
+  .hero .p2-ask {
+    flex-wrap: nowrap;
+  }
+  .hero .p2-ask input {
+    width: 0;
+  }
+  .hero .p2-ask button {
+    flex: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-cards a {
+    transition: none;
+  }
+}
