@@ -1,8 +1,8 @@
 /* ------------------------------------------------------------------
-   The projects pages: black stone, rusted iron, dried blood, and sand that
-   burns gold on whatever is active. All of it sits inside .wk-hall and
-   @media screen: the sidebar, the other pages and the paper time sheet
-   never see it. The slabs and textures are drawn here, in SVG.
+   What the two styles of the projects pages share. The look itself is in
+   sand.css and noir.css: each sets the colours and shapes for its own
+   .wk-hall[data-style]. All of it sits inside .wk-hall and @media screen:
+   the sidebar, the other pages and the paper time sheet never see it.
 ------------------------------------------------------------------- */
 .wk-clip {
   display: flex;
@@ -17,119 +17,91 @@
   opacity: 0;
 }
 
+@media print {
+  .wk-switch {
+    display: none;
+  }
+}
+
 @media screen {
   .adm .wk-hall {
-    --deep: #0b0b0c;
-    --bg: #111214;
-    --panel: #1b1a1a;
-    --raise: #29231f;
-    --sea: #1b0e04;
-    --ink: #ece5d8;
-    --soft: #c4b9a8;
-    --mute: #a0937f;
-    --line: #3a302a;
-    --line-strong: #6e4a35;
-    --lime: #f0a33a;
-    --lime-hover: #ffc566;
-    --link: #f3b85f;
-    --focus: #fff0c4;
-    --warn: #ff9b62;
-    --bad: #ff9384;
-    --rust: #8a5233;
-    --blood: #8c1d18;
-    --display: var(--hall-display), Georgia, serif;
-
-    /* A slab with broken corners and a nicked edge, cut in nine and stretched. */
-    --slab: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cpath d='M.5 15 5 10l1-5 9-4.5 23 .5 3 2 5-1 3-1 25 0 6 3 2 5 7 3 .5 22-2 4 2 5-.5 20-4 4-2 6-9 4.5-21-.5-4-2-5 2-32-.5-5-4-5-3-3-8 .5-23 2-4-2-4z' fill='%231b1a1a' stroke='%23523a2c'/%3E%3C/svg%3E");
-    --slab-deep: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cpath d='M1 15 5 10l1-5 9-4 23 0 3 2 5-1 3-1 25 0 6 3 2 5 7 3 .5 22-2 4 2 5-.5 20-4 4-2 6-9 4-21 0-4-2-5 2-32 0-5-4-5-3-3-8 0-23 2-4-2-4z' fill='%230d0d0e' stroke='%238a5233' stroke-width='1.5'/%3E%3C/svg%3E");
-    --slab-lit: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cpath d='M1 15 5 10l1-5 9-4 23 0 3 2 5-1 3-1 25 0 6 3 2 5 7 3 .5 22-2 4 2 5-.5 20-4 4-2 6-9 4-21 0-4-2-5 2-32 0-5-4-5-3-3-8 0-23 2-4-2-4z' fill='%230d0d0e' stroke='%23f0a33a' stroke-width='1.5'/%3E%3C/svg%3E");
-    /* A small plate, for buttons. */
-    --plate: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Cpath d='M.5 7 3 5l1-3 4-1.5h20l2 2 3 .5 2.5 5v20l-2 2-.5 3-5 2.5H7l-2-2-3-1L.5 28z' fill='%2329231f' stroke='%238a6248'/%3E%3C/svg%3E");
-    --plate-hover: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Cpath d='M.5 7 3 5l1-3 4-1.5h20l2 2 3 .5 2.5 5v20l-2 2-.5 3-5 2.5H7l-2-2-3-1L.5 28z' fill='%233b2f28' stroke='%23c8956c'/%3E%3C/svg%3E");
-    --plate-gold: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Cpath d='M.5 7 3 5l1-3 4-1.5h20l2 2 3 .5 2.5 5v20l-2 2-.5 3-5 2.5H7l-2-2-3-1L.5 28z' fill='%23f0a33a' stroke='%23ffd27a'/%3E%3C/svg%3E");
-    --plate-gold-hover: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Cpath d='M.5 7 3 5l1-3 4-1.5h20l2 2 3 .5 2.5 5v20l-2 2-.5 3-5 2.5H7l-2-2-3-1L.5 28z' fill='%23ffc566' stroke='%23fff0c4'/%3E%3C/svg%3E");
-    --plate-blood: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Cpath d='M.5 7 3 5l1-3 4-1.5h20l2 2 3 .5 2.5 5v20l-2 2-.5 3-5 2.5H7l-2-2-3-1L.5 28z' fill='%236d1713' stroke='%23c4463a'/%3E%3C/svg%3E");
-    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .06' numOctaves='5' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .62 0 0 0 0 .55 0 0 0 0 .48 .9 .3 0 0 -.52'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23s)' opacity='.34'/%3E%3C/svg%3E");
-
     min-height: 100%;
-    background: var(--grain) var(--bg);
+    background: var(--bg);
     color: var(--ink);
   }
   .adm .wk-hall :focus-visible {
     border-radius: 0;
   }
 
-  /* ---- lettering ------------------------------------------------------- */
+  /* ---- the switch between styles, top right of every page ----------------- */
+  .wk-switch {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    width: min(100%, 1180px);
+    margin-inline: auto;
+    padding: 0.9rem clamp(1rem, 3vw, 2.5rem) 0;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+  .wk-switch > span {
+    margin-inline-end: 0.7rem;
+    color: var(--soft);
+  }
+  .wk-switch label {
+    position: relative;
+  }
+  .wk-switch label:focus-within {
+    z-index: 1;
+  }
+  .wk-switch input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .wk-switch label span {
+    display: grid;
+    place-items: center;
+    min-height: 36px;
+    padding-inline: 0.95rem;
+    border: 1px solid var(--line-strong);
+    background: var(--deep);
+    color: var(--soft);
+  }
+  .wk-switch label + label span {
+    border-inline-start: 0;
+  }
+  .wk-switch label:hover span {
+    color: var(--ink);
+  }
+  .wk-switch input:checked + span {
+    border-color: var(--lime);
+    background: var(--lime);
+    color: var(--sea);
+  }
+  .wk-switch input:focus-visible + span {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  .adm .wk-hall .adm-page {
+    padding-top: clamp(0.8rem, 1.6vw, 1.4rem);
+  }
+
+  /* ---- lettering ------------------------------------------------------------ */
   .adm .wk-hall :is(h1, h2, h3) {
     font-family: var(--display);
     font-variant-numeric: lining-nums;
-    font-weight: 800;
-    letter-spacing: -0.01em;
   }
-  .adm .wk-hall .adm-head h1 {
-    font-size: clamp(2.7rem, 5vw, 4.2rem);
-    line-height: 0.95;
-  }
-  .adm .wk-hall .adm-section > header h2 {
-    font-size: clamp(1.8rem, 2.6vw, 2.3rem);
-  }
-  /* A blade instead of the dash. */
-  .adm .wk-hall .adm-section > header h2::before {
-    width: 2.6rem;
-    height: 9px;
-    background: linear-gradient(90deg, var(--rust) 24%, #c4463a 24%, var(--blood));
-    clip-path: polygon(0 36%, 22% 36%, 22% 0, 28% 0, 28% 22%, 100% 58%, 28% 82%, 28% 100%, 22% 100%, 22% 66%, 0 66%);
-  }
-  .adm .wk-hall .adm-panel > header h3 {
-    font-size: 1.42rem;
-    line-height: 1.1;
-  }
-  .adm .wk-hall :is(.adm-figures dd, .adm-hero-num strong, .wk-project-time strong, .wk-totals [data-total] dd) {
+  .adm .wk-hall :is(.adm-figures dd, .adm-hero-num strong, .wk-project-time strong, .wk-totals [data-total] dd, .wk-clock) {
     font-family: var(--display);
     font-variant-numeric: lining-nums tabular-nums;
-    font-weight: 600;
-    letter-spacing: -0.01em;
   }
 
-  /* ---- slabs ------------------------------------------------------------ */
-  .adm .wk-hall .adm-panel {
-    border-color: transparent;
-    border-radius: 0;
-    border-image: var(--slab) 30 fill / 20px stretch;
-    background: none;
-  }
-  .adm .wk-hall .adm-panel:has(.wk-tip) {
-    position: relative;
-  }
-
-  /* ---- controls ----------------------------------------------------------- */
-  .adm .wk-hall .adm-btn {
-    border-color: transparent;
-    border-radius: 0;
-    border-image: var(--plate) 12 fill / 10px stretch;
-    background: none;
-  }
-  .adm .wk-hall .adm-btn:hover:not(:disabled) {
-    border-image-source: var(--plate-hover);
-    background: none;
-  }
-  .adm .wk-hall .adm-btn[data-primary] {
-    border-image-source: var(--plate-gold);
-    font-weight: 700;
-  }
-  .adm .wk-hall .adm-btn[data-primary]:hover:not(:disabled) {
-    border-image-source: var(--plate-gold-hover);
-  }
-  .adm .wk-hall .adm-btn[data-danger] {
-    border-image-source: var(--plate-blood);
-    color: #ffe3dc;
-  }
-  .adm .wk-hall .adm-btn[data-quiet] {
-    border-image: none;
-  }
-  .adm .wk-hall .adm-btn[data-quiet]:hover:not(:disabled) {
-    background: #f0a33a1f;
-  }
+  /* ---- controls ------------------------------------------------------------- */
   .adm .wk-hall label.adm-btn {
     cursor: pointer;
   }
@@ -140,117 +112,11 @@
   .adm .wk-hall label.adm-btn[aria-disabled] {
     opacity: 0.5;
   }
-  .adm .wk-hall :is(.adm-input, .adm-select) {
-    border-color: #7d5a45;
-    border-radius: 0;
-    background-color: var(--deep);
-  }
-  .adm .wk-hall :is(.adm-input, .adm-select):hover {
-    border-color: #b98a69;
-  }
-  .adm .wk-hall .adm-input:focus {
-    border-color: var(--lime);
-    box-shadow: 0 0 0 3px #f0a33a40;
-  }
-  .adm .wk-hall .adm-seg {
-    padding: 0;
-    border-color: var(--line-strong);
-    border-radius: 0;
-    background: var(--deep);
-  }
-  .adm .wk-hall .adm-seg a {
-    padding: 0.45rem 0.95rem;
-    border-radius: 0;
-  }
-  .adm .wk-hall .adm-seg a + a {
-    border-inline-start: 1px solid var(--line-strong);
-  }
-  .adm .wk-hall .wk-modes span {
-    border-radius: 0;
-    background: var(--deep);
-  }
-  .adm .wk-hall .wk-modes label:hover span {
-    border-color: #b98a69;
-  }
-  .adm .wk-hall .wk-modes input:checked + span {
-    border-color: var(--lime);
-    background: #3a260f;
-    box-shadow: inset 0 -3px 0 var(--lime);
-  }
-  .adm .wk-hall .adm-pill {
-    border-radius: 0;
-    background: #2f2823;
-    color: #d6cab7;
-  }
-  .adm .wk-hall .adm-pill[data-warn] {
-    background: #561511;
-    color: #ffd5c4;
-  }
-  .adm .wk-hall .adm-pill.wk-on {
-    background: var(--lime);
-    color: var(--sea);
-  }
-  .adm .wk-hall :is(.adm-error, .wk-notice) {
-    border-radius: 0;
-  }
-  .adm .wk-hall .adm-error {
-    border-color: #c4463a;
-    background: #3a1210;
-  }
-  .adm .wk-hall .wk-notice {
-    border-color: var(--warn);
-    background: #2c1c13;
-  }
-
-  /* ---- bars and tables ------------------------------------------------------ */
-  .adm .wk-hall :is(.wk-meter, .wk-meter i, .track, .track i, .wk-col i, .wk-tape div, .wk-tape i, .wk-tip) {
-    border-radius: 0;
-  }
-  .adm .wk-hall .wk-col i {
-    background: linear-gradient(#f0a33a, #a4501a);
-  }
-  .adm .wk-hall .wk-col:hover i {
-    background: var(--lime-hover);
-  }
-  .adm .wk-hall .wk-plot .wk-guide {
-    border-color: var(--line);
-  }
-  .adm .wk-hall .adm-table tbody tr:hover td {
-    background: #f0a33a12;
-  }
-
-  /* ---- the list --------------------------------------------------------------- */
-  .adm .wk-hall .wk-project {
+  .adm .wk-hall .adm-panel:has(.wk-tip) {
     position: relative;
   }
-  .adm .wk-hall .wk-project h3 {
-    font-size: 1.85rem;
-    line-height: 1;
-  }
-  .adm .wk-hall .wk-project[data-on]::before {
-    content: "";
-    position: absolute;
-    inset-block: 0.9rem;
-    inset-inline-start: -0.9rem;
-    width: 4px;
-    background: var(--lime);
-    clip-path: polygon(0 0, 100% 8px, 100% calc(100% - 8px), 0 100%);
-  }
-  .adm .wk-hall .wk-task[data-on] > div > p {
-    font-weight: 600;
-  }
 
-  /* ---- the desk ------------------------------------------------------------------ */
-  .adm .wk-hall .wk-desk {
-    position: relative;
-    border-color: transparent;
-    border-radius: 0;
-    border-image: var(--slab-deep) 30 fill / 28px stretch;
-    background: none;
-  }
-  .adm .wk-hall .wk-desk[data-on] {
-    border-image-source: var(--slab-lit);
-  }
+  /* ---- the desk: hourglass, clock, controls --------------------------------- */
   .adm .wk-hall .wk-desk-top {
     grid-template-columns: 232px minmax(0, 1.2fr) minmax(0, 1fr);
     gap: 1.5rem 2.2rem;
@@ -266,40 +132,6 @@
     width: 100%;
     height: 100%;
   }
-  /* The light the sand throws while it runs. */
-  .wk-hall .wk-desk[data-on] .wk-glass::before {
-    content: "";
-    position: absolute;
-    inset: 2% -30%;
-    background: radial-gradient(closest-side, #f0a33a4d, #a4501a24 55%, transparent);
-  }
-  .wk-hall .wk-desk:not([data-on]) .wk-glass canvas {
-    filter: saturate(0.55) brightness(0.72);
-  }
-  .adm .wk-hall .wk-clock {
-    color: var(--lime-hover);
-    font-family: var(--display);
-    font-size: clamp(4.4rem, 7.6vw, 6.8rem);
-    font-variant-numeric: lining-nums tabular-nums;
-    font-weight: 800;
-    letter-spacing: -0.01em;
-    line-height: 0.85;
-  }
-  .adm .wk-hall .wk-desk:not([data-on]) .wk-clock {
-    color: var(--mute);
-  }
-  .adm .wk-hall .wk-desk[data-paused] .wk-clock {
-    color: var(--soft);
-  }
-  .adm .wk-hall .wk-last {
-    border-color: var(--blood);
-  }
-  .adm .wk-hall .wk-tape div {
-    background: #242120;
-  }
-  .adm .wk-hall .wk-tape i:not([data-here]) {
-    background: #7a6a5b;
-  }
 
   @media (max-width: 1240px) {
     .adm .wk-hall .wk-desk-top {
@@ -313,12 +145,6 @@
     .adm .wk-hall .wk-desk-top {
       grid-template-columns: 104px minmax(0, 1fr);
       gap: 1.3rem 1rem;
-    }
-    .adm .wk-hall .wk-clock {
-      font-size: clamp(3rem, 15.5vw, 4.6rem);
-    }
-    .adm .wk-hall .wk-project[data-on]::before {
-      inset-inline-start: -0.7rem;
     }
   }
 }
