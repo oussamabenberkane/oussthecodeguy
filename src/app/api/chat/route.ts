@@ -22,6 +22,8 @@ import { checkHot } from "@/lib/alerts";
 import { buildSystemPrompt } from "@/lib/chat-context";
 import { database } from "@/lib/database";
 import { isOwnerRequest } from "@/lib/owner";
+import { builtinContent, siteContent } from "@/lib/site-content";
+import { asUuid, clientIp, rateLimiter } from "@/lib/request";
 
 export const runtime = "nodejs";
 
@@ -29,8 +31,7 @@ export const runtime = "nodejs";
 // Guardrail constants
 // ─────────────────────────────────────────────────────────────────────────────
 
-const RATE_LIMIT = 12; // requests
-const RATE_WINDOW_MS = 15 * 60_000; // 15 min
+const wait = rateLimiter(12, 15 * 60_000); // 12 questions per IP every 15 minutes
 const MAX_INPUT_CHARS = 500;
 const MAX_HISTORY = 8;
 const MAX_BODY_BYTES = 32 * 1024;
@@ -41,62 +42,6 @@ const TIMEOUT_MS = 30_000;
 // bubble.
 const EMPTY_FALLBACK =
   "Hmm, I didn't quite get that. Could you say it another way?";
-
-// ─────────────────────────────────────────────────────────────────────────────
-// In-memory per-IP rate limiter (best-effort)
-// ─────────────────────────────────────────────────────────────────────────────
-//
-// A module-scope Map of recent request timestamps per IP, pruned to the sliding
-// window on each call. This is intentionally simple and has known limits:
-//   • It lives in process memory, so it RESETS on serverless cold starts and is
-//     NOT shared across instances — a determined caller hitting multiple
-//     instances can exceed the nominal limit.
-// Both are acceptable for a personal portfolio. Swap for Upstash/Redis if this
-// ever needs to be authoritative.
-
-const hits = new Map<string, number[]>();
-
-/**
- * Record a hit for `ip` at `now` and report whether the IP is over the limit.
- * Returns `retryAfterMs` (time until the window frees) when limited.
- */
-function rateLimit(
-  ip: string,
-  now: number,
-): { limited: boolean; retryAfterMs: number } {
-  const windowStart = now - RATE_WINDOW_MS;
-  const recent = (hits.get(ip) ?? []).filter((t) => t > windowStart);
-
-  if (recent.length >= RATE_LIMIT) {
-    // Oldest in-window hit dictates when a slot frees up.
-    const retryAfterMs = recent[0] + RATE_WINDOW_MS - now;
-    hits.set(ip, recent); // persist the pruned list
-    return { limited: true, retryAfterMs: Math.max(0, retryAfterMs) };
-  }
-
-  recent.push(now);
-  hits.set(ip, recent);
-
-  // Opportunistically prune IPs whose entire history has aged out, so the Map
-  // doesn't grow unbounded across many distinct callers.
-  if (hits.size > 1000) {
-    for (const [k, v] of hits) {
-      if (v.every((t) => t <= windowStart)) hits.delete(k);
-    }
-  }
-
-  return { limited: false, retryAfterMs: 0 };
-}
-
-/** First hop from x-forwarded-for, then x-real-ip, else "unknown". */
-function clientIp(req: NextRequest): string {
-  const fwd = req.headers.get("x-forwarded-for");
-  if (fwd) {
-    const first = fwd.split(",")[0]?.trim();
-    if (first) return first;
-  }
-  return req.headers.get("x-real-ip")?.trim() || "unknown";
-}
 
 function gatewayToken(req: NextRequest): string | null {
   return process.env.AI_GATEWAY_API_KEY ||
@@ -116,6 +61,7 @@ interface OpenAIResponse {
 }
 
 async function generateReply(messages: ChatMessage[], token: string): Promise<string> {
+  const content = await siteContent().catch(() => builtinContent);
   const response = await fetch("https://ai-gateway.vercel.sh/v1/responses", {
     method: "POST",
     headers: {
@@ -124,7 +70,7 @@ async function generateReply(messages: ChatMessage[], token: string): Promise<st
     },
     body: JSON.stringify({
       model: modelId(),
-      instructions: buildSystemPrompt(new Date().toISOString().slice(0, 10)),
+      instructions: buildSystemPrompt(content, new Date().toISOString().slice(0, 10)),
       input: messages,
       reasoning: { effort: "low" },
       max_output_tokens: MAX_OUTPUT_TOK,
@@ -151,12 +97,6 @@ async function generateReply(messages: ChatMessage[], token: string): Promise<st
 // ─────────────────────────────────────────────────────────────────────────────
 // Analytics: log Q&A to PostgreSQL (fire-and-forget, never blocks the reply)
 // ─────────────────────────────────────────────────────────────────────────────
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-function trackId(v: unknown): string | null {
-  return typeof v === "string" && UUID_RE.test(v) ? v.toLowerCase() : null;
-}
 
 async function logChat(
   question: string,
@@ -198,9 +138,6 @@ interface ChatMessage {
 }
 
 export async function POST(req: NextRequest) {
-  // A single shared "now" for all time math this request.
-  const now = Date.now();
-
   // 1. Gateway auth guard — return 503 when no token is available.
   const token = gatewayToken(req);
   if (!token) {
@@ -221,9 +158,8 @@ export async function POST(req: NextRequest) {
   }
 
   // 3. Rate limit (per IP, sliding window).
-  const ip = clientIp(req);
-  const { limited, retryAfterMs } = rateLimit(ip, now);
-  if (limited) {
+  const retryAfterMs = wait(clientIp(req));
+  if (retryAfterMs) {
     return Response.json(
       { error: "Too many messages — please wait a moment." },
       {
@@ -242,8 +178,8 @@ export async function POST(req: NextRequest) {
   }
 
   // Optional analytics ids sent by the client tracker (see src/lib/track.ts).
-  const visitorId = trackId(body.vid);
-  const sessionId = trackId(body.sid);
+  const visitorId = asUuid(body.vid);
+  const sessionId = asUuid(body.sid);
 
   if (!Array.isArray(body.messages) || body.messages.length === 0) {
     return Response.json(

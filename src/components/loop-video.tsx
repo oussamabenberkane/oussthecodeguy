@@ -18,11 +18,13 @@ const CHARCOAL_BACKDROP_CLIPS = new Set([
  */
 export default function LoopVideo({
   src,
+  start = 0,
   poster,
   label,
   className,
 }: {
   src: string;
+  start?: number; // second to open on, so the first frame matches the poster
   poster: string;
   label?: string;
   className?: string;
@@ -135,6 +137,9 @@ export default function LoopVideo({
             ref={a}
             src={src}
             {...props}
+            onLoadedMetadata={(e) => {
+              if (start) e.currentTarget.currentTime = start;
+            }}
             onPlaying={() => setReady(true)}
             style={{ opacity: 1 }}
           />

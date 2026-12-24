@@ -1,29 +1,30 @@
+// The site's built-in content. English is the base; `translations` holds the
+// French and Arabic versions of the same fields. Entries published in
+// /admin/content replace these (see site-content.ts), so every field here is
+// one the public site really shows.
+
+export type Translations<T> = { fr: T; ar: T };
+
 export const profile = {
   name: "Oussama Benberkane",
-  handle: "@oussamabenberkane",
-  role: "Full-Stack Engineer · AI & Automation",
-  location: "Béjaïa / Remote · UTC+1",
   email: "oussamabenberkane.pro@gmail.com",
-  available: true,
-  tagline:
-    "I design and build performant, opinionated software — full-stack platforms with AI woven in, from the data model to the last pixel of the interface.",
   social: [
-    { label: "GitHub", href: "https://github.com/oussamabenberkane", handle: "github/oussamabenberkane" },
-    { label: "LinkedIn", href: "https://www.linkedin.com/in/oussama-benberkane/", handle: "in/oussama-benberkane" },
-    { label: "X / Twitter", href: "https://x.com/oussbytheway", handle: "x/oussbytheway" },
-    { label: "Email", href: "mailto:oussamabenberkane.pro@gmail.com", handle: "oussamabenberkane.pro@gmail.com" },
+    { label: "GitHub", href: "https://github.com/oussamabenberkane" },
+    { label: "LinkedIn", href: "https://www.linkedin.com/in/oussama-benberkane/" },
+    { label: "X / Twitter", href: "https://x.com/oussbytheway" },
   ],
 };
 
-export type Experience = {
+export type Profile = typeof profile;
+
+type JobText = { role: string; location: string; summary: string; highlights: string[] };
+
+export type Experience = JobText & {
   company: string;
-  role: string;
   start: string;
   end: string;
-  location: string;
-  summary: string;
-  highlights: string[];
   stack: string[];
+  translations: Translations<JobText>;
 };
 
 export const experience: Experience[] = [
@@ -42,6 +43,32 @@ export const experience: Experience[] = [
       "Integrating AI (Claude, Codex) into products and automating internal workflows with Python.",
     ],
     stack: ["Next.js", "PostgreSQL", "Redis", "Claude / Codex", "WebGL / Three.js", "Python"],
+    translations: {
+      fr: {
+        role: "Ingénieur Full-Stack · IA et automatisation",
+        location: "Béjaïa · Hybride",
+        summary:
+          "Ingénieur full-stack sur toutes les plateformes de Global Immo Béjaïa, à un niveau intermédiaire à senior, et référent de l’équipe pour l’intégration de l’IA et l’automatisation.",
+        highlights: [
+          "Je développe et fais évoluer les plateformes web de l’entreprise avec Next.js, PostgreSQL et Redis, du modèle de données à l’interface.",
+          "Sila (sila.globalimmobejaia.com) : la plateforme immobilière pour les projets, appartements et terrains, avec cartes, événements et articles.",
+          "EimaraCo (eimaraco.com) : une PWA installable pour la gestion de résidences, avec charges, interventions, assemblées générales, messagerie et prestataires.",
+          "J’intègre l’IA (Claude, Codex) aux produits et j’automatise des processus internes avec Python.",
+        ],
+      },
+      ar: {
+        role: "مهندس تطوير متكامل · الذكاء الاصطناعي والأتمتة",
+        location: "بجاية · عمل هجين",
+        summary:
+          "مهندس تطوير متكامل على جميع منصات Global Immo Béjaïa بمستوى متوسط إلى متقدم، ومرجع الفريق في دمج الذكاء الاصطناعي والأتمتة.",
+        highlights: [
+          "أبني منصات الشركة وأطوّرها باستخدام Next.js وPostgreSQL وRedis، من نموذج البيانات إلى الواجهة.",
+          "Sila (sila.globalimmobejaia.com): منصة عقارية للمشاريع والشقق والأراضي، تضم خرائط وفعاليات ومقالات.",
+          "EimaraCo (eimaraco.com): تطبيق قابل للتثبيت لإدارة الإقامات، يشمل الرسوم والتدخلات والجمعيات العامة والمراسلة ومقدمي الخدمات.",
+          "أدمج الذكاء الاصطناعي (Claude وCodex) في المنتجات وأؤتمت المهام الداخلية باستخدام Python.",
+        ],
+      },
+    },
   },
   {
     company: "Wedey",
@@ -57,6 +84,29 @@ export const experience: Experience[] = [
       "Built AI-driven candidate screening features and end-to-end flows including waitlist and interactive demo onboarding.",
     ],
     stack: ["Next.js", "TypeScript", "Supabase", "PostgreSQL", "AI"],
+    translations: {
+      fr: {
+        role: "Développeur Full-Stack",
+        location: "À distance · Temps plein",
+        summary:
+          "Ingénieur fondateur : j’ai conçu et livré de bout en bout une plateforme SaaS de recrutement assisté par IA.",
+        highlights: [
+          "J’ai conçu et livré wedey.ai, un SaaS de recrutement assisté par IA, comme ingénieur fondateur (Next.js 15, Supabase, PostgreSQL).",
+          "J’ai conçu les modèles de données et l’API pour la gestion des offres, la correspondance des compétences et les tableaux de bord multi-rôles.",
+          "J’ai développé la présélection des candidats par IA et des parcours complets, de la liste d’attente à la démo interactive.",
+        ],
+      },
+      ar: {
+        role: "مطوّر تطبيقات متكاملة",
+        location: "عن بُعد · دوام كامل",
+        summary: "مهندس مؤسس صمّم وأطلق بالكامل منصة توظيف مدعومة بالذكاء الاصطناعي.",
+        highlights: [
+          "صمّمت وأطلقت wedey.ai، وهي منصة توظيف مدعومة بالذكاء الاصطناعي، بصفتي مهندسًا مؤسسًا (Next.js 15 وSupabase وPostgreSQL).",
+          "صمّمت نماذج البيانات وواجهة البرمجة لإدارة عروض العمل ومطابقة المهارات ولوحات متابعة متعددة الأدوار.",
+          "طوّرت فرز المرشحين بالذكاء الاصطناعي ومسارات كاملة من قائمة الانتظار إلى العرض التفاعلي.",
+        ],
+      },
+    },
   },
   {
     company: "Tech-Instinct",
@@ -65,14 +115,40 @@ export const experience: Experience[] = [
     end: "Jan 2026",
     location: "Béjaïa · Full Time",
     summary:
-      "Scaling a multi-frontend voting platform, leading cross-region AWS migration, and architecting backend infrastructure for invoicing.",
+      "Scaled a multi-frontend voting platform, led its AWS migration between regions, and designed backend infrastructure for invoicing.",
     highlights: [
-      "Developed and optimized the Voteer platform serving 5 frontend apps with up to 100 concurrent users; reduced latency via Hazelcast distributed caching.",
+      "Developed and optimized the Voteer platform serving 5 frontend apps; reduced latency via Hazelcast distributed caching.",
       "Led AWS migration from Ireland to Paris region and built a dedicated staging environment.",
       "Designed backend architecture for the after-sales service module of FAST (invoicing app), including offline PWA functionality.",
       "Mentored a backend intern on Spring Boot, API design, and integration testing.",
     ],
     stack: ["Spring Boot", "Java", "AWS", "Hazelcast", "PWA"],
+    translations: {
+      fr: {
+        role: "Ingénieur Backend",
+        location: "Béjaïa · Temps plein",
+        summary:
+          "Montée en charge d’une plateforme de vote à plusieurs interfaces, migration AWS entre régions et conception du backend d’une application de facturation.",
+        highlights: [
+          "J’ai développé et optimisé la plateforme Voteer, qui sert 5 applications clientes, et réduit la latence grâce au cache distribué Hazelcast.",
+          "J’ai mené la migration AWS de l’Irlande vers Paris et créé un environnement de préproduction dédié.",
+          "J’ai conçu l’architecture backend du module de service après-vente de FAST (application de facturation), avec un mode PWA hors ligne.",
+          "J’ai encadré un stagiaire backend sur Spring Boot, la conception d’API et les tests d’intégration.",
+        ],
+      },
+      ar: {
+        role: "مهندس أنظمة خلفية",
+        location: "بجاية · دوام كامل",
+        summary:
+          "توسيع منصة تصويت متعددة الواجهات، وقيادة نقلها بين مناطق AWS، وتصميم البنية الخلفية لتطبيق فوترة.",
+        highlights: [
+          "طوّرت منصة Voteer التي تخدم 5 تطبيقات وحسّنت أداءها، وقلّلت زمن الاستجابة بالتخزين المؤقت الموزع Hazelcast.",
+          "قدت نقل البنية على AWS من أيرلندا إلى باريس وأنشأت بيئة اختبار مخصصة قبل الإنتاج.",
+          "صمّمت البنية الخلفية لوحدة خدمة ما بعد البيع في FAST (تطبيق فوترة)، مع إمكانية العمل دون اتصال.",
+          "أشرفت على متدرب في Spring Boot وتصميم واجهات البرمجة واختبارات التكامل.",
+        ],
+      },
+    },
   },
   {
     company: "Abderrahmane Mira University",
@@ -82,10 +158,23 @@ export const experience: Experience[] = [
     location: "Béjaïa · Part Time",
     summary:
       "Taught Object-Oriented Programming workshops to second-year Computer Engineering students.",
-    highlights: [
-      "Conducted Object-Oriented Programming workshops for 2nd-year Computer Engineering students.",
-    ],
+    highlights: [],
     stack: ["Java", "OOP"],
+    translations: {
+      fr: {
+        role: "Enseignant vacataire",
+        location: "Béjaïa · Temps partiel",
+        summary:
+          "Travaux pratiques de programmation orientée objet pour les étudiants de deuxième année en génie informatique.",
+        highlights: [],
+      },
+      ar: {
+        role: "أستاذ مؤقت",
+        location: "بجاية · دوام جزئي",
+        summary: "أشرفت على ورشات البرمجة كائنية التوجه لطلبة السنة الثانية في هندسة الحاسوب.",
+        highlights: [],
+      },
+    },
   },
   {
     company: "MSolution",
@@ -100,6 +189,27 @@ export const experience: Experience[] = [
       "Django + SQLite backend with Bootstrap frontend; real-time announcements, council updates, and document access system.",
     ],
     stack: ["Django", "Python", "SQLite", "Bootstrap"],
+    translations: {
+      fr: {
+        role: "Développeur Full-Stack",
+        location: "Béjaïa · Temps partiel",
+        summary:
+          "Conception et mise en ligne, de bout en bout, d’une plateforme multilingue pour plus de 1 000 avocats de la région.",
+        highlights: [
+          "J’ai développé et déployé barreaubejaia.com pour plus de 1 000 avocats de la région, en arabe, français et anglais.",
+          "Backend Django et SQLite, interface Bootstrap : annonces en temps réel, actualités du conseil et accès aux documents.",
+        ],
+      },
+      ar: {
+        role: "مطوّر تطبيقات متكاملة",
+        location: "بجاية · دوام جزئي",
+        summary: "بناء وإطلاق منصة متعددة اللغات تخدم أكثر من 1000 محامٍ في المنطقة.",
+        highlights: [
+          "بنيت وأطلقت barreaubejaia.com لأكثر من 1000 محامٍ في المنطقة بالعربية والفرنسية والإنجليزية.",
+          "نظام خلفي بـ Django وSQLite وواجهة Bootstrap: إعلانات فورية وأخبار المجلس والوصول إلى الوثائق.",
+        ],
+      },
+    },
   },
   {
     company: "University Hospital Center Khelil Amrane",
@@ -108,12 +218,34 @@ export const experience: Experience[] = [
     end: "June 2023",
     location: "Béjaïa · Internship",
     summary:
-      "Trained CNNs on MRI imaging for neurosurgical decision support and shipped a Django decision-support tool.",
+      "Trained CNNs on 1,700 MRI images for neurosurgical decision support, reaching 93% accuracy, and shipped a Django tool around the model.",
     highlights: [
       "Trained CNN models on 1,700 MRI images (+ augmentation) with TensorFlow, achieving 93% accuracy for neurosurgical decision prediction.",
       "Integrated the model into a Django web app as a decision-support tool for medical students.",
     ],
     stack: ["TensorFlow", "Python", "Django", "CNN"],
+    translations: {
+      fr: {
+        role: "Stagiaire en science des données",
+        location: "Béjaïa · Stage",
+        summary:
+          "Entraînement de CNN sur 1 700 images IRM pour l’aide à la décision en neurochirurgie, avec 93 % de précision, puis intégration dans un outil Django.",
+        highlights: [
+          "J’ai entraîné des modèles CNN sur 1 700 images IRM (avec augmentation) sous TensorFlow, atteignant 93 % de précision pour la prédiction de décisions neurochirurgicales.",
+          "J’ai intégré le modèle à une application Django d’aide à la décision pour les étudiants en médecine.",
+        ],
+      },
+      ar: {
+        role: "متدرب في علم البيانات",
+        location: "بجاية · تدريب",
+        summary:
+          "درّبت شبكات عصبية التفافية على 1700 صورة رنين مغناطيسي لدعم القرار في جراحة الأعصاب بدقة 93%، ثم دمجتها في أداة مبنية بـ Django.",
+        highlights: [
+          "درّبت نماذج CNN على 1700 صورة رنين مغناطيسي (مع زيادة البيانات) باستخدام TensorFlow، وبلغت الدقة 93% في التنبؤ بالقرار الجراحي.",
+          "دمجت النموذج في تطبيق Django لدعم القرار موجّه لطلبة الطب.",
+        ],
+      },
+    },
   },
   {
     company: "Rival School Béjaïa",
@@ -121,135 +253,200 @@ export const experience: Experience[] = [
     start: "April 2023",
     end: "June 2023",
     location: "Béjaïa · Part Time",
-    summary:
-      "Taught Python fundamentals and problem-solving techniques to students.",
-    highlights: [
-      "Taught Python fundamentals and problem-solving techniques to students.",
-    ],
+    summary: "Taught Python fundamentals and problem-solving techniques to students.",
+    highlights: [],
     stack: ["Python"],
+    translations: {
+      fr: {
+        role: "Formateur en programmation",
+        location: "Béjaïa · Temps partiel",
+        summary: "Enseignement des bases de Python et des techniques de résolution de problèmes.",
+        highlights: [],
+      },
+      ar: {
+        role: "مدرّب برمجة",
+        location: "بجاية · دوام جزئي",
+        summary: "درّست أساسيات Python وتقنيات حل المشكلات.",
+        highlights: [],
+      },
+    },
   },
 ];
 
-export type Project = {
+type ProjectText = { summary: string; intro?: string };
+
+export type Project = ProjectText & {
   title: string;
-  blurb: string;
   year: string;
   tags: string[];
   stack: string[];
-  metric?: { label: string; value: string };
+  metric?: { label: string; value: string }; // shown on the headline projects only
   href?: string;
-  demo?: string;
-  feature?: boolean;
-  story?: string; // one-sentence story for the feature spreads
-  caption?: string; // dry caption under the feature clip
-  line?: string; // one-line description for the compact index
-  // Optional case-study media. Drop real assets in `/public` (e.g. `/projects/voteer.png`)
-  // and reference them here; when all are absent a generated brutalist monogram poster
-  // renders instead. Do NOT fabricate screenshots — leave blank until a real one exists.
-  image?: string; // cover screenshot — card thumbnail + detail hero
-  video?: string; // short case-study clip (mp4/webm) — takes precedence over `image`
-  poster?: string; // poster frame for `video`
+  // Real captures only, in `/public/projects`. Never fabricate screenshots.
+  video?: string; // short clip (mp4), shown instead of the poster while playing
+  videoStart?: number; // second the clip opens on; match it to the poster frame
+  poster?: string;
   blendPicture?: boolean; // dark screenshot backdrop can blend with the page
+  translations: Translations<ProjectText>;
 };
 
+// `summary` is the one-liner on cards and link previews. `intro` opens the
+// project page when there is no full case study in case-studies.ts.
 export const projects: Project[] = [
   {
     title: "Wedey",
-    blurb:
-      "AI-powered recruitment SaaS, built end-to-end as founding engineer. Job management, skill matching, and multi-role organization dashboards on a Next.js 15 / Supabase / PostgreSQL stack — with AI-driven candidate screening and onboarding flows from waitlist to interactive demo.",
-    story: "An AI-powered recruitment SaaS covering job management, skill matching and candidate screening, built end to end as founding engineer.",
-    caption: "Founding engineer: the title that covers the data model, the API and the waitlist.",
+    summary:
+      "AI-assisted recruitment, connecting candidate workflows, company teams, and product intelligence.",
     year: "2026",
     tags: ["Product", "AI", "SaaS"],
     stack: ["Next.js", "TypeScript", "Supabase", "PostgreSQL", "AI"],
     metric: { label: "tenants", value: "80+" },
     href: "https://wedey.ai",
-    feature: true,
     video: "/projects/wedey.mp4",
     poster: "/projects/wedey-poster.jpg",
+    translations: {
+      fr: { summary: "Le recrutement assisté par l’IA, au service des candidats et des équipes." },
+      ar: { summary: "توظيف مدعوم بالذكاء الاصطناعي يربط المرشحين وفرق العمل." },
+    },
   },
   {
     title: "Voteer Platform",
-    blurb:
-      "Scalable backend powering 5 frontend apps with real-time voting, distributed caching, and 100+ concurrent users. Led an AWS cross-region migration (Ireland → Paris) and built a dedicated staging environment from scratch.",
-    story: "The backend behind five voting apps, kept fast with distributed caching and moved from Ireland to Paris on AWS.",
-    caption: "Five frontends, one backend, a hundred people voting at once.",
+    summary:
+      "A distributed voting platform powered by a Spring Boot backend for multiple frontend experiences.",
     year: "2024",
     tags: ["Product", "Backend"],
     stack: ["Java", "Spring Boot", "PostgreSQL", "AWS", "Hazelcast"],
     metric: { label: "concurrent users", value: "100+" },
     href: "https://voteer.com",
-    feature: true,
     video: "/projects/voteer.mp4",
     poster: "/projects/voteer-poster.jpg",
+    translations: {
+      fr: { summary: "Une plateforme de vote distribuée, basée sur Spring Boot et plusieurs interfaces." },
+      ar: { summary: "منصة تصويت موزعة تعتمد على Spring Boot وتخدم واجهات متعددة." },
+    },
   },
   {
     title: "Orkestra",
-    blurb:
-      "Unified BI cockpit for Swiss insurance brokers — consolidates BrokerStar and Odoo into one operational surface. AI agents handle renewals, overdue payments, and nightly report generation with Swiss data-sovereignty compliance (LPD Art. 16).",
-    story: "One cockpit for Swiss insurance brokers that pulls BrokerStar and Odoo together, with AI agents handling renewals, overdue payments and nightly reports.",
-    caption: "Two systems of record in, one screen out.",
+    summary: "An operational cockpit unifying broker workflows and business systems.",
     year: "2025",
     tags: ["Product", "AI", "B2B"],
     stack: ["Next.js", "TypeScript", "Mistral", "Odoo", "BrokerStar", "Infomaniak"],
     metric: { label: "data sync", value: "every 3 min" },
     href: "https://orkestra-cockpit.vercel.app",
-    feature: true,
     video: "/projects/orkestra.mp4",
+    videoStart: 5.6,
     poster: "/projects/orkestra-poster.jpg",
+    translations: {
+      fr: { summary: "Un cockpit métier réunissant les outils et processus des courtiers." },
+      ar: { summary: "لوحة موحدة لعمليات الوسطاء وأنظمة الأعمال." },
+    },
+  },
+  {
+    title: "Sila",
+    summary: "A map-driven discovery experience for property projects, apartments, and land.",
+    year: "2026",
+    tags: ["Product", "Real estate"],
+    stack: ["Next.js", "PostgreSQL", "Redis"],
+    href: "https://sila.globalimmobejaia.com",
+    poster: "/projects/sila.jpg",
+    translations: {
+      fr: { summary: "La découverte de projets immobiliers et terrains grâce à une interface cartographique." },
+      ar: { summary: "استكشاف المشاريع والعقارات والأراضي عبر الخرائط." },
+    },
+  },
+  {
+    title: "EimaraCo",
+    summary: "Digital services and communication for shared residential communities.",
+    year: "2026",
+    tags: ["Product", "PWA"],
+    stack: ["Next.js", "PostgreSQL", "Redis", "AI"],
+    href: "https://eimaraco.com",
+    poster: "/projects/eimara.jpg",
+    blendPicture: true,
+    translations: {
+      fr: { summary: "Des services numériques pour les résidences et la communication entre copropriétaires." },
+      ar: { summary: "خدمات رقمية وتواصل لإدارة المجمعات السكنية." },
+    },
+  },
+  {
+    title: "FlowZone",
+    summary: "An AI-powered productivity workspace built around an immersive river experience.",
+    intro: "An AI-powered productivity workspace built around an immersive river experience.",
+    year: "2026",
+    tags: ["Personal project", "AI", "Productivity"],
+    stack: ["Next.js", "AI", "UX"],
+    href: "https://flowzone-eta.vercel.app/",
+    poster: "/projects/flowzone.jpg",
+    blendPicture: true,
+    translations: {
+      fr: {
+        summary: "Un espace de productivité avec IA, construit autour d’une rivière immersive.",
+        intro: "Un espace de productivité avec IA, construit autour d’une rivière immersive.",
+      },
+      ar: {
+        summary: "مساحة عمل للإنتاجية مدعومة بالذكاء الاصطناعي، مبنية حول تجربة نهر غامرة.",
+        intro: "مساحة عمل للإنتاجية مدعومة بالذكاء الاصطناعي، مبنية حول تجربة نهر غامرة.",
+      },
+    },
   },
   {
     title: "IDS Delivery Management",
-    blurb:
+    summary:
+      "Delivery platform for a Canadian logistics company, with proof-of-delivery photos and geolocation.",
+    intro:
       "End-to-end delivery platform for a Canadian logistics company — proof-of-delivery photos, automatic geolocation per transaction, and a management dashboard with monthly statistics and Excel export.",
-    line: "Delivery platform for a Canadian logistics company, with proof-of-delivery photos and geolocation.",
     year: "2024",
     tags: ["Product", "Full-stack"],
     stack: ["Java", "Spring Boot", "PostgreSQL", "React", "React Native", "Tailwind"],
     metric: { label: "pharmacies onboarded", value: "100+" },
     href: "https://idslivraisonexpress.com",
     video: "/projects/ids.mp4",
+    videoStart: 18.6,
     poster: "/projects/ids-poster.jpg",
-  },
-  {
-    title: "EimaraCo",
-    blendPicture: true,
-    poster: "/projects/eimara.jpg",
-    blurb:
-      "Residence-management PWA for co-owned buildings — service charges, interventions and breakdowns, general assemblies, messaging and forum, and service providers — with an on-page assistant for residents' questions.",
-    line: "Residence-management PWA for co-owned buildings: charges, interventions, assemblies.",
-    year: "2026",
-    tags: ["Product", "PWA"],
-    stack: ["Next.js", "PostgreSQL", "Redis", "AI"],
-    href: "https://eimaraco.com",
-  },
-  {
-    title: "Sila",
-    poster: "/projects/sila.jpg",
-    blurb:
-      "Real-estate platform for Global Immo Béjaïa — property projects, apartments and land on a map, plus events and articles, with a French-first, multilingual interface.",
-    line: "Real-estate platform for property projects, apartments and land, on a map.",
-    year: "2026",
-    tags: ["Product", "Real estate"],
-    stack: ["Next.js", "PostgreSQL", "Redis"],
-    href: "https://sila.globalimmobejaia.com",
+    translations: {
+      fr: {
+        summary:
+          "Plateforme de livraison pour une entreprise de logistique canadienne, avec preuve photo et géolocalisation.",
+        intro:
+          "Plateforme de livraison complète pour une entreprise de logistique canadienne : preuve de livraison en photo, géolocalisation automatique de chaque opération et tableau de bord avec statistiques mensuelles et export Excel.",
+      },
+      ar: {
+        summary: "منصة توصيل لشركة لوجستية كندية، مع إثبات التسليم بالصور وتحديد الموقع.",
+        intro:
+          "منصة توصيل متكاملة لشركة لوجستية كندية: إثبات التسليم بالصور، وتحديد تلقائي لموقع كل عملية، ولوحة إدارة بإحصاءات شهرية وتصدير إلى Excel.",
+      },
+    },
   },
   {
     title: "Esprit Livre",
-    poster: "/projects/el.png",
-    blurb:
+    summary:
+      "Mobile-first bookstore for an Algerian retailer, in French, English and Arabic with full RTL.",
+    intro:
       "Mobile-first bookstore platform for an Algerian retailer — full catalog browsing, search, filters, secure checkout, and an admin panel for books, orders, and analytics. Multilingual (FR/EN/AR) with full RTL support.",
-    line: "Mobile-first bookstore for an Algerian retailer, in French, English and Arabic with full RTL.",
     year: "2024",
     tags: ["Product", "E-commerce"],
     stack: ["Java", "Spring Boot", "PostgreSQL", "React", "Tailwind"],
     href: "https://espritlivre.com",
+    poster: "/projects/el.png",
+    translations: {
+      fr: {
+        summary:
+          "Librairie en ligne pensée pour le mobile, pour un commerçant algérien, en français, anglais et arabe.",
+        intro:
+          "Librairie en ligne pensée pour le mobile, pour un commerçant algérien : catalogue complet, recherche, filtres, paiement sécurisé et administration des livres, commandes et statistiques. En français, anglais et arabe, avec affichage de droite à gauche.",
+      },
+      ar: {
+        summary: "متجر كتب مصمم للهاتف أولًا لبائع جزائري، بالعربية والفرنسية والإنجليزية.",
+        intro:
+          "متجر كتب مصمم للهاتف أولًا لبائع جزائري: فهرس كامل وبحث وتصفية ودفع آمن ولوحة لإدارة الكتب والطلبات والإحصاءات. متاح بالعربية والفرنسية والإنجليزية مع دعم كامل للكتابة من اليمين إلى اليسار.",
+      },
+    },
   },
   {
     title: "Barreau de Béjaïa",
-    blurb:
+    summary: "Portal for 1,000+ regional lawyers: announcements, council updates, documents.",
+    intro:
       "Official web portal for 1,000+ regional lawyers — real-time announcements, council updates, and downloadable document forms. Multilingual (Arabic, French, English) with a responsive Bootstrap frontend.",
-    line: "Portal for 1,000+ regional lawyers: announcements, council updates, documents.",
     year: "2023",
     tags: ["Product", "Web"],
     stack: ["Django", "Python", "SQLite", "Bootstrap"],
@@ -257,38 +454,55 @@ export const projects: Project[] = [
     href: "https://barreaubejaia.com",
     video: "/projects/barreau.mp4",
     poster: "/projects/barreau-poster.jpg",
+    translations: {
+      fr: {
+        summary:
+          "Portail pour plus de 1 000 avocats de la région : annonces, actualités du conseil et documents.",
+        intro:
+          "Portail officiel pour plus de 1 000 avocats de la région : annonces en temps réel, actualités du conseil et formulaires à télécharger. En arabe, français et anglais, avec une interface Bootstrap adaptative.",
+      },
+      ar: {
+        summary: "بوابة لأكثر من 1000 محامٍ في المنطقة: إعلانات وأخبار المجلس ووثائق.",
+        intro:
+          "البوابة الرسمية لأكثر من 1000 محامٍ في المنطقة: إعلانات فورية وأخبار المجلس ونماذج وثائق قابلة للتحميل. متاحة بالعربية والفرنسية والإنجليزية بواجهة متجاوبة.",
+      },
+    },
   },
   {
     title: "MyStay",
-    poster: "/projects/mystay.jpg",
-    blurb:
+    summary: "Guest-service and hotel management for a 5-star beachfront hotel in Béjaïa.",
+    intro:
       "Hotel management and guest service platform for a 5-star beachfront property in Béjaïa — three-role access (admin, staff, guest), real-time room status, and multilingual service ordering (EN/FR/AR).",
-    line: "Guest-service and hotel management for a 5-star beachfront hotel in Béjaïa.",
     year: "2024",
     tags: ["Product", "Web"],
     stack: ["Next.js", "TypeScript", "Supabase", "Tailwind"],
     href: "https://mystay.website",
-  },
-  {
-    title: "FlowZone",
-    blendPicture: true,
-    blurb: "An AI-powered productivity workspace built around an immersive river experience.",
-    year: "2026",
-    tags: ["Personal project", "AI", "Productivity"],
-    stack: ["Next.js", "AI", "UX"],
-    href: "https://flowzone-eta.vercel.app/",
-    poster: "/projects/flowzone.jpg",
+    poster: "/projects/mystay.jpg",
+    translations: {
+      fr: {
+        summary: "Services aux clients et gestion d’un hôtel 5 étoiles en bord de mer à Béjaïa.",
+        intro:
+          "Plateforme de gestion hôtelière et de services aux clients pour un hôtel 5 étoiles en bord de mer à Béjaïa : trois rôles (administration, personnel, client), état des chambres en temps réel et commande de services en anglais, français et arabe.",
+      },
+      ar: {
+        summary: "خدمة النزلاء وإدارة فندق خمس نجوم على شاطئ بجاية.",
+        intro:
+          "منصة لإدارة الفندق وخدمة النزلاء في فندق خمس نجوم على شاطئ بجاية: ثلاثة أدوار (الإدارة والموظفون والنزلاء)، وحالة الغرف لحظة بلحظة، وطلب الخدمات بالإنجليزية والفرنسية والعربية.",
+      },
+    },
   },
 ];
 
-export type Education = {
-  institution: string;
-  degree: string;
+/** Slugs of the two projects shown full-width at the top of the home page. */
+export const headline = ["wedey", "voteer-platform"];
+
+type DegreeText = { institution: string; degree: string };
+
+export type Education = DegreeText & {
   start: string;
   end: string;
-  grade?: string;
   thesis?: string;
-  detail: string;
+  translations: Translations<DegreeText>;
 };
 
 export const education: Education[] = [
@@ -297,19 +511,21 @@ export const education: Education[] = [
     degree: "Master of Artificial Intelligence",
     start: "Sept 2021",
     end: "July 2023",
-    grade: "17/20",
-    thesis:
-      "Deep Learning–based prediction of petrous tumour surgical approach.",
-    detail:
-      "Graduation: 17/20. Thesis: Deep Learning–based prediction of petrous tumour surgical approach.",
+    thesis: "Deep Learning–based prediction of petrous tumour surgical approach.",
+    translations: {
+      fr: { institution: "Université Abderrahmane Mira, Béjaïa", degree: "Master en intelligence artificielle" },
+      ar: { institution: "جامعة عبد الرحمن ميرة، بجاية", degree: "ماستر في الذكاء الاصطناعي" },
+    },
   },
   {
     institution: "Abderrahmane Mira University, Béjaïa",
     degree: "Bachelor of Computer Science",
     start: "Sept 2018",
     end: "May 2021",
-    grade: "17/20",
-    detail: "Graduation: 17/20.",
+    translations: {
+      fr: { institution: "Université Abderrahmane Mira, Béjaïa", degree: "Licence en informatique" },
+      ar: { institution: "جامعة عبد الرحمن ميرة، بجاية", degree: "ليسانس في الإعلام الآلي" },
+    },
   },
 ];
 
@@ -338,3 +554,10 @@ export const skillLayers: { lead: string; tools: string[] }[] = [
   { lead: "PostgreSQL", tools: ["Supabase", "Redis", "Hazelcast", "SQLite"] },
   { lead: "AWS", tools: ["Docker", "CI/CD", "Staging environments", "Observability"] },
 ];
+
+/** An entry in the page's language. Untranslated or emptied fields fall back to English. */
+export function localize<T extends { translations: Translations<object> }>(item: T, lang: "en" | "fr" | "ar"): T {
+  if (lang === "en") return item;
+  const filled = Object.entries(item.translations[lang]).filter(([, v]) => v?.length);
+  return { ...item, ...Object.fromEntries(filled) };
+}

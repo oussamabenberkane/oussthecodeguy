@@ -1,0 +1,298 @@
+"use client";
+
+// "Ask Ouss": the chat panel, its open/close animation and the word-by-word reply.
+
+import dynamic from "next/dynamic";
+import Image from "next/image";
+import {
+  createContext,
+  type CSSProperties,
+  type FormEvent,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import { dirOf, pathFor, type Lang } from "@/lib/i18n";
+import { getTrackIds } from "@/lib/track";
+import type { Ui } from "@/lib/translations";
+
+const Markdown = dynamic(() => import("@/components/markdown").then((mod) => mod.Markdown));
+
+type Message = { role: "user" | "assistant"; content: string; fresh?: boolean };
+
+const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function Reply({
+  text,
+  animate,
+  onGrow,
+}: {
+  text: string;
+  animate: boolean;
+  onGrow: () => void;
+}) {
+  const words = text.split(/(\s+)/);
+  const [shown, setShown] = useState(animate ? 0 : words.length);
+  useEffect(() => {
+    if (!animate || reducedMotion()) {
+      const frame = requestAnimationFrame(() => setShown(words.length));
+      return () => cancelAnimationFrame(frame);
+    }
+    const timer = window.setInterval(() => {
+      setShown((n) => {
+        if (n >= words.length) {
+          window.clearInterval(timer);
+          return n;
+        }
+        return n + 2;
+      });
+      onGrow();
+    }, 28);
+    return () => window.clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [animate, text]);
+  return (
+    <Markdown text={words.slice(0, shown).join("")} partial={shown < words.length} />
+  );
+}
+
+type Chat = { ask: (question: string) => void; busy: boolean };
+export const ChatContext = createContext<Chat>({ ask: () => {}, busy: false });
+
+export function useCompanion({ lang, ui, privacy }: { lang: Lang; ui: Ui; privacy: string }) {
+  const [open, setOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [input, setInput] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const scroll = useRef<HTMLDivElement>(null);
+  const closing = useRef<number>(0);
+
+  const toBottom = useCallback(() => {
+    const el = scroll.current;
+    if (el) el.scrollTo({ top: el.scrollHeight });
+  }, []);
+  useEffect(() => {
+    scroll.current?.scrollTo({
+      top: scroll.current.scrollHeight,
+      behavior: reducedMotion() ? "instant" : "smooth",
+    });
+  }, [messages, busy, mounted]);
+
+  const openChat = useCallback(() => {
+    void import("@/components/markdown");
+    window.clearTimeout(closing.current);
+    setMounted(true);
+    setOpen(true);
+  }, []);
+  const close = useCallback(() => {
+    setOpen(false);
+    closing.current = window.setTimeout(() => setMounted(false), 260);
+  }, []);
+  useEffect(() => {
+    if (!open) return;
+    const handle = (event: KeyboardEvent) => {
+      if (event.key === "Escape") close();
+    };
+    window.addEventListener("keydown", handle);
+    return () => window.removeEventListener("keydown", handle);
+  }, [open, close]);
+
+  const sendMessage = async (value: string) => {
+    if (!value.trim() || busy) return;
+    const message = value.trim();
+    const next = [...messages, { role: "user", content: message } as Message];
+    setMessages(next);
+    setInput("");
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          messages: next.slice(-8).map(({ role, content }) => ({ role, content })),
+          ...getTrackIds(),
+        }),
+      });
+      if (!response.ok) throw new Error("Chat unavailable");
+      const result = (await response.json()) as { reply?: string };
+      if (!result.reply) throw new Error("Empty reply");
+      setMessages([...next, { role: "assistant", content: result.reply, fresh: true }]);
+    } catch {
+      setError(ui.errors);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const panel = mounted && (
+    <aside
+      className="p2-chat"
+      data-state={open ? "open" : "closed"}
+      role="dialog"
+      aria-modal="false"
+      aria-label={ui.assistant}
+      dir={dirOf(lang)}
+    >
+      <div className="p2-chat-head">
+        <Image className="p2-avatar" src="/ouss-logo.png" width={40} height={40} alt="" />
+        <div>
+          <strong>{ui.assistant}</strong>
+          <span>
+            <i className="p2-online" /> {ui.assistantStatus}
+          </span>
+        </div>
+        <button type="button" onClick={close} aria-label={ui.close}>
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <path
+              d="M6 6l12 12M18 6L6 18"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
+          </svg>
+        </button>
+      </div>
+      <div className="p2-chat-body" ref={scroll} aria-live="polite">
+        <p className="p2-chat-note">
+          {ui.assistantDesc} <a href={pathFor(lang, "/privacy")}>{privacy}</a>
+        </p>
+        {!messages.length && (
+          <div className="p2-chat-suggestions">
+            {ui.suggestions.map((question, i) => (
+              <button
+                key={question}
+                type="button"
+                style={{ "--i": i } as CSSProperties}
+                disabled={busy}
+                onClick={() => void sendMessage(question)}
+              >
+                {question}
+                <span aria-hidden="true">↗</span>
+              </button>
+            ))}
+          </div>
+        )}
+        {messages.map((m, i) => (
+          <div key={i} className={`p2-msg p2-msg-${m.role}`}>
+            {m.role === "assistant" && (
+              <Image
+                className="p2-avatar p2-avatar-sm"
+                src="/ouss-logo.png"
+                width={26}
+                height={26}
+                alt=""
+              />
+            )}
+            {m.role === "assistant" ? (
+              <div className="p2-bubble">
+                <Reply text={m.content} animate={!!m.fresh} onGrow={toBottom} />
+              </div>
+            ) : (
+              <p>{m.content}</p>
+            )}
+          </div>
+        ))}
+        {busy && (
+          <div className="p2-msg p2-msg-assistant" aria-label={ui.loading}>
+            <Image
+              className="p2-avatar p2-avatar-sm"
+              src="/ouss-logo.png"
+              width={26}
+              height={26}
+              alt=""
+            />
+            <p className="p2-typing" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </p>
+          </div>
+        )}
+        {error && (
+          <p role="alert" className="p2-chat-error">
+            {error}
+          </p>
+        )}
+      </div>
+      <form
+        className="p2-chat-form"
+        onSubmit={(event: FormEvent) => {
+          event.preventDefault();
+          void sendMessage(input);
+        }}
+      >
+        <input
+          autoFocus
+          aria-label={ui.assistantPlaceholder}
+          placeholder={ui.assistantPlaceholder}
+          maxLength={500}
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+        />
+        <button type="submit" disabled={busy || !input.trim()} aria-label={ui.send}>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path
+              d="M5 12h14M13 6l6 6-6 6"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
+      </form>
+    </aside>
+  );
+
+  const ask = (question: string) => {
+    openChat();
+    void sendMessage(question);
+  };
+  return { panel, busy, open, openChat, ask };
+}
+
+/** The question box in the hero. */
+export function AskForm({ ui, style }: { ui: Ui; style?: CSSProperties }) {
+  const { ask, busy } = useContext(ChatContext);
+  const [query, setQuery] = useState("");
+  return (
+    <form
+      className="p2-ask"
+      data-load
+      style={style}
+      onSubmit={(event) => {
+        event.preventDefault();
+        ask(query);
+        if (!busy) setQuery("");
+      }}
+    >
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        aria-hidden="true"
+      >
+        <path d="M10 4Q10 13 1 13Q10 13 10 22Q10 13 19 13Q10 13 10 4ZM19 1v8M15 5h8" />
+      </svg>
+      <input
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        maxLength={500}
+        aria-label={ui.assistantPlaceholder}
+        placeholder={ui.assistantPlaceholder}
+      />
+      <button className="action">
+        {ui.assistant} <span>→</span>
+      </button>
+    </form>
+  );
+}

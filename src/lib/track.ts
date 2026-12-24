@@ -3,7 +3,7 @@
 // Design goals, in order: never break the page (every call is fire-and-forget
 // and wrapped in try/catch), never track localhost or automated browsers, and
 // follow the existing localStorage conventions (ouss-portfolio-* keys,
-// try/catch around storage access — see MODE_KEY in page.tsx).
+// try/catch around storage access).
 //
 // Identity model:
 //   • visitor id (vid)  — localStorage, survives across visits
@@ -14,6 +14,7 @@
 const VID_KEY = "ouss-portfolio-vid";
 const SID_KEY = "ouss-portfolio-sid";
 const MS_KEY = "ouss-portfolio-ms"; // time already spent in this session, in ms
+const OPT_OUT_KEY = "ouss-portfolio-optout"; // set from the privacy page
 
 // Old single-PDF path kept so cached pages still classify as a CV download.
 const CV_PATHS = ["/cven-software.pdf", "/cvfr-software.pdf", "/cvar-software.pdf", "/cven.pdf", "/cvfr.pdf", "/resume-ouss.pdf"];
@@ -57,8 +58,39 @@ export function getTrackIds(): { vid?: string; sid?: string } {
   }
 }
 
+/** Has this browser said no to visit statistics? */
+export function optedOut(): boolean {
+  try {
+    return window.localStorage.getItem(OPT_OUT_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+/** Turning statistics off also forgets this browser's ids, so nothing links to it later. */
+export function setOptOut(off: boolean) {
+  try {
+    if (off) {
+      window.localStorage.setItem(OPT_OUT_KEY, "1");
+      window.localStorage.removeItem(VID_KEY);
+      window.sessionStorage.removeItem(SID_KEY);
+      window.sessionStorage.removeItem(MS_KEY);
+    } else {
+      window.localStorage.removeItem(OPT_OUT_KEY);
+    }
+    window.dispatchEvent(new Event(OPT_OUT_KEY));
+  } catch {
+    // storage is blocked, so there was nothing to remember anyway
+  }
+}
+
+export function onOptOutChange(listener: () => void) {
+  window.addEventListener(OPT_OUT_KEY, listener);
+  return () => window.removeEventListener(OPT_OUT_KEY, listener);
+}
+
 function trackingEnabled(): boolean {
-  if (typeof window === "undefined") return false;
+  if (typeof window === "undefined" || optedOut()) return false;
   const host = window.location.hostname;
   if (host === "localhost" || host === "127.0.0.1" || host === "[::1]") return false;
   if ((navigator as Navigator & { webdriver?: boolean }).webdriver) return false;

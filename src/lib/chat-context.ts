@@ -1,44 +1,46 @@
 // Public, intentionally minimal knowledge boundary for the portfolio assistant.
 // The assistant may describe only approved-to-share, public-facing information.
 // Never embed private phone numbers, internal client details or unverified metrics.
-import { profile, stack, projects, education, experience } from "@/lib/portfolio";
+import { stack, education } from "@/lib/portfolio";
+import type { SiteContent } from "@/lib/site-content";
 
-const publicProjects = projects.map(project => ({
+const publicProjects = (projects: SiteContent["projects"]) => projects.map(project => ({
   name: project.title,
+  summary: project.summary,
   category: project.tags.join(", "),
   technologies: project.stack.join(", "),
   url: project.href ?? "not available"
 }));
 
-// Only what the Journey section already shows. `highlights` stays out: it holds
-// figures that aren't published on the site.
-const publicExperience = experience.map(job => ({
+// The same details the Journey section shows.
+const publicExperience = (experience: SiteContent["experience"]) => experience.map(job => ({
   company: job.company,
   role: job.role,
   from: job.start,
   to: job.end,
   summary: job.summary,
+  highlights: job.highlights,
   technologies: job.stack.join(", ")
 }));
 
-export function buildSystemPrompt(today?: string): string {
+export function buildSystemPrompt({ profile, projects, experience }: SiteContent, today?: string): string {
   const knowledge = JSON.stringify({
     identity: {
       name: profile.name,
       role: "Multidisciplinary software engineer, AI specialist and digital product builder",
       location: "Béjaïa, Algeria",
       contact: profile.email,
-      social: profile.social.filter(link => !link.href.startsWith("mailto:")),
+      social: profile.social,
     },
     areas: ["Backend engineering", "Full-stack development", "Cloud infrastructure", "AI integration", "Digital products"],
     skills: stack,
-    experience: publicExperience,
+    experience: publicExperience(experience),
     education: education.map(item => ({
       institution: item.institution,
       degree: item.degree,
       thesis: item.thesis ?? null
     })),
-    projects: publicProjects,
+    projects: publicProjects(projects),
     perspective: "Projects span voting software, AI-assisted recruitment, real-estate workflows, enterprise operations and other digital products.",
   });
 

@@ -1,24 +1,27 @@
 import "server-only";
 
-// Alerts — raised from /api/track and /api/chat when something worth knowing happens:
+// Alerts — raised from /api/track, /api/chat and /api/contact when something worth knowing happens:
 //   campaign  a tagged application link was opened
 //   watchlist a visitor from a watched company's network arrived
 //   hot       a visitor's engagement score crossed HOT_THRESHOLD
+//   message   someone wrote through the contact popup
 //
 // Every alert lands in the admin feed. If Resend is configured it is also
 // emailed. (kind, ref) is unique in the table, so a repeat of the same event is
 // ignored instead of alerting twice.
 
 import { database } from "./database";
-import { HOT_THRESHOLD, HOT_WINDOW_DAYS, loadSignals, scoreVisitor } from "./engagement";
 import { notOwner } from "./owner";
+import { HOT_THRESHOLD, HOT_WINDOW_DAYS, loadSignals, scoreVisitor } from "./engagement";
+import { SITE } from "./i18n";
 
-export type AlertKind = "campaign" | "watchlist" | "hot";
+export type AlertKind = "campaign" | "watchlist" | "hot" | "message";
 
 export interface AlertSettings {
   campaign: boolean;
   watchlist: boolean;
   hot: boolean;
+  message: boolean;
   email: boolean;
 }
 
@@ -26,10 +29,9 @@ export const ALERT_DEFAULTS: AlertSettings = {
   campaign: true,
   watchlist: true,
   hot: true,
+  message: true,
   email: true,
 };
-
-const SITE = "https://oussamabenberkane.com";
 
 export function emailConfigured(): boolean {
   return Boolean(process.env.RESEND_API_KEY && process.env.ALERT_EMAIL_TO);
@@ -55,7 +57,11 @@ export async function saveAlertSettings(next: AlertSettings) {
 }
 
 /** Sends one plain-text email through Resend. Returns an error message, or null on success. */
-export async function sendEmail(subject: string, text: string): Promise<string | null> {
+export async function sendEmail(
+  subject: string,
+  text: string,
+  replyTo?: string | null,
+): Promise<string | null> {
   if (!emailConfigured()) return "Email isn't configured.";
   try {
     const res = await fetch("https://api.resend.com/emails", {
@@ -69,6 +75,7 @@ export async function sendEmail(subject: string, text: string): Promise<string |
         to: process.env.ALERT_EMAIL_TO!.split(",").map((s) => s.trim()).filter(Boolean),
         subject,
         text,
+        ...(replyTo ? { reply_to: replyTo } : {}),
       }),
       signal: AbortSignal.timeout(8_000),
     });
@@ -88,6 +95,7 @@ export async function raiseAlert(a: {
   body?: string;
   visitorId?: string | null;
   sessionId?: string | null;
+  replyTo?: string | null;
 }) {
   const db = database();
   if (!db) return;
@@ -100,7 +108,7 @@ export async function raiseAlert(a: {
       on conflict (kind, ref) do nothing
       returning id::int as id`;
     if (!row || !settings.email || !emailConfigured()) return;
-    const err = await sendEmail(a.title, `${a.body ? `${a.body}\n\n` : ""}Open the feed: ${SITE}/admin/alerts`);
+    const err = await sendEmail(a.title, `${a.body ? `${a.body}\n\n` : ""}Open the admin: ${SITE}/admin`, a.replyTo);
     if (!err) await db`update alerts set emailed_at = now() where id = ${row.id}`;
     else console.error("[alerts] email failed:", err);
   } catch (err) {

@@ -17,59 +17,28 @@
 //
 // Failure policy: analytics must never surface errors to visitors. Malformed
 // input gets a 400; everything else (missing env, db down) returns 204 and is
-// at most console.error'd. Rate limiting mirrors api/chat/route.ts.
+// at most console.error'd.
 
 import type { NextRequest } from "next/server";
 import { after } from "next/server";
 import { database } from "@/lib/database";
 import { isOwnerRequest } from "@/lib/owner";
 import { checkHot, raiseAlert } from "@/lib/alerts";
+import { asUuid, clientIp, rateLimiter } from "@/lib/request";
+import { applyRetention } from "@/lib/retention";
 
 export const runtime = "nodejs";
 
-const RATE_LIMIT = 240; // beacons
-const RATE_WINDOW_MS = 5 * 60_000;
 const MAX_BODY_BYTES = 8 * 1024;
 const MAX_PAYLOAD_CHARS = 2_000;
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const EVENT_TYPE_RE = /^[a-z0-9_]{1,40}$/;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// In-memory per-IP rate limiter (same shape/limits caveats as api/chat)
-// ─────────────────────────────────────────────────────────────────────────────
-
-const hits = new Map<string, number[]>();
-
-function rateLimited(ip: string, now: number): boolean {
-  const windowStart = now - RATE_WINDOW_MS;
-  const recent = (hits.get(ip) ?? []).filter((t) => t > windowStart);
-  if (recent.length >= RATE_LIMIT) {
-    hits.set(ip, recent);
-    return true;
-  }
-  recent.push(now);
-  hits.set(ip, recent);
-  if (hits.size > 2000) {
-    for (const [k, v] of hits) {
-      if (v.every((t) => t <= windowStart)) hits.delete(k);
-    }
-  }
-  return false;
-}
+const wait = rateLimiter(240, 5 * 60_000); // beacons per IP
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Request context: IP, Vercel geo headers, user-agent parsing
+// Request context: Vercel geo headers, user-agent parsing
 // ─────────────────────────────────────────────────────────────────────────────
-
-function clientIp(req: NextRequest): string {
-  const fwd = req.headers.get("x-forwarded-for");
-  if (fwd) {
-    const first = fwd.split(",")[0]?.trim();
-    if (first) return first;
-  }
-  return req.headers.get("x-real-ip")?.trim() || "unknown";
-}
 
 /** Vercel geolocates every request and passes the result as headers. */
 function geoFromHeaders(req: NextRequest) {
@@ -260,7 +229,7 @@ export async function POST(req: NextRequest) {
   if (isOwnerRequest(req)) return ok(); // never record the owner
 
   const ip = clientIp(req);
-  if (rateLimited(ip, now)) return ok(); // silently drop — it's telemetry
+  if (wait(ip, now)) return ok(); // silently drop — it's telemetry
 
   let body: StartBody | EventBody | EndBody;
   try {
@@ -269,20 +238,14 @@ export async function POST(req: NextRequest) {
     return Response.json({ error: "Invalid JSON body." }, { status: 400 });
   }
 
-  if (
-    !body ||
-    typeof body !== "object" ||
-    !UUID_RE.test(String(body.vid)) ||
-    !UUID_RE.test(String(body.sid))
-  ) {
+  const vid = asUuid(body?.vid);
+  const sid = asUuid(body?.sid);
+  if (!vid || !sid) {
     return Response.json({ error: "Malformed beacon." }, { status: 400 });
   }
 
   const db = database();
   if (!db) return ok(); // not configured — no-op, never an error
-
-  const vid = String(body.vid).toLowerCase();
-  const sid = String(body.sid).toLowerCase();
 
   try {
     if (body.kind === "start") {
@@ -349,6 +312,7 @@ export async function POST(req: NextRequest) {
           after(() => checkCampaign(sid, vid, code));
         }
         after(() => checkHot(sid, vid)); // a return visit can be what tips the score
+        after(applyRetention);
       }
       return ok();
     }

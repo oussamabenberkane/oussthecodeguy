@@ -1,6 +1,5 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import {
   createContext,
   useCallback,
@@ -17,9 +16,9 @@ import {
  * vocal enters ("Everything…") and loop. The source is a trimmed copy in
  * /public/everything.mp3 (cut from 0:34.8 of the original).
  *
- * On by default. Browsers refuse to start audio before a user gesture, so we
- * try immediately and, if blocked, start on the first click / tap / key press.
- * Turning it off is remembered across visits.
+ * Off until the visitor turns it on with the navbar button. That choice is
+ * remembered: on a later page load we try to resume, and since browsers refuse
+ * audio before a user gesture, fall back to the first click / tap / key press.
  */
 const SRC = "/everything.mp3";
 const TARGET_VOLUME = 0.28;
@@ -28,7 +27,6 @@ const STORAGE_KEY = "p2-sound";
 
 type SoundState = {
   playing: boolean;
-  /** true once the browser let us start (or the visitor turned it off) */
   toggle: () => void;
 };
 
@@ -42,10 +40,8 @@ export const useSound = () => useContext(SoundContext);
 export function SoundProvider({ children }: { children: ReactNode }) {
   const audio = useRef<HTMLAudioElement | null>(null);
   const fade = useRef<number>(0);
-  const wanted = useRef(true); // does the visitor want sound?
+  const wanted = useRef(false); // has the visitor asked for sound?
   const [playing, setPlaying] = useState(false);
-  // The admin console stays quiet.
-  const silent = usePathname().startsWith("/admin");
 
   const fadeTo = useCallback((to: number, then?: () => void) => {
     const el = audio.current;
@@ -82,11 +78,7 @@ export function SoundProvider({ children }: { children: ReactNode }) {
   }, [fadeTo]);
 
   useEffect(() => {
-    wanted.current = localStorage.getItem(STORAGE_KEY) !== "off";
-    if (silent) {
-      audio.current?.pause();
-      return;
-    }
+    wanted.current = localStorage.getItem(STORAGE_KEY) === "on";
     if (!wanted.current) return;
     let cancelled = false;
     const events = ["pointerdown", "keydown", "touchend", "click"] as const;
@@ -106,7 +98,7 @@ export function SoundProvider({ children }: { children: ReactNode }) {
       cancelled = true;
       release();
     };
-  }, [start, silent]);
+  }, [start]);
 
   // Be polite: pause while the tab is hidden, resume when it comes back.
   useEffect(() => {
@@ -114,11 +106,11 @@ export function SoundProvider({ children }: { children: ReactNode }) {
       const el = audio.current;
       if (!el) return;
       if (document.hidden) el.pause();
-      else if (wanted.current && playing && !silent) void el.play().catch(() => {});
+      else if (wanted.current && playing) void el.play().catch(() => {});
     };
     document.addEventListener("visibilitychange", onVisibility);
     return () => document.removeEventListener("visibilitychange", onVisibility);
-  }, [playing, silent]);
+  }, [playing]);
 
   const toggle = useCallback(() => {
     if (playing) {

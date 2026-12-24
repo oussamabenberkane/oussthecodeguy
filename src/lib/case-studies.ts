@@ -1,96 +1,264 @@
-import { projects } from "@/lib/portfolio";
+// Full case studies, one per language, plus the slug every project page lives at.
+// Projects without an entry here get a short page built from their `intro`.
 
-export type CaseStudy = {
-  slug: string;
-  title: string;
+import type { Lang } from "./i18n";
+
+export type StudyText = {
   eyebrow: string;
   context: string;
   challenge: string;
   approach: string[];
   result: string;
   reflection: string;
-  diagram: { nodes: string[]; edges: [number, number][] };
+  nodes: string[];
+};
+
+export type CaseStudy = Record<Lang, StudyText> & {
+  slug: string;
+  title: string;
+  edges: [number, number][]; // which nodes connect, by position
 };
 
 export const caseStudies: CaseStudy[] = [
   {
-    slug: "voteer-platform", title: "Voteer Platform", eyebrow: "Distributed systems · Civic infrastructure",
-    context: "A legal voting platform with multiple frontends sharing a single Java and Spring Boot backend.",
-    challenge: "Serve simultaneous voting flows reliably, without allowing caching or infrastructure changes to compromise consistency.",
-    approach: [
-      "Java / Spring Boot services with PostgreSQL as the durable system of record.",
-      "Hazelcast distributed caching for read-heavy operations, while vote submission remains authoritative.",
-      "AWS deployment work spanning an Ireland-to-Paris migration and a dedicated staging environment.",
-      "Real-time interactions and operational performance testing as part of the engineering workflow."
-    ],
-    result: "A production voting platform supporting five frontend applications.",
-    reflection: "High-throughput systems earn trust through predictable behavior, explicit boundaries, and observable deployments—not by adding infrastructure for its own sake.",
-    diagram: { nodes: ["5 frontend apps", "Spring Boot API", "PostgreSQL", "Hazelcast", "AWS infrastructure"], edges: [[0,1],[1,2],[1,3],[1,4]] }
+    slug: "voteer-platform",
+    title: "Voteer Platform",
+    edges: [[0, 1], [1, 2], [1, 3], [1, 4]],
+    en: {
+      eyebrow: "Distributed systems · Civic infrastructure",
+      context: "A legal voting platform with multiple frontends sharing a single Java and Spring Boot backend.",
+      challenge: "Serve simultaneous voting flows reliably, without allowing caching or infrastructure changes to compromise consistency.",
+      approach: [
+        "Java / Spring Boot services with PostgreSQL as the durable system of record.",
+        "Hazelcast distributed caching for read-heavy operations, while vote submission remains authoritative.",
+        "AWS deployment work spanning an Ireland-to-Paris migration and a dedicated staging environment.",
+        "Real-time interactions and operational performance testing as part of the engineering workflow.",
+      ],
+      result: "A production voting platform supporting five frontend applications.",
+      reflection: "High-throughput systems earn trust through predictable behavior, explicit boundaries, and observable deployments—not by adding infrastructure for its own sake.",
+      nodes: ["5 frontend apps", "Spring Boot API", "PostgreSQL", "Hazelcast", "AWS infrastructure"],
+    },
+    fr: {
+      eyebrow: "Systèmes distribués · Infrastructure civique",
+      context: "Une plateforme de vote légal dont plusieurs interfaces partagent un seul backend Java et Spring Boot.",
+      challenge: "Traiter des votes simultanés de façon fiable, sans que le cache ou les changements d’infrastructure compromettent la cohérence.",
+      approach: [
+        "Des services Java / Spring Boot, avec PostgreSQL comme source de référence durable.",
+        "Un cache distribué Hazelcast pour les lectures fréquentes, tandis que l’enregistrement des votes reste la référence.",
+        "Un déploiement AWS comprenant une migration de l’Irlande vers Paris et un environnement de préproduction dédié.",
+        "Des interactions en temps réel et des tests de performance intégrés au travail d’ingénierie.",
+      ],
+      result: "Une plateforme de vote en production, au service de cinq applications clientes.",
+      reflection: "Un système à fort trafic gagne la confiance par un comportement prévisible, des limites explicites et des déploiements observables, pas en empilant de l’infrastructure.",
+      nodes: ["5 applications clientes", "API Spring Boot", "PostgreSQL", "Hazelcast", "Infrastructure AWS"],
+    },
+    ar: {
+      eyebrow: "أنظمة موزعة · بنية تحتية مدنية",
+      context: "منصة تصويت قانونية تتشارك واجهاتها المتعددة نظامًا خلفيًا واحدًا مبنيًا بـ Java وSpring Boot.",
+      challenge: "معالجة عمليات تصويت متزامنة بموثوقية، دون أن يؤثر التخزين المؤقت أو تغييرات البنية التحتية في اتساق البيانات.",
+      approach: [
+        "خدمات Java / Spring Boot مع PostgreSQL مرجعًا دائمًا للبيانات.",
+        "تخزين مؤقت موزع بـ Hazelcast للعمليات كثيفة القراءة، مع بقاء تسجيل الأصوات هو المرجع.",
+        "نشر على AWS شمل النقل من أيرلندا إلى باريس وبيئة اختبار مخصصة قبل الإنتاج.",
+        "تفاعلات فورية واختبارات أداء ضمن سير العمل الهندسي.",
+      ],
+      result: "منصة تصويت قيد الإنتاج تخدم خمسة تطبيقات.",
+      reflection: "تكسب الأنظمة عالية الحمل الثقة بسلوك متوقع وحدود واضحة وعمليات نشر قابلة للمراقبة، لا بإضافة بنية تحتية لمجرد الإضافة.",
+      nodes: ["5 تطبيقات", "واجهة Spring Boot", "PostgreSQL", "Hazelcast", "بنية AWS"],
+    },
   },
   {
-    slug: "wedey", title: "Wedey", eyebrow: "AI products · Recruitment workflows",
-    context: "A recruitment product bringing employer workflows, candidate matching, and AI-assisted screening into one application.",
-    challenge: "Make several user roles and data-heavy processes feel like one coherent product.",
-    approach: [
-      "Next.js and TypeScript for the product interface and application layer.",
-      "Supabase and PostgreSQL for the relational data model.",
-      "Flows for jobs, organizations, candidate discovery, and onboarding.",
-      "AI-assisted features integrated into structured product workflows rather than bolted onto an unrelated chat interface."
-    ],
-    result: "An end-to-end application and interactive onboarding experience.",
-    reflection: "AI is most useful when connected to clear domain models, explicit user decisions, and explainable outcomes.",
-    diagram: { nodes: ["Recruiter interface", "Next.js application", "Supabase / PostgreSQL", "AI screening"], edges: [[0,1],[1,2],[1,3]] }
+    slug: "wedey",
+    title: "Wedey",
+    edges: [[0, 1], [1, 2], [1, 3]],
+    en: {
+      eyebrow: "AI products · Recruitment workflows",
+      context: "A recruitment product bringing employer workflows, candidate matching, and AI-assisted screening into one application.",
+      challenge: "Make several user roles and data-heavy processes feel like one coherent product.",
+      approach: [
+        "Next.js and TypeScript for the product interface and application layer.",
+        "Supabase and PostgreSQL for the relational data model.",
+        "Flows for jobs, organizations, candidate discovery, and onboarding.",
+        "AI-assisted features integrated into structured product workflows rather than bolted onto an unrelated chat interface.",
+      ],
+      result: "An end-to-end application and interactive onboarding experience.",
+      reflection: "AI is most useful when connected to clear domain models, explicit user decisions, and explainable outcomes.",
+      nodes: ["Recruiter interface", "Next.js application", "Supabase / PostgreSQL", "AI screening"],
+    },
+    fr: {
+      eyebrow: "Produits IA · Recrutement",
+      context: "Un produit de recrutement qui réunit les processus des employeurs, la mise en relation et la présélection assistée par IA dans une seule application.",
+      challenge: "Faire de plusieurs rôles et de processus riches en données un seul produit cohérent.",
+      approach: [
+        "Next.js et TypeScript pour l’interface et la couche applicative.",
+        "Supabase et PostgreSQL pour le modèle de données relationnel.",
+        "Des parcours pour les offres, les organisations, la recherche de candidats et l’accueil.",
+        "Des fonctions d’IA intégrées à des processus structurés, plutôt qu’ajoutées dans un chat sans rapport.",
+      ],
+      result: "Une application complète et un parcours d’accueil interactif.",
+      reflection: "L’IA est la plus utile quand elle s’appuie sur des modèles métier clairs, des décisions explicites et des résultats explicables.",
+      nodes: ["Interface recruteur", "Application Next.js", "Supabase / PostgreSQL", "Présélection par IA"],
+    },
+    ar: {
+      eyebrow: "منتجات الذكاء الاصطناعي · التوظيف",
+      context: "منتج توظيف يجمع مهام أصحاب العمل ومطابقة المرشحين والفرز المدعوم بالذكاء الاصطناعي في تطبيق واحد.",
+      challenge: "تحويل أدوار متعددة وعمليات كثيفة البيانات إلى منتج واحد متماسك.",
+      approach: [
+        "Next.js وTypeScript للواجهة وطبقة التطبيق.",
+        "Supabase وPostgreSQL لنموذج البيانات العلائقي.",
+        "مسارات للوظائف والمؤسسات واكتشاف المرشحين وتهيئة المستخدمين.",
+        "ميزات ذكاء اصطناعي مدمجة في مسارات عمل منظمة، لا مضافة إلى واجهة دردشة منفصلة.",
+      ],
+      result: "تطبيق متكامل وتجربة تهيئة تفاعلية.",
+      reflection: "يكون الذكاء الاصطناعي أنفع حين يرتبط بنماذج عمل واضحة وقرارات صريحة من المستخدم ونتائج قابلة للتفسير.",
+      nodes: ["واجهة مسؤول التوظيف", "تطبيق Next.js", "Supabase / PostgreSQL", "فرز بالذكاء الاصطناعي"],
+    },
   },
   {
-    slug: "orkestra", title: "Orkestra", eyebrow: "Enterprise software · AI operations",
-    context: "A broker operations cockpit connecting insurance workflows with existing business systems.",
-    challenge: "Reduce fragmentation across broker tools while keeping source-system ownership and data boundaries clear.",
-    approach: [
-      "A TypeScript / Next.js interface centered around operational priorities.",
-      "Integration surfaces for BrokerStar and Odoo.",
-      "AI-assisted workflows described publicly for renewals, payments, and reporting.",
-      "Hosting and data-governance considerations tailored to the product's Swiss context."
-    ],
-    result: "An integrated product concept with public-facing demonstrations.",
-    reflection: "Useful automation starts with a reliable source of truth and an explicit handoff from assistance to action.",
-    diagram: { nodes: ["Broker workspace", "Next.js cockpit", "BrokerStar", "Odoo", "AI workflows"], edges: [[0,1],[1,2],[1,3],[1,4]] }
+    slug: "orkestra",
+    title: "Orkestra",
+    edges: [[0, 1], [1, 2], [1, 3], [1, 4]],
+    en: {
+      eyebrow: "Enterprise software · AI operations",
+      context: "A broker operations cockpit connecting insurance workflows with existing business systems.",
+      challenge: "Reduce fragmentation across broker tools while keeping source-system ownership and data boundaries clear.",
+      approach: [
+        "A TypeScript / Next.js interface centered around operational priorities.",
+        "Integration surfaces for BrokerStar and Odoo.",
+        "AI-assisted workflows described publicly for renewals, payments, and reporting.",
+        "Hosting and data-governance considerations tailored to the product's Swiss context.",
+      ],
+      result: "An integrated product concept with public-facing demonstrations.",
+      reflection: "Useful automation starts with a reliable source of truth and an explicit handoff from assistance to action.",
+      nodes: ["Broker workspace", "Next.js cockpit", "BrokerStar", "Odoo", "AI workflows"],
+    },
+    fr: {
+      eyebrow: "Logiciel d’entreprise · Opérations IA",
+      context: "Un cockpit pour courtiers qui relie les processus d’assurance aux systèmes existants.",
+      challenge: "Réduire la dispersion des outils des courtiers tout en gardant claires la propriété des systèmes sources et les limites des données.",
+      approach: [
+        "Une interface TypeScript / Next.js centrée sur les priorités opérationnelles.",
+        "Des points d’intégration pour BrokerStar et Odoo.",
+        "Des processus assistés par IA, présentés publiquement, pour les renouvellements, les paiements et les rapports.",
+        "Un hébergement et une gouvernance des données adaptés au contexte suisse du produit.",
+      ],
+      result: "Un concept de produit intégré, avec des démonstrations publiques.",
+      reflection: "Une automatisation utile commence par une source fiable et un passage explicite de l’assistance à l’action.",
+      nodes: ["Espace courtier", "Cockpit Next.js", "BrokerStar", "Odoo", "Processus IA"],
+    },
+    ar: {
+      eyebrow: "برمجيات المؤسسات · عمليات الذكاء الاصطناعي",
+      context: "لوحة تشغيل للوسطاء تربط عمليات التأمين بأنظمة الأعمال القائمة.",
+      challenge: "تقليل تشتت أدوات الوسطاء مع إبقاء ملكية الأنظمة المصدر وحدود البيانات واضحة.",
+      approach: [
+        "واجهة TypeScript / Next.js تتمحور حول الأولويات التشغيلية.",
+        "نقاط تكامل مع BrokerStar وOdoo.",
+        "مسارات عمل بمساعدة الذكاء الاصطناعي، معروضة علنًا، للتجديدات والمدفوعات والتقارير.",
+        "استضافة وحوكمة بيانات تراعي السياق السويسري للمنتج.",
+      ],
+      result: "تصور لمنتج متكامل مع عروض متاحة للجمهور.",
+      reflection: "تبدأ الأتمتة المفيدة بمصدر موثوق للحقيقة وانتقال صريح من المساعدة إلى التنفيذ.",
+      nodes: ["مساحة الوسيط", "لوحة Next.js", "BrokerStar", "Odoo", "مسارات الذكاء الاصطناعي"],
+    },
   },
   {
-    slug: "sila", title: "Sila", eyebrow: "Real estate · Discovery",
-    context: "A real-estate platform connecting property projects, listings and interested clients.",
-    challenge: "Organize diverse property information into intuitive browsing and discovery flows.",
-    approach: ["Project and apartment discovery interfaces.", "Map-driven exploration of land and listings.", "Content publishing through events and articles.", "Responsive design for multiple visitor journeys."],
-    result: "Visitors can browse apartments, land and developments on a map in multiple languages.",
-    reflection: "Discovery works when information architecture helps people compare choices without friction.",
-    diagram: { nodes: ["Visitors", "Property interface", "Project data", "Map and discovery"], edges: [[0,1],[1,2],[1,3]] }
+    slug: "sila",
+    title: "Sila",
+    edges: [[0, 1], [1, 2], [1, 3]],
+    en: {
+      eyebrow: "Real estate · Discovery",
+      context: "A real-estate platform connecting property projects, listings and interested clients.",
+      challenge: "Organize diverse property information into intuitive browsing and discovery flows.",
+      approach: [
+        "Project and apartment discovery interfaces.",
+        "Map-driven exploration of land and listings.",
+        "Content publishing through events and articles.",
+        "Responsive design for multiple visitor journeys.",
+      ],
+      result: "Visitors can browse apartments, land and developments on a map in multiple languages.",
+      reflection: "Discovery works when information architecture helps people compare choices without friction.",
+      nodes: ["Visitors", "Property interface", "Project data", "Map and discovery"],
+    },
+    fr: {
+      eyebrow: "Immobilier · Recherche",
+      context: "Une plateforme immobilière qui met en relation projets, annonces et clients intéressés.",
+      challenge: "Organiser des informations immobilières variées en parcours de recherche intuitifs.",
+      approach: [
+        "Des interfaces pour découvrir les projets et les appartements.",
+        "Une exploration des terrains et des annonces sur la carte.",
+        "La publication d’événements et d’articles.",
+        "Une interface adaptée aux différents parcours et écrans.",
+      ],
+      result: "Les visiteurs parcourent appartements, terrains et programmes sur une carte, en plusieurs langues.",
+      reflection: "Une recherche fonctionne quand l’organisation de l’information aide à comparer sans effort.",
+      nodes: ["Visiteurs", "Interface immobilière", "Données des projets", "Carte et recherche"],
+    },
+    ar: {
+      eyebrow: "العقارات · الاستكشاف",
+      context: "منصة عقارية تربط المشاريع والإعلانات بالعملاء المهتمين.",
+      challenge: "تنظيم معلومات عقارية متنوعة في مسارات تصفح واستكشاف سهلة.",
+      approach: [
+        "واجهات لاستكشاف المشاريع والشقق.",
+        "تصفح الأراضي والإعلانات عبر الخريطة.",
+        "نشر المحتوى من خلال الفعاليات والمقالات.",
+        "تصميم متجاوب يناسب مسارات الزوار المختلفة.",
+      ],
+      result: "يستطيع الزوار تصفح الشقق والأراضي والمشاريع على الخريطة بعدة لغات.",
+      reflection: "ينجح الاستكشاف حين يساعد تنظيم المعلومات الناس على المقارنة بلا عناء.",
+      nodes: ["الزوار", "واجهة العقارات", "بيانات المشاريع", "الخريطة والاستكشاف"],
+    },
   },
   {
-    slug: "eimaraco", title: "EimaraCo", eyebrow: "Property technology · Resident services",
-    context: "A platform for communication and day-to-day management in co-owned residences.",
-    challenge: "Bring services, communication and administrative workflows into a single understandable product.",
-    approach: ["Resident-focused web and installable PWA flows.", "Charge and intervention management surfaces.", "General-assembly and communication features.", "An AI-assisted information experience scoped to resident questions."],
-    result: "Residents can follow service requests, check charges and discuss building issues in one place.",
-    reflection: "Software for shared spaces should privilege accountability and clarity over complicated dashboards.",
-    diagram: { nodes: ["Residents", "Management portal", "Residence workflows", "AI assistance"], edges: [[0,1],[1,2],[1,3]] }
-  }
+    slug: "eimaraco",
+    title: "EimaraCo",
+    edges: [[0, 1], [1, 2], [1, 3]],
+    en: {
+      eyebrow: "Property technology · Resident services",
+      context: "A platform for communication and day-to-day management in co-owned residences.",
+      challenge: "Bring services, communication and administrative workflows into a single understandable product.",
+      approach: [
+        "Resident-focused web and installable PWA flows.",
+        "Charge and intervention management surfaces.",
+        "General-assembly and communication features.",
+        "An AI-assisted information experience scoped to resident questions.",
+      ],
+      result: "Residents can follow service requests, check charges and discuss building issues in one place.",
+      reflection: "Software for shared spaces should privilege accountability and clarity over complicated dashboards.",
+      nodes: ["Residents", "Management portal", "Residence workflows", "AI assistance"],
+    },
+    fr: {
+      eyebrow: "Technologie immobilière · Services aux résidents",
+      context: "Une plateforme de communication et de gestion quotidienne pour les copropriétés.",
+      challenge: "Réunir services, communication et tâches administratives dans un seul produit facile à comprendre.",
+      approach: [
+        "Des parcours web et PWA installable, pensés pour les résidents.",
+        "La gestion des charges et des interventions.",
+        "Les assemblées générales et la communication.",
+        "Une assistance par IA limitée aux questions des résidents.",
+      ],
+      result: "Les résidents suivent leurs demandes, consultent leurs charges et échangent sur la vie de l’immeuble au même endroit.",
+      reflection: "Un logiciel pour des espaces partagés doit privilégier la responsabilité et la clarté plutôt que des tableaux de bord compliqués.",
+      nodes: ["Résidents", "Portail de gestion", "Processus de la résidence", "Assistance par IA"],
+    },
+    ar: {
+      eyebrow: "التقنية العقارية · خدمات السكان",
+      context: "منصة للتواصل والإدارة اليومية في الإقامات ذات الملكية المشتركة.",
+      challenge: "جمع الخدمات والتواصل والمهام الإدارية في منتج واحد يسهل فهمه.",
+      approach: [
+        "مسارات للويب وتطبيق قابل للتثبيت مصممة للسكان.",
+        "إدارة الرسوم والتدخلات.",
+        "ميزات الجمعيات العامة والتواصل.",
+        "مساعدة بالذكاء الاصطناعي محصورة في أسئلة السكان.",
+      ],
+      result: "يتابع السكان طلباتهم ورسومهم ويناقشون شؤون المبنى في مكان واحد.",
+      reflection: "ينبغي لبرمجيات المساحات المشتركة أن تقدّم المسؤولية والوضوح على لوحات المتابعة المعقدة.",
+      nodes: ["السكان", "بوابة الإدارة", "عمليات الإقامة", "مساعدة بالذكاء الاصطناعي"],
+    },
+  },
 ];
 
 export const projectSlug = (title: string) =>
   caseStudies.find((s) => s.title === title)?.slug ??
   title.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
-export function getCaseStudy(slug: string): CaseStudy | undefined {
-  const study = caseStudies.find((s) => s.slug === slug);
-  if (study) return study;
-  const project = projects.find((p) => projectSlug(p.title) === slug);
-  if (!project) return undefined;
-  return {
-    slug, title: project.title, eyebrow: project.tags.join(" · "),
-    context: project.blurb,
-    challenge: "Translate real operational needs into a maintainable product experience.",
-    approach: project.stack.map((s) => `Technology in the published project stack: ${s}.`),
-    result: "A project described in the public portfolio. Independent outcome verification is pending.",
-    reflection: "Further implementation details and results will be added once they can be shared.",
-    diagram: { nodes: ["Users", "Application", "Data and services"], edges: [[0,1],[1,2]] }
-  };
-}
+export const caseStudy = (slug: string) => caseStudies.find((s) => s.slug === slug);

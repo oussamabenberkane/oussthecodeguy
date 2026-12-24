@@ -502,8 +502,8 @@
 }
 .projects {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1.6rem 1.2rem;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 2.4rem 1.8rem;
 }
 .card > a:first-child {
   display: block;
@@ -591,22 +591,65 @@
   opacity: 1;
 }
 .card h3 {
-  font-size: 1.05rem;
+  font-size: 1.25rem;
   font-weight: 600;
   letter-spacing: -0.01em;
-  margin: 0.7rem 0 0.1rem;
+  margin: 0.9rem 0 0.2rem;
 }
-.card p,
-.card > a:last-child {
-  font-size: 0.8rem;
+.card > p {
+  max-width: 34em;
+  color: #dbe5ea;
+}
+.card .card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.2rem 1rem;
+  max-width: none;
+  margin-top: 0.4rem;
+  font-size: 0.82rem;
   color: var(--soft);
 }
-.card > a:last-child {
-  display: inline-block;
+.card-meta a {
   color: var(--link);
-  margin-top: 0.35rem;
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+/* the remaining projects, one line each */
+.also-title {
+  margin: 3rem 0 0.8rem;
+  font-family: Georgia, serif;
+  font-weight: 400;
+  font-size: 1.35rem;
+  letter-spacing: -0.03em;
+}
+.also a {
+  display: grid;
+  grid-template-columns: 13rem 1fr auto auto;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.85rem 0;
+  border-top: 1px solid var(--line);
+  transition:
+    color 0.2s,
+    padding 0.3s var(--ease);
+}
+.also a:hover {
+  color: var(--lime);
+  padding-inline-start: 0.5rem;
+}
+.also strong {
+  font-weight: 600;
+}
+.also span,
+.also small {
+  font-size: 0.88rem;
+  color: var(--soft);
+}
+.also i {
+  font-style: normal;
+  color: var(--link);
 }
 
 /* ---- skills -------------------------------------------------------- */
@@ -728,7 +771,7 @@
 }
 
 /* ---- journey --------------------------------------------------------- */
-.p2-timeline li,
+.p2-timeline > li,
 .p2-education > div {
   display: grid;
   grid-template-columns: 11rem 1fr;
@@ -742,8 +785,21 @@
   line-height: 1.25;
 }
 .p2-timeline li > div > p {
+  max-width: 48rem;
+  font-size: 0.92rem;
+  color: #dbe5ea;
+}
+.p2-timeline li > div > .p2-job-role {
+  margin-bottom: 0.3rem;
   font-size: 0.85rem;
   color: var(--soft);
+}
+.p2-job-period small {
+  display: block;
+  font-size: inherit;
+}
+.p2-timeline .p2-layer-tags {
+  margin-top: 0.7rem;
 }
 .p2-edu-heading {
   font-family: Georgia, serif;
@@ -764,10 +820,18 @@
   margin-top: 0.25rem;
   font-size: 0.82rem;
 }
-.p2-job-details p {
-  max-width: 42rem;
-  margin: 0.7rem 0;
+.p2-job-details ul {
+  max-width: 48rem;
+  margin: 0.4rem 0 0.2rem;
+  padding-inline-start: 1.1rem;
+  list-style: disc;
   font-size: 0.88rem;
+}
+.p2-job-details li + li {
+  margin-top: 0.35rem;
+}
+.p2-job-details li::marker {
+  color: var(--lime);
 }
 .p2-job-details[open] > :not(summary) {
   animation: rise 0.5s var(--ease) both;
@@ -847,6 +911,118 @@
   border-top: 1px solid #ffffff26;
   padding: 1.4rem var(--pad) 5rem;
   font-size: 0.8rem;
+}
+
+/* contact popup */
+.p2-dialog {
+  width: min(33rem, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  color: var(--ink2);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 30px 80px #000a;
+  font-size: 0.95rem;
+  font-weight: 400;
+  text-align: start;
+  white-space: normal;
+}
+.p2-dialog::backdrop {
+  background: #03111dcc;
+}
+.p2-dialog[open] {
+  animation: rise 0.3s var(--ease);
+}
+.p2-dialog-in {
+  padding: 1.4rem;
+}
+.p2-dialog header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.8rem;
+}
+.p2-dialog h2 {
+  margin: 0;
+  max-width: none;
+  font-size: 1.6rem;
+}
+.p2-dialog header button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-inline-end: -0.6rem;
+  border-radius: 50%;
+}
+.p2-dialog header button:hover {
+  background: #ffffff14;
+}
+.p2-dialog label {
+  display: block;
+  margin: 0.9rem 0 0.35rem;
+  font-weight: 500;
+}
+.p2-dialog :is(textarea, input) {
+  display: block;
+  width: 100%;
+  padding: 0.7rem 0.8rem;
+  color: var(--ink2);
+  background: var(--deep);
+  border: 1px solid #ffffff59;
+  border-radius: 8px;
+  font-size: 16px;
+}
+.p2-dialog textarea {
+  min-height: 7rem;
+  resize: vertical;
+}
+.p2-dialog [aria-invalid="true"] {
+  border-color: #ff9d8a;
+}
+.p2-dialog .p2-dialog-trap {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.p2-dialog p {
+  max-width: none;
+  margin: 0;
+  font-size: 0.95rem;
+}
+.p2-dialog .p2-dialog-error {
+  margin-top: 0.8rem;
+  color: #ffb4a5;
+}
+.p2-dialog a {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.p2-dialog footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem 1rem;
+  margin-top: 1.2rem;
+}
+.p2-dialog footer small {
+  font-size: 0.82rem;
+  color: var(--soft);
+}
+.p2-dialog .action {
+  min-height: 44px;
+}
+.p2-dialog .action:disabled {
+  opacity: 0.6;
 }
 
 /* ---- case-study pages (shared tokens) ---------------------------------- */
@@ -1082,7 +1258,7 @@
   margin-top: 0.8rem;
   animation: msg-in 0.4s var(--ease) both;
 }
-.p2-msg p,
+.p2-msg > p,
 .p2-bubble {
   max-width: 84%;
   min-width: 0;
@@ -1094,7 +1270,7 @@
 .p2-msg p {
   white-space: pre-wrap;
 }
-.p2-msg-assistant p,
+.p2-msg-assistant > p,
 .p2-msg-assistant .p2-bubble {
   background: #ffffff14;
   border: 1px solid #ffffff1a;
@@ -1326,9 +1502,6 @@
 
 /* ---- responsive --------------------------------------------------------- */
 @media (max-width: 1100px) {
-  .projects {
-    grid-template-columns: repeat(2, 1fr);
-  }
   .p2-layers {
     grid-template-columns: repeat(2, 1fr);
     border-bottom: 0;
@@ -1366,7 +1539,10 @@
 }
 @media (max-width: 800px) {
   .menu {
-    display: block;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    margin-inline-end: -0.7rem;
   }
   .p2-mast nav {
     display: none;
@@ -1448,7 +1624,7 @@
     min-height: 0;
     padding-block: 3.5rem 2.5rem;
   }
-  .p2-timeline li,
+  .p2-timeline > li,
   .p2-education > div {
     grid-template-columns: 1fr;
     gap: 0.2rem;
@@ -1480,6 +1656,16 @@
 @media (max-width: 600px) {
   .projects {
     grid-template-columns: 1fr;
+  }
+  .also a {
+    grid-template-columns: 1fr auto;
+    gap: 0.1rem 1rem;
+  }
+  .also span {
+    grid-row: 2;
+  }
+  .also small {
+    display: none;
   }
   .p2-layers {
     grid-template-columns: 1fr;
@@ -1531,6 +1717,51 @@
   }
   .p2-layer:before {
     transform: scaleX(1);
+  }
+}
+/* Comfortable targets wherever people use a finger. */
+@media (max-width: 800px), (pointer: coarse) {
+  .menu,
+  .tools :is(select, .action),
+  .study-nav :is(a, select, .action),
+  .p2-sound,
+  .p2-ask button,
+  .quick a,
+  .card-meta a,
+  .p2-job-details summary,
+  .p2-chat :is(button, input),
+  .p2-ai-launch,
+  .study-next a,
+  :is(.p2-footer, .study-footer) a {
+    min-height: 44px;
+  }
+  .p2-chat-head button,
+  .p2-chat-form button {
+    min-width: 44px;
+  }
+  .study-nav a,
+  .p2-mast .mark,
+  .quick a,
+  .card-meta a,
+  .p2-ai-launch,
+  :is(.p2-footer, .study-footer) a {
+    display: inline-flex;
+    align-items: center;
+  }
+  .p2-mast .mark {
+    min-height: 44px;
+  }
+  .p2-mast nav a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .p2-job-details summary {
+    padding-block: 0.7rem;
+  }
+  /* The slim bar is for pointers that can hover it open. */
+  .p2-mast[data-compact="true"] {
+    height: var(--nav);
   }
 }
 /* Native scroll scenes. Reserve sticky travel in CSS before hydration. */
