@@ -95,10 +95,16 @@ describe("published edits", () => {
   });
 
   it("drop the details of a file that was replaced", () => {
-    const at = projects.findIndex((p) => p.title === "IDS Delivery Management");
-    const p = mergeContent(new Map([["project:IDS Delivery Management", { video: "/projects/new.mp4" }]])).projects[at];
-    expect(projects[at].videoStart).toBeGreaterThan(0);
-    expect(p.videoStart).toBeUndefined();
+    // No built-in video needs a start time today, so give one to the first project.
+    const project = projects[0];
+    const before = project.videoStart;
+    project.videoStart = 5;
+    try {
+      expect(mergeContent(new Map()).projects[0].videoStart).toBe(5);
+      expect(publish({ video: "/projects/new.mp4" }).videoStart).toBeUndefined();
+    } finally {
+      project.videoStart = before;
+    }
   });
 
   it("are refused with a reason when they can't be shown", () => {
