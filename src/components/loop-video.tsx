@@ -1,12 +1,28 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { joinHoverPlay } from "@/components/hover-play";
+import { pickClip } from "@/lib/clips";
 
 const FADE = 0.7; // seconds of crossfade at the loop point
+const WARM = 8; // seconds before the loop point when the second copy starts loading
 const CHARCOAL_BACKDROP_CLIPS = new Set([
   "/projects/ids-delivery.mp4",
 ]);
+
+// The poster fills the box behind the videos. These keep the page's rules for
+// ordinary pictures (dimming, zoom on hover, shadows) off it.
+const POSTER: CSSProperties = {
+  objectFit: "cover",
+  objectPosition: "center",
+  maxHeight: "none",
+  borderRadius: 0,
+  boxShadow: "none",
+  filter: "none",
+  transform: "none",
+  transition: "none",
+};
 
 /**
  * Muted, auto-playing video that loops without a visible jump.
@@ -23,6 +39,8 @@ export default function LoopVideo({
   label,
   className,
   hover = false,
+  sizes = hover ? "(max-width:700px) 95vw, 45vw" : "(max-width:900px) 95vw, 60vw",
+  eager = false,
 }: {
   src: string;
   start?: number; // second to open on, so the first frame matches the poster
@@ -30,11 +48,14 @@ export default function LoopVideo({
   label?: string;
   className?: string;
   hover?: boolean;
+  sizes?: string; // how wide the poster is shown
+  eager?: boolean; // load the poster at once: it is in view when the page opens
 }) {
   const box = useRef<HTMLDivElement>(null);
   const a = useRef<HTMLVideoElement>(null);
   const b = useRef<HTMLVideoElement>(null);
-  const [near, setNear] = useState(false); // load the file only when close
+  const [clip, setClip] = useState(""); // the file to play, once close enough to load it
+  const [still, setStill] = useState<string>(); // the poster at the size the browser picked
   const [ready, setReady] = useState(false);
   const [mine, setMine] = useState(false); // this card's turn to play
 
@@ -43,6 +64,13 @@ export default function LoopVideo({
     if (!el) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     let visible = false;
+    let gone = false;
+    const warm = () => {
+      if (reduce.matches) return;
+      void pickClip(src).then((file) => {
+        if (!gone) setClip(file);
+      });
+    };
     let turn = !hover;
     let raf = 0;
     let pauseTimer = 0;
@@ -66,9 +94,15 @@ export default function LoopVideo({
     };
 
     const tick = () => {
-      const cur = vids()[active];
-      if (cur && cur.duration && cur.duration - cur.currentTime <= FADE)
-        swap();
+      const v = vids();
+      const cur = v[active];
+      const next = v[active === "a" ? "b" : "a"];
+      const left = cur?.duration ? cur.duration - cur.currentTime : Infinity;
+      if (left <= WARM && next?.preload === "none") {
+        next.preload = "auto";
+        next.load();
+      }
+      if (left <= FADE) swap();
       raf = requestAnimationFrame(tick);
     };
 
@@ -88,13 +122,13 @@ export default function LoopVideo({
     // Warm nearby clips, but only decode and animate clips in the viewport.
     const preload = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting && !reduce.matches) setNear(true);
+        if (entry.isIntersecting) warm();
       },
       { rootMargin: "200px 0px" },
     );
     const io = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
-      if (visible && !reduce.matches) setNear(true);
+      if (visible) warm();
       run();
     });
     preload.observe(el);
@@ -108,12 +142,13 @@ export default function LoopVideo({
         })
       : undefined;
     const onMotion = () => {
-      if (visible && !reduce.matches) setNear(true);
+      if (visible) warm();
       run();
     };
     document.addEventListener("visibilitychange", run);
     reduce.addEventListener("change", onMotion);
     return () => {
+      gone = true;
       leave?.();
       io.disconnect();
       preload.disconnect();
@@ -124,16 +159,14 @@ export default function LoopVideo({
       vids().b?.pause();
       cancelAnimationFrame(raf);
     };
-  }, [near, hover]);
+  }, [clip, src, hover]);
 
   const props = {
     muted: true,
     playsInline: true,
-    // A waiting card needs no more than its length and first frame.
-    preload: hover && !mine ? ("metadata" as const) : ("auto" as const),
     "aria-hidden": true,
     tabIndex: -1,
-    poster,
+    poster: still,
   };
   return (
     <div
@@ -143,23 +176,35 @@ export default function LoopVideo({
       data-playing={(hover && mine && ready) || undefined}
       data-blend-backdrop={CHARCOAL_BACKDROP_CLIPS.has(src) || undefined}
       data-framed={src === "/projects/sila.mp4" || undefined}
-      style={{ backgroundImage: `url(${poster})` }}
       role="img"
       aria-label={label}
     >
-      {near && (
+      <Image
+        src={poster}
+        alt=""
+        fill
+        sizes={sizes}
+        loading={eager ? "eager" : "lazy"}
+        draggable={false}
+        style={POSTER}
+        onLoad={(e) => setStill(e.currentTarget.currentSrc)}
+      />
+      {clip && (
         <>
           <video
             ref={a}
-            src={src}
+            src={clip}
             {...props}
+            // A waiting card needs no more than its length and first frame.
+            preload={hover && !mine ? "metadata" : "auto"}
             onLoadedMetadata={(e) => {
               if (start) e.currentTarget.currentTime = start;
             }}
             onPlaying={() => setReady(true)}
             style={{ opacity: 1 }}
           />
-          <video ref={b} src={src} {...props} style={{ opacity: 0 }} />
+          {/* Loaded shortly before the loop point, so nobody downloads the clip twice at once. */}
+          <video ref={b} src={clip} {...props} preload="none" style={{ opacity: 0 }} />
         </>
       )}
       {hover && <span className="play-mark" aria-hidden="true" />}

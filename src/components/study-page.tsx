@@ -97,6 +97,8 @@ export default async function StudyPage({ lang, slug }: { lang: Lang; slug: stri
               start={project.videoStart}
               poster={project.poster}
               label={`${project.title} ${t.demo}`}
+              sizes="90vw"
+              eager
             />
           ) : (
             <Image

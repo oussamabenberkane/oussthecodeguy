@@ -1,6 +1,7 @@
-import { existsSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { caseStudies, projectSlug } from "@/lib/case-studies";
+import { AV1_CLIPS, av1Copy } from "@/lib/clips";
 import { LANGS, formatMonth, monthIndex, pathFor } from "@/lib/i18n";
 import { overlay, safeFile, safeLink } from "@/lib/overlay";
 import { education, experience, headline, localize, projects } from "@/lib/portfolio";
@@ -76,6 +77,13 @@ describe("projects", () => {
       expect(existsSync(`public/og/${slug}.jpg`), `${slug} preview`).toBe(true);
     }
     for (const slug of headline) expect(projects.some((p) => projectSlug(p.title) === slug)).toBe(true);
+  });
+
+  it("have an AV1 copy for every clip that says so, smaller than the clip", () => {
+    for (const clip of AV1_CLIPS) {
+      expect(projects.some((p) => p.video === clip), clip).toBe(true);
+      expect(statSync(`public${av1Copy(clip)}`).size, clip).toBeLessThan(statSync(`public${clip}`).size);
+    }
   });
 
   it("live at the same path in each language", () => {
