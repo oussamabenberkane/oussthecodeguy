@@ -88,6 +88,12 @@ const edge = (ring: number[], x: number, y: number) => {
 
 /* ------------------------------------------------------------------ photo */
 
+/** How much of the photo shows at `x` (0 to 1 across it): its edges melt away, as `.svc-photo` does in CSS. */
+const melt = (x: number) => {
+  const f = Math.min(1, Math.min(x, 1 - x) / 0.18);
+  return f * f * (3 - 2 * f);
+};
+
 /** The About photo itself, 3 wide and 2 tall, so it can take the real picture's place. */
 export function photo(count: number, picture: HTMLImageElement | null): Shape {
   const c = cloud(count, 1, ember);
@@ -107,7 +113,7 @@ export function photo(count: number, picture: HTMLImageElement | null): Shape {
     const at = (Math.floor(v * h) * w + Math.floor(u * w)) * 4;
     const color: Rgb = pixels ? [pixels[at] / 255, pixels[at + 1] / 255, pixels[at + 2] / 255] : dim(gold, 0.7 * (1 - v));
     const light = (color[0] + color[1] + color[2]) / 3;
-    c.add([(u - 0.5) * 3, (0.5 - v) * 2, (light - 0.5) * 0.22], color);
+    c.add([(u - 0.5) * 3, (0.5 - v) * 2, (light - 0.5) * 0.22], dim(color, melt(u) * melt(v)));
   }
   return c.finish();
 }

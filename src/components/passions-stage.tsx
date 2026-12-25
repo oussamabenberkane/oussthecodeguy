@@ -46,7 +46,7 @@ export default function PassionsStage({ copy, caption, title, text, rtl }: Props
         alt="Oussama"
         width={1536}
         height={1024}
-        sizes="(max-width:759px) 90vw, 45vw"
+        sizes="(max-width:759px) 100vw, 53vw"
       />
     </ReelStage>
   );

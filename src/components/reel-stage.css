@@ -133,17 +133,23 @@
 .svc[data-ready="false"] .svc-act {
   display: none;
 }
-/* The photo the passions come out of. The scene fades it and matches its place. */
+/* The photo the passions come out of. The scene fades it and matches its place.
+   Its edges melt into the section on an eased ramp; `melt` in passions-shapes.ts
+   gives its particles the same one, so change both together. The frame reaches
+   a little past the text column, because its outer edge is invisible. */
 .svc-photo {
+  --fade: transparent, rgb(0 0 0 / 0.16) 4.5%, rgb(0 0 0 / 0.5) 9%, rgb(0 0 0 / 0.84) 13.5%, #000 18%,
+    #000 82%, rgb(0 0 0 / 0.84) 86.5%, rgb(0 0 0 / 0.5) 91%, rgb(0 0 0 / 0.16) 95.5%, transparent;
   position: absolute;
-  inset-inline-end: var(--pad);
+  inset-inline-end: calc(var(--pad) * 0.5);
   top: calc(50% - 1.4rem);
-  width: min(46%, 44rem);
+  width: min(53%, 50.5rem, var(--stage) * 1.42);
   height: auto;
   aspect-ratio: 3 / 2;
   transform: translateY(-50%);
-  border-radius: 12px;
   object-fit: cover;
+  mask-image: linear-gradient(to right, var(--fade)), linear-gradient(var(--fade));
+  mask-composite: intersect;
   pointer-events: none;
 }
 [dir="rtl"] .svc-copy h3 {
@@ -254,8 +260,9 @@
     display: none;
   }
   .svc-photo {
-    top: 2rem;
-    width: calc(100% - var(--pad) * 2);
+    inset-inline-end: 0;
+    top: 1rem;
+    width: 100%;
     transform: none;
   }
 }
