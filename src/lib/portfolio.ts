@@ -236,7 +236,7 @@ export const experience: Experience[] = [
       "Integrated the model into a Django web app as a decision-support tool for medical students.",
     ],
     href: "",
-    projects: [],
+    projects: ["surgical-approach-ai"],
     stack: ["TensorFlow", "Python", "Django", "CNN"],
     translations: {
       fr: {
@@ -351,19 +351,27 @@ export const projects: Project[] = [
     },
   },
   {
-    title: "Wedey",
-    summary:
-      "AI-assisted recruitment, connecting candidate workflows, company teams, and product intelligence.",
-    year: "2026",
-    tags: ["Product", "AI", "SaaS"],
-    stack: ["Next.js", "TypeScript", "Supabase", "PostgreSQL", "AI"],
-    metric: { label: "tenants", value: "80+" },
-    href: "https://wedey.ai",
-    video: "/projects/wedey-blocks.mp4",
-    poster: "/projects/wedey-blocks-poster.jpg",
+    title: "MyStay",
+    summary: "Guest-service and hotel management for a 5-star beachfront hotel in Béjaïa.",
+    intro:
+      "Hotel management and guest service platform for a 5-star beachfront property in Béjaïa — three-role access (admin, staff, guest), in-app check-in and check-out, live order tracking, and an interface in English, French and Arabic.",
+    year: "2024",
+    tags: ["Product", "Web"],
+    stack: ["Next.js", "TypeScript", "Supabase", "Tailwind"],
+    href: "https://mystay.website",
+    video: "/projects/mystay.mp4",
+    poster: "/projects/mystay-poster.jpg",
     translations: {
-      fr: { summary: "Le recrutement assisté par l’IA, au service des candidats et des équipes." },
-      ar: { summary: "توظيف مدعوم بالذكاء الاصطناعي يربط المرشحين وفرق العمل." },
+      fr: {
+        summary: "Services aux clients et gestion d’un hôtel 5 étoiles en bord de mer à Béjaïa.",
+        intro:
+          "Plateforme de gestion hôtelière et de services aux clients pour un hôtel 5 étoiles en bord de mer à Béjaïa : trois rôles (administration, personnel, client), arrivée et départ dans l’application, suivi des commandes en direct et interface en anglais, français et arabe.",
+      },
+      ar: {
+        summary: "خدمة النزلاء وإدارة فندق خمس نجوم على شاطئ بجاية.",
+        intro:
+          "منصة لإدارة الفندق وخدمة النزلاء في فندق خمس نجوم على شاطئ بجاية: ثلاثة أدوار (الإدارة والموظفون والنزلاء)، وتسجيل الدخول والمغادرة من التطبيق، وتتبّع الطلبات لحظة بلحظة، وواجهة بالإنجليزية والفرنسية والعربية.",
+      },
     },
   },
   {
@@ -410,6 +418,21 @@ export const projects: Project[] = [
     },
   },
   {
+    title: "Surgical Approach AI",
+    summary: "My master's thesis: neural networks that read an MRI scan and suggest how to reach a tumour at the base of the skull.",
+    year: "2023",
+    tags: ["Master's thesis", "AI", "Healthcare"],
+    stack: ["TensorFlow", "Python", "Django"],
+    // Drawn by scripts/thesis-video: no patient's images, and the thesis's own figures.
+    video: "/projects/surgical-approach.mp4",
+    videoStart: 1.5,
+    poster: "/projects/surgical-approach-poster.jpg",
+    translations: {
+      fr: { summary: "Mon mémoire de master : des réseaux de neurones qui lisent une IRM et proposent la voie d’abord d’une tumeur à la base du crâne." },
+      ar: { summary: "مذكرة الماستر: شبكات عصبية تقرأ صورة الرنين المغناطيسي وتقترح طريقة الوصول الجراحي إلى ورم في قاعدة الجمجمة." },
+    },
+  },
+  {
     title: "Esprit Livre",
     summary:
       "Mobile-first bookstore for an Algerian retailer, in French and English.",
@@ -436,27 +459,19 @@ export const projects: Project[] = [
     },
   },
   {
-    title: "MyStay",
-    summary: "Guest-service and hotel management for a 5-star beachfront hotel in Béjaïa.",
-    intro:
-      "Hotel management and guest service platform for a 5-star beachfront property in Béjaïa — three-role access (admin, staff, guest), in-app check-in and check-out, live order tracking, and an interface in English, French and Arabic.",
-    year: "2024",
-    tags: ["Product", "Web"],
-    stack: ["Next.js", "TypeScript", "Supabase", "Tailwind"],
-    href: "https://mystay.website",
-    video: "/projects/mystay.mp4",
-    poster: "/projects/mystay-poster.jpg",
+    title: "Wedey",
+    summary:
+      "AI-assisted recruitment, connecting candidate workflows, company teams, and product intelligence.",
+    year: "2026",
+    tags: ["Product", "AI", "SaaS"],
+    stack: ["Next.js", "TypeScript", "Supabase", "PostgreSQL", "AI"],
+    metric: { label: "tenants", value: "80+" },
+    href: "https://wedey.ai",
+    video: "/projects/wedey-blocks.mp4",
+    poster: "/projects/wedey-blocks-poster.jpg",
     translations: {
-      fr: {
-        summary: "Services aux clients et gestion d’un hôtel 5 étoiles en bord de mer à Béjaïa.",
-        intro:
-          "Plateforme de gestion hôtelière et de services aux clients pour un hôtel 5 étoiles en bord de mer à Béjaïa : trois rôles (administration, personnel, client), arrivée et départ dans l’application, suivi des commandes en direct et interface en anglais, français et arabe.",
-      },
-      ar: {
-        summary: "خدمة النزلاء وإدارة فندق خمس نجوم على شاطئ بجاية.",
-        intro:
-          "منصة لإدارة الفندق وخدمة النزلاء في فندق خمس نجوم على شاطئ بجاية: ثلاثة أدوار (الإدارة والموظفون والنزلاء)، وتسجيل الدخول والمغادرة من التطبيق، وتتبّع الطلبات لحظة بلحظة، وواجهة بالإنجليزية والفرنسية والعربية.",
-      },
+      fr: { summary: "Le recrutement assisté par l’IA, au service des candidats et des équipes." },
+      ar: { summary: "توظيف مدعوم بالذكاء الاصطناعي يربط المرشحين وفرق العمل." },
     },
   },
   {

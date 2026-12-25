@@ -1,0 +1,407 @@
+<!doctype html>
+<meta charset="utf-8">
+<!-- The thesis video, drawn as a function of time: render.mjs calls render(t)
+     for every frame. The figures come from the thesis: 709 labelled scans (436
+     and 273), three networks, 92.2% of the held-out 20% right, 130 of 141.
+     Which of the test scans were wrong is not known, so only the count is real. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=block">
+<style>
+:root{--ink:#f3efe6;--soft:#b3bfd0;--tp:#2fb5a6;--co:#9a7bee}
+*{box-sizing:border-box}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+canvas,svg,#ui{position:absolute;inset:0;width:1920px;height:1080px}
+body{font:500 40px/1.25 Geist;color:var(--ink);font-variant-numeric:tabular-nums}
+#ui>*{position:absolute;white-space:nowrap;opacity:0}
+.say{font:400 104px/1.04 Georgia;letter-spacing:-.022em}
+.tag{font-size:42px}
+.key{display:flex;align-items:center;gap:18px;font-size:44px}
+.key i{width:26px;height:26px;border-radius:6px;flex:none}
+.btn{height:112px;width:560px;border-radius:20px;padding:0 40px;display:flex;align-items:center;font-size:46px;border:3px solid #ffffff55}
+svg{z-index:1;fill:none;stroke-linecap:round}
+</style>
+<canvas id="c" width="1920" height="1080"></canvas>
+<svg id="s" viewBox="0 0 1920 1080"></svg>
+<div id="ui">
+ <div class="say" id="a1" style="left:120px;top:392px">A tumour at<br>the base of<br>the skull.</div>
+ <div class="say" id="b1" style="left:120px;top:250px">Two ways in.</div>
+ <div id="b2" style="left:120px;top:440px"><div class="key"><i style="background:var(--tp)"></i>Transpetrosal</div><div style="color:var(--soft);margin:8px 0 0 44px">through the petrous bone</div></div>
+ <div id="b3" style="left:120px;top:610px"><div class="key"><i style="background:var(--co)"></i>Combined</div><div style="color:var(--soft);margin:8px 0 0 44px">through the skull as well</div></div>
+ <div class="say" id="c1" style="left:120px;top:84px;font-size:92px">709 scans, sorted by a neurosurgeon.</div>
+ <div class="key" id="c2" style="top:938px"><i style="background:var(--tp)"></i>436 transpetrosal</div>
+ <div class="key" id="c3" style="top:938px"><i style="background:var(--co)"></i>273 combined</div>
+ <div class="say" id="d1" style="left:120px;top:84px;font-size:92px">Three networks learned to choose.</div>
+ <div class="tag" id="n0" style="left:1540px;top:352px">VGG16</div>
+ <div class="tag" id="n1" style="left:1540px;top:612px">DenseNet121</div>
+ <div class="tag" id="n2" style="left:1540px;top:872px">InceptionV3</div>
+ <div class="key" id="r0" style="left:1540px;top:408px"><i style="background:var(--co)"></i>Combined</div>
+ <div class="key" id="r1" style="left:1540px;top:668px"><i style="background:var(--co)"></i>Combined</div>
+ <div class="key" id="r2" style="left:1540px;top:928px"><i style="background:var(--co)"></i>Combined</div>
+ <div class="say" id="e1" style="left:120px;top:330px">130 right<br>out of 141<br>new scans.</div>
+ <div id="e2" style="left:120px;top:690px;color:var(--soft)">DenseNet121 and InceptionV3, 92%</div>
+ <div class="tag" id="e3" style="left:863px;top:918px">130 right</div>
+ <div class="tag" id="e4" style="left:1651px;top:918px">11 wrong</div>
+ <div class="say" id="f1" style="left:1060px;top:226px">Which way in?</div>
+ <div class="btn" id="f2" style="left:1060px;top:420px">Transpetrosal</div>
+ <div class="btn" id="f3" style="left:1060px;top:556px">Combined</div>
+ <div id="f4" style="left:1060px;top:720px"><div style="font-size:54px;font-weight:600">Correct</div><div style="color:var(--soft);margin-top:8px">Residents and students<br>practise on real cases.</div></div>
+</div>
+<script src="head.js"></script>
+<script>
+const DUR = 30, D = 4, TAU = Math.PI * 2;
+const $ = (id) => document.getElementById(id);
+const gl = $("c").getContext("webgl2", { antialias: false, preserveDrawingBuffer: true, alpha: false });
+gl.getExtension("EXT_color_buffer_float"); gl.getExtension("OES_texture_float_linear"); gl.getExtension("EXT_float_blend");
+
+// ---------- small helpers
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const mix = (a, b, k) => a + (b - a) * k;
+const S = (a, b, t) => { const x = clamp((t - a) / (b - a)); return x * x * x * (x * (6 * x - 15) + 10); };
+const win = (a, b, c, d, t) => S(a, b, t) * (1 - S(c, d, t));
+const rnd = (i, k = 0) => { let n = Math.imul(i + 1, 374761393) ^ Math.imul(k + 11, 668265263); n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
+const mix3 = (a, b, k) => a.map((v, i) => mix(v, b[i], k));
+const px = (x, y) => [(x - 960) / 540, (540 - y) / 540, -D];
+
+function prog(vs, fs) {
+  const p = gl.createProgram();
+  for (const [k, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+    const s = gl.createShader(k); gl.shaderSource(s, "#version 300 es\nprecision highp float;precision highp int;precision highp sampler2D;\n" + src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    gl.attachShader(p, s);
+  }
+  gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  const u = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); }
+  return { p, u };
+}
+function target(w, h, fmt = gl.RGBA16F, filter = gl.LINEAR, mips = false) {
+  const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texStorage2D(gl.TEXTURE_2D, mips ? Math.floor(Math.log2(Math.max(w, h))) + 1 : 1, fmt, w, h);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mips ? gl.LINEAR_MIPMAP_LINEAR : filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+  return { tex, fb, w, h };
+}
+const into = (t) => { gl.bindFramebuffer(gl.FRAMEBUFFER, t ? t.fb : null); gl.viewport(0, 0, t ? t.w : 1920, t ? t.h : 1080); };
+const bind = (unit, tex) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, tex); };
+const FULL = `out vec2 uv; void main(){ vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2); uv=p; gl_Position=vec4(p*2.-1.,0,1); }`;
+const empty = gl.createVertexArray();
+const full = () => { gl.bindVertexArray(empty); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+
+// ---------- the volume: points, slices
+const TUM = [0.25, -0.10, -0.09, 0.165], SLICE_Y = -0.115;
+const HERO = { tum: TUM, v: [1, 1, 3, 1] };
+const EXT = 1.04, CZ = 0.0; // half size of a slice and its centre in z
+
+const seedP = prog(FULL, window.HEAD + `
+uniform uint uPass; in vec2 uv; layout(location=0) out vec4 A; layout(location=1) out vec4 B;
+uvec3 pcg(uvec3 v){ v=v*1664525u+1013904223u; v.x+=v.y*v.z; v.y+=v.z*v.x; v.z+=v.x*v.y; v^=v>>16u; v.x+=v.y*v.z; v.y+=v.z*v.x; v.z+=v.x*v.y; return v; }
+float field(vec3 p,int k){ return (k==1||k==7)?bone(p):k==2?petrous(p):k==3?cerebrum(p):k==4?min(cerebellum(p),brainstem(p)):k==5?tumour(p):scalp(p); }
+void main(){
+  uvec3 r=pcg(uvec3(gl_FragCoord.xy,uPass)); vec3 f=vec3(r)/4294967295.; float keep=float(pcg(r).x)/4294967295.;
+  vec3 p=mix(vec3(-.86,-1.32,-1.05),vec3(.86,.98,1.1),f); int k=0;
+  if(abs(tumour(p))<.008) k=5;
+  else { float b=bone(p);
+    if(abs(b)<.0042) k=(petrous(p)<.0045&&p.z>-.42)?2:(orbit(p)<.006||nasal(p)<.006)?7:1;
+    else if(b>0.){ if(abs(cerebrum(p))<.004) k=3; else if(abs(min(cerebellum(p),brainstem(p)))<.004) k=4; else if(abs(scalp(p))<.0035&&keep<.4) k=6; } }
+  A=vec4(p,float(k)); B=vec4(0,0,0,keep);
+  if(k>0){ vec2 e=vec2(.006,0); B.xyz=normalize(vec3(field(p+e.xyy,k)-field(p-e.xyy,k),field(p+e.yxy,k)-field(p-e.yxy,k),field(p+e.yyx,k)-field(p-e.yyx,k))+1e-6); }
+}`);
+const sliceP = prog(FULL, window.HEAD + `
+uniform float uY,uRot; in vec2 uv; out vec4 o;
+void main(){ vec2 q=(uv*2.-1.)*${EXT.toFixed(2)}; q.x=-q.x; float c=cos(uRot),s=sin(uRot); q=mat2(c,-s,s,c)*q; o=vec4(vec3(mri(vec3(q.x,uY,q.y+(${CZ.toFixed(2)})))),1); }`);
+function drawSlice(y, tum, v, rot = 0) {
+  gl.useProgram(sliceP.p); gl.uniform4fv(sliceP.u.uTum, tum); gl.uniform4fv(sliceP.u.uVar, v); gl.uniform1f(sliceP.u.uY, y); gl.uniform1f(sliceP.u.uRot, rot); full();
+}
+
+let points = 0, pointVao;
+function makePoints() {
+  const N = 1536, a = target(N, N, gl.RGBA32F, gl.NEAREST), b = target(N, N, gl.RGBA32F, gl.NEAREST);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, a.fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, b.tex, 0);
+  const A = new Float32Array(N * N * 4), B = new Float32Array(N * N * 4), out = [];
+  for (let pass = 0; pass < 17; pass++) {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, a.fb); gl.viewport(0, 0, N, N); gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+    gl.useProgram(seedP.p); gl.uniform4fv(seedP.u.uTum, TUM); gl.uniform4fv(seedP.u.uVar, HERO.v); gl.uniform1ui(seedP.u.uPass, pass + 1); full();
+    gl.readBuffer(gl.COLOR_ATTACHMENT0); gl.readPixels(0, 0, N, N, gl.RGBA, gl.FLOAT, A);
+    gl.readBuffer(gl.COLOR_ATTACHMENT1); gl.readPixels(0, 0, N, N, gl.RGBA, gl.FLOAT, B);
+    for (let i = 0; i < A.length; i += 4) if (A[i + 3] > 0) out.push(A[i], A[i + 1], A[i + 2], A[i + 3], B[i], B[i + 1], B[i + 2], B[i + 3]);
+  }
+  points = out.length / 8; pointVao = gl.createVertexArray(); gl.bindVertexArray(pointVao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(out), gl.STATIC_DRAW);
+  for (const k of [0, 1]) { gl.enableVertexAttribArray(k); gl.vertexAttribPointer(k, 4, gl.FLOAT, false, 32, k * 16); }
+}
+
+const PROJ = `vec4 project(vec3 v){ return vec4(v.x*${D}.*(9./16.),v.y*${D}.,-v.z*.0,-v.z); }`;
+const WAY = `
+vec2 way(vec3 p,vec3 a,vec3 b){ vec3 ba=b-a; float h=dot(p-a,ba)/dot(ba,ba); return vec2(h,length(p-a-ba*h)-mix(.185,.075,clamp(h,0.,1.))); }`;
+const pointP = prog(`layout(location=0) in vec4 A; layout(location=1) in vec4 B;
+uniform mat3 uR; uniform vec3 uAt,uS1,uS2,uTo; uniform float uScale,uCut,uFade,uW1,uW2,uT,uSoft,uGather; out vec3 col; out float al;
+${PROJ}${WAY}
+void main(){
+  vec3 p=A.xyz,n=B.xyz; int k=int(A.w+.5); float r=B.w;
+  float fly=0.,glow=0.;
+  // a corridor opens: what stands in the way is pushed out and fades
+  if(k!=5){ vec2 a=way(p,uS1,uTo),b=way(p,uS2,uTo);
+    float ina=uW1*step(1.-uW1*1.05,1.02-a.x)*step(a.x,1.02)*(1.-smoothstep(-.02,.0,a.y));
+    float inb=uW2*step(b.x,1.02)*(1.-smoothstep(-.02,.0,b.y));
+    fly=max(ina,inb); glow=max(uW1*step(a.x,1.)*exp(-abs(a.y)*70.),uW2*step(b.x,1.)*exp(-abs(b.y)*70.)); }
+  p+=normalize(p)*(uGather*(.25+r*1.5))+vec3(sin(r*90.),cos(r*70.),sin(r*50.))*uGather*.25;
+  float cut=smoothstep(uCut+.004,uCut-.004,p.y), edge=exp(-abs(p.y-uCut)*60.)*step(p.y,uCut);
+  vec3 v=uR*(p*uScale)+uAt, m=uR*n; vec3 e=normalize(-v);
+  float f=dot(m,e), rim=pow(1.-min(abs(f),1.),2.2), lit=max(dot(m,normalize(vec3(-.55,.6,.62))),0.);
+  float front=smoothstep(-.15,.35,f);
+  if(k==1){ col=mix(vec3(.60,.72,.95),vec3(1.,.93,.82),lit); float sq=abs(p.x)-.30*(p.z-.62), eye=length((vec3(sq,p.yz)-vec3(.225,-.12,.60))/vec3(.140,.128,.27)), nose=length((p-vec3(0,-.33,.76))/vec3(.10-.10*(p.y+.33),.135,.17));
+    float holes=(exp(-abs(eye-1.06)*13.)+exp(-abs(nose-1.06)*11.))*smoothstep(.50,.62,p.z);
+    float face=smoothstep(-.02,-.10,p.y)*smoothstep(.36,.30,abs(p.x))*smoothstep(-.60,-.54,p.y);
+    al=(.035+.40*lit*front*mix(1.,.42,smoothstep(-.05,.12,p.y))+.24*rim)*mix(.28,1.,front)*mix(1.,smoothstep(.40,.56,p.z),face*step(.2,p.z))+.34*holes*(.3+front); }
+  else if(k==7){ col=vec3(.45,.55,.85); al=.020+.05*rim; }
+  else if(k==2){ col=vec3(1.,.72,.34); al=(.10+.36*lit*front+.34*rim)*mix(.5,1.,front); }
+  else if(k==3){ col=mix(vec3(.26,.36,.95),vec3(.50,.66,1.),lit); al=(.018+.26*lit*lit+.05*rim)*mix(.10,1.,front); }
+  else if(k==4){ col=vec3(.34,.42,.92); al=(.02+.14*lit+.06*rim)*mix(.15,1.,front); }
+  else if(k==5){ col=mix(vec3(1.,.13,.06),vec3(1.,.36,.20),lit); al=.13+.22*lit*front+.36*rim+.06*sin(uT*2.1+r*2.); }
+  else { col=vec3(.35,.55,.9); al=.075*rim*rim; }
+  al*=cut*uFade*(1.-fly)*mix(1.,uSoft,k==1||k==6||k==7?1.:0.);
+  col+=vec3(.5,.7,1.)*edge*1.6; al+=edge*.25*uFade*cut*(1.-fly); al+=glow*.14*cut*uFade*(k==1||k==2?1.:0.);
+  gl_Position=project(v); gl_PointSize=1.75*${D}./-v.z*(k==5?1.15:1.);
+  if(al<.003) gl_Position=vec4(9,9,9,1);
+}`, `in vec3 col; in float al; out vec4 o; void main(){ vec2 q=gl_PointCoord*2.-1.; float d=dot(q,q); o=vec4(col*al*smoothstep(1.25,.2,d),1); }`);
+
+// the light in a corridor
+const BEAM = 9000;
+const beamP = prog(`uniform mat3 uR; uniform vec3 uAt,uA,uB,uCol; uniform float uScale,uK,uT; out vec3 c;
+${PROJ}
+float h(float n){ return fract(sin(n*12.9898)*43758.5453); }
+void main(){ float i=float(gl_VertexID); float u=fract(h(i)+uT*.10), a=h(i+.37)*6.2832; bool ring=h(i+.9)<.30; if(ring) u=floor(h(i)*6.)/6.+fract(uT*.10*6.)/6.;
+  vec3 d=normalize(uB-uA), s=normalize(cross(d,vec3(0,1,.01))), t=cross(d,s); float r=mix(.175,.070,u);
+  vec3 p=mix(uA,uB,u)+(cos(a)*s+sin(a)*t)*r; vec3 v=uR*(p*uScale)+uAt; gl_Position=project(v); gl_PointSize=ring?2.6:2.;
+  c=uCol*(ring?.75:.26)*smoothstep(0.,.10,u)*smoothstep(uK*1.1,uK*1.1-.12,u); }`,
+`in vec3 c; out vec4 o; void main(){ vec2 q=gl_PointCoord*2.-1.; o=vec4(c*smoothstep(1.2,.2,dot(q,q)),1); }`);
+
+// flat pictures standing in space: slices, tiles and what the networks see
+const quadP = prog(`uniform vec3 uC,uU,uV; out vec2 uv; ${PROJ}
+void main(){ vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1); uv=p; gl_Position=project(uC+(p.x*2.-1.)*uU+(p.y*2.-1.)*uV); }`,
+`uniform sampler2D uTex; uniform float uA,uRound,uRes,uGlow,uCutout; uniform int uMode; uniform vec3 uTint; uniform vec2 uChan; in vec2 uv; out vec4 o;
+float g(vec2 q,float l){ return textureLod(uTex,q,l).r; }
+void main(){ vec2 q=abs(uv*2.-1.)-(1.-uRound); float d=length(max(q,0.))+min(max(q.x,q.y),0.)-uRound; float m=smoothstep(fwidth(d),-fwidth(d),d);
+  vec3 c;
+  if(uMode==0){ float v=texture(uTex,uv).r; c=vec3(v*v*.35+v*.75)*vec3(.95,.98,1.05); m*=mix(1.,smoothstep(.015,.05,v),uCutout); }
+  else { vec2 s=(floor(uv*uRes)+.5)/uRes; float e=1./uRes, l=log2(1024./uRes);
+    float x=g(s+vec2(e,0),l)-g(s-vec2(e,0),l), y=g(s+vec2(0,e),l)-g(s-vec2(0,e),l), z=g(s,l), w=4.*z-g(s+vec2(e,0),l)-g(s-vec2(e,0),l)-g(s+vec2(0,e),l)-g(s-vec2(0,e),l);
+    float r=max(0.,uChan.x*x+uChan.y*y+(1.-abs(uChan.x)-abs(uChan.y))*w+.25*z); r=clamp(r*2.1,0.,1.);
+    float grid=uRes<40.?smoothstep(0.,.10,min(fract(uv.x*uRes),fract(uv.y*uRes)))*.35+.65:1.;
+    c=mix(vec3(.030,.045,.095),mix(uTint,vec3(1.),r*r*.8)*1.15,r)*grid; float b=smoothstep(-.045,-.02,d); c+=uTint*b*.35; }
+  o=vec4(c*(1.+uGlow)*m*uA,m*uA); }`);
+function quad(tex, C, U, V, o = {}) {
+  const u = quadP.u; gl.useProgram(quadP.p); bind(0, tex); gl.uniform1i(u.uTex, 0); gl.uniform3fv(u.uC, C); gl.uniform3fv(u.uU, U); gl.uniform3fv(u.uV, V);
+  gl.uniform1f(u.uA, o.a ?? 1); gl.uniform1f(u.uRound, o.round ?? 0.02); gl.uniform1i(u.uMode, o.mode ?? 0); gl.uniform1f(u.uRes, o.res ?? 1); gl.uniform1f(u.uGlow, o.glow ?? 0); gl.uniform1f(u.uCutout, o.cutout ?? 0);
+  gl.uniform3fv(u.uTint, o.tint ?? [1, 1, 1]); gl.uniform2fv(u.uChan, o.chan ?? [0, 0]); gl.bindVertexArray(empty); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+}
+
+// the wall of scans, all from one sheet
+const COLS = 32, CELL = 128, TRAIN = 709, NEW = 141, COUNT = TRAIN + NEW, HEROI = 0;
+let sheet, tileVao, tileBuf; const tileData = new Float32Array(COUNT * 8);
+const tileP = prog(`layout(location=0) in vec4 P; layout(location=1) in vec4 T; out vec2 uv,lp; out vec4 k; ${PROJ}
+void main(){ vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1); lp=p*2.-1.; float i=P.w; uv=(vec2(mod(i,${COLS}.),floor(i/${COLS}.))+mix(vec2(.015),vec2(.985),p))/${COLS}.; k=T;
+  gl_Position=project(vec3(P.xy+lp*P.z,-${D}.)); }`,
+`uniform sampler2D uTex; in vec2 uv,lp; in vec4 k; out vec4 o;
+void main(){ vec2 q=abs(lp)-.88; float d=length(max(q,0.))+min(max(q.x,q.y),0.)-.12; float m=smoothstep(fwidth(d),-fwidth(d),d);
+  float v=texture(uTex,uv).r; v=v*v*.35+v*.75; vec3 g=vec3(v)*vec3(.95,.98,1.05); vec3 t=k.rgb*(.13+v*1.25)+v*v*.35; float on=step(.001,dot(k.rgb,vec3(1)));
+  o=vec4(mix(g,t,on*.85)*m*k.a,m*k.a); }`);
+function makeSheet() {
+  sheet = target(COLS * CELL, COLS * CELL, gl.RGBA8, gl.LINEAR, true); gl.bindFramebuffer(gl.FRAMEBUFFER, sheet.fb);
+  for (let i = 0; i < COUNT; i++) {
+    const r = (k) => rnd(i, k), hero = i === HEROI, comb = kind(i), side = r(1) < 0.5 ? -1 : 1;
+    const size = comb ? mix(0.13, 0.21, r(2)) : mix(0.085, 0.15, r(2));
+    const tum = hero ? TUM : [side * mix(0.2, 0.3, r(3)), mix(-0.14, -0.06, r(4)), comb ? mix(-0.12, 0.08, r(5)) : mix(-0.24, -0.14, r(5)), size];
+    const v = hero ? HERO.v : [mix(0.95, 1.1, r(6)), mix(0.95, 1.08, r(7)), 3 + r(8) * 60, mix(0.75, 1.12, r(9))];
+    gl.viewport((i % COLS) * CELL, Math.floor(i / COLS) * CELL, CELL, CELL);
+    drawSlice(hero ? SLICE_Y : mix(-0.17, -0.02, r(10)), tum, v, hero ? 0 : (r(11) - 0.5) * 0.22);
+    if (i % 60 === 0) gl.finish();
+  }
+  gl.bindTexture(gl.TEXTURE_2D, sheet.tex); gl.generateMipmap(gl.TEXTURE_2D);
+  tileVao = gl.createVertexArray(); gl.bindVertexArray(tileVao); tileBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, tileBuf); gl.bufferData(gl.ARRAY_BUFFER, tileData, gl.DYNAMIC_DRAW);
+  for (const k of [0, 1]) { gl.enableVertexAttribArray(k); gl.vertexAttribPointer(k, 4, gl.FLOAT, false, 32, k * 16); gl.vertexAttribDivisor(k, 1); }
+}
+// Which way in each scan was labelled: 273 combined and 436 transpetrosal, in a mixed order.
+const order = Array.from({ length: TRAIN }, (_, i) => i).filter((i) => i !== HEROI).sort((a, b) => rnd(a, 40) - rnd(b, 40));
+const combined = new Set([HEROI, ...order.slice(0, 272)]);
+const kind = (i) => (i < TRAIN ? combined.has(i) : rnd(i, 41) < 273 / 709);
+const TP = [0.10, 0.62, 0.55], CO = [0.50, 0.34, 1.0], CORAL = [1.0, 0.30, 0.18];
+
+// Places on the wall: first all together, then in two blocks.
+const PITCH = 39, W1 = 42, H1 = 17, wallX = (c) => 960 + (c - 20.5) * PITCH, wallY = (r) => 565 + (r - 8) * PITCH;
+const mixed = {}, sorted = {};
+{
+  const cells = []; for (let r = 0; r < H1; r++) for (let c = 0; c < W1; c++) if (!(r === 8 && c === 20)) cells.push([c, r]);
+  cells.sort((a, b) => rnd(a[0] * 50 + a[1], 42) - rnd(b[0] * 50 + b[1], 42));
+  // 714 places for 709 scans: the gaps go at the end of the last column
+  const use = cells.filter(([c, r]) => !(c === 41) || r < H1 - (W1 * H1 - TRAIN)).slice(0, TRAIN - 1);
+  mixed[HEROI] = [20, 8]; order.forEach((i, k) => (mixed[i] = use[k]));
+  const a = order.filter((i) => !combined.has(i)), b = [HEROI, ...order.filter((i) => combined.has(i))];
+  const col = (list, h, x0) => list.forEach((i, k) => (sorted[i] = [x0 + Math.floor(k / h), k % h]));
+  col(a, H1, -1); col(b, H1, 25.9);
+}
+const blockL = wallX(-1) - PITCH / 2, blockR = wallX(25.9) - PITCH / 2;
+$("c2").style.left = blockL + "px"; $("c3").style.left = blockR + "px";
+const testAt = (k) => { // 130 right in a block of 13 by 10, 11 wrong beside it
+  const P = 60; return k < 130 ? [893 + (k % 13) * P, 300 + Math.floor(k / 13) * P] : [1681 + ((k - 130) % 2) * P, 300 + Math.floor((k - 130) / 2) * P]; };
+
+// ---------- the light on film
+const scene = target(1920, 1080), chain = [2, 4, 8, 16].map((k) => [target(1920 / k | 0, 1080 / k | 0), target(1920 / k | 0, 1080 / k | 0)]);
+const blurP = prog(FULL, `uniform sampler2D uTex; uniform vec2 uD; uniform float uCut; in vec2 uv; out vec4 o;
+void main(){ vec3 c=vec3(0); float w=0.; for(int i=-6;i<=6;i++){ float g=exp(-float(i*i)/14.); vec3 s=textureLod(uTex,uv+uD*float(i),0.).rgb; s=max(s-uCut,0.); c+=min(s,vec3(6.))*g; w+=g; } o=vec4(c/w,1); }`);
+const filmP = prog(FULL, `uniform sampler2D uTex,uB0,uB1,uB2,uB3; uniform float uGlow; in vec2 uv; out vec4 o;
+float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
+void main(){ vec3 c=texture(uTex,uv).rgb+uGlow*(texture(uB0,uv).rgb*.22+texture(uB1,uv).rgb*.22+texture(uB2,uv).rgb*.22+texture(uB3,uv).rgb*.26);
+  vec2 q=(uv-vec2(.62,.52))*vec2(1.5,1.); c+=vec3(.010,.017,.036)*exp(-dot(q,q)*2.6);
+  c=1.-exp(-c*1.25); c=pow(c,vec3(1./1.55)); o=vec4(c+(h(gl_FragCoord.xy)-.5)/255.*1.6,1); }`);
+function film(glow) {
+  gl.disable(gl.BLEND); gl.useProgram(blurP.p); gl.uniform1i(blurP.u.uTex, 0); let src = scene;
+  chain.forEach(([a, b], i) => {
+    gl.uniform1f(blurP.u.uCut, i ? 0 : 0.35);
+    into(a); bind(0, src.tex); gl.uniform2f(blurP.u.uD, 1 / a.w, 0); full(); gl.uniform1f(blurP.u.uCut, 0);
+    into(b); bind(0, a.tex); gl.uniform2f(blurP.u.uD, 0, 1 / a.h); full(); src = b;
+  });
+  into(null); gl.useProgram(filmP.p); bind(0, scene.tex); gl.uniform1i(filmP.u.uTex, 0); gl.uniform1f(filmP.u.uGlow, glow);
+  chain.forEach(([, b], i) => { bind(i + 1, b.tex); gl.uniform1i(filmP.u["uB" + i], i + 1); }); full();
+}
+
+// ---------- where things are over time
+const S1 = [0.98, -0.20, -0.47], S2 = [0.82, 0.36, 0.10], TO = [TUM[0] + 0.03, TUM[1], TUM[2]];
+function headPose(t) {
+  const u = t > 20 ? t - DUR : t, home = S(27.9, 29.9, t), top = Math.max(S(8.9, 11.3, u), t > 20 ? 1 - home : 0), over = t > 20 ? 1 - home : S(9.3, 11.7, u);
+  const yaw = mix(-0.92 + u * 0.045, -Math.PI, over), pitch = mix(0.10 + 0.08 * S(4, 6.5, u), Math.PI / 2, over);
+  const zoom = mix(0.80 + 0.13 * S(3.6, 6.2, u), t > 20 ? 370 / 540 / EXT : 432 / 540 / EXT, top);
+  const at = mix3(px(1330, 540 - 27 * S(4, 6, Math.max(u, 0))), t > 20 ? px(540, 540) : px(wallX(20), wallY(8)), top);
+  const [cy, sy, cp, sp] = [Math.cos(yaw), Math.sin(yaw), Math.cos(pitch), Math.sin(pitch)];
+  // rows of (tilt about x) * (turn about y)
+  return { R: [[cy, 0, sy], [sp * sy, cp, -sp * cy], [-cp * sy, sp, cp * cy]], at, s: zoom };
+}
+const turn = (R, v) => R.map((r) => r[0] * v[0] + r[1] * v[1] + r[2] * v[2]);
+const place = (h, p) => turn(h.R, p.map((x) => x * h.s)).map((x, i) => x + h.at[i]);
+
+const flat = (x, y, half) => ({ C: px(x, y), U: [half / 540, 0, 0], V: [0, half / 540, 0] });
+const between = (a, b, k) => ({ C: mix3(a.C, b.C, k), U: mix3(a.U, b.U, k), V: mix3(a.V, b.V, k) });
+const inHead = (h, y) => ({ C: place(h, [0, y, CZ]), U: turn(h.R, [-EXT * h.s, 0, 0]), V: turn(h.R, [0, 0, EXT * h.s]) });
+
+const NET = flat(330, 668, 210), QUIZ = flat(540, 540, 370), HT = PITCH / 2 - 1.5;
+const HTEST = 40, testPlace = testAt(HTEST);
+// The wall seen through a lens: at zoom 1 it fits the screen, at the start one scan does.
+const START = 432;
+function wallZoom(t) { return Math.exp(mix(Math.log(START / HT), 0, S(12.0, 13.5, t))); }
+
+let hero, live;
+const ROWS = [408, 668, 928], SIZES = [[224, 92], [112, 78], [56, 62], [28, 48], [14, 36], [7, 26]];
+const TINT = [0.42, 0.62, 1.0], CH = [[0.9, 0], [0, 0.9], [0.1, 0.1], [-0.6, 0.4], [0.5, 0.5], [-0.1, -0.8]];
+const stageX = (i) => 640 + [0, 185, 350, 495, 620, 725][i];
+
+function drawNetworks(t, a) {
+  const c = Math.cos(1.0), s = Math.sin(1.0); let svg = "";
+  ROWS.forEach((y, n) => {
+    const wave = (t - 16.75 - n * 0.22) / 1.75; // 0 to 1 through the network
+    const show = S(15.9 + n * 0.12, 16.6 + n * 0.12, t) * a;
+    const line = (d, k, w = 3, o = 0.75) => (svg += `<path d="${d}" pathLength="1" stroke="#8fb0ff" stroke-width="${w}" stroke-dasharray="${clamp(k)} 2" opacity="${(k > 0.002 ? o : 0) * a}"/>`);
+    line(`M540 668C592 668 556 ${y} ${stageX(0) - 34} ${y}`, S(16.35 + n * 0.16, 16.95 + n * 0.2, t));
+    SIZES.forEach(([res, half], i) => {
+      const plates = n === 0 ? [3, 3, 4, 4, 4, 3][i] : n === 1 ? 2 : 1, at = i / 6, lit = S(at - 0.05, at + 0.10, wave), x0 = stageX(i);
+      const branch = n === 2 && i > 0 && i < 5 ? [-1, 0, 1] : [0];
+      for (const b of branch) for (let k = plates - 1; k >= 0; k--) {
+        const h = branch.length > 1 ? Math.min(half * 0.5, 30) : half, yy = y + b * 68, x = x0 + (plates - 1 - k) * 17;
+        const C = px(x, yy); C[2] += 0; const u = h / 540;
+        quad(hero.tex, C, [u * c, 0, -u * s], [0, u, 0], { mode: 1, res, a: show * (0.30 + 0.70 * lit), tint: TINT, chan: CH[(i + k + b + 7 * n) % 6], glow: 0.9 * Math.exp(-Math.pow((wave - at) * 7, 2)), round: 0.03 });
+      }
+      if (i < 5) {
+        const x1 = stageX(i + 1), k = S(at + 0.02, at + 0.17, wave), xa = x0 + (plates - 1) * 17 + half * 0.54;
+        if (n === 0) line(`M${xa} ${y}H${x1 - SIZES[i + 1][1] * 0.5 - 6}`, k);
+        if (n === 1) for (let j = i + 1; j < 6; j++) line(`M${x0 + 10} ${y - half - 8}Q${(x0 + stageX(j)) / 2} ${y - half - 26 - (j - i) * 17} ${stageX(j) + 8} ${y - SIZES[j][1] - 8}`, S(at + 0.02, at + 0.17 * (j - i), wave), 2.5, 0.6);
+        if (n === 2) { const from = i === 0 ? [0] : [-1, 0, 1], to = i === 4 ? [0] : [-1, 0, 1]; for (const f of from) for (const g of to) if (i === 0 || i === 4 || f === g || Math.abs(f - g) === 1) line(`M${x0 + (i ? 20 : 52)} ${y + f * 68}L${x1 - 20} ${y + g * 68}`, k, 2.5, f === g ? 0.7 : 0.4); }
+      }
+    });
+    line(`M${stageX(5) + 60} ${y}H1505`, S(0.9, 1.12, wave));
+  });
+  return svg;
+}
+
+function show(id, o, wipe) { const e = $(id); e.style.opacity = o; e.style.clipPath = wipe === undefined || wipe >= 1 ? "none" : `inset(-12% ${100 - wipe * 100}% -20% -2%)`; }
+
+window.render = (t) => {
+  let svg = "";
+  // the slice as the plane moves down through the head
+  const cutY = mix(1.05, SLICE_Y, S(9.3, 11.5, t)), cutting = t > 9.3 && t < 11.6;
+  if (cutting) { into(live); gl.disable(gl.BLEND); drawSlice(cutY, TUM, HERO.v); gl.bindTexture(gl.TEXTURE_2D, live.tex); gl.generateMipmap(gl.TEXTURE_2D); }
+
+  into(scene); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND);
+  const over = () => gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA), add = () => gl.blendFunc(gl.ONE, gl.ONE);
+  const h = headPose(t), back = S(28.0, 29.7, t);
+  const w1 = win(4.7, 5.9, 8.6, 9.3, t), w2 = win(6.5, 7.6, 8.6, 9.3, t);
+  const fade = t < 13 ? 1 - S(11.4, 12.1, t) : back;
+
+  // the scan inside the head, then on its own
+  if (cutting) { over(); quad(live.tex, ...Object.values(inHead(h, cutY)), { a: S(9.3, 9.7, t), cutout: 1, glow: 0.1 }); }
+  if (fade > 0.001) {
+    add(); gl.useProgram(pointP.p); const u = pointP.u, Rt = [0, 1, 2].flatMap((c) => h.R.map((r) => r[c]));
+    gl.uniformMatrix3fv(u.uR, false, Rt); gl.uniform3fv(u.uAt, h.at); gl.uniform1f(u.uScale, h.s); gl.uniform3fv(u.uS1, S1); gl.uniform3fv(u.uS2, S2); gl.uniform3fv(u.uTo, TO);
+    gl.uniform1f(u.uCut, t < 20 ? cutY : 3); gl.uniform1f(u.uFade, fade); gl.uniform1f(u.uW1, w1); gl.uniform1f(u.uW2, w2); gl.uniform1f(u.uT, t * TAU / 30 * 5 / 2.1);
+    gl.uniform1f(u.uSoft, mix(1, 0.62, S(4.2, 5.5, t) * (1 - S(9, 10, t)))); gl.uniform1f(u.uGather, t > 20 ? 0.5 * (1 - S(28.0, 29.75, t)) : 0);
+    gl.bindVertexArray(pointVao); gl.drawArrays(gl.POINTS, 0, points);
+    for (const [a, k, col] of [[S1, w1, mix3([0.10, 0.95, 0.80], [0.50, 0.32, 1.0], S(6.5, 7.4, t))], [S2, w2, [0.50, 0.32, 1.0]]]) if (k > 0.002) {
+      gl.useProgram(beamP.p); const b = beamP.u; gl.uniformMatrix3fv(b.uR, false, Rt); gl.uniform3fv(b.uAt, h.at); gl.uniform1f(b.uScale, h.s); gl.uniform3fv(b.uA, a); gl.uniform3fv(b.uB, TO);
+      gl.uniform3fv(b.uCol, col); gl.uniform1f(b.uK, k); gl.uniform1f(b.uT, t); gl.bindVertexArray(empty); gl.drawArrays(gl.POINTS, 0, BEAM);
+    }
+  }
+
+  // the wall, the test, and the one scan we follow
+  over(); let n = 0;
+  const Z = wallZoom(t), sort = (i) => S(13.55 + rnd(i, 43) * 0.3, 14.3 + rnd(i, 43) * 0.3, t), hx = wallX(20), hy = wallY(8);
+  const put = (x, y, half, i, tint, a) => { tileData.set([(x - 960) / 540, (540 - y) / 540, half / 540, i, ...tint, a], n++ * 8); };
+  const heroWall = () => { const k = sort(HEROI), [a, b] = [mixed[HEROI], sorted[HEROI]]; return [mix(wallX(a[0]), wallX(b[0]), k), mix(wallY(a[1]), wallY(b[1]), k)]; };
+  if (t > 11.9 && t < 16.4) for (let i = 1; i < TRAIN; i++) {
+    const k = sort(i), a = mixed[i], b = sorted[i]; let x = mix(wallX(a[0]), wallX(b[0]), k), y = mix(wallY(a[1]), wallY(b[1]), k);
+    x = hx + (x - hx) * Z; y = hy + (y - hy) * Z; const half = HT * Z; if (x < -half || x > 1920 + half || y < -half || y > 1080 + half) continue;
+    put(x, y, half, i, (kind(i) ? CO : TP).map((c) => c * S(0.1, 0.9, k)), (1 - S(15.65, 16.1, t)) * S(12.0, 12.4, t));
+  }
+  if (t > 19.8 && t < 24.9) for (let k = 0; k < NEW; k++) if (k !== HTEST) {
+    const [x, y] = testAt(k), inn = S(20.1 + (k % 13) * 0.02 + rnd(k, 50) * 0.3, 20.7 + (k % 13) * 0.02 + rnd(k, 50) * 0.3, t), done = S(21.0 + (k / NEW) * 1.1, 21.3 + (k / NEW) * 1.1, t);
+    const col = k < 130 ? [0.42, 0.62, 1.0] : CORAL;
+    put(x, y, 27.5 * mix(0.8, 1, inn), TRAIN + k, col.map((c) => c * Math.max(done, 0.002)), inn * mix(0.45, 1, done) * (1 - S(24.0, 24.6, t)));
+  }
+  if (n) { gl.useProgram(tileP.p); bind(0, sheet.tex); gl.uniform1i(tileP.u.uTex, 0); gl.bindBuffer(gl.ARRAY_BUFFER, tileBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, tileData.subarray(0, n * 8)); gl.bindVertexArray(tileVao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); }
+  if (t > 11.55) {
+    const [wx, wy] = heroWall(); let q;
+    const facing = inHead(headPose(t), SLICE_Y);
+    q = t < 12.0 ? facing : flat(hx + (wx - hx) * Z, hy + (wy - hy) * Z, HT * Z);
+    q = between(q, NET, S(15.6, 16.35, t)); q = between(q, flat(testPlace[0], testPlace[1], 27.5), S(19.9, 20.8, t)); q = between(q, QUIZ, S(23.9, 24.9, t));
+    if (t > 27.9) q = inHead(headPose(t), SLICE_Y);
+    quad(hero.tex, q.C, q.U, q.V, { a: 1 - S(28.8, 29.7, t), round: mix(0.03, 0.07, S(24, 24.9, t)), cutout: Math.max(1 - S(11.7, 12.2, t), S(15.4, 15.6, t)), glow: 0.12 });
+  }
+  const na = win(15.8, 16.3, 19.5, 20.0, t);
+  if (na > 0.001) svg += drawNetworks(t, na);
+  film(mix(1, 0.55, S(11.4, 12.2, t) * (1 - S(28, 29, t))));
+
+  // words
+  show("a1", Math.max(1 - S(3.9, 4.4, t), 0) * (t < 20 ? 1 : 0) + S(29.2, 29.7, t));
+  show("b1", win(4.5, 4.8, 8.7, 9.1, t), S(4.5, 5.2, t)); show("b2", win(5.0, 5.5, 8.7, 9.1, t)); show("b3", win(6.6, 7.1, 8.7, 9.1, t));
+  show("c1", win(13.15, 13.45, 15.6, 15.9, t), S(13.15, 13.9, t)); for (const id of ["c2", "c3"]) show(id, win(13.9, 14.2, 15.6, 15.9, t));
+  show("d1", win(16.0, 16.3, 19.5, 19.9, t), S(16.0, 16.9, t));
+  for (let i = 0; i < 3; i++) { show("n" + i, win(16.2 + i * 0.12, 16.6 + i * 0.12, 19.5, 19.9, t)); show("r" + i, win(18.6 + i * 0.22, 18.9 + i * 0.22, 19.5, 19.9, t)); }
+  show("e1", win(20.9, 21.2, 23.9, 24.3, t), S(20.9, 21.8, t)); show("e2", win(21.9, 22.4, 23.9, 24.3, t)); show("e3", win(21.9, 22.4, 23.9, 24.3, t)); show("e4", win(22.2, 22.6, 23.9, 24.3, t));
+
+  // the quiz
+  const q = (a) => win(a, a + 0.4, 27.7, 28.1, t), hit = S(26.0, 26.15, t), press = win(25.93, 26.02, 26.06, 26.25, t);
+  show("f1", q(24.7), S(24.7, 25.4, t)); show("f2", q(24.95) * mix(1, 0.4, hit)); show("f3", q(25.1)); show("f4", win(26.25, 26.6, 27.7, 28.1, t));
+  $("f3").style.background = `rgba(116,84,210,${hit})`; $("f3").style.borderColor = hit > 0.5 ? "#9a7bee" : "#ffffff55"; $("f3").style.transform = `scale(${1 - 0.03 * press})`;
+  const cur = win(25.1, 25.3, 26.6, 26.9, t);
+  if (cur > 0.002) { const k = S(25.15, 25.9, t), x = mix(1700, 1440, k), y = mix(930, 618, k); svg += `<path d="M0 0V44L11 34L19 52L27 48L19 31H34Z" transform="translate(${x} ${y}) scale(${1.25 - 0.15 * press})" fill="#fff" stroke="#10131c" stroke-width="3" stroke-linejoin="round" opacity="${cur}"/>`; }
+  const arrows = win(26.35, 26.5, 27.6, 27.95, t);
+  if (arrows > 0.002) { // the two corridors, on the scan itself
+    const at = (p) => [540 - (p[0] / EXT) * 370, 540 - ((p[2] - CZ) / EXT) * 370], [tx, ty] = at(TO), g = S(26.35, 27.0, t);
+    for (const a of [[0.86, 0, -0.50], [0.86, 0, 0.30]]) { const [x, y] = at(a), d = Math.hypot(tx - x, ty - y), ex = tx - ((tx - x) / d) * 74, ey = ty - ((ty - y) / d) * 74, X = mix(x, ex, g), Y = mix(y, ey, g), an = Math.atan2(ty - y, tx - x);
+      const w = (s) => `${X - 30 * Math.cos(an + s)} ${Y - 30 * Math.sin(an + s)}`; svg += `<g opacity="${arrows}" stroke="#c3adff" stroke-width="9" stroke-linejoin="round"><path d="M${x} ${y}L${X} ${Y}"/><path d="M${w(0.6)}L${X} ${Y}L${w(-0.6)}"/></g>`; }
+  }
+  $("s").innerHTML = svg;
+};
+window.init = async () => {
+  await document.fonts.load("500 40px Geist"); makePoints(); makeSheet();
+  hero = target(1024, 1024, gl.RGBA8, gl.LINEAR, true); live = target(1024, 1024, gl.RGBA8, gl.LINEAR, true); into(hero); drawSlice(SLICE_Y, TUM, HERO.v);
+  gl.bindTexture(gl.TEXTURE_2D, hero.tex); gl.generateMipmap(gl.TEXTURE_2D);
+  return { font: document.fonts.check("500 40px Geist"), points, error: gl.getError() };
+};
+</script>

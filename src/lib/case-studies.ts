@@ -255,6 +255,53 @@ export const caseStudies: CaseStudy[] = [
       nodes: ["تطبيق السكان", "بيانات الإقامة", "بوابة المسيّر", "مساعدة بالذكاء الاصطناعي"],
     },
   },
+  {
+    slug: "surgical-approach-ai",
+    title: "Surgical Approach AI",
+    edges: [[0, 1], [1, 2], [2, 3]],
+    en: {
+      eyebrow: "Deep learning · Neurosurgery",
+      context: "Some tumours grow beside the petrous bone, deep at the base of the skull. My master’s thesis, written with a fellow student during an internship at the Béjaïa university hospital, trains neural networks to suggest the way in from an MRI scan: transpetrosal, through that bone, or combined, through the skull as well.",
+      challenge: "Teach a network a choice that takes a neurosurgeon years of practice, with only 709 labelled scans to learn from.",
+      approach: [
+        "A Django tool where a neurosurgeon sorted open MRI scans one by one: 436 transpetrosal and 273 combined.",
+        "Transfer learning in TensorFlow with VGG16, DenseNet121 and InceptionV3, tried first on a public set of 7,023 brain scans.",
+        "Rotations, zooms, shifts and changes of brightness to stretch a small dataset, with 20% of the scans kept aside for testing.",
+        "A quiz in the same web app: choose an approach for a scan, then compare your answer with the model’s.",
+      ],
+      result: "On the scans kept aside, DenseNet121 and InceptionV3 chose the right approach 92% of the time, and VGG16 90%. Residents and students can practise the same decision in the web app.",
+      reflection: "With so few scans, more labelled cases would help more than a bigger network.",
+      nodes: ["Labelled MRI scans", "Three neural networks", "Suggested approach", "Quiz for residents"],
+    },
+    fr: {
+      eyebrow: "Apprentissage profond · Neurochirurgie",
+      context: "Certaines tumeurs se développent près du rocher, un os situé à la base du crâne. Mon mémoire de master, réalisé en binôme pendant un stage au CHU de Béjaïa, entraîne des réseaux de neurones à proposer la voie d’abord à partir d’une IRM : transpétreuse, à travers cet os, ou combinée, en passant aussi par le crâne.",
+      challenge: "Apprendre à un réseau un choix qui demande des années de pratique à un neurochirurgien, avec seulement 709 images étiquetées.",
+      approach: [
+        "Un outil Django dans lequel un neurochirurgien a trié des IRM en accès libre une par une : 436 transpétreuses et 273 combinées.",
+        "Un apprentissage par transfert sous TensorFlow avec VGG16, DenseNet121 et InceptionV3, testé d’abord sur un jeu public de 7 023 IRM du cerveau.",
+        "Des rotations, zooms, décalages et variations de luminosité pour enrichir un petit jeu de données, dont 20 % des images sont réservées au test.",
+        "Un quiz dans la même application web : choisir une voie d’abord pour une IRM, puis comparer sa réponse à celle du modèle.",
+      ],
+      result: "Sur les images réservées au test, DenseNet121 et InceptionV3 ont choisi la bonne voie d’abord dans 92 % des cas, et VGG16 dans 90 %. Résidents et étudiants peuvent s’exercer à la même décision dans l’application web.",
+      reflection: "Avec si peu d’images, davantage de cas étiquetés aiderait plus qu’un réseau plus grand.",
+      nodes: ["IRM étiquetées", "Trois réseaux de neurones", "Voie d’abord proposée", "Quiz pour les résidents"],
+    },
+    ar: {
+      eyebrow: "التعلم العميق · جراحة الأعصاب",
+      context: "تنمو بعض الأورام قرب العظم الصخري في عمق قاعدة الجمجمة. في مذكرة الماستر، التي أنجزتها مع زميل دراسة خلال تدريب في المستشفى الجامعي ببجاية، ندرّب شبكات عصبية على اقتراح طريقة الوصول الجراحي انطلاقًا من صورة رنين مغناطيسي: عبر العظم الصخري، أو بطريقة مدمجة تمر عبر الجمجمة أيضًا.",
+      challenge: "تعليم شبكة عصبية قرارًا يحتاج جراح الأعصاب إلى سنوات من الممارسة لإتقانه، بـ 709 صور مصنّفة فقط.",
+      approach: [
+        "أداة مبنية بـ Django صنّف فيها جراح أعصاب صور رنين مغناطيسي مفتوحة المصدر واحدة تلو الأخرى: 436 عبر العظم الصخري و273 بالطريقة المدمجة.",
+        "تعلم بالنقل في TensorFlow باستخدام VGG16 وDenseNet121 وInceptionV3، جُرّب أولًا على مجموعة عامة من 7023 صورة للدماغ.",
+        "تدوير وتكبير وإزاحة وتغيير في الإضاءة لإثراء مجموعة بيانات صغيرة، مع تخصيص 20% من الصور للاختبار.",
+        "اختبار تفاعلي في تطبيق الويب نفسه: اختر طريقة الوصول المناسبة لصورة، ثم قارن إجابتك بإجابة النموذج.",
+      ],
+      result: "على الصور المخصصة للاختبار، اختار DenseNet121 وInceptionV3 الطريقة الصحيحة في 92% من الحالات، وVGG16 في 90%. ويمكن للأطباء المقيمين والطلبة التدرب على القرار نفسه في تطبيق الويب.",
+      reflection: "مع هذا العدد القليل من الصور، تفيد زيادة الحالات المصنّفة أكثر من شبكة أكبر.",
+      nodes: ["صور رنين مصنّفة", "ثلاث شبكات عصبية", "الطريقة المقترحة", "اختبار للأطباء المقيمين"],
+    },
+  },
 ];
 
 export const projectSlug = (title: string) =>

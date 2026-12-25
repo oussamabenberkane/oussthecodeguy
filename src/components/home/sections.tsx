@@ -17,8 +17,8 @@ import type { Translation } from "@/lib/translations";
 
 const idx = (i: number) => ({ "--i": i }) as CSSProperties;
 
-// After the headline projects, the next four get a card and the rest a line each.
-const CARDS = 4;
+// After the headline projects, the next six get a card and the rest a line each.
+const CARDS = 6;
 
 type Props = { lang: Lang; t: Translation };
 
