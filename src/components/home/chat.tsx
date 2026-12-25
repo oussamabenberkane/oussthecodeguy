@@ -14,7 +14,7 @@ import {
   useRef,
   useState,
 } from "react";
-import type { MediaMap } from "@/lib/chat-media";
+import { needsRoom, type MediaMap } from "@/lib/chat-media";
 import { dirOf, pathFor, type Lang } from "@/lib/i18n";
 import { getTrackIds } from "@/lib/track";
 import type { Ui } from "@/lib/translations";
@@ -24,6 +24,14 @@ const Markdown = dynamic(() => import("@/components/markdown").then((mod) => mod
 type Message = { role: "user" | "assistant"; content: string; media?: MediaMap; fresh?: boolean };
 
 const WIDE_KEY = "p2-chat-wide";
+/** The size picked with the header's button: "1" wide, "0" small, null for neither. */
+const savedSize = () => {
+  try {
+    return localStorage.getItem(WIDE_KEY);
+  } catch {
+    return null; // storage can be blocked
+  }
+};
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -126,9 +134,7 @@ export function useCompanion({ lang, ui, privacy }: { lang: Lang; ui: Ui; privac
   const openChat = useCallback(() => {
     void import("@/components/markdown");
     window.clearTimeout(closing.current);
-    try {
-      setWide(localStorage.getItem(WIDE_KEY) === "1");
-    } catch {} // storage can be blocked
+    if (savedSize() === "1") setWide(true);
     setMounted(true);
     setOpen(true);
   }, []);
@@ -171,6 +177,8 @@ export function useCompanion({ lang, ui, privacy }: { lang: Lang; ui: Ui; privac
       if (!response.ok) throw new Error("Chat unavailable");
       const result = (await response.json()) as { reply?: string; media?: MediaMap };
       if (!result.reply) throw new Error("Empty reply");
+      // Someone who shrank the chat keeps it small.
+      if (needsRoom(result.reply, result.media) && savedSize() !== "0") setWide(true);
       setMessages([...next, { role: "assistant", content: result.reply, media: result.media, fresh: true }]);
     } catch {
       setError(ui.errors);
@@ -184,6 +192,7 @@ export function useCompanion({ lang, ui, privacy }: { lang: Lang; ui: Ui; privac
       ref={box}
       className="p2-chat"
       data-wide={wide || undefined}
+      data-answered={messages.some((m) => m.role === "assistant") || undefined}
       data-state={open ? "open" : "closed"}
       role="dialog"
       aria-modal="false"

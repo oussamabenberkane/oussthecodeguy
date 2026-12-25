@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { Markdown } from "@/components/markdown";
 import { buildSystemPrompt } from "@/lib/chat-context";
-import { chatMedia, dropCutMedia, mediaIn } from "@/lib/chat-media";
+import { chatMedia, dropCutMedia, mediaIn, needsRoom } from "@/lib/chat-media";
 import { builtinContent } from "@/lib/site-content";
 
 const media = chatMedia(builtinContent);
@@ -29,6 +29,12 @@ describe("the pictures an answer may show", () => {
     for (const cut of ["![", "![Wed", "![Wedey]", "![Wedey](we"]) expect(dropCutMedia(`Text\n${cut}`)).toBe("Text");
     for (const whole of ["Great!", "Text\n![Wedey](wedey)"]) expect(dropCutMedia(whole)).toBe(whole);
   });
+});
+
+it("asks for a wider chat only for clips and tables", () => {
+  expect(needsRoom("| a | b |\n|---|--:|\n| 1 | 2 |")).toBe(true);
+  expect(needsRoom("![a](wedey)", mediaIn("![a](wedey)", media))).toBe(true);
+  for (const plain of ["Write to me.", "One\n\n---\n\n- two\n- three | four"]) expect(needsRoom(plain, {})).toBe(false);
 });
 
 describe("a rendered answer", () => {

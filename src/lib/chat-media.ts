@@ -44,6 +44,10 @@ export function mediaIn(reply: string, all: MediaMap): MediaMap {
   return used;
 }
 
+/** Clips, pictures and tables need a wider chat than plain text. */
+export const needsRoom = (reply: string, media: MediaMap = {}) =>
+  Object.keys(media).length > 0 || /^\s*\|?\s*:?-{2,}:?\s*\|/m.test(reply);
+
 /** Drops a picture reference the model had no room to finish. */
 export const dropCutMedia = (reply: string) =>
   reply.replace(/!(\[[^\]\n]*(\](\([^)\n]*)?)?)?$/, (ref, open) => (open ? "" : ref)).trimEnd();

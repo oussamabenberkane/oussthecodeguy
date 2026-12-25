@@ -1237,8 +1237,8 @@
   z-index: 40;
   inset-inline-end: 1.2rem;
   bottom: 1.2rem;
-  width: min(460px, calc(100vw - 2.4rem));
-  height: min(680px, calc(100dvh - 6rem));
+  width: min(420px, calc(100vw - 2.4rem));
+  height: min(560px, calc(100dvh - 6rem));
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -1257,9 +1257,24 @@
     width 0.35s var(--ease),
     height 0.35s var(--ease);
 }
+/* It grows with the first answer, and more for clips and tables, but leaves
+   the page in view beside it. */
+.p2-chat[data-answered] {
+  width: min(460px, calc(100vw - 2.4rem));
+  height: min(680px, calc(100dvh - 6rem));
+}
 .p2-chat[data-wide] {
-  width: min(860px, calc(100vw - 2.4rem));
-  height: min(860px, calc(100dvh - 6rem));
+  width: min(760px, max(460px, 56vw), calc(100vw - 2.4rem));
+  height: min(760px, calc(100dvh - 6rem));
+}
+.p2-chat[data-wide] .p2-chat-body {
+  padding: 1.2rem 1.4rem;
+}
+.p2-chat[data-wide] .p2-msg {
+  margin-top: 1.2rem;
+}
+.p2-chat[data-wide] .md-media:not([data-many]) {
+  max-width: 520px;
 }
 [dir="rtl"].p2-chat,
 .p2-chat[dir="rtl"] {
@@ -1844,7 +1859,7 @@
     gap: 2rem;
   }
   .p2-chat,
-  .p2-chat[data-wide] {
+  .p2-chat:is([data-wide], [data-answered]) {
     inset: var(--view-top, 0) 0 auto;
     width: auto;
     height: var(--view-h, 100dvh);
