@@ -4,7 +4,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 # This is NOT the Next.js you know
 
-This version (Next.js 16.2.4, React 19.2.4) has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
+This version (Next.js 16.2, React 19.2) has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
+
+## How to work here
+
+- Use every skill and plugin that helps with the task, without being asked.
+- When a decision is the owner's, ask, and always say which option you recommend.
+- Don't test or check screens (browser, screenshots, preview) unless the owner explicitly asks. For code changes, run the build, lint and type check instead.
+- When the work is done and those pass, commit and push straight to `main`, without asking first. Commit only the files the task changed. Commit messages follow [commit-convention.md](commit-convention.md): `type(module): description`, one line, no `Co-Authored-By` or other AI attribution.
 
 ## Commands
 
@@ -12,8 +19,11 @@ This version (Next.js 16.2.4, React 19.2.4) has breaking changes — APIs, conve
 - `npm run build` — production build
 - `npm run start` — serve production build
 - `npm run lint` — ESLint (flat config in [eslint.config.mjs](eslint.config.mjs), extends `eslint-config-next/core-web-vitals` + `/typescript`)
+- `npx tsc --noEmit` — type check; CI runs it as its own step
+- `npm test` — Vitest ([tests/](tests)). The route tests need a throwaway Postgres on this machine and are skipped without one: set `TEST_DATABASE_URL` as shown in [tests/database.ts](tests/database.ts). After a build, `TEST_BUILD=1` (with the database) also starts the built site and reads every page. CI runs them all.
+- `npx vitest run tests/work.test.ts -t "part of a test name"` — one file, or one test in it
 
-- `npm test` — Vitest ([tests/](tests)). The route tests need a throwaway Postgres on this machine and are skipped without one: set `TEST_DATABASE_URL` as shown in [tests/database.ts](tests/database.ts). After a build, `TEST_BUILD=1` also starts the built site and reads every page. CI runs them all.
+Setup: copy `.env.example` to `.env.local` and fill in `DATABASE_URL`, `ADMIN_PASSWORD` (signs the session, 8+ characters), `ADMIN_PORTRAIT_PIN` (five digits, what the owner types) and `AI_GATEWAY_API_KEY`.
 
 ## Architecture
 
@@ -34,10 +44,12 @@ Dark-only portfolio (no light mode, no theme toggle) in three languages, plus an
 
 **Content**
 - [src/lib/portfolio.ts](src/lib/portfolio.ts) (profile, projects, jobs, education, skills), [case-studies.ts](src/lib/case-studies.ts) and [translations.ts](src/lib/translations.ts) (interface text) are the built-in content, each with French and Arabic. Tests fail if a translation is missing or shaped differently.
-- [src/lib/site-content.ts](src/lib/site-content.ts) lays entries published from `/admin/content` over the built-in ones. Pages and the chat read `siteContent()`, never `portfolio.ts` directly. Publishing calls `revalidatePath("/", "layout")`; pages also refresh hourly.
+- [src/lib/site-content.ts](src/lib/site-content.ts) lays entries published from `/admin/content` over the built-in ones. Pages and the chat read `siteContent()`, never `portfolio.ts` directly. Publishing calls `revalidatePath("/", "layout")`; pages also refresh hourly. Don't set `dynamicParams = false` on the project pages: publishing would then turn them into 404s.
 - Link previews in `public/og/` come from `scripts/og/gen.py`. Rerun it when a project's title or poster changes.
 
 **Admin** (`/admin`, opened with the portrait PIN): Home (what needs attention), Projects, Fitness, Messages, Analytics, Outreach, Ask Ouss, Alerts, Content, and `/admin/visitors/[id]`. Queries shared between pages are in [admin-data.ts](src/lib/admin-data.ts). Every admin page and API route checks the session itself.
+
+Routes under `/api/admin` start with `guard()` from [admin-api.ts](src/lib/admin-api.ts), which returns the database or the error response to send back (the older `cms` ones call `isCmsAdmin()` instead); `readBody()` and `text()` there and `asUuid()` in [request.ts](src/lib/request.ts) check the input. Count days with `dayKey()` from [timezone.ts](src/lib/timezone.ts) (`ADMIN_TZ`, default Africa/Algiers), never the server's own date. Visitor statistics leave out the owner's browsers with `notOwner()` from [owner.ts](src/lib/owner.ts).
 
 The sidebar is [sidebar.tsx](src/app/admin/sidebar.tsx) with [sidebar.css](src/app/admin/sidebar.css): on phones a slim bar with a drawer (a popover), from 781px a sidebar that folds to a 64px icon rail, remembered in the `admin-side` cookie. The timer chip is mounted once and restyled for each, because it ends focus rounds.
 
@@ -65,7 +77,7 @@ Dropdowns, dates and times in the admin are [fields.tsx](src/app/admin/fields.ts
 
 **Email and AI** — Messages has a composer ([composer.tsx](src/app/admin/messages/composer.tsx)) that turns rough notes into an email ([email-draft.ts](src/lib/email-draft.ts) holds the prompt) and sends it from the owner's Gmail ([gmail.ts](src/lib/gmail.ts), needs `GMAIL_USER` and `GMAIL_APP_PASSWORD`). Alerts use Gmail too, or Resend without it. [email-template.ts](src/lib/email-template.ts) lays out both kinds of email and holds the signature, in three languages; the composer shows it and can leave it out. Its picture is `public/email/portrait.png`, loaded from the live site. Model calls go through [ai.ts](src/lib/ai.ts). A sent reply isn't stored: Gmail keeps the copy.
 
-**Data** — Postgres through [database.ts](src/lib/database.ts); the schema is `db/*.sql`. `scripts/apply-admin-migration.mjs` applies 04 to 07 and is safe to rerun. [track.ts](src/lib/track.ts) sends visits to `/api/track`; it is off on localhost, for the owner, and for anyone who opts out on the privacy page. Automatic deletion ([retention.ts](src/lib/retention.ts)) is off until it is switched on in Alerts, and the privacy page states which.
+**Data** — Postgres through [database.ts](src/lib/database.ts); the schema is `db/*.sql`. `scripts/apply-admin-migration.mjs` applies 04 to 07 and is safe to rerun; add a new file to its list. The tests build their database from every file in `db/`, in name order. [track.ts](src/lib/track.ts) sends visits to `/api/track`; it is off on localhost, for the owner, and for anyone who opts out on the privacy page. Automatic deletion ([retention.ts](src/lib/retention.ts)) is off until it is switched on in Alerts, and the privacy page states which.
 
 [src/lib/i18n.ts](src/lib/i18n.ts) holds the site URL (`https://oussamabenberkane.com`), language paths and alternates.
 
@@ -75,4 +87,4 @@ Dropdowns, dates and times in the admin are [fields.tsx](src/app/admin/fields.ts
 
 - Path alias `@/*` → `./src/*` (see [tsconfig.json](tsconfig.json)). TypeScript `strict: true`.
 - Fonts: Geist via `next/font/google` in site-document.tsx (`--p2-sans`); headings use Georgia.
-- Motion is CSS-only except the two WebGL reels (reveals use `[data-reveal]` + an IntersectionObserver); `prefers-reduced-motion` disables auto-play video, reveals and loops.
+- Motion on the public pages is CSS, except the two WebGL reels, the hero's mouse lean and the portrait's warp (reveals use `[data-reveal]` + an IntersectionObserver); `prefers-reduced-motion` disables auto-play video, reveals and loops.
