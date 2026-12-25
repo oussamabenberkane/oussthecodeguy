@@ -207,6 +207,8 @@ export function Journey({
           }))}
           years={years}
           today={formatMonth("Present", lang)}
+          closeLabel={t.ui.close}
+          rtl={lang === "ar"}
         >
           {jobs.map((job) => {
             const made = job.projects.flatMap((slug) => projects.find((p) => p.slug === slug && p.poster) ?? []);

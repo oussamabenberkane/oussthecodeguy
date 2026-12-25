@@ -903,8 +903,8 @@
 /* ---- journey: the career map -------------------------------------------
    Jobs and studies are bars on one time axis. --s and --e are where a bar
    starts and ends, in percent of the map's width (1cqi each). On a wide screen
-   the list items dissolve into one grid: a row per bar, the years below, then
-   the open job. On a phone each job is a row that opens in place, and its bar
+   the list items dissolve into one grid, a row per bar and the years below, and
+   a job opens in a pop-up (.xp-pop). On a phone each job is a row that opens in place, and its bar
    lies on the line under it. */
 .xp {
   position: relative;
@@ -937,21 +937,17 @@
   cursor: pointer;
   transition: color 0.2s;
 }
-.xp-job button:hover,
-.xp-job button[aria-expanded="true"] {
+.xp-job button:is(:hover, :focus-visible, [data-on]) {
   color: var(--ink2);
 }
-.xp-job button:hover .xp-bar {
-  background: #b9e3d2;
-}
-.xp-job button[aria-expanded="true"] .xp-bar {
+.xp-job button[data-on] .xp-bar {
   background: var(--lime);
 }
 .xp-name {
   font-size: 0.92rem;
   line-height: 1.25;
 }
-button[aria-expanded="true"] .xp-name {
+button[data-on] .xp-name {
   font-weight: 600;
 }
 .xp-study .xp-bar {
@@ -1055,6 +1051,71 @@ button[aria-expanded="true"] .xp-name {
 .xp-shot img {
   object-fit: cover;
 }
+.xp-pop {
+  width: min(66rem, calc(100vw - 3rem));
+  /* held by its top, so the buttons stay put from one job to the next */
+  margin: clamp(1.5rem, 10dvh, 6rem) auto auto;
+  max-height: calc(100dvh - clamp(1.5rem, 10dvh, 6rem) - 1.5rem);
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--ink2);
+  background: #0b2f2f;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 30px 80px #000a;
+}
+.xp-pop::backdrop {
+  background: #03110fcc;
+}
+.xp-pop[open] {
+  animation: rise 0.3s var(--ease);
+}
+.xp-pop-in {
+  padding: 0 clamp(1.5rem, 3.5vw, 3rem) clamp(1.8rem, 3.5vw, 3rem);
+}
+.xp-pop header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-bottom: 1rem;
+  padding-block: 1.1rem 0.8rem;
+  background: #0b2f2f;
+}
+.xp-pop h2 {
+  margin-inline-end: auto;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: normal;
+  color: var(--lime);
+}
+.xp-pop header button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  font-size: 1.15rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.xp-pop header button:last-child {
+  margin-inline-end: -0.7rem;
+  font-size: 1.5rem;
+}
+.xp-pop header button:hover {
+  background: #ffffff14;
+}
+.xp-pop header button[aria-disabled="true"] {
+  opacity: 0.3;
+  cursor: default;
+  background: none;
+}
 .xp-panel:not([hidden]) {
   animation: rise 0.4s var(--ease) both;
 }
@@ -1101,7 +1162,11 @@ button[aria-expanded="true"] .xp-name {
     text-align: end;
     pointer-events: auto;
   }
-  .xp-job :is(.xp-period, .xp-sign) {
+  .xp-job button:is(:hover, :focus-visible) .xp-bar {
+    background: var(--lime);
+  }
+  .xp-job :is(.xp-period, .xp-sign),
+  .xp-panel {
     display: none;
   }
   /* A degree's stands after it, because the first one starts at the edge. */
@@ -1144,7 +1209,7 @@ button[aria-expanded="true"] .xp-name {
     border: 0;
     color: var(--lime);
   }
-  /* The open job's time, carried down to the years. */
+  /* The time of the job pointed at or open, carried down to the years. */
   .xp-beam {
     grid-column: 1;
     grid-row: var(--row) / var(--axis-end);
@@ -1157,24 +1222,18 @@ button[aria-expanded="true"] .xp-name {
     pointer-events: none;
     animation: xp-beam 0.35s var(--ease) both;
   }
-  .xp-panel {
-    grid-column: 1;
-    grid-row: var(--axis-end);
-    min-height: 26rem;
-    padding-top: 3.5rem;
-  }
   .xp-detail {
     display: grid;
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    column-gap: 5vw;
+    column-gap: clamp(2rem, 4vw, 3.5rem);
   }
   /* What I did runs the full width under the summary and the clips. */
   .xp-points {
     grid-column: 1 / -1;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.1rem 5vw;
+    gap: 1.1rem clamp(2rem, 4vw, 3.5rem);
     max-width: none;
-    margin-top: 2.8rem;
+    margin-top: 2.2rem;
   }
   .xp-made[data-many] {
     grid-template-columns: repeat(2, minmax(0, 1fr));

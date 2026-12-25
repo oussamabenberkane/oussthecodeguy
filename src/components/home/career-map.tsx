@@ -1,10 +1,10 @@
 "use client";
 
 // The jobs and studies as bars on one time axis (see "the career map" in
-// portfolio2.css). Wide screens show one open job below the map. Phones show a
-// list where each job opens in place, so opening one never moves another.
+// portfolio2.css). A click opens a job: in a pop-up over the map on wide
+// screens, in place in the list on phones.
 
-import { useEffect, useId, useState, type CSSProperties, type ReactNode } from "react";
+import { useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 
 const PHONE = "(max-width: 800px)";
 
@@ -22,6 +22,8 @@ export default function CareerMap({
   degrees,
   years,
   today,
+  closeLabel,
+  rtl,
   children,
 }: {
   header: ReactNode;
@@ -30,85 +32,137 @@ export default function CareerMap({
   degrees: Degree[];
   years: Year[];
   today: string;
+  closeLabel: string;
+  rtl: boolean;
   children: ReactNode[]; // the details of each job, in the same order
 }) {
   const id = useId();
-  const [open, setOpen] = useState([0]);
-
-  // Several jobs can be open on a phone, only one on a wide screen.
-  useEffect(() => {
-    const phone = window.matchMedia(PHONE);
-    const onChange = () => {
-      if (!phone.matches) setOpen((now) => [now.at(-1) ?? 0]);
-    };
-    phone.addEventListener("change", onChange);
-    return () => phone.removeEventListener("change", onChange);
-  }, []);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState<number[]>([]); // in place, on a phone
+  const [popped, setPopped] = useState<number | null>(null); // in the pop-up
+  const [pointed, setPointed] = useState<number | null>(null);
 
   const press = (i: number) => {
-    const phone = window.matchMedia(PHONE).matches;
-    setOpen((now) => (!phone ? [i] : now.includes(i) ? now.filter((x) => x !== i) : [...now, i]));
+    if (window.matchMedia(PHONE).matches) {
+      setOpen((now) => (now.includes(i) ? now.filter((x) => x !== i) : [...now, i]));
+    } else {
+      setPopped(i);
+      dialog.current?.showModal();
+    }
+  };
+
+  // Jobs are newest first, so the earlier one comes after.
+  const goTo = (i: number) => {
+    if (!jobs[i]) return;
+    setPopped(i);
+    dialog.current?.scrollTo({ top: 0, behavior: "instant" });
+  };
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (popped === null || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+    event.preventDefault();
+    goTo(popped + ((event.key === "ArrowLeft") === rtl ? -1 : 1));
   };
 
   // Row 1 is the heading's on medium screens; the bars start on row 2.
   const total = jobs.length + degrees.length;
   const place = (bar: Bar, i: number) =>
     vars({ "--s": bar.start, "--e": bar.end, "--row": i + 2, "--i": total - 1 - i });
-  const shown = open.at(-1);
+  const lit = popped ?? pointed;
 
   return (
-    <div className="xp" data-reveal style={vars({ "--axis-end": total + 3 })}>
-      {header}
-      <div className="xp-axis" aria-hidden="true">
-        {years.map(({ year, at }) => (
-          <span key={year} style={vars({ "--s": at })}>
-            {year}
-          </span>
-        ))}
-        <span className="xp-today">{today}</span>
-      </div>
-      {shown !== undefined && (
-        <div className="xp-beam" key={shown} aria-hidden="true" style={place(jobs[shown], shown)} />
-      )}
-      <ol>
-        {jobs.map((job, i) => (
-          <li className="xp-job" key={job.company + job.period} style={place(job, i)}>
-            <h3>
-              <button
-                type="button"
-                id={`${id}-job-${i}`}
-                aria-expanded={open.includes(i)}
-                aria-controls={`${id}-panel-${i}`}
-                onClick={() => press(i)}
-              >
-                <bdi className="xp-name">{job.company}</bdi>
-                <span className="xp-period">{job.period}</span>
-                <span className="xp-sign" aria-hidden="true" />
-                <span className="xp-bar" aria-hidden="true" />
-              </button>
-            </h3>
-            <div
-              className="xp-panel"
-              id={`${id}-panel-${i}`}
-              role="group"
-              aria-labelledby={`${id}-job-${i}`}
-              hidden={!open.includes(i)}
-            >
-              {children[i]}
-            </div>
-          </li>
-        ))}
-      </ol>
-      <h3 className="xp-edu">{education}</h3>
-      {degrees.map((d, i) => (
-        <div className="xp-study" key={d.degree} style={place(d, jobs.length + i)}>
-          <span className="xp-bar" aria-hidden="true" />
-          <p>
-            <strong>{d.degree}</strong>
-            <span className="xp-school">{d.institution}</span> <span className="xp-period">{d.period}</span>
-          </p>
+    <>
+      <div className="xp" data-reveal style={vars({ "--axis-end": total + 3 })}>
+        {header}
+        <div className="xp-axis" aria-hidden="true">
+          {years.map(({ year, at }) => (
+            <span key={year} style={vars({ "--s": at })}>
+              {year}
+            </span>
+          ))}
+          <span className="xp-today">{today}</span>
         </div>
-      ))}
-    </div>
+        {lit !== null && (
+          <div className="xp-beam" key={lit} aria-hidden="true" style={place(jobs[lit], lit)} />
+        )}
+        <ol>
+          {jobs.map((job, i) => (
+            <li className="xp-job" key={job.company + job.period} style={place(job, i)}>
+              <h3>
+                <button
+                  type="button"
+                  id={`${id}-job-${i}`}
+                  aria-expanded={open.includes(i)}
+                  aria-controls={`${id}-panel-${i}`}
+                  data-on={popped === i || open.includes(i) || undefined}
+                  onClick={() => press(i)}
+                  onPointerEnter={() => setPointed(i)}
+                  onPointerLeave={() => setPointed(null)}
+                  onFocus={() => setPointed(i)}
+                  onBlur={() => setPointed(null)}
+                >
+                  <bdi className="xp-name">{job.company}</bdi>
+                  <span className="xp-period">{job.period}</span>
+                  <span className="xp-sign" aria-hidden="true" />
+                  <span className="xp-bar" aria-hidden="true" />
+                </button>
+              </h3>
+              <div
+                className="xp-panel"
+                id={`${id}-panel-${i}`}
+                role="group"
+                aria-labelledby={`${id}-job-${i}`}
+                hidden={!open.includes(i)}
+              >
+                {children[i]}
+              </div>
+            </li>
+          ))}
+        </ol>
+        <h3 className="xp-edu">{education}</h3>
+        {degrees.map((d, i) => (
+          <div className="xp-study" key={d.degree} style={place(d, jobs.length + i)}>
+            <span className="xp-bar" aria-hidden="true" />
+            <p>
+              <strong>{d.degree}</strong>
+              <span className="xp-school">{d.institution}</span> <span className="xp-period">{d.period}</span>
+            </p>
+          </div>
+        ))}
+      </div>
+      <dialog
+        ref={dialog}
+        className="xp-pop"
+        aria-labelledby={`${id}-title`}
+        onClose={() => setPopped(null)}
+        onClick={(event) => event.target === event.currentTarget && dialog.current?.close()}
+        onKeyDown={onKeyDown}
+      >
+        {popped !== null && (
+          <div className="xp-pop-in">
+            <header>
+              <h2 id={`${id}-title`}>
+                <bdi>{jobs[popped].company}</bdi>
+              </h2>
+              {[popped + 1, popped - 1].map((i, side) => (
+                <button
+                  key={side}
+                  type="button"
+                  aria-label={jobs[i]?.company ?? "–"}
+                  title={jobs[i]?.company}
+                  aria-disabled={!jobs[i]}
+                  onClick={() => goTo(i)}
+                >
+                  <span aria-hidden="true">{(side === 0) === rtl ? "→" : "←"}</span>
+                </button>
+              ))}
+              <button type="button" aria-label={closeLabel} onClick={() => dialog.current?.close()}>
+                <span aria-hidden="true">×</span>
+              </button>
+            </header>
+            <div key={popped}>{children[popped]}</div>
+          </div>
+        )}
+      </dialog>
+    </>
   );
 }
