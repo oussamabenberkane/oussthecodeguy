@@ -3,7 +3,7 @@
 // each lit window and one for its reflection. Everything is measured in the
 // units of bay-shape.ts, with y pointing up from the waterline.
 
-import { FAR, FORT, GOURAYA, LAMP, SEA, WIDTH, heightAt, townWindows } from "./bay-shape";
+import { FAR, FORT, GOURAYA, LAMP, LEFT, RIGHT, SEA, WIDTH, heightAt, townWindows } from "./bay-shape";
 import { build, random, surface } from "./reel-gl";
 
 const COLUMNS = 2048; // samples of the skyline
@@ -12,8 +12,9 @@ const WINDOWS = 260;
 export const RINGS = 4;
 
 export type Place = {
-  /** CSS pixels per unit, and how far below the canvas's top the sea starts. */
+  /** CSS pixels per unit, then where the middle of the drawing and the waterline are on the canvas. */
   scale: number;
+  middle: number;
   horizon: number;
   /** Colour of the section above, 0 to 1. */
   sky: [number, number, number];
@@ -74,7 +75,7 @@ void main() { gl_Position = vec4(a_corner, 0., 1.); }`;
 
 const backFragment = `${common}
 uniform sampler2D u_ridge;
-uniform vec4 u_frame; // units per pixel, half the width, the waterline, the top in units
+uniform vec4 u_frame; // units per pixel, the drawing's middle, the waterline, the top in units
 uniform vec3 u_sky;
 uniform vec3 u_rings[${RINGS}];
 uniform vec3 u_glow;
@@ -87,7 +88,7 @@ vec2 column(float i) {
   return (c.rb * 256. + c.ga) / 65535. * ${TALLEST}.;
 }
 vec2 ridge(float x) {
-  float t = clamp(x / ${WIDTH}., 0., 1.) * ${COLUMNS - 1}., i = floor(t);
+  float t = clamp((x - (${LEFT}.)) / ${RIGHT - LEFT}., 0., 1.) * ${COLUMNS - 1}., i = floor(t);
   return mix(column(i), column(min(i + 1., ${COLUMNS - 1}.)), t - i);
 }
 float stars(vec2 p) {
@@ -186,6 +187,7 @@ const lightVertex = `${common}
 attribute vec4 a_light;  // x, height, seed, 1 for a reflection
 attribute vec2 a_corner;
 uniform vec4 u_lens;     // half the view in units, its centre's height, units per pixel
+uniform float u_centre;  // the view's centre across
 varying vec2 v_corner;
 varying vec2 v_at;
 varying vec4 v_light;
@@ -203,7 +205,7 @@ void main() {
   v_corner = a_corner;
   v_at = centre + a_corner * size;
   v_light = vec4(mix(vec3(1., .70, .34), vec3(1., .88, .66), fract(seed * 13.)) * lit, a_light.w);
-  gl_Position = vec4((v_at - vec2(${WIDTH / 2}., u_lens.z)) / u_lens.xy, 0., 1.);
+  gl_Position = vec4((v_at - vec2(u_centre, u_lens.z)) / u_lens.xy, 0., 1.);
 }`;
 
 const lightFragment = `${common}
@@ -232,10 +234,11 @@ function skyline() {
   const bumps = Array.from({ length: 402 }, () => roll() - 0.5);
   const rough = (x: number) => {
     const i = Math.floor(x), t = x - i;
-    return bumps[i] + (bumps[i + 1] - bumps[i]) * t;
+    const from = bumps.at(i % bumps.length)!, to = bumps.at((i + 1) % bumps.length)!;
+    return from + (to - from) * t;
   };
   for (let i = 0; i < COLUMNS; i++) {
-    const x = (i / (COLUMNS - 1)) * WIDTH;
+    const x = LEFT + (i / (COLUMNS - 1)) * (RIGHT - LEFT);
     const detail = rough(x / 14) * 5 + rough(x / 4) * 1.6;
     const near = heightAt(GOURAYA, x), far = heightAt(FAR, x);
     // The rock flattens out where it meets the sea.
@@ -286,7 +289,7 @@ export function createBay(canvas: HTMLCanvasElement) {
     [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
   ]) gl.texParameteri(gl.TEXTURE_2D, key, value);
 
-  const draw = ({ time, glow, light, aim, rings }: Night, { scale, horizon, sky }: Place, moving: boolean) => {
+  const draw = ({ time, glow, light, aim, rings }: Night, { scale, middle, horizon, sky }: Place, moving: boolean) => {
     if (moving) screen.watch();
     const { width, height } = screen;
     const unit = width / (canvas.width * scale); // units per canvas pixel
@@ -296,7 +299,7 @@ export function createBay(canvas: HTMLCanvasElement) {
     gl.useProgram(back.program);
     gl.uniform1f(back.u("u_time"), time);
     gl.uniform2f(back.u("u_aim"), aim[0], aim[1]);
-    gl.uniform4f(back.u("u_frame"), unit, canvas.width / 2, water, horizon / scale);
+    gl.uniform4f(back.u("u_frame"), unit, (middle / width) * canvas.width, water, horizon / scale);
     gl.uniform3f(back.u("u_sky"), ...sky);
     gl.uniform3f(back.u("u_glow"), glow[0], glow[1], glow[2]);
     gl.uniform3f(back.u("u_light"), light[0], light[1], light[2]);
@@ -315,6 +318,7 @@ export function createBay(canvas: HTMLCanvasElement) {
     gl.uniform1f(lamps.u("u_time"), time);
     gl.uniform2f(lamps.u("u_aim"), aim[0], aim[1]);
     gl.uniform4f(lamps.u("u_lens"), width / 2 / scale, height / 2 / scale, (horizon - height / 2) / scale, unit);
+    gl.uniform1f(lamps.u("u_centre"), WIDTH / 2 + (width / 2 - middle) / scale);
     gl.bindBuffer(gl.ARRAY_BUFFER, quads);
     const lamp = lamps.at("a_light"), edge = lamps.at("a_corner");
     gl.enableVertexAttribArray(lamp);

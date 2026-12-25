@@ -54,6 +54,7 @@ export default function BayStage() {
       const rgb = getComputedStyle(foot, "::before").backgroundColor.match(/[\d.]+/g)?.map(Number) ?? [6, 28, 45];
       place = {
         scale,
+        middle: box.left - all.left + box.width / 2,
         horizon: box.top - all.top + box.height / 2 + (SEA - HEIGHT / 2) * scale,
         sky: [rgb[0] / 255, rgb[1] / 255, rgb[2] / 255],
       };
@@ -145,7 +146,7 @@ export default function BayStage() {
       if (!place) return null;
       const box = canvas.getBoundingClientRect();
       return [
-        WIDTH / 2 + (event.clientX - box.left - box.width / 2) / place.scale,
+        WIDTH / 2 + (event.clientX - box.left - place.middle) / place.scale,
         (place.horizon - (event.clientY - box.top)) / place.scale,
       ];
     };

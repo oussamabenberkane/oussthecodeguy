@@ -1456,57 +1456,56 @@ button[aria-expanded="true"] .xp-sign::after {
   --stage: clamp(480px, 62svh, 700px);
 }
 /* ---- contact: the top of the footer -------------------------------------- */
-/* One centred column in the sky: the title, the text, the button, then the
-   email, the profiles and the résumés in one row that wraps. */
+/* One column at the start of the line, in the open sky beside the mountain: the
+   title, the text and the button, then a row each for the email, the profiles
+   and the résumés. Sizes follow the height too, so it all fits one screen. */
 .p2-contact {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.75rem;
-  padding: calc(var(--space) * 1.25) var(--pad) 0;
-  text-align: center;
-}
-.p2-contact > div:first-child {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: clamp(1rem, 2.6svh, 1.75rem);
+  padding: calc(var(--melt) + var(--nav) + clamp(1.25rem, 5svh, 3.5rem)) var(--pad) 0;
 }
 .p2-contact h2 {
-  max-width: 18ch;
-  margin-bottom: 0.9rem;
-  font-size: clamp(2.4rem, 4.8vw, 4.4rem);
+  max-width: 7em;
+  margin-bottom: clamp(0.8rem, 2svh, 1.3rem);
+  margin-inline-start: -0.04em; /* the L's own margin */
+  font-size: clamp(2.75rem, min(5.6vw, 10.5svh), 6.25rem);
+}
+.p2-contact h2:lang(fr) {
+  max-width: 9em;
 }
 .p2-contact h2 + p {
-  max-width: 46em;
-  margin-bottom: 1.5rem;
-  color: #dbe5ea;
-  text-wrap: balance;
+  max-width: 29em;
+  margin-bottom: clamp(1.1rem, 2.8svh, 1.75rem);
+  font-size: 1.0625rem;
+  color: #eef4f7;
+  text-wrap: pretty;
 }
 .p2-contact-mail {
   display: inline-flex;
   align-items: center;
   height: 3rem;
   padding: 0 1.3rem;
-  font-size: 0.92rem;
+  font-size: 0.95rem;
 }
 .p2-contact-links {
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.6rem 3rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
 }
 .p2-contact-links p {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   align-items: center;
-  gap: 0.2rem 1.2rem;
+  gap: 0 1.2rem;
 }
-.p2-contact-links p a {
+.p2-contact-links p a:not(:first-child) {
   margin-inline: -0.3rem;
   padding-inline: 0.3rem;
 }
 .p2-contact-links span {
-  color: var(--soft);
+  color: #cfdbe3;
 }
 
 /* ---- footer: Béjaïa at night ------------------------------------------- */
@@ -1647,6 +1646,23 @@ button[aria-expanded="true"] .xp-sign::after {
 }
 .foot-base a:first-of-type {
   margin-inline-start: auto; /* links end where the links above them end */
+}
+/* With room beside it, the bay lies behind the text and its middle moves away
+   from the text, which leaves the low end of the ridge and open sky there. */
+@media (min-width: 801px) and (min-aspect-ratio: 5/4) {
+  .p2 .foot-view {
+    grid-area: auto; /* measured from the whole footer, not its second row */
+    position: absolute;
+    inset: auto 0 0;
+    height: 60%;
+    min-height: 0;
+  }
+  .p2 .foot-bay {
+    translate: 18% 0;
+  }
+  .p2[dir="rtl"] .foot-bay {
+    translate: -18% 0;
+  }
 }
 /* room for the Ask Ouss button, which floats over the end of the home page */
 .p2 .foot-base {
@@ -2480,13 +2496,21 @@ button[aria-expanded="true"] .xp-sign::after {
     justify-content: flex-start;
   }
   /* No taller than it is wide, so the summit and the lighthouse both fit. */
-  .site-foot,
-  .p2 .site-foot {
+  .site-foot {
     min-height: 0;
   }
   .foot-view {
     height: min(100vw, 62svh);
     min-height: 0;
+  }
+  /* Under the contact text it takes what is left of the screen. */
+  .p2 .foot-view {
+    height: auto;
+    min-height: 21rem;
+  }
+  .p2 .foot-base {
+    row-gap: 0;
+    padding-bottom: 4rem;
   }
 }
 @media (max-width: 600px) {

@@ -3,7 +3,7 @@
 // light. Plain SVG, drawn on the server. It is what the footer shows until the
 // WebGL scene (bay-stage.tsx) takes over in the same place, and without WebGL.
 
-import { FAR, FORT, GOURAYA, HEIGHT, LAMP, SEA, WIDTH, townWindows, type Point } from "./bay-shape";
+import { FAR, FORT, GOURAYA, HEIGHT, LAMP, LEFT, RIGHT, SEA, WIDTH, townWindows, type Point } from "./bay-shape";
 
 const STARS: Point[] = [
   [70, 88], [168, 52], [262, 104], [352, 62], [446, 44], [505, 60], [716, 46], [792, 78], [868, 42],
@@ -44,9 +44,9 @@ export default function BayOfBejaia() {
         ))}
       </g>
       <path d={`${line(FAR)}V${SEA}z`} fill="#0e3650" />
-      <path d={`${line(GOURAYA)}H0z`} fill="#061b2a" />
+      <path d={`${line(GOURAYA)}H${LEFT}z`} fill="#061b2a" />
       <path d={`${line(FORT)}z`} fill="#061b2a" />
-      <rect y={SEA} width={WIDTH} height={HEIGHT} fill="url(#foot-water)" />
+      <rect x={LEFT} y={SEA} width={RIGHT - LEFT} height={HEIGHT} fill="url(#foot-water)" />
       <path d={panes(windows.filter((_, i) => i % 3))} fill="#f0cf8a" opacity="0.5" />
       <path d={panes(windows.filter((_, i) => i % 3 === 0))} fill="#ffe2a6" />
       <path d={reflections} stroke="#f0cf8a" strokeWidth="1.5" opacity="0.28" />
