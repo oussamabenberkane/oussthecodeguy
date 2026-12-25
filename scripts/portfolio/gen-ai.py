@@ -13,7 +13,7 @@ def b64img(p):
     return "data:image/png;base64," + base64.b64encode(pathlib.Path(p).read_bytes()).decode()
 
 LOGO = b64img(REPO / "public" / "ouss-logo.png")
-POSTER_W = b64img(REPO / "public" / "projects" / "wedey-app-poster.jpg")
+POSTER_W = b64img(REPO / "public" / "projects" / "wedey-blocks-poster.jpg")
 POSTER_O = b64img(REPO / "public" / "projects" / "orkestra-cockpit-poster.jpg")
 
 e = html.escape
