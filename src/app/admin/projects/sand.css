@@ -276,20 +276,6 @@
   .adm:has(.wk-hall[data-style="sand"]) > .mp .adm-btn[data-quiet]:hover {
     background: #f0a33a1f;
   }
-  @media (min-width: 781px) {
-    .adm:has(.wk-hall[data-style="sand"]) > .mp:not([data-docked]) {
-      border-color: transparent;
-      border-image: var(--slab-deep) 30 fill / 22px stretch;
-      background: none;
-      box-shadow: none;
-    }
-    .adm:has(.wk-hall[data-style="sand"]) > .mp[data-sounding]:not([data-docked]) {
-      border-image-source: var(--slab-lit);
-    }
-    .adm:has(.wk-hall[data-style="sand"]) > .mp:not([data-docked]) .mp-bar {
-      padding: 1rem 1.1rem 1.1rem;
-    }
-  }
 
   /* ---- the timer in the sidebar ---------------------------------------------------- */
   .adm:has(.wk-hall[data-style="sand"]) .wk-chip {

@@ -188,25 +188,13 @@
 
 /* ---- the focus desk ------------------------------------------------------ */
 .wk-desk {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1.6rem;
-  padding: clamp(1.2rem, 3vw, 2.2rem);
   border: 1px solid var(--line-strong);
-  border-radius: 16px;
   background: var(--deep);
 }
 .wk-desk[data-on] {
   border-color: var(--lime);
 }
-.wk-desk-top {
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  align-items: center;
-  gap: 1.5rem 2.5rem;
-}
 .adm .wk-clock {
-  font-size: clamp(4rem, 9vw, 7.4rem);
   font-weight: 500;
   letter-spacing: -0.065em;
   line-height: 0.95;
@@ -217,14 +205,8 @@
   color: var(--mute);
 }
 .adm .wk-clock-note {
-  margin-top: 0.7rem;
   color: var(--soft);
 }
-.wk-desk-side {
-  display: grid;
-  gap: 1rem;
-}
-.wk-desk-side > label,
 .wk-stack label {
   display: grid;
   gap: 0.35rem;
@@ -232,22 +214,11 @@
   font-size: 0.82rem;
   font-weight: 600;
 }
-.wk-desk-side .adm-select {
-  width: 100%;
-  min-height: 46px;
-  font-size: 0.95rem;
-  text-overflow: ellipsis;
-}
 .wk-desk-actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.5rem;
-}
-.wk-desk-actions .adm-btn {
-  min-height: 46px;
-}
-.wk-desk-actions [data-primary] {
-  min-width: 8.5rem;
 }
 .wk-modes {
   display: flex;
@@ -257,13 +228,6 @@
   margin: 0;
   padding: 0;
   border: 0;
-}
-.wk-modes legend {
-  margin-bottom: 0.35rem;
-  padding: 0;
-  color: var(--soft);
-  font-size: 0.82rem;
-  font-weight: 600;
 }
 .adm .wk-modes label {
   position: relative;
@@ -301,9 +265,7 @@
 }
 .wk-left-off {
   display: grid;
-  gap: 0.6rem;
-  padding-top: 1.4rem;
-  border-top: 1px solid var(--line);
+  gap: 0.5rem;
 }
 .wk-left-off label {
   font-weight: 600;
@@ -790,12 +752,6 @@
   }
 }
 @media (max-width: 960px) {
-  .wk-desk-top {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .adm .wk-clock {
-    font-size: clamp(3.8rem, 19vw, 7.4rem);
-  }
   .wk-details > * {
     grid-column: span 6;
   }

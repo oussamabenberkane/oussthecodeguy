@@ -1,7 +1,8 @@
 "use client";
 
-// The song's player, on every admin page while the timer runs. It sits in the
-// admin layout: inside a page it would be rebuilt, and restart, on each visit.
+// The song's player: a bar along the bottom of every admin page while the timer
+// runs. Pages end above it (player.css). It sits in the admin layout: inside a
+// page it would be rebuilt, and restart, on each visit.
 // YouTube's own picture is kept out of sight: the owner asked for sound only,
 // although YouTube's terms want it shown. On the projects pages the panel takes
 // the style that is on there (theme.css, sand.css, noir.css).
@@ -38,7 +39,6 @@ export function MusicPlayer() {
   const music = useSyncExternalStore(onMusic, currentMusic, () => QUIET);
   const [storedVolume, setVolume] = useStored(VOLUME);
   const [storedMute, setMute] = useStored(MUTED);
-  const [docked, setDocked] = useStored("work-music-docked");
   const router = useRouter();
   const muted = storedMute === "1";
 
@@ -51,16 +51,13 @@ export function MusicPlayer() {
   const offer = running && !sounding;
   const open = wanted !== "off";
   const volume = storedVolume ?? DEFAULT_VOLUME;
-  const move = docked ? "Keep in the corner" : "Move below the page";
 
   return (
     <aside
       className="mp"
       aria-label="Music"
       hidden={!open && !offer}
-      data-open={open || undefined}
       data-sounding={(sounding && !muted) || undefined}
-      data-docked={docked ?? undefined}
     >
       <div className="mp-source" ref={holdPlayer} inert />
       <div className="mp-bar">
@@ -69,20 +66,6 @@ export function MusicPlayer() {
             <strong>{SONG.title}</strong>
             <span role="status">{says(music)}</span>
           </p>
-          {open && (
-            <button
-              type="button"
-              className="adm-btn"
-              data-quiet=""
-              aria-label={move}
-              title={move}
-              onClick={() => setDocked(docked ? null : "1")}
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d={docked ? "M12 16V5M7 10l5-5 5 5M5 20h14" : "M12 4v11M7 10l5 5 5-5M5 20h14"} />
-              </svg>
-            </button>
-          )}
         </div>
         {offer && (
           <button type="button" className="adm-btn mp-play" data-primary="" onClick={playMusic}>

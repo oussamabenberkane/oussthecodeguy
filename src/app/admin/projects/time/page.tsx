@@ -4,11 +4,12 @@
 import Link from "next/link";
 import { asUuid } from "@/lib/request";
 import { addDays, asDay, dayLabel, daysBetween, hours } from "@/lib/work";
-import { projectSummaries, secondsPerDay, secondsPerProject, sessions, today, weekStart } from "@/lib/work-data";
+import { secondsPerDay, secondsPerProject, sessions, today, weekStart } from "@/lib/work-data";
 import AdminShell from "../../shell";
 import { Empty, Panel } from "../../ui";
+import { barData, TopBar } from "../bar";
 import { AddSession, SessionList } from "../controls";
-import { HoursChart, ready, Tabs } from "../ready";
+import { HoursChart, ready } from "../ready";
 import { Filter } from "./filter";
 import { PrintButton } from "./print";
 import { Hall } from "../theme";
@@ -42,12 +43,13 @@ export default async function TimePage({
   const project = asUuid(one(query.project));
   const range = { from, to, project };
 
-  const [projects, days, split, list] = await Promise.all([
-    projectSummaries(db),
+  const [bar, days, split, list] = await Promise.all([
+    barData(db),
     secondsPerDay(db, range),
     secondsPerProject(db, range),
     sessions(db, range, SHOWN),
   ]);
+  const projects = bar.all;
   const total = days.reduce((n, d) => n + d.seconds, 0);
   const worked = days.filter((d) => d.seconds > 0).length;
   const most = Math.max(1, ...split.map((s) => s.seconds));
@@ -59,9 +61,7 @@ export default async function TimePage({
     <AdminShell active="projects">
       <Hall>
         <main className="adm-page wk-page wk-one wk-sheet">
-          <header className="wk-top">
-            <Tabs active="time" />
-          </header>
+          <TopBar data={bar} current="time" />
 
           <div className="wk-toolbar">
             <div className="wk-title">

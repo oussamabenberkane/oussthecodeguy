@@ -275,8 +275,7 @@
   /* ---- the desk --------------------------------------------------------------------- */
   .adm .wk-hall[data-style="noir"] .wk-desk {
     position: relative;
-    padding-right: calc(clamp(1.2rem, 3vw, 2.2rem) + 6px);
-    padding-bottom: calc(clamp(1.2rem, 3vw, 2.2rem) + 8px);
+    padding: 0.9rem 1.5rem 1.3rem 1.1rem;
     border-color: transparent;
     border-radius: 0;
     border-image: var(--stage) 30 fill / 28px stretch;
@@ -317,8 +316,10 @@
   .adm .wk-hall[data-style="noir"] .wk-last {
     width: fit-content;
     max-width: min(46em, 100%);
-    padding: 0.7rem 1.1rem 0.8rem;
-    border: 0;
+    padding: 0 0.9rem;
+    /* Not padding: a cut-off line would show in it. */
+    border: solid var(--paper);
+    border-width: 0.45rem 0 0.5rem;
     background: var(--paper);
     box-shadow: 5px 5px 0 #29323d;
     color: var(--print);
@@ -368,20 +369,6 @@
   .adm:has(.wk-hall[data-style="noir"]) > .mp .adm-btn[data-quiet]:hover {
     background: #ffffff14;
     color: var(--ink);
-  }
-  @media (min-width: 781px) {
-    .adm:has(.wk-hall[data-style="noir"]) > .mp:not([data-docked]) {
-      border-color: transparent;
-      border-image: var(--stage) 30 fill / 26px stretch;
-      background: none;
-      box-shadow: none;
-    }
-    .adm:has(.wk-hall[data-style="noir"]) > .mp[data-sounding]:not([data-docked]) {
-      border-image-source: var(--stage-on);
-    }
-    .adm:has(.wk-hall[data-style="noir"]) > .mp:not([data-docked]) .mp-bar {
-      padding: 1.1rem 1.6rem 1.4rem 1.2rem;
-    }
   }
 
   /* ---- the timer in the sidebar ---------------------------------------------------- */

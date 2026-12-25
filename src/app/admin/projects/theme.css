@@ -39,10 +39,8 @@
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    width: min(100%, 1180px);
-    margin-inline: auto;
-    padding: 0.9rem clamp(1rem, 3vw, 2.5rem) 0;
-    font-size: 0.82rem;
+    padding: 0.7rem clamp(0.8rem, 2vw, 1.6rem) 0;
+    font-size: 0.78rem;
     font-weight: 600;
   }
   .wk-switch > span {
@@ -51,8 +49,8 @@
   }
   .wk-switch button {
     position: relative;
-    min-height: 36px;
-    padding-inline: 0.95rem;
+    min-height: 34px;
+    padding-inline: 0.7rem;
     border: 1px solid var(--line-strong);
     background: var(--deep);
     color: var(--soft);
@@ -72,7 +70,8 @@
     z-index: 1;
   }
   .adm .wk-hall .adm-page {
-    padding-block: 0.8rem 1rem;
+    width: min(100%, 1800px);
+    padding-block: 0.7rem 0.8rem;
     padding-inline: clamp(0.8rem, 2vw, 1.6rem);
   }
 
@@ -101,12 +100,7 @@
     position: relative;
   }
 
-  /* ---- the music panel, which the admin layout holds ------------------------- */
-  .adm:has(.wk-hall) > .mp {
-    border-color: var(--line-strong);
-    border-radius: 0;
-    background: var(--deep);
-  }
+  /* ---- the music bar, which the admin layout holds ---------------------------- */
   .adm:has(.wk-hall) > .mp[data-sounding] {
     border-color: var(--lime);
   }
@@ -116,9 +110,6 @@
   .adm:has(.wk-hall) > .mp .mp-head strong {
     font-family: var(--display);
     line-height: 1.05;
-  }
-  .adm:has(.wk-hall) > .mp .mp-head span {
-    margin-top: 0.2rem;
   }
   .adm:has(.wk-hall) > .mp .adm-btn {
     border-color: transparent;
@@ -176,11 +167,6 @@
     background: none;
   }
 
-  /* ---- the desk: hourglass, clock, controls --------------------------------- */
-  .adm .wk-hall .wk-desk-top {
-    grid-template-columns: 232px minmax(0, 1.2fr) minmax(0, 1fr);
-    gap: 1.5rem 2.2rem;
-  }
   .wk-hall .wk-glass {
     position: relative;
     aspect-ratio: 2 / 3;
@@ -193,21 +179,6 @@
     height: 100%;
   }
 
-  @media (max-width: 1240px) {
-    .adm .wk-hall .wk-desk-top {
-      grid-template-columns: 200px minmax(0, 1fr);
-    }
-    .adm .wk-hall .wk-desk-side {
-      grid-column: 1 / -1;
-    }
-  }
-  @media (max-width: 620px) {
-    .adm .wk-hall .wk-desk-top {
-      grid-template-columns: 104px minmax(0, 1fr);
-      gap: 1.3rem 1rem;
-    }
-  }
-
   /* ==== the layout: everything on one screen ================================= */
   .adm .wk-hall {
     position: relative;
@@ -215,24 +186,33 @@
   .wk-hall .wk-top {
     display: flex;
     align-items: center;
-    min-height: 38px;
-    margin-bottom: 0.7rem;
+    gap: 0.4rem 0.8rem;
+    min-width: 0;
+    margin-bottom: 0.6rem;
   }
   .wk-hall .wk-title h1 {
-    font-size: 2rem;
+    font-size: 1.6rem;
     line-height: 1.05;
     overflow-wrap: anywhere;
   }
   .adm .wk-hall .wk-title > p {
-    margin-top: 0.3rem;
     color: var(--soft);
     font-size: 0.85rem;
   }
-  .adm .wk-hall .wk-title .wk-pills {
+  /* The project's name and facts, on one line where there is room. */
+  .wk-hall .wk-one > .wk-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.2rem 0.9rem;
+    margin-bottom: 0.6rem;
+  }
+  .wk-hall .wk-pills {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.3rem 0.7rem;
+    font-size: 0.85rem;
   }
   .wk-hall .wk-toolbar {
     display: flex;
@@ -255,54 +235,81 @@
     margin-bottom: 0.8rem;
   }
 
-  /* ---- the row of projects ---------------------------------------------- */
-  .wk-hall .wk-switcher {
+  /* ---- the row of tabs: projects, then Time and Devis ----------------------- */
+  .wk-hall :is(.wk-switcher, .wk-sections) {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem;
-    margin-bottom: 0.8rem;
+    gap: 0.3rem;
+  }
+  .wk-hall .wk-switcher {
+    flex: 0 1 auto;
+    min-width: 0;
   }
   .wk-hall .wk-switcher nav {
     min-width: 0;
-    max-width: 100%;
   }
   .wk-hall .wk-switcher ul {
+    /* Holds the absolute .adm-sr labels, which would otherwise widen the page. */
+    position: relative;
     display: flex;
-    gap: 0.4rem;
+    gap: 0.3rem;
     margin: 0;
     padding: 2px;
     overflow-x: auto;
     list-style: none;
+    scrollbar-width: none;
   }
+  .wk-hall .wk-sections {
+    flex: none;
+    padding-inline-start: 0.8rem;
+    border-inline-start: 1px solid var(--line-strong);
+  }
+  /* With many projects the names give way before the row scrolls. */
   .wk-hall .wk-switcher li {
     display: flex;
-    flex: none;
+    flex: 0 1 auto;
     align-items: stretch;
+    min-width: 6.2rem;
+  }
+  .wk-hall .wk-switcher li[data-current] {
+    flex: none;
+  }
+  .wk-hall .wk-switcher li a {
+    min-width: 0;
+  }
+  .wk-hall :is(.wk-switcher li, .wk-sections a) {
     border: 1px solid var(--line-strong);
     background: var(--deep);
   }
-  .wk-hall .wk-switcher li[data-current] {
+  .wk-hall :is(.wk-switcher li[data-current], .wk-sections a[aria-current]) {
     border-color: var(--lime);
     box-shadow: inset 0 -3px 0 var(--lime);
+    color: var(--ink);
   }
-  .wk-hall .wk-switcher li a {
+  .wk-hall :is(.wk-switcher li a, .wk-sections a, .wk-tab-btn) {
     display: flex;
+    flex: 0 1 auto;
     align-items: center;
-    gap: 0.5rem;
-    min-height: 40px;
-    padding-inline: 0.7rem;
+    gap: 0.45rem;
+    min-height: 34px;
+    padding-inline: 0.55rem;
+    color: var(--soft);
+    font-size: 0.82rem;
+    font-weight: 600;
     white-space: nowrap;
   }
-  .wk-hall .wk-switcher li a span {
-    max-width: 14rem;
-    overflow: hidden;
-    font-weight: 600;
-    text-overflow: ellipsis;
+  .wk-hall .wk-tab-btn {
+    flex: none;
+    border: 0;
+    background: none;
   }
-  .wk-hall .wk-switcher small {
-    color: var(--mute);
-    font-size: 0.75rem;
+  .wk-hall :is(.wk-switcher li a:hover, .wk-sections a:hover, .wk-tab-btn:hover, .wk-switcher li[data-current] a) {
+    color: var(--ink);
+  }
+  .wk-hall .wk-switcher li a span {
+    max-width: 11rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .wk-hall kbd {
     min-width: 1.3em;
@@ -311,6 +318,7 @@
     color: var(--mute);
     font-family: inherit;
     font-size: 0.7rem;
+    font-weight: 400;
     line-height: 1.5;
     text-align: center;
   }
@@ -318,25 +326,25 @@
     display: grid;
     flex: none;
     place-items: center;
-    width: 38px;
+    margin-inline-start: auto;
+    width: 26px;
     border: 0;
-    border-inline-start: 1px solid var(--line);
     background: none;
-    color: var(--soft);
+    color: var(--mute);
   }
   .wk-hall .wk-switcher li > button:hover:not(:disabled) {
     background: var(--lime);
     color: var(--sea);
   }
   .wk-hall .wk-switcher svg {
-    width: 11px;
-    height: 11px;
+    width: 10px;
+    height: 10px;
     fill: currentColor;
   }
   .wk-hall .wk-dot::before {
     content: "";
-    width: 10px;
-    height: 10px;
+    width: 9px;
+    height: 9px;
     border-radius: 50%;
     background: var(--lime);
   }
@@ -347,12 +355,6 @@
     grid-template-columns: minmax(0, 1fr);
     align-items: start;
     gap: 0.8rem;
-  }
-  .wk-hall .wk-timer-col {
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-    min-width: 0;
   }
   .wk-hall .wk-stacked {
     display: grid;
@@ -429,6 +431,9 @@
     color: var(--soft);
     font-size: 0.8rem;
   }
+  .wk-hall .wk-side .wk-tape {
+    margin-bottom: 1rem;
+  }
   .wk-hall .wk-side .wk-plot {
     height: 100px;
   }
@@ -437,48 +442,202 @@
     resize: vertical;
   }
 
-  /* ---- the timer column -------------------------------------------------- */
-  .adm .wk-hall .wk-one .wk-desk {
-    gap: 0.8rem;
-    padding: 1rem;
+  /* ---- the timer bar -------------------------------------------------------- */
+  .adm .wk-hall[data-style] .wk-desk {
+    display: grid;
+    grid-template-areas:
+      "glass face"
+      "now now"
+      "acts acts"
+      "aside aside";
+    grid-template-columns: var(--glass) minmax(0, 1fr);
+    align-items: center;
+    gap: 0.7rem 1.1rem;
+    margin-bottom: 0.7rem;
+    padding: 0.9rem 1.1rem;
+    --glass: 54px;
+    --clock: 2.6rem;
   }
-  .adm .wk-hall .wk-one .wk-desk-top {
-    grid-template-columns: 84px minmax(0, 1fr);
-    gap: 0.8rem;
+  .adm .wk-hall[data-style] .wk-desk:is([data-on], [data-paused]) {
+    --glass: 84px;
+    --clock: 3.5rem;
   }
-  .adm .wk-hall .wk-one .wk-desk-side {
-    grid-column: 1 / -1;
-    gap: 0.6rem;
+  .wk-hall .wk-desk > .wk-glass {
+    grid-area: glass;
   }
-  .adm .wk-hall[data-style] .wk-one .wk-clock {
-    font-size: clamp(2.6rem, 3.6vw, 3.3rem);
+  .wk-hall .wk-face {
+    grid-area: face;
+  }
+  .wk-hall .wk-now {
+    grid-area: now;
+    min-width: 0;
+  }
+  .wk-hall .wk-desk-actions {
+    grid-area: acts;
+  }
+  .wk-hall .wk-aside {
+    display: grid;
+    grid-area: aside;
+    gap: 0.7rem;
+    min-width: 0;
+  }
+  .wk-hall .wk-aside:empty {
+    display: none;
+  }
+  .adm .wk-hall[data-style] .wk-desk .wk-clock {
+    font-size: var(--clock);
     letter-spacing: -0.02em;
   }
-  .adm .wk-hall .wk-one .wk-clock-note {
-    margin-top: 0.3rem;
+  .adm .wk-hall .wk-clock-note {
+    margin-top: 0.35rem;
     font-size: 0.82rem;
+    line-height: 1.35;
   }
-  .adm .wk-hall .wk-one .wk-modes {
-    gap: 0.25rem;
+  .wk-hall .wk-pick {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    max-width: 100%;
   }
-  .adm .wk-hall .wk-one .wk-modes span {
-    padding: 0.3rem 0.4rem;
-    font-size: 0.8rem;
-    white-space: nowrap;
-  }
-  .adm .wk-hall .wk-one .wk-desk :is(.adm-select, .adm-btn) {
-    min-height: 40px;
-  }
-  .adm .wk-hall .wk-one .wk-last {
+  .wk-hall .wk-pick h2 {
     display: -webkit-box;
     overflow: hidden;
-    font-size: 0.85rem;
+    font-size: 1.3rem;
+    line-height: 1.15;
+    text-wrap: wrap;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
+    -webkit-line-clamp: 2;
+  }
+  .wk-hall .wk-desk:is([data-on], [data-paused]) .wk-pick h2 {
+    font-size: 1.7rem;
+  }
+  .wk-hall .wk-pick svg {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: var(--soft);
+    stroke-width: 1.8;
+  }
+  .wk-hall .wk-pick:hover svg {
+    stroke: var(--lime);
+  }
+  .wk-hall .wk-pick select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .wk-hall .wk-pick option {
+    background: var(--deep);
+    color: var(--ink);
+  }
+  .wk-hall .wk-pick:has(:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 4px;
+  }
+  .adm .wk-hall .wk-facts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.2rem 1.1rem;
+    margin-top: 0.35rem;
+    color: var(--soft);
+    font-size: 0.85rem;
+  }
+  .wk-hall .wk-facts [data-over] {
+    color: var(--warn);
+  }
+  .wk-hall .wk-spent {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .wk-hall .wk-spent .wk-meter {
+    width: 8rem;
+    margin: 0;
+  }
+  .adm .wk-hall[data-style] .wk-spent[data-over] .wk-meter i {
+    background: var(--warn);
+  }
+  .wk-hall .wk-modes {
+    gap: 0.25rem;
+  }
+  .wk-hall .wk-modes span {
+    padding: 0.4rem 0.6rem;
+    font-size: 0.8rem;
+    white-space: nowrap;
   }
   .adm .wk-hall .wk-hint {
     color: var(--mute);
     font-size: 0.75rem;
+  }
+  .adm .wk-hall .wk-last {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 0.85rem;
+    line-height: 1.45;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+  .wk-hall .wk-next {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem;
+  }
+  .wk-hall .wk-next p {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 0.85rem;
+    line-height: 1.35;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  .wk-hall .wk-next span {
+    margin-inline-end: 0.6rem;
+    color: var(--mute);
+  }
+  .adm .wk-hall .wk-next .adm-btn {
+    flex: none;
+    min-height: 34px;
+    padding-block: 0.3rem;
+  }
+  @media (min-width: 720px) {
+    .adm .wk-hall[data-style] .wk-desk {
+      grid-template-areas:
+        "glass face now"
+        "glass acts acts"
+        "aside aside aside";
+      grid-template-columns: var(--glass) max-content minmax(0, 1fr);
+    }
+    .wk-hall .wk-face {
+      min-width: 9.5rem;
+      max-width: 15rem;
+    }
+    .wk-hall .wk-aside {
+      grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+      align-items: center;
+    }
+  }
+  /* What to know while working sits beside the clock and the task. */
+  @media (min-width: 1180px) {
+    .adm .wk-hall[data-style] .wk-desk {
+      grid-template-areas:
+        "glass face now aside"
+        "glass acts acts aside";
+      grid-template-columns: var(--glass) max-content minmax(0, 1fr) minmax(0, 23rem);
+      column-gap: 1.6rem;
+    }
+    .wk-hall .wk-aside {
+      grid-template-columns: minmax(0, 1fr);
+      align-self: stretch;
+      align-content: center;
+      padding-inline-start: 1.6rem;
+      border-inline-start: 1px solid var(--line);
+    }
   }
 
   /* ---- tasks ------------------------------------------------------------- */
@@ -591,27 +750,21 @@
     }
   }
 
-  /* Room for the style switch beside the section tabs. */
+  /* Room for the style switch beside the tabs. */
   @media (min-width: 900px) {
     .wk-hall .wk-switch {
       position: absolute;
-      inset-block-start: 0.8rem;
-      inset-inline-end: calc(max(0px, (100% - 1180px) / 2) + clamp(0.8rem, 2vw, 1.6rem));
+      inset-block-start: 0.7rem;
+      inset-inline-end: calc(max(0px, (100% - 1800px) / 2) + clamp(0.8rem, 2vw, 1.6rem));
       z-index: 2;
-      width: auto;
       padding: 0;
     }
+    .wk-hall .wk-top {
+      min-height: 38px;
+      padding-inline-end: 13rem;
+    }
     .wk-hall .wk-board {
-      grid-template-columns: minmax(0, 18.5rem) minmax(0, 1fr);
-    }
-    .wk-hall .wk-board > .wk-side {
-      grid-column: 1 / -1;
-    }
-    .wk-hall .wk-board[data-two] {
-      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-    }
-    .wk-hall .wk-board[data-two] > .wk-side {
-      grid-column: auto;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
     }
   }
 
@@ -620,7 +773,7 @@
     .adm .wk-hall:has(.wk-one) {
       display: flex;
       flex-direction: column;
-      height: 100dvh;
+      height: calc(100dvh - var(--mp, 0px));
     }
     .adm .wk-hall .wk-one {
       display: flex;
@@ -645,26 +798,16 @@
       flex: 1;
       align-items: stretch;
       grid-template-rows: minmax(0, 1fr);
-      grid-template-columns: minmax(0, 19rem) minmax(0, 1fr) minmax(0, 21rem);
       min-height: 0;
     }
-    .wk-hall .wk-one .wk-board > .wk-side {
-      grid-column: auto;
-    }
-    .wk-hall .wk-one .wk-board[data-two] {
-      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-    }
-    .wk-hall .wk-one :is(.wk-timer-col, .wk-pane, .wk-stacked) {
+    .wk-hall .wk-one :is(.wk-pane, .wk-stacked) {
       min-height: 0;
     }
-    .wk-hall .wk-one :is(.wk-timer-col, .wk-scroll) {
+    .wk-hall .wk-one .wk-scroll {
       /* Holds the absolute .adm-sr labels, which would otherwise stretch the page. */
       position: relative;
       overflow-y: auto;
       overscroll-behavior: contain;
-    }
-    .wk-hall .wk-one .wk-timer-col > * {
-      flex: none;
     }
     .wk-hall .wk-one .wk-scroll {
       flex: 1;
@@ -681,13 +824,27 @@
       padding-block: 0.5rem 0.1rem;
       background: var(--deep);
     }
-    /* The music panel sits in the corner: only the right pane ends above it,
-       not the whole page (player.css). */
-    .adm:has(> .mp[data-open]:not([data-docked])) .wk-hall .wk-one.adm-page {
-      padding-bottom: 1rem;
+    /* The notes take all the height there is. */
+    .wk-hall .wk-one .wk-side:has(> #wk-panel-notes:not([hidden])) {
+      align-self: stretch;
     }
-    .adm:has(> .mp:not([hidden], [data-docked])) .wk-hall .wk-one .wk-board > .wk-side {
-      margin-bottom: 11.5rem;
+    .wk-hall #wk-panel-notes:not([hidden]) {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+    }
+    .wk-hall #wk-panel-notes > label {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+    }
+    .wk-hall #wk-panel-notes .wk-notes {
+      min-height: 0;
+      resize: none;
+    }
+    /* The bar on the desk already is the timer. */
+    .adm:has(.wk-desk:is([data-on], [data-paused])) .wk-chip:not(:has([role="alert"])) {
+      display: none;
     }
     /* A short window's sidebar, with the timer in it, must not add a scroll. */
     .adm:has(.wk-hall .wk-one) .adm-side {
@@ -695,33 +852,30 @@
     }
   }
 
-  /* A short laptop screen: the timer column closes up. */
+  /* A short laptop screen: the timer bar closes up. */
   @media (min-width: 1180px) and (max-height: 800px) {
-    .wk-hall .wk-one .wk-title h1 {
-      font-size: 1.6rem;
+    .adm .wk-hall[data-style] .wk-desk {
+      row-gap: 0.45rem;
+      padding-block: 0.65rem;
     }
-    .adm .wk-hall .wk-one .wk-title > p:not(.wk-pills),
-    .wk-hall .wk-one .wk-hint {
+    .adm .wk-hall[data-style] .wk-desk:is([data-on], [data-paused]) {
+      --glass: 72px;
+      --clock: 3rem;
+    }
+    .wk-hall .wk-desk:is([data-on], [data-paused]) .wk-pick h2 {
+      font-size: 1.35rem;
+    }
+    .adm .wk-hall .wk-desk .wk-hint {
       display: none;
     }
-    .wk-hall .wk-one .wk-timer-col {
-      gap: 0.4rem;
+    .wk-hall .wk-spent .wk-meter {
+      width: 4rem;
     }
-    .adm .wk-hall .wk-one .wk-desk {
-      gap: 0.5rem;
-      padding: 0.7rem 0.9rem;
-    }
-    .adm .wk-hall .wk-one .wk-desk-top {
-      grid-template-columns: 62px minmax(0, 1fr);
-      gap: 0.5rem 0.8rem;
-    }
-    .adm .wk-hall .wk-one .wk-desk-side {
-      gap: 0.45rem;
-    }
-    .adm .wk-hall .wk-one .wk-desk :is(.adm-select, .adm-btn) {
+    .adm .wk-hall .wk-desk-actions .adm-btn {
       min-height: 36px;
+      padding-block: 0.35rem;
     }
-    .adm .wk-hall .wk-one .wk-last {
+    .adm .wk-hall .wk-last {
       -webkit-line-clamp: 2;
     }
   }
@@ -737,7 +891,7 @@
     .wk-hall .wk-switcher li > :is(button, .wk-dot) {
       width: 44px;
     }
-    .wk-hall .wk-switcher li a {
+    .wk-hall :is(.wk-switcher li a, .wk-sections a, .wk-tab-btn) {
       min-height: 44px;
     }
   }
@@ -749,8 +903,18 @@
       grid-column: 2;
       justify-content: flex-start;
     }
-    .wk-hall .wk-switcher nav {
-      width: 100%;
+    .wk-hall .wk-top {
+      flex-wrap: wrap;
+    }
+    .wk-hall .wk-switcher {
+      flex-basis: 100%;
+    }
+    .wk-hall .wk-switcher li {
+      flex: none;
+    }
+    .wk-hall .wk-sections {
+      padding: 0;
+      border: 0;
     }
   }
 }

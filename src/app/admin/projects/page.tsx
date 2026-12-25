@@ -3,12 +3,12 @@
 // form to create the first one.
 
 import { redirect } from "next/navigation";
-import { siteContent } from "@/lib/site-content";
 import { activeTimer } from "@/lib/work-data";
 import AdminShell from "../shell";
 import { Panel } from "../ui";
+import { barData, TopBar } from "./bar";
 import { NewProject } from "./controls";
-import { ready, Tabs } from "./ready";
+import { ready } from "./ready";
 import { Hall } from "./theme";
 
 export const dynamic = "force-dynamic";
@@ -27,17 +27,15 @@ export default async function ProjectsPage() {
     limit 1`;
   if (last) redirect(`/admin/projects/${last.id}`);
 
-  const content = await siteContent();
+  const bar = await barData(db);
   return (
     <AdminShell active="projects">
       <Hall>
         <main className="adm-page wk-page">
-          <header className="wk-top">
-            <Tabs active="desk" />
-          </header>
+          <TopBar data={bar} current="new" />
           <h1 className="adm-sr">Projects</h1>
           <Panel title="Your first project">
-            <NewProject portfolio={content.projects.map(({ slug, title }) => ({ slug, title }))} />
+            <NewProject portfolio={bar.portfolio} />
           </Panel>
         </main>
       </Hall>

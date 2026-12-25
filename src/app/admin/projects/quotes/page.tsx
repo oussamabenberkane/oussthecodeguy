@@ -6,11 +6,12 @@ import { formatMoney, QUOTE_STATUSES, totals } from "@/lib/quote";
 import { listQuotes, quoteProfile } from "@/lib/quote-data";
 import { asUuid } from "@/lib/request";
 import { dayLabel } from "@/lib/work";
-import { projectSummaries, today } from "@/lib/work-data";
+import { today } from "@/lib/work-data";
 import { Pending } from "../../pending";
 import AdminShell from "../../shell";
 import { Empty } from "../../ui";
-import { ready, Tabs } from "../ready";
+import { barData, TopBar } from "../bar";
+import { ready } from "../ready";
 import { NewQuote, ProfileForm } from "./controls";
 import { Hall } from "../theme";
 
@@ -24,9 +25,9 @@ export default async function QuotesPage({
   const { db, notice } = await ready();
   if (!db) return notice;
   const wanted = asUuid((await searchParams).project);
-  const [quotes, profile, all] = await Promise.all([listQuotes(db), quoteProfile(db), projectSummaries(db)]);
+  const [quotes, profile, bar] = await Promise.all([listQuotes(db), quoteProfile(db), barData(db)]);
   const day = today();
-  const projects = all
+  const projects = bar.all
     .filter((p) => p.status !== "done" || p.id === wanted)
     .map(({ id, name, client }) => ({ id, name, client }));
   const waiting = quotes.filter((q) => q.status === "sent").length;
@@ -35,9 +36,7 @@ export default async function QuotesPage({
     <AdminShell active="projects">
       <Hall>
         <main className="adm-page wk-page wk-one">
-          <header className="wk-top">
-            <Tabs active="quotes" />
-          </header>
+          <TopBar data={bar} current="quotes" />
 
           <div className="wk-toolbar">
             <div className="wk-title">

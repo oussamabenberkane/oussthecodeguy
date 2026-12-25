@@ -6,7 +6,8 @@ import { notFound } from "next/navigation";
 import { findQuote } from "@/lib/quote-data";
 import { asUuid } from "@/lib/request";
 import AdminShell from "../../../shell";
-import { ready, Tabs } from "../../ready";
+import { barData, TopBar } from "../../bar";
+import { ready } from "../../ready";
 import { QuoteEditor } from "./editor";
 import { Hall } from "../../theme";
 
@@ -16,15 +17,13 @@ export default async function QuotePage({ params }: { params: Promise<{ id: stri
   const { db, notice } = await ready();
   if (!db) return notice;
   const id = asUuid((await params).id);
-  const quote = id && (await findQuote(db, id));
+  const [quote, bar] = await Promise.all([id ? findQuote(db, id) : null, barData(db)]);
   if (!quote) notFound();
   return (
     <AdminShell active="projects">
       <Hall>
         <main className="adm-page wk-page wk-one">
-          <header className="wk-top">
-            <Tabs active="quotes" />
-          </header>
+          <TopBar data={bar} current="quotes" />
           <div className="wk-toolbar">
             <div className="wk-title">
               <h1>Devis {quote.number}</h1>

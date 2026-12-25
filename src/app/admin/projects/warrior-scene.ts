@@ -409,9 +409,9 @@ export function createWarrior(canvas: HTMLCanvasElement, hall: HTMLElement, firs
     const across = Math.min(bounds.right, document.documentElement.clientWidth) - left;
     const narrow = window.innerWidth <= 780;
     let height = narrow ? Math.min(330, window.innerHeight * 0.45) : Math.min(660, window.innerHeight * 0.82);
-    // The music panel sits in the same corner: the warrior stands on top of it.
-    const panel = page.querySelector<HTMLElement>(":scope > .mp:not([hidden]):not([data-docked])");
-    const under = panel ? Math.max(0, window.innerHeight - panel.getBoundingClientRect().top - 12) : 0;
+    // The music bar runs along the bottom: the warrior stands on top of it.
+    const panel = page.querySelector<HTMLElement>(":scope > .mp:not([hidden])");
+    const under = panel ? Math.max(0, window.innerHeight - panel.getBoundingClientRect().top) : 0;
     height = Math.min(height, window.innerHeight - under);
     patch.height = height;
     patch.width = (height * (BOX.right - BOX.left)) / (BOX.top - BOX.bottom);
@@ -645,7 +645,7 @@ export function createWarrior(canvas: HTMLCanvasElement, hall: HTMLElement, firs
     subtree: true,
     childList: true,
     attributes: true,
-    attributeFilter: ["data-on", "data-paused", "data-rest", "data-docked", "hidden"],
+    attributeFilter: ["data-on", "data-paused", "data-rest", "hidden"],
   });
   const sizes = new ResizeObserver(later);
   sizes.observe(hall);

@@ -1,12 +1,11 @@
 "use client";
 
-// The row of projects above the desk: one click opens another, one more starts
+// The projects as a row of small tabs: one click opens another, one more starts
 // its timer, and the number keys do the same as the first click.
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { hours } from "@/lib/work";
 import { Pending } from "../pending";
 import { NewProject } from "./controls";
 import { useShortcuts } from "./keys";
@@ -16,8 +15,6 @@ export interface SwitchProject {
   id: string;
   name: string;
   next_id: string | null;
-  week: number;
-  goal: number | null;
 }
 
 export function Switcher({
@@ -31,7 +28,8 @@ export function Switcher({
   projects: SwitchProject[];
   /** On hold and done. */
   others: { id: string; name: string; status: string }[];
-  current: string | null;
+  /** The id of the project on screen, or another page of the workspace. */
+  current: string;
   /** The project the timer is on. */
   running: string | null;
   portfolio: { slug: string; title: string }[];
@@ -65,10 +63,6 @@ export function Switcher({
               <Link href={`/admin/projects/${p.id}`} aria-current={p.id === current ? "page" : undefined}>
                 {i < 9 && <kbd aria-hidden="true">{i + 1}</kbd>}
                 <span>{p.name}</span>
-                <small className="num">
-                  {hours(p.week)}
-                  {p.goal ? ` / ${hours(p.goal)}` : ""}
-                </small>
                 <Pending />
               </Link>
               {p.id === running ? (
@@ -94,12 +88,12 @@ export function Switcher({
           ))}
         </ul>
       </nav>
-      <button type="button" className="adm-btn" popoverTarget="wk-new">
-        New project
+      <button type="button" className="wk-tab-btn" popoverTarget="wk-new" aria-label="New project" title="New project">
+        + New
       </button>
       {others.length > 0 && (
-        <button type="button" className="adm-btn" data-quiet="" popoverTarget="wk-others">
-          On hold and done ({others.length})
+        <button type="button" className="wk-tab-btn" popoverTarget="wk-others" title="On hold and done">
+          Others ({others.length})
         </button>
       )}
       {error && (

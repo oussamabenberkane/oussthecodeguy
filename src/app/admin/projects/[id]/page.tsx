@@ -1,5 +1,5 @@
-// /admin/projects/[id] — the focus desk, on one screen: the timer, the tasks, and
-// a panel of tabs for everything else about the project. GitHub is loaded on its own, so a slow
+// /admin/projects/[id] — the focus desk, on one screen: the timer across the top,
+// then the tasks beside a panel of tabs for everything else. GitHub is loaded on its own, so a slow
 // answer never holds up the page. Reading the session cookie keeps this dynamic;
 // it isn't forced, because that would switch off the short cache on GitHub calls.
 
@@ -10,15 +10,12 @@ import { repoActivity } from "@/lib/github";
 import { formatMoney, QUOTE_STATUSES, totals } from "@/lib/quote";
 import { listQuotes, quoteProfile } from "@/lib/quote-data";
 import { asUuid } from "@/lib/request";
-import { siteContent } from "@/lib/site-content";
 import { TZ } from "@/lib/timezone";
 import { addDays, dayLabel, dueLabel, hours, KINDS, STATUSES } from "@/lib/work";
 import {
-  activeTimer,
   clipFile,
   findProject,
   projectMilestones,
-  projectSummaries,
   projectTasks,
   secondsPerDay,
   sessions,
@@ -27,14 +24,15 @@ import {
 } from "@/lib/work-data";
 import AdminShell from "../../shell";
 import { Empty, fmtWhen } from "../../ui";
+import { barData, TopBar } from "../bar";
 import { ClipForm } from "../clip";
 import { SessionList } from "../controls";
 import { QuickQuote } from "../quotes/controls";
-import { HoursChart, ready, Tabs } from "../ready";
+import { HoursChart, ready } from "../ready";
 import { SideTabs } from "../side-tabs";
-import { Switcher } from "../switcher";
-import { Desk, type TapePart } from "./desk";
+import { Desk } from "./desk";
 import { Details, IssueToTask, Milestones, Notes, ProgressUpdate } from "./side";
+import { Tape, type TapePart } from "./tape";
 import { Tasks } from "./tasks";
 import { Hall } from "../theme";
 
@@ -95,10 +93,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   const day = today();
   const week = weekStart(day);
   const from = addDays(day, 1 - CHART_DAYS);
-  const [tasks, milestones, active, days, recent, todays, quotes, [sum], [note], [ended], all, profile, clip, content, taken] = await Promise.all([
+  const [tasks, milestones, bar, days, recent, todays, quotes, [sum], [note], [ended], profile, clip] = await Promise.all([
     projectTasks(db, project.id),
     projectMilestones(db, project.id),
-    activeTimer(db),
+    barData(db),
     secondsPerDay(db, { from, to: day, project: project.id }),
     sessions(db, { from: "2000-01-01", to: day, project: project.id }, 6),
     sessions(db, { from: day, to: day }),
@@ -115,12 +113,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
       select e.id, work_seconds(e) as seconds, e.note,
              e.ended_at > now() - make_interval(mins => ${ASK_FOR_NOTE_MINUTES}) as fresh
       from work_entries e where e.project_id = ${project.id} and e.ended_at is not null order by e.ended_at desc limit 1`,
-    projectSummaries(db),
     quoteProfile(db),
     clipFile(db),
-    siteContent(),
-    db<{ slug: string }[]>`select portfolio_slug as slug from work_projects where portfolio_slug is not null`,
   ]);
+  const { active } = bar;
 
   const here = active?.project_id === project.id ? active : null;
   const thisWeek = days.filter((d) => d.day >= week).reduce((n, d) => n + d.seconds, 0) + (here?.seconds ?? 0);
@@ -152,73 +148,49 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
     todays.reduce((n, s) => n + (!mine || s.project_id === project.id ? s.seconds : 0), 0) +
     (active && (!mine || here) ? active.seconds : 0);
 
-  const used = new Set(taken.map((t) => t.slug));
-  const portfolio = content.projects.filter((p) => !used.has(p.slug)).map(({ slug, title }) => ({ slug, title }));
-  // By name, so a project keeps its place and its number key.
-  const shown = all
-    .filter((p) => p.status === "active" || p.id === project.id)
-    .sort((a, b) => a.name.localeCompare(b.name));
-
   return (
     <AdminShell active="projects">
       <Hall>
         <main className="adm-page wk-page wk-one">
-          <header className="wk-top">
-            <Tabs active="desk" />
+          <TopBar data={bar} current={project.id} />
+          <header className="wk-title">
+            <h1>{project.name}</h1>
+            {project.goal && <p title={project.goal}>{project.goal}</p>}
+            <div className="wk-pills">
+              <span className="adm-pill">{KINDS[project.kind]}</span>
+              {project.status !== "active" && <span className="adm-pill">{STATUSES[project.status]}</span>}
+              {project.client && <span className="adm-pill">{project.client}</span>}
+              {project.due_on && project.status !== "done" && (
+                <span className="adm-pill" data-warn={project.due_on <= day ? "" : undefined}>
+                  {dueLabel(project.due_on, day)}
+                </span>
+              )}
+              {project.links.map((l) => (
+                <a key={l.href} className="adm-text-link" href={l.href} target="_blank" rel="noreferrer">
+                  {l.label}
+                </a>
+              ))}
+              {project.repo && (
+                <a className="adm-text-link" href={`https://github.com/${project.repo}`} target="_blank" rel="noreferrer">
+                  {project.repo}
+                </a>
+              )}
+            </div>
           </header>
-          <Switcher
-            projects={shown.map((p) => ({
-              id: p.id,
-              name: p.name,
-              next_id: p.next_id,
-              week: p.week,
-              goal: p.weekly_minutes ? p.weekly_minutes * 60 : null,
-            }))}
-            others={all
-              .filter((p) => !shown.includes(p))
-              .map((p) => ({ id: p.id, name: p.name, status: STATUSES[p.status] }))}
-            current={project.id}
-            running={active?.project_id ?? null}
-            portfolio={portfolio}
-          />
 
           {/* Another project starts its fields afresh. */}
-          <div className="wk-board" key={project.id}>
-            <div className="wk-timer-col">
-              <header className="wk-title">
-                <h1>{project.name}</h1>
-                {project.goal && <p>{project.goal}</p>}
-                <p className="wk-pills">
-                  <span className="adm-pill">{KINDS[project.kind]}</span>
-                  {project.status !== "active" && <span className="adm-pill">{STATUSES[project.status]}</span>}
-                  {project.client && <span className="adm-pill">{project.client}</span>}
-                  {project.due_on && project.status !== "done" && (
-                    <span className="adm-pill" data-warn={project.due_on <= day ? "" : undefined}>
-                      {dueLabel(project.due_on, day)}
-                    </span>
-                  )}
-                  {project.links.map((l) => (
-                    <a key={l.href} className="adm-text-link" href={l.href} target="_blank" rel="noreferrer">
-                      {l.label}
-                    </a>
-                  ))}
-                  {project.repo && (
-                    <a className="adm-text-link" href={`https://github.com/${project.repo}`} target="_blank" rel="noreferrer">
-                      {project.repo}
-                    </a>
-                  )}
-                </p>
-              </header>
-              <Desk
-                project={project.id}
-                active={active}
-                tasks={tasks}
-                last={note ? { note: note.note, when: fmtWhen(new Date(note.ended_at).toISOString()) } : null}
-                justEnded={ended?.fresh && !ended.note ? { id: ended.id, seconds: ended.seconds } : null}
-                tape={{ parts, now: sum.now, here: worked(true), all: worked(false) }}
-              />
-            </div>
+          <Desk
+            key={`desk-${project.id}`}
+            project={project.id}
+            active={active}
+            tasks={tasks}
+            milestones={milestones}
+            today={day}
+            last={note ? { note: note.note, when: fmtWhen(new Date(note.ended_at).toISOString()) } : null}
+            justEnded={ended?.fresh && !ended.note ? { id: ended.id, seconds: ended.seconds } : null}
+          />
 
+          <div className="wk-board" key={project.id}>
             <section className="adm-panel wk-pane wk-main" aria-label="Tasks">
               <header>
                 <h3>Tasks</h3>
@@ -247,6 +219,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
                   label: "Time",
                   content: (
                     <>
+                      <Tape parts={parts} now={sum.now} here={worked(true)} all={worked(false)} />
                       <dl className="adm-figures">
                         <div>
                           <dt>

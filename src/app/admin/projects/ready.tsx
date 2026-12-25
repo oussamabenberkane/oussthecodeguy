@@ -1,13 +1,11 @@
 // What every page of the projects workspace checks first: signed in, a database,
-// and its tables. Also the tabs at the top of each page.
+// and its tables. Also the chart of hours per day.
 
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { isCmsAdmin } from "@/lib/cms-auth";
 import { database } from "@/lib/database";
 import type { Db } from "@/lib/work-data";
-import { Pending } from "../pending";
 import { Notice } from "../ui";
 
 /** Once the tables are there they stay, so each server instance only looks until it finds them. */
@@ -44,25 +42,6 @@ export async function ready(): Promise<{ db: Db; notice?: undefined } | { db?: u
       </Notice>
     ),
   };
-}
-
-const TABS = [
-  { id: "desk", href: "/admin/projects", label: "Desk" },
-  { id: "time", href: "/admin/projects/time", label: "Time" },
-  { id: "quotes", href: "/admin/projects/quotes", label: "Devis" },
-] as const;
-
-export function Tabs({ active }: { active: (typeof TABS)[number]["id"] }) {
-  return (
-    <nav className="adm-seg" aria-label="Projects sections">
-      {TABS.map((tab) => (
-        <Link key={tab.id} href={tab.href} aria-current={tab.id === active ? "true" : undefined}>
-          {tab.label}
-          <Pending />
-        </Link>
-      ))}
-    </nav>
-  );
 }
 
 /** Hours worked per day: one bar each, the figure on hover, two guides for scale. */
