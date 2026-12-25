@@ -1,12 +1,13 @@
 "use client";
 
 // The jobs and studies on one time axis (see "the career map" in
-// portfolio2.css). One job is always open: on wide screens on the stage under
-// the map, on phones in place in the list, where it can also be closed.
+// portfolio2.css). Every job starts closed. A tap opens one, and another tap
+// closes it: on wide screens in the deck under the map, on phones in place.
 
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 
 const PHONE = "(max-width: 900px)";
+const NAV = 84; // px: the navbar and some air
 
 /** Start and end in percent of the axis, and the line of the map it stands on. */
 export type Place = { start: number; end: number; lane: number };
@@ -14,7 +15,7 @@ type Job = Place & {
   company: string;
   role: string;
   period: string;
-  minor: boolean; // a short one: a thin bar with its name beside it
+  minor: boolean; // an earlier one: a thin bar with its name beside it
   now: boolean; // still going on: it runs past today and ends in a point
 };
 type Degree = Place & { degree: string; institution: string; period: string };
@@ -30,7 +31,7 @@ export default function CareerMap({
   years,
   today,
   lanes,
-  jobLanes,
+  minorLanes,
   rtl,
   children,
 }: {
@@ -41,33 +42,38 @@ export default function CareerMap({
   years: Year[];
   today: { label: string; at: number };
   lanes: number;
-  jobLanes: number; // the lines before the studies
+  minorLanes: number; // the lines of thin bars, above the main one
   rtl: boolean;
   children: ReactNode[]; // the details of each job, in the same order
 }) {
   const id = useId();
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
-  const held = useRef<{ el: HTMLElement; top: number } | null>(null);
-  const [at, setAt] = useState(0);
-  const [shut, setShut] = useState(false); // on a phone, the open job was closed
-  const [used, setUsed] = useState(false);
+  const pressed = useRef<{ el: HTMLElement; top: number } | null>(null);
+  const [at, setAt] = useState<number | null>(null);
 
   const show = (i: number) => {
     const el = buttons.current[i];
-    const phone = window.matchMedia(PHONE).matches;
-    if (phone && el) held.current = { el, top: el.getBoundingClientRect().top };
-    setShut(phone && i === at && !shut);
-    setAt(i);
-    setUsed(true);
+    if (el) pressed.current = { el, top: el.getBoundingClientRect().top };
+    setAt(i === at ? null : i);
   };
 
-  // Closing a long job above the one just tapped must not carry it away.
   useLayoutEffect(() => {
-    if (!held.current) return;
-    const { el, top } = held.current;
-    held.current = null;
-    window.scrollBy({ top: el.getBoundingClientRect().top - top, behavior: "instant" });
-  }, [at, shut]);
+    if (!pressed.current) return;
+    const { el, top } = pressed.current;
+    pressed.current = null;
+    const now = el.getBoundingClientRect().top;
+    if (window.matchMedia(PHONE).matches) {
+      // Closing a long job above the one just tapped must not carry it away.
+      window.scrollBy({ top: now - top, behavior: "instant" });
+    } else if (at !== null) {
+      // Bring the deck into view, but never push the pressed job off the screen.
+      const deck = document.getElementById(`${id}-panel-${at}`);
+      if (!deck) return;
+      const below = deck.getBoundingClientRect().bottom + 40 - window.innerHeight;
+      const by = Math.min(below, now - NAV);
+      if (by > 0) window.scrollBy({ top: by });
+    }
+  }, [at, id]);
 
   // Left is earlier, or later in Arabic. Jobs are newest first.
   const onKeyDown = (event: KeyboardEvent, i: number) => {
@@ -75,8 +81,8 @@ export default function CareerMap({
     event.preventDefault();
     const next = i + ((event.key === "ArrowLeft") === rtl ? -1 : 1);
     if (!jobs[next]) return;
-    show(next);
-    buttons.current[next]?.focus();
+    if (at !== null) show(next);
+    buttons.current[next]?.focus({ preventScroll: at !== null });
   };
 
   // Line 1 of the grid is the heading's on medium screens.
@@ -87,9 +93,7 @@ export default function CareerMap({
     <div
       className="xp"
       data-reveal
-      data-shut={shut || undefined}
-      data-used={used || undefined}
-      style={vars({ "--axis": lanes + 2, "--job-lanes": jobLanes })}
+      style={vars({ "--axis": lanes + 2, "--minor-lanes": minorLanes })}
     >
       <h1>{title}</h1>
       <ol>
@@ -110,7 +114,7 @@ export default function CareerMap({
                 }}
                 type="button"
                 id={`${id}-job-${i}`}
-                aria-expanded={i === at && !shut}
+                aria-expanded={i === at}
                 aria-controls={`${id}-panel-${i}`}
                 onClick={() => show(i)}
                 onKeyDown={(event) => onKeyDown(event, i)}
@@ -146,7 +150,7 @@ export default function CareerMap({
         <span className="xp-today" style={vars({ "--s": today.at })}>
           {today.label}
         </span>
-        {jobs[at] && <i style={vars({ "--s": jobs[at].start, "--e": jobs[at].end })} />}
+        {at !== null && jobs[at] && <i style={vars({ "--s": jobs[at].start, "--e": jobs[at].end })} />}
       </div>
     </div>
   );

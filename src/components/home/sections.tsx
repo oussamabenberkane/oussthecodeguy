@@ -168,7 +168,7 @@ type Dated = { start: string; end: string };
 // working ones, and the room after today belongs to whatever still goes on.
 const STUDY_YEARS = 0.6;
 const TODAY = 86; // percent
-const SHORT = 6; // months: a job shorter than this is a thin bar
+const BIG = 3; // the newest jobs are blocks, the ones before them thin bars
 
 /** Puts each bar on the first line that is free when it starts, from line `first` down. */
 function lanes<T extends { start: number; end: number }>(bars: T[], first: number) {
@@ -204,16 +204,12 @@ export function Journey({
   const goesOn = (x: Dated) => /^present$/i.test(x.end);
   const bar = (x: Dated) => ({ start: at(month(x.start)), end: goesOn(x) ? 100 : at(month(x.end)) });
 
-  const jobBars = jobs.map((job) => {
-    const now = goesOn(job);
-    return { ...bar(job), now, minor: !now && month(job.end) - month(job.start) < SHORT };
-  });
-  const main = lanes(jobBars.filter((x) => !x.minor), 0);
-  // A short job's name stands beside it, so each has a line to itself.
-  const minor = jobBars.filter((x) => x.minor);
-  const jobLanes = main.next + minor.length;
+  // A thin bar's name stands beside it, so each has a line to itself. Under them,
+  // the studies and the main jobs follow each other on one line.
+  const jobBars = jobs.map((job, i) => ({ ...bar(job), now: goesOn(job), minor: i >= BIG }));
+  const minorLanes = Math.max(0, jobs.length - BIG);
   const degreeBars = degrees.map(bar);
-  const studies = lanes(degreeBars, jobLanes);
+  const main = lanes([...jobBars.filter((x) => !x.minor), ...degreeBars], minorLanes);
 
   const years = [];
   for (let year = Math.floor(from / 12) + 1; at(year * 12) < TODAY - 5; year++)
@@ -226,7 +222,7 @@ export function Journey({
           title={t.journeyTitle}
           jobs={jobs.map((job, i) => ({
             ...jobBars[i],
-            lane: jobBars[i].minor ? main.next + minor.indexOf(jobBars[i]) : main.of(jobBars[i]),
+            lane: jobBars[i].minor ? i - BIG : main.of(jobBars[i]),
             company: job.company,
             role: job.role,
             period: period(job),
@@ -234,15 +230,15 @@ export function Journey({
           education={t.education}
           degrees={degrees.map((e, i) => ({
             ...degreeBars[i],
-            lane: studies.of(degreeBars[i]),
+            lane: main.of(degreeBars[i]),
             degree: e.degree,
             institution: e.institution,
             period: period(e),
           }))}
           years={years}
           today={{ label: formatMonth("Present", lang), at: TODAY }}
-          lanes={studies.next}
-          jobLanes={jobLanes}
+          lanes={main.next}
+          minorLanes={minorLanes}
           rtl={lang === "ar"}
         >
           {jobs.map((job) => {

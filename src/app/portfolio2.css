@@ -433,7 +433,7 @@
 }
 /* Each section takes its colour from what it shows: FlowZone's plum dusk,
    Voteer's green, the blue of the project cards, indigo for the services' points
-   of light, mulberry for the journey, and the lamp-lit amber of the photo at home.
+   of light, petrol for the journey, and the lamp-lit amber of the photo at home.
    The ground drifts from top to bottom towards the hue of the next section, and
    the melt does the rest; the last one cools down for the night footer. --shade is
    the flat colour behind the reels' captions. */
@@ -447,8 +447,8 @@
     linear-gradient(#171f4a, #261b48);
 }
 .p2-journey {
-  --ground: radial-gradient(ellipse at 20% 40%, #6b2a50, transparent 68%),
-    linear-gradient(#331736, #3a1726);
+  --ground: radial-gradient(ellipse at 75% 35%, #135763, transparent 68%),
+    linear-gradient(#0a3741, #0b2a3a);
 }
 .p2-about {
   --shade: #321a1d;
@@ -794,7 +794,7 @@
   color: var(--soft);
 }
 /* More air under the navbar than a section needs further down a page. */
-.p2 .melt > :is(.p2-skills, .p2-about):first-child {
+.p2 .melt > :is(.p2-skills, .p2-journey, .p2-about):first-child {
   padding-top: calc(var(--nav) + clamp(2.5rem, 10svh, 7rem));
 }
 .p2-tabs {
@@ -929,26 +929,26 @@
 /* ---- journey: the career map -------------------------------------------
    Jobs and studies on one time axis. --s and --e are where one starts and ends,
    in percent of the map's width (1cqi each). On a wide screen the list items
-   dissolve into one grid: the main jobs are blocks on the first line, the short
-   ones thin bars, then the studies, the years, and the stage, where the chosen
-   job is always open. On a phone each job is a row that opens in place, and its
-   bar lies on the line under it. */
+   dissolve into one grid: the earlier jobs are thin bars beside the heading,
+   then the studies and the main jobs share one line of blocks, then the years.
+   A job opens in the deck under them. On a phone each job is a row that opens in
+   place, and its bar lies on the line under it. */
 .xp {
   position: relative;
   container-type: inline-size;
   overflow-anchor: none; /* career-map.tsx keeps the tapped row in place itself */
 }
 .xp h1 {
-  font-size: clamp(1.9rem, 3.2vw, 3rem);
+  font-size: clamp(2.3rem, 3.9vw, 3.1rem);
   line-height: 1.05;
-  margin-bottom: 1.4rem;
+  margin-bottom: 2rem;
 }
 .xp h2 {
   font: inherit;
   letter-spacing: normal;
 }
 .xp-bar {
-  background: #b57a98;
+  background: #6fb0b8;
   transform-origin: left;
   transition:
     background 0.25s,
@@ -979,12 +979,32 @@
 .xp-post {
   font-size: 0.82rem;
   line-height: 1.35;
-  color: #ecd9e4;
+  color: #d3e6e9;
+}
+.xp-sign {
+  position: relative;
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.xp-sign::before,
+.xp-sign::after {
+  content: "";
+  position: absolute;
+  inset: 6px 0;
+  background: var(--link);
+  transition: transform 0.25s var(--ease);
+}
+.xp-sign::after {
+  transform: rotate(90deg);
+}
+button[aria-expanded="true"] .xp-sign::after {
+  transform: none;
 }
 .xp-study p {
   font-size: 0.82rem;
   line-height: 1.35;
-  color: #d9c3d0;
+  color: #b9d0d6;
 }
 .xp-study strong {
   font-weight: 500;
@@ -996,7 +1016,7 @@
 .xp-job[data-at] .xp-panel {
   display: block;
 }
-.xp[data-used] .xp-job[data-at] .xp-panel {
+.xp-job[data-at] .xp-panel {
   animation: rise 0.4s var(--ease) both;
 }
 .xp-role {
@@ -1015,7 +1035,7 @@
   flex-wrap: wrap;
   gap: 0.15rem 1.2rem;
   font-size: 0.85rem;
-  color: #d9c3d0;
+  color: #b9d0d6;
 }
 .xp-meta bdi.xp-where {
   font-weight: 600;
@@ -1041,7 +1061,7 @@
   padding-inline-start: 1.1rem;
   list-style: disc;
   font-size: 0.9rem;
-  color: #eadfe5;
+  color: #dbe8eb;
 }
 .xp-points li::marker {
   color: var(--lime);
@@ -1051,7 +1071,7 @@
   flex-wrap: wrap;
   gap: 0.2rem 1.2rem;
   font-size: 0.82rem;
-  color: #d9c3d0;
+  color: #b9d0d6;
 }
 [dir="rtl"] .xp-stack {
   justify-content: flex-end;
@@ -1114,8 +1134,8 @@
     width: calc((var(--e) - var(--s)) * 1cqi - 4px);
     margin-inline-start: calc(var(--s) * 1cqi);
   }
-  /* The dates are on the stage, and the years below say the rest. */
-  .xp-job :is(.xp-period, .xp-sign) {
+  /* The dates are in the deck, and the years below say the rest. */
+  .xp-job .xp-period {
     display: none;
   }
 
@@ -1128,23 +1148,23 @@
     isolation: isolate;
     display: flex;
     flex-direction: column;
-    gap: 0.15rem;
+    gap: 0.35rem;
     width: 100%;
     height: 100%;
-    min-height: 88px;
-    padding: 0.75rem 0.8rem;
+    min-height: 156px;
+    padding: 1.1rem 1.1rem 2.6rem;
     overflow: hidden;
-    border-radius: 10px;
+    border-radius: 14px;
     transition: color 0.25s;
   }
   .xp-job:not([data-minor]) .xp-bar {
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: #8a466c;
+    background: #1d6f7b;
   }
   .xp-job:not([data-minor]) button:hover .xp-bar {
-    background: #a2587f;
+    background: #267f8c;
   }
   .xp-job[data-at]:not([data-minor]) button .xp-bar {
     background: var(--lime);
@@ -1153,9 +1173,24 @@
   .xp-job[data-at]:not([data-minor]) .xp-post {
     color: var(--deep);
   }
+  .xp-job:not([data-minor]) .xp-name {
+    font-size: 1.05rem;
+  }
+  .xp-job:not([data-minor]) .xp-sign {
+    position: absolute;
+    bottom: 1.1rem;
+    inset-inline-start: 1.1rem;
+  }
+  .xp-job[data-at]:not([data-minor]) .xp-sign::before {
+    background: var(--deep);
+  }
+  .xp-job:not([data-minor]) h2,
+  .xp-study {
+    margin-top: 2.6rem;
+  }
   /* One that still goes on points into the time after today. */
   .xp-job[data-now] button {
-    padding-inline-end: 1.6rem;
+    padding-inline-end: 1.9rem;
   }
   .xp-job[data-now] .xp-bar {
     clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 50%, calc(100% - 20px) 100%, 0 100%);
@@ -1163,13 +1198,13 @@
   [dir="rtl"] .xp-job[data-now] .xp-bar {
     clip-path: polygon(20px 0, 100% 0, 100% 100%, 20px 100%, 0 50%);
   }
-  @container (max-width: 149px) {
+  @container (max-width: 109px) {
     .xp-post {
       display: none;
     }
   }
 
-  /* A short one is a thin bar with its name after it, or before it late on. */
+  /* An earlier one is a thin bar with its name after it, or before it late on. */
   .xp-job[data-minor] h2 {
     width: auto;
     min-width: 0;
@@ -1177,9 +1212,9 @@
   .xp-job[data-minor] button {
     display: flex;
     align-items: center;
-    gap: 0.7rem;
+    gap: 0.9rem;
     max-width: 100%;
-    min-height: 30px;
+    min-height: 44px;
     white-space: nowrap;
   }
   .xp-job[data-minor] .xp-bar {
@@ -1191,7 +1226,7 @@
     border-radius: 5px;
   }
   .xp-job[data-minor] .xp-name {
-    font-size: 0.85rem;
+    font-size: 0.9rem;
     font-weight: 500;
   }
   .xp-job[data-minor] .xp-post {
@@ -1212,22 +1247,19 @@
   /* Studies are outlined: they are there to read, not to open. */
   .xp-study {
     position: relative;
-    display: flex;
-    align-items: center;
-    min-height: 60px;
-    margin-top: 0.5rem;
-    padding: 0.5rem 0.8rem;
+    padding: 1.1rem;
   }
   .xp-study .xp-bar {
     position: absolute;
     inset: 0;
-    border: 1px solid #b57a98;
-    border-radius: 10px;
+    border: 1px solid #6fb0b8;
+    border-radius: 14px;
     background: none;
     pointer-events: none;
   }
   .xp-school {
     display: block;
+    margin-top: 0.35rem;
     font-size: 0.76rem;
   }
   .xp-study .xp-period,
@@ -1243,12 +1275,12 @@
     position: relative;
     grid-column: 1;
     grid-row: var(--axis);
-    height: 2.2rem;
-    margin-top: 0.7rem;
+    height: 2.4rem;
+    margin-top: 1.1rem;
     border-top: 1px solid #ffffff40;
     font-size: 0.78rem;
     font-variant-numeric: tabular-nums;
-    color: #d9c3d0;
+    color: #b9d0d6;
   }
   .xp-axis span {
     position: absolute;
@@ -1280,8 +1312,10 @@
   .xp-panel {
     grid-column: 1;
     grid-row: calc(var(--axis) + 1);
-    min-height: 24rem;
-    padding-top: clamp(1.4rem, 3.5svh, 2.2rem);
+    margin-top: 1rem;
+    padding: clamp(1.8rem, 3vw, 2.75rem);
+    border-radius: 18px;
+    background: #082a35;
   }
   .xp-meta {
     margin-top: 0.7rem;
@@ -1290,7 +1324,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
     grid-template-rows: auto 1fr;
-    gap: 1.3rem clamp(2rem, 4.5vw, 4rem);
+    gap: 1.5rem clamp(2rem, 4.5vw, 4rem);
   }
   .xp-detail > :first-child,
   .xp-did {
@@ -1316,24 +1350,18 @@
     align-self: start;
   }
 }
-/* The job lines are empty until the first job, so the heading stands in them. */
+/* The thin bars start with the first job, so the heading stands before them. */
 @media (min-width: 1101px) {
   .xp > h1 {
-    grid-area: 2 / 1 / span var(--job-lanes);
+    grid-area: 2 / 1 / span var(--minor-lanes);
     max-width: calc(32 * 1cqi);
     margin: 0;
-  }
-}
-@media (min-width: 901px) and (pointer: coarse) {
-  .xp-job[data-minor] button {
-    min-height: 44px;
   }
 }
 @media (max-width: 900px) {
   .xp-axis,
   .xp-role,
-  .xp-where,
-  .xp[data-shut] .xp-job[data-at] .xp-panel {
+  .xp-where {
     display: none;
   }
   .xp-job,
@@ -1351,7 +1379,7 @@
     inset: 0 calc(var(--pad) * -0.6);
     z-index: -1;
     border-radius: 14px;
-    background: #5a2746;
+    background: #14505b;
     opacity: 0;
     transition: opacity 0.25s var(--ease);
   }
@@ -1363,7 +1391,7 @@
     grid-template-columns: 1fr auto;
     align-items: center;
     width: 100%;
-    padding-top: 0.9rem;
+    padding-top: 1.25rem;
   }
   .xp-job :is(.xp-name, .xp-post, .xp-period) {
     grid-column: 1;
@@ -1383,28 +1411,11 @@
   }
   .xp-period {
     font-size: 0.8rem;
-    color: #d9c3d0;
+    color: #b9d0d6;
   }
   .xp-sign {
-    position: relative;
     grid-area: 1 / 2 / span 3;
-    width: 14px;
-    height: 14px;
     margin-inline-end: 4px;
-  }
-  .xp-sign::before,
-  .xp-sign::after {
-    content: "";
-    position: absolute;
-    inset: 6px 0;
-    background: var(--link);
-    transition: transform 0.25s var(--ease);
-  }
-  .xp-sign::after {
-    transform: rotate(90deg);
-  }
-  button[aria-expanded="true"] .xp-sign::after {
-    transform: none;
   }
   .xp-bar {
     display: block;
@@ -1412,12 +1423,9 @@
     width: calc((var(--e) - var(--s)) * 1cqi);
     min-width: 14px;
     height: 4px;
-    margin-top: 0.75rem;
+    margin-top: 1.1rem;
     margin-inline-start: min(calc(var(--s) * 1cqi), calc(100cqi - 14px));
     border-radius: 2px;
-  }
-  .xp[data-shut] .xp-job[data-at] .xp-bar {
-    background: #b57a98;
   }
   .xp-panel {
     padding: 1.1rem 0 1.8rem;
@@ -1427,7 +1435,7 @@
     margin-top: 1.5rem;
   }
   .xp-edu {
-    margin-top: 2.2rem;
+    margin-top: 3rem;
   }
   .xp .xp-edu {
     font-family: Georgia, serif;
@@ -1435,7 +1443,7 @@
     letter-spacing: -0.03em;
   }
   .xp-study {
-    padding-top: 0.9rem;
+    padding-top: 1.25rem;
   }
   .xp-study :is(strong, .xp-school, .xp-period) {
     display: block;
