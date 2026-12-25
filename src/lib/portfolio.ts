@@ -294,19 +294,28 @@ export type Project = ProjectText & {
 // project page when there is no full case study in case-studies.ts.
 export const projects: Project[] = [
   {
-    title: "Wedey",
-    summary:
-      "AI-assisted recruitment, connecting candidate workflows, company teams, and product intelligence.",
+    title: "FlowZone",
+    summary: "A calm daily planner for people who struggle to focus, where your tasks float down a living river.",
+    intro:
+      "A calm daily planner for people who struggle to focus. Your tasks float down a living river: pick a few for today, finish one, and the boat sails on. Around it are a focus mode, plain-language capture, a journal, support for quitting a habit, and an AI assistant that stays off until you turn it on.",
     year: "2026",
-    tags: ["Product", "AI", "SaaS"],
-    stack: ["Next.js", "TypeScript", "Supabase", "PostgreSQL", "AI"],
-    metric: { label: "tenants", value: "80+" },
-    href: "https://wedey.ai",
-    video: "/projects/wedey-blocks.mp4",
-    poster: "/projects/wedey-blocks-poster.jpg",
+    tags: ["Personal project", "AI", "Productivity"],
+    stack: ["Next.js", "TypeScript", "PostgreSQL", "Drizzle", "WebGL", "AI"],
+    href: "https://flowzone-eta.vercel.app/",
+    video: "/projects/flowzone.mp4",
+    poster: "/projects/flowzone.jpg",
     translations: {
-      fr: { summary: "Le recrutement assisté par l’IA, au service des candidats et des équipes." },
-      ar: { summary: "توظيف مدعوم بالذكاء الاصطناعي يربط المرشحين وفرق العمل." },
+      fr: {
+        summary:
+          "Un planificateur apaisant pour les personnes qui ont du mal à se concentrer, où les tâches descendent une rivière vivante.",
+        intro:
+          "Un planificateur apaisant pour les personnes qui ont du mal à se concentrer. Vos tâches descendent une rivière vivante : choisissez-en quelques-unes pour la journée, terminez-en une, et le bateau avance. Autour : un mode concentration, la saisie en langage naturel, un journal, une aide pour arrêter une habitude et un assistant IA qui reste désactivé tant que vous ne l’activez pas.",
+      },
+      ar: {
+        summary: "مخطط يومي هادئ لمن يجدون صعوبة في التركيز، تنساب فيه المهام على نهر حي.",
+        intro:
+          "مخطط يومي هادئ لمن يجدون صعوبة في التركيز. تنساب مهامك على نهر حي: اختر بعضها لليوم، وأنجز واحدة، فيتقدم القارب. وحوله وضع للتركيز، وإضافة المهام بلغة طبيعية، ودفتر يوميات، ودعم للإقلاع عن العادات، ومساعد ذكاء اصطناعي يبقى متوقفًا حتى تشغّله.",
+      },
     },
   },
   {
@@ -326,17 +335,34 @@ export const projects: Project[] = [
     },
   },
   {
-    title: "Sila",
-    summary: "Explore developments and land on a map, then choose an apartment and take a 3D tour.",
+    title: "Wedey",
+    summary:
+      "AI-assisted recruitment, connecting candidate workflows, company teams, and product intelligence.",
     year: "2026",
-    tags: ["Product", "Real estate"],
-    stack: ["React", "Vite", "Leaflet", "Three.js", "NestJS", "MongoDB"],
-    href: "https://sila.globalimmobejaia.com",
-    video: "/projects/sila.mp4",
-    poster: "/projects/sila-poster.jpg",
+    tags: ["Product", "AI", "SaaS"],
+    stack: ["Next.js", "TypeScript", "Supabase", "PostgreSQL", "AI"],
+    metric: { label: "tenants", value: "80+" },
+    href: "https://wedey.ai",
+    video: "/projects/wedey-blocks.mp4",
+    poster: "/projects/wedey-blocks-poster.jpg",
     translations: {
-      fr: { summary: "Repérez des programmes immobiliers et des terrains sur la carte, puis choisissez un appartement et visitez-le en 3D." },
-      ar: { summary: "اعثر على المشاريع العقارية والأراضي على الخريطة، واستكشف المباني وتجول داخل الشقق بتقنية ثلاثية الأبعاد." },
+      fr: { summary: "Le recrutement assisté par l’IA, au service des candidats et des équipes." },
+      ar: { summary: "توظيف مدعوم بالذكاء الاصطناعي يربط المرشحين وفرق العمل." },
+    },
+  },
+  {
+    title: "Orkestra",
+    summary: "An operational cockpit unifying broker workflows and business systems.",
+    year: "2025",
+    tags: ["Product", "AI", "B2B"],
+    stack: ["Next.js", "TypeScript", "Mistral", "Odoo", "BrokerStar", "Infomaniak"],
+    metric: { label: "data sync", value: "every 3 min" },
+    href: "https://orkestra-cockpit.vercel.app",
+    video: "/projects/orkestra-cockpit.mp4",
+    poster: "/projects/orkestra-cockpit-poster.jpg",
+    translations: {
+      fr: { summary: "Un cockpit métier réunissant les outils et processus des courtiers." },
+      ar: { summary: "لوحة موحدة لعمليات الوسطاء وأنظمة الأعمال." },
     },
   },
   {
@@ -354,18 +380,17 @@ export const projects: Project[] = [
     },
   },
   {
-    title: "Orkestra",
-    summary: "An operational cockpit unifying broker workflows and business systems.",
-    year: "2025",
-    tags: ["Product", "AI", "B2B"],
-    stack: ["Next.js", "TypeScript", "Mistral", "Odoo", "BrokerStar", "Infomaniak"],
-    metric: { label: "data sync", value: "every 3 min" },
-    href: "https://orkestra-cockpit.vercel.app",
-    video: "/projects/orkestra-cockpit.mp4",
-    poster: "/projects/orkestra-cockpit-poster.jpg",
+    title: "Sila",
+    summary: "Explore developments and land on a map, then choose an apartment and take a 3D tour.",
+    year: "2026",
+    tags: ["Product", "Real estate"],
+    stack: ["React", "Vite", "Leaflet", "Three.js", "NestJS", "MongoDB"],
+    href: "https://sila.globalimmobejaia.com",
+    video: "/projects/sila.mp4",
+    poster: "/projects/sila-poster.jpg",
     translations: {
-      fr: { summary: "Un cockpit métier réunissant les outils et processus des courtiers." },
-      ar: { summary: "لوحة موحدة لعمليات الوسطاء وأنظمة الأعمال." },
+      fr: { summary: "Repérez des programmes immobiliers et des terrains sur la carte, puis choisissez un appartement et visitez-le en 3D." },
+      ar: { summary: "اعثر على المشاريع العقارية والأراضي على الخريطة، واستكشف المباني وتجول داخل الشقق بتقنية ثلاثية الأبعاد." },
     },
   },
   {
@@ -391,31 +416,6 @@ export const projects: Project[] = [
         summary: "متجر كتب مصمم للهاتف أولًا لبائع جزائري، بالفرنسية والإنجليزية.",
         intro:
           "متجر كتب مصمم للهاتف أولًا لبائع جزائري: فهرس كامل وبحث وتصفية ودفع آمن ولوحة لإدارة الكتب والطلبات والإحصاءات. متاح بالفرنسية والإنجليزية.",
-      },
-    },
-  },
-  {
-    title: "FlowZone",
-    summary: "A calm daily planner for people who struggle to focus, where your tasks float down a living river.",
-    intro:
-      "A calm daily planner for people who struggle to focus. Your tasks float down a living river: pick a few for today, finish one, and the boat sails on. Around it are a focus mode, plain-language capture, a journal, support for quitting a habit, and an AI assistant that stays off until you turn it on.",
-    year: "2026",
-    tags: ["Personal project", "AI", "Productivity"],
-    stack: ["Next.js", "TypeScript", "PostgreSQL", "Drizzle", "WebGL", "AI"],
-    href: "https://flowzone-eta.vercel.app/",
-    video: "/projects/flowzone.mp4",
-    poster: "/projects/flowzone.jpg",
-    translations: {
-      fr: {
-        summary:
-          "Un planificateur apaisant pour les personnes qui ont du mal à se concentrer, où les tâches descendent une rivière vivante.",
-        intro:
-          "Un planificateur apaisant pour les personnes qui ont du mal à se concentrer. Vos tâches descendent une rivière vivante : choisissez-en quelques-unes pour la journée, terminez-en une, et le bateau avance. Autour : un mode concentration, la saisie en langage naturel, un journal, une aide pour arrêter une habitude et un assistant IA qui reste désactivé tant que vous ne l’activez pas.",
-      },
-      ar: {
-        summary: "مخطط يومي هادئ لمن يجدون صعوبة في التركيز، تنساب فيه المهام على نهر حي.",
-        intro:
-          "مخطط يومي هادئ لمن يجدون صعوبة في التركيز. تنساب مهامك على نهر حي: اختر بعضها لليوم، وأنجز واحدة، فيتقدم القارب. وحوله وضع للتركيز، وإضافة المهام بلغة طبيعية، ودفتر يوميات، ودعم للإقلاع عن العادات، ومساعد ذكاء اصطناعي يبقى متوقفًا حتى تشغّله.",
       },
     },
   },
@@ -499,7 +499,7 @@ export const projects: Project[] = [
 ];
 
 /** Slugs of the two projects shown full-width at the top of the home page. */
-export const headline = ["wedey", "voteer-platform"];
+export const headline = ["flowzone", "voteer-platform"];
 
 type DegreeText = { institution: string; degree: string };
 

@@ -423,8 +423,8 @@
   background: radial-gradient(ellipse at 20% 50%, #15483d, transparent 68%), #07242a;
 }
 /* The colour belongs to the project, the left/right layout to its position. */
-.project-scene[data-project="wedey"] .main-card {
-  background: radial-gradient(ellipse at 80% 50%, #194564, transparent 65%), var(--deep);
+.project-scene[data-project="flowzone"] .main-card {
+  background: radial-gradient(ellipse at 80% 50%, #4d3070, transparent 65%), #1c1433;
 }
 .project-scene[data-project="voteer-platform"] .main-card {
   background: radial-gradient(ellipse at 20% 50%, #15483d, transparent 68%), #07242a;
