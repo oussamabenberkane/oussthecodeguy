@@ -1390,30 +1390,31 @@ button[data-on] .xp-name {
   --stage: clamp(480px, 70svh, 760px);
 }
 /* ---- contact: the top of the footer -------------------------------------- */
-/* Three rows shared by both sides: the title, the text with the email on its
-   first line, and the button with the résumé links on its middle. */
+/* One centred column in the sky: the title, the text, the button, then the
+   email, the profiles and the résumés in one row that wraps. */
 .p2-contact {
-  display: grid;
-  grid-template: auto auto auto / 1fr auto;
-  column-gap: 5vw;
-  padding: calc(var(--space) * 2) var(--pad) 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.75rem;
+  padding: calc(var(--space) * 1.25) var(--pad) 0;
+  text-align: center;
 }
 .p2-contact > div:first-child {
-  display: grid;
-  grid-row: 1 / 4;
-  grid-template-rows: subgrid;
-  justify-items: start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 .p2-contact h2 {
-  max-width: 14ch;
+  max-width: 18ch;
   margin-bottom: 0.9rem;
-  margin-inline-start: -0.04em; /* the L's own margin */
   font-size: clamp(2.4rem, 4.8vw, 4.4rem);
 }
 .p2-contact h2 + p {
-  max-width: 32em;
+  max-width: 46em;
   margin-bottom: 1.5rem;
   color: #dbe5ea;
+  text-wrap: balance;
 }
 .p2-contact-mail {
   display: inline-flex;
@@ -1423,23 +1424,16 @@ button[data-on] .xp-name {
   font-size: 0.92rem;
 }
 .p2-contact-links {
-  grid-area: 2 / 2 / 4;
-  flex-direction: column;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 0;
-}
-.p2-contact-links > a {
-  margin-top: -0.25rem; /* its padding, so the words share the text's line */
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem 3rem;
 }
 .p2-contact-links p {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
   gap: 0.2rem 1.2rem;
-}
-.p2-contact-links p:last-child {
-  min-height: 3rem;
 }
 .p2-contact-links p a {
   margin-inline: -0.3rem;
@@ -2384,7 +2378,6 @@ button[data-on] .xp-name {
     min-height: 38px;
   }
   .pair,
-  .p2-contact,
   .study-editorial {
     grid-template-columns: 1fr;
   }
@@ -2413,15 +2406,6 @@ button[data-on] .xp-name {
     padding: 0.6rem 0.9rem;
     bottom: 0.75rem;
     inset-inline-end: 0.75rem;
-  }
-  .p2-contact-links {
-    grid-area: auto;
-    align-items: flex-start;
-    gap: 0.3rem;
-    margin-top: 1.5rem;
-  }
-  .p2-contact-links p:last-child {
-    min-height: 0;
   }
   .foot-base a:first-of-type {
     margin-inline-start: 0;
