@@ -57,9 +57,10 @@ export default async function HomePage({ lang }: { lang: Lang }) {
         <Skills lang={lang} t={t} />
         <Journey lang={lang} t={t} {...content} />
         <About lang={lang} t={t} />
-        <Contact lang={lang} t={t} profile={content.profile} />
       </main>
-      <SiteFooter lang={lang} home />
+      <SiteFooter lang={lang}>
+        <Contact lang={lang} t={t} profile={content.profile} />
+      </SiteFooter>
     </HomeShell>
   );
 }

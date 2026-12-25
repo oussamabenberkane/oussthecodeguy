@@ -124,7 +124,6 @@ const en = {
       },
     ],
   },
-  contactLabel: "Contact",
   contactTitle: "Let’s work together.",
   contactText:
     "Hiring an engineer or looking for help with a product? Tell me about your team and what you’re building.",
@@ -322,7 +321,6 @@ const fr: Translation = {
       },
     ],
   },
-  contactLabel: "Contact",
   contactTitle: "Un défi ambitieux à relever ?",
   contactText:
     "Disponible pour échanger autour d'ingénierie, de produits numériques et de collaborations internationales.",
@@ -523,7 +521,6 @@ const ar: Translation = {
       },
     ],
   },
-  contactLabel: "التواصل",
   contactTitle: "هل لديك فكرة طموحة؟",
   contactText: "يسعدني التعاون في تحديات هندسية ومنتجات رقمية وفرص دولية.",
   resume: "تحميل السيرة الذاتية",

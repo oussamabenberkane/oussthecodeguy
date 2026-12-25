@@ -2,8 +2,8 @@
 
 // Runs the footer's WebGL night (bay-scene.ts) behind the whole footer, exactly
 // over the drawing in `.foot-bay`. The beam sweeps the bay by itself, follows
-// the mouse while it is on the footer, and turns to where someone taps; a click
-// on the sea sends out ripples. Loaded only when the footer is near, drawn only
+// the mouse while it is on the footer, and turns to where someone taps. A click
+// changes the colour of the light, and on the sea it sends out ripples too. Loaded only when the footer is near, drawn only
 // while it is on screen, and a still picture under reduced motion.
 
 import { useEffect, useRef } from "react";
@@ -12,6 +12,16 @@ import type { createBay, Place } from "./bay-scene";
 
 const HOLD = 5; // seconds the beam stays where someone tapped
 const STILL = 14; // the moment shown when nothing may move
+
+/**
+ * The colours of the light, one after the other: the haze in the sky, taken from
+ * the journey, about and first project sections, then the lamp and its beam.
+ */
+const LIGHTS = [
+  [0x1b, 0x4a, 0x35, 0xbd, 0xf3, 0x45],
+  [0x64, 0x28, 0x3a, 0xff, 0x94, 0x7d],
+  [0x4d, 0x30, 0x70, 0xbc, 0xa2, 0xff],
+].map((light) => light.map((v) => v / 255));
 
 /** The beam's own path: along the water, from the town to the open sea. */
 const sweep = (time: number): [number, number] => [
@@ -32,6 +42,8 @@ export default function BayStage() {
     let loading = false, gone = false, visible = false;
     let frame = 0, last = 0, time = STILL, until = 0, next = 0;
     let target: [number, number] | null = null;
+    let light = 0;
+    const colour = [...LIGHTS[0]];
     const aim = sweep(time);
     const rings = new Float32Array(12).fill(-1); // x, y, age for each of four
 
@@ -39,7 +51,7 @@ export default function BayStage() {
       const box = drawing.getBoundingClientRect(), all = canvas.getBoundingClientRect();
       // How `xMidYMid slice` fits the drawing in its box.
       const scale = Math.max(box.width / WIDTH, box.height / HEIGHT);
-      const rgb = getComputedStyle(foot).backgroundColor.match(/[\d.]+/g)?.map(Number) ?? [6, 28, 45];
+      const rgb = getComputedStyle(foot, "::before").backgroundColor.match(/[\d.]+/g)?.map(Number) ?? [6, 28, 45];
       place = {
         scale,
         horizon: box.top - all.top + box.height / 2 + (SEA - HEIGHT / 2) * scale,
@@ -60,6 +72,7 @@ export default function BayStage() {
         time = STILL;
         rings.fill(-1);
         [aim[0], aim[1]] = sweep(time);
+        LIGHTS[light].forEach((v, i) => (colour[i] = v));
       } else {
         time += dt;
         if (until && time > until) {
@@ -70,11 +83,13 @@ export default function BayStage() {
         const turn = 1 - Math.exp(-dt * (target ? 4 : 1.4));
         aim[0] += (goal[0] - aim[0]) * turn;
         aim[1] += (goal[1] - aim[1]) * turn;
+        const fade = 1 - Math.exp(-dt * 2.2);
+        LIGHTS[light].forEach((v, i) => (colour[i] += (v - colour[i]) * fade));
         for (let i = 2; i < rings.length; i += 3) {
           if (rings[i] >= 0) rings[i] = rings[i] > 6 ? -1 : rings[i] + dt;
         }
       }
-      bay.draw({ time, aim, rings }, place, !still);
+      bay.draw({ time, glow: colour, light: colour.slice(3), aim, rings }, place, !still);
       if (!still) wake();
     };
     const wake = () => {
@@ -144,7 +159,10 @@ export default function BayStage() {
     };
     const click = (event: MouseEvent) => {
       const point = at(event);
-      if (!point || calm.matches || (event.target as Element).closest("a, button")) return;
+      if (!bay || !point || (event.target as Element).closest("a, button, dialog")) return;
+      if (window.getSelection()?.isCollapsed === false) return; // they were selecting text
+      light = (light + 1) % LIGHTS.length;
+      if (calm.matches) return wake();
       target = point;
       until = time + HOLD;
       if (point[1] < -2) {

@@ -275,41 +275,44 @@ export function About({ lang, t }: Props) {
   );
 }
 
+/** The top of the home page's footer, which gives it its id and its sky. */
 export function Contact({ lang, t, profile }: Props & { profile: Profile }) {
   return (
-    <section className="p2-contact band" id="contact">
-      <div className="band-in">
-        <div data-reveal>
-          <p className="caption">{t.contactLabel}</p>
-          <h2>{t.contactTitle}</h2>
-          <p>{t.contactText}</p>
-          <ContactButton
-            className="p2-contact-mail"
-            lang={lang}
-            t={t.ui.contact}
-            closeLabel={t.ui.close}
-            privacy={t.privacy}
-            email={profile.email}
-          >
-            {t.ui.contact.open}
-            <span aria-hidden="true">↗</span>
-          </ContactButton>
-        </div>
-        <div className="p2-contact-links" data-reveal style={idx(1)}>
-          <a href={`mailto:${profile.email}`}>
-            {t.email} <bdi>{profile.email}</bdi>
-          </a>
-          {(["en", "fr", "ar"] as const).map((l) => (
-            <a key={l} href={`/cv${l}-software.pdf`} download>
-              {t.resume} / {l.toUpperCase()} ↓
-            </a>
-          ))}
+    <section className="p2-contact" aria-labelledby="contact-title">
+      <div data-reveal>
+        <h2 id="contact-title">{t.contactTitle}</h2>
+        <p>{t.contactText}</p>
+        <ContactButton
+          className="p2-contact-mail"
+          lang={lang}
+          t={t.ui.contact}
+          closeLabel={t.ui.close}
+          privacy={t.privacy}
+          email={profile.email}
+        >
+          {t.ui.contact.open}
+          <span aria-hidden="true">↗</span>
+        </ContactButton>
+      </div>
+      <div className="p2-contact-links" data-reveal style={idx(1)}>
+        <a href={`mailto:${profile.email}`}>
+          <bdi>{profile.email}</bdi>
+        </a>
+        <p>
           {profile.social.map((s) => (
             <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer">
-              {s.label} ↗
+              <bdi>{s.label}</bdi>
             </a>
           ))}
-        </div>
+        </p>
+        <p>
+          <span>{t.resume}</span>
+          {(["en", "fr", "ar"] as const).map((l) => (
+            <a key={l} href={`/cv${l}-software.pdf`} download aria-label={`${t.resume} (${l.toUpperCase()})`}>
+              {l.toUpperCase()}
+            </a>
+          ))}
+        </p>
       </div>
     </section>
   );

@@ -20,6 +20,9 @@ export type Place = {
 };
 export type Night = {
   time: number;
+  /** The haze in the sky and the light of the lamp, both 0 to 1. */
+  glow: ArrayLike<number>;
+  light: ArrayLike<number>;
   /** Where the beam points. */
   aim: [x: number, y: number];
   /** Ripples: x, y and age in seconds of each, RINGS of them; age < 0 is none. */
@@ -31,7 +34,6 @@ precision highp float;
 uniform float u_time;
 uniform vec2 u_aim;
 const vec2 LAMP = vec2(${LAMP[0].toFixed(1)}, ${(SEA - LAMP[1]).toFixed(1)});
-const vec3 LIME = vec3(.741, .953, .271);
 
 float sq(float v) { return v * v; }
 float hash(vec2 p) {
@@ -75,7 +77,9 @@ uniform sampler2D u_ridge;
 uniform vec4 u_frame; // units per pixel, half the width, the waterline, the top in units
 uniform vec3 u_sky;
 uniform vec3 u_rings[${RINGS}];
-const vec3 HORIZON = vec3(.09, .29, .41);
+uniform vec3 u_glow;
+uniform vec3 u_light;
+vec3 HORIZON; // tinted by the light
 const vec3 DEEP = vec3(.016, .078, .122);
 
 vec2 column(float i) {
@@ -100,6 +104,9 @@ vec3 land(vec2 p, float soft, float real) {
   float up = clamp(p.y / u_frame.w, 0., 1.);
   vec3 col = mix(HORIZON, u_sky, 1. - pow(1. - up, 2.2));
   float town = (p.x - 580.) / 330.;
+  // The light's haze, a wide soft oval that is gone before the top.
+  vec2 haze = vec2(p.x - 900., p.y - 150.) / vec2(620., 230.);
+  col = mix(col, u_glow, .85 * exp(-dot(haze, haze)) * smoothstep(1., .55, up));
   col += vec3(.30, .18, .07) * .55 * exp(-town * town - p.y / 55.);
   if (real > .5) col += vec3(.86, .92, .96) * stars(p) * smoothstep(60., 170., p.y)
     * (.8 - .55 * smoothstep(.55, .85, up)); // fainter behind the text
@@ -119,11 +126,12 @@ vec3 land(vec2 p, float soft, float real) {
   near += HORIZON * .22 * exp(-max(below, 0.) / 5.);
   near = mix(near, HORIZON * .8, .55 * mist * exp(-sq((p.y - 62.) / 38.)));
   near += vec3(.32, .20, .09) * .30 * exp(-town * town * 1.6 - p.y / 38.);
-  near += LIME * beam(p) * (.12 + .5 * relief);
+  near += u_light * beam(p) * (.12 + .5 * relief);
   return mix(col, near, smoothstep(-soft, soft, below) * smoothstep(0., 3., h.x));
 }
 
 void main() {
+  HORIZON = mix(vec3(.09, .29, .41), u_glow * 1.1, .55);
   float unit = u_frame.x;
   vec2 p = vec2(${WIDTH / 2}. + (gl_FragCoord.x - u_frame.y) * unit, (gl_FragCoord.y - u_frame.z) * unit);
   float facing = exp(-sq((u_aim.x - LAMP.x) / 130.)) * smoothstep(10., -30., u_aim.y);
@@ -158,18 +166,18 @@ void main() {
     float glint = smoothstep(-.15, .6, n);
     // the lamp's own path on the water, then the pool the beam lights
     float path = (p.x - LAMP.x + n * sway * .5) / (3. + d * .07);
-    col += LIME * exp(-path * path) * exp(-d / 85.) * (.12 + .6 * glint) * (.55 + .45 * facing);
+    col += u_light * exp(-path * path) * exp(-d / 85.) * (.12 + .6 * glint) * (.55 + .45 * facing);
     vec2 e = vec2(p.x - u_aim.x, (p.y - u_aim.y) * 4.) / (70. + max(-u_aim.y, 0.) * .9);
     float pool = exp(-1.5 * dot(e, e)) * smoothstep(4., -14., u_aim.y);
-    col += LIME * pool * (.07 + .42 * glint);
+    col += u_light * pool * (.07 + .42 * glint);
   }
 
   // The beam in the air, dimmer over the text at the top.
   float air = beam(p) * mix(1., .4, smoothstep(170., 300., p.y)) * (p.y < 0. ? .55 : 1.);
-  col += LIME * air * .34;
+  col += u_light * air * .34;
   float glow = length(p - LAMP);
-  col += LIME * (exp(-glow / 20.) * (.4 + .6 * facing) + exp(-glow / 70.) * .22 * facing);
-  col += vec3(.95, 1., .8) * smoothstep(4., 1.5, glow);
+  col += u_light * (exp(-glow / 20.) * (.4 + .6 * facing) + exp(-glow / 70.) * .22 * facing);
+  col += mix(u_light, vec3(1.), .6) * smoothstep(4., 1.5, glow);
   // A little grain keeps the dark gradients from banding.
   gl_FragColor = vec4(col + (hash(gl_FragCoord.xy) - .5) / 200., 1.);
 }`;
@@ -278,7 +286,7 @@ export function createBay(canvas: HTMLCanvasElement) {
     [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
   ]) gl.texParameteri(gl.TEXTURE_2D, key, value);
 
-  const draw = ({ time, aim, rings }: Night, { scale, horizon, sky }: Place, moving: boolean) => {
+  const draw = ({ time, glow, light, aim, rings }: Night, { scale, horizon, sky }: Place, moving: boolean) => {
     if (moving) screen.watch();
     const { width, height } = screen;
     const unit = width / (canvas.width * scale); // units per canvas pixel
@@ -290,6 +298,8 @@ export function createBay(canvas: HTMLCanvasElement) {
     gl.uniform2f(back.u("u_aim"), aim[0], aim[1]);
     gl.uniform4f(back.u("u_frame"), unit, canvas.width / 2, water, horizon / scale);
     gl.uniform3f(back.u("u_sky"), ...sky);
+    gl.uniform3f(back.u("u_glow"), glow[0], glow[1], glow[2]);
+    gl.uniform3f(back.u("u_light"), light[0], light[1], light[2]);
     gl.uniform3fv(back.u("u_rings"), rings);
     gl.uniform1i(back.u("u_ridge"), 0);
     gl.bindBuffer(gl.ARRAY_BUFFER, cover);
@@ -306,13 +316,13 @@ export function createBay(canvas: HTMLCanvasElement) {
     gl.uniform2f(lamps.u("u_aim"), aim[0], aim[1]);
     gl.uniform4f(lamps.u("u_lens"), width / 2 / scale, height / 2 / scale, (horizon - height / 2) / scale, unit);
     gl.bindBuffer(gl.ARRAY_BUFFER, quads);
-    const light = lamps.at("a_light"), edge = lamps.at("a_corner");
-    gl.enableVertexAttribArray(light);
+    const lamp = lamps.at("a_light"), edge = lamps.at("a_corner");
+    gl.enableVertexAttribArray(lamp);
     gl.enableVertexAttribArray(edge);
-    gl.vertexAttribPointer(light, 4, gl.FLOAT, false, 24, 0);
+    gl.vertexAttribPointer(lamp, 4, gl.FLOAT, false, 24, 0);
     gl.vertexAttribPointer(edge, 2, gl.FLOAT, false, 24, 16);
     gl.drawArrays(gl.TRIANGLES, 0, quadData.length / 6);
-    gl.disableVertexAttribArray(light);
+    gl.disableVertexAttribArray(lamp);
     gl.disableVertexAttribArray(edge);
   };
 

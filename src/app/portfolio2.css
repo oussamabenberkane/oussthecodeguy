@@ -95,8 +95,7 @@
   background: var(--link);
 }
 .hero .caption:before,
-.main-copy .caption:before,
-.p2-contact .caption:before {
+.main-copy .caption:before {
   background: var(--lime);
 }
 
@@ -378,7 +377,8 @@
    clip its overflow, or the hard edge comes back. The change happens within
    the empty --space around an edge, never behind the content. The fine grain
    breaks up the stripes that dark gradients otherwise show. */
-.melt {
+.melt,
+.p2 .site-foot {
   --melt: var(--space);
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='3 0 0 0 -1 3 0 0 0 -1 3 0 0 0 -1 0 0 0 0 .045'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
   /* an eased ramp: a straight one shows where it starts and stops */
@@ -402,13 +402,10 @@
 .melt .hero-scene {
   --ground: #0a2031;
 }
-/* nothing above the first section, and the footer right below the last */
+/* nothing above the first section */
 .melt .hero-scene::before {
   top: 0;
   mask-image: none;
-}
-.melt .p2-contact::before {
-  bottom: 0;
 }
 
 /* ---- sections: the same space above and below each one --------------- */
@@ -1302,56 +1299,57 @@ button[aria-expanded="true"] .xp-name {
 .p2-about {
   --stage: clamp(480px, 70svh, 760px);
 }
-.p2-contact p:not(.caption) {
-  font-size: 1.02rem;
-  max-width: 32em;
-  line-height: 1.65;
-  margin-top: 1rem;
-  color: #dbe5ea;
-}
+/* ---- contact: the top of the home page's footer ------------------------ */
 .p2-contact {
-  --ground: var(--deep);
-  color: white;
-}
-.p2-contact .band-in {
   display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: 5vw;
+  grid-template-columns: 1fr auto;
   align-items: end;
+  gap: 2rem 5vw;
+  padding: calc(var(--space) * 2) var(--pad) 0;
 }
 .p2-contact h2 {
   max-width: 14ch;
-  font-size: clamp(2.2rem, 4.4vw, 4rem);
+  font-size: clamp(2.4rem, 4.8vw, 4.4rem);
+}
+.p2-contact h2 + p {
+  max-width: 32em;
+  margin-top: 0.9rem;
+  color: #dbe5ea;
 }
 .p2-contact-mail {
   display: inline-flex;
-  margin-top: 1.6rem;
+  margin-top: 1.5rem;
   padding: 0.8rem 1.3rem;
   font-size: 0.92rem;
 }
 .p2-contact-links {
   flex-direction: column;
-  align-items: stretch;
-  gap: 0;
-}
-.p2-contact-links a {
-  padding: 0.7rem 0;
-  border-top: 1px solid var(--line);
+  align-items: flex-end;
+  gap: 0.5rem;
   font-size: 0.9rem;
-  transition:
-    color 0.2s,
-    padding 0.3s var(--ease);
 }
-.p2-contact-links a:hover {
-  color: var(--lime);
-  padding-inline-start: 0.5rem;
+.p2-contact-links > a {
+  font-size: 1.05rem;
+}
+.p2-contact-links p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.2rem;
+}
+.p2-contact-links p a {
+  margin-inline: -0.3rem;
+  padding-inline: 0.3rem;
+}
+.p2-contact-links span {
+  color: var(--soft);
 }
 
 /* ---- footer: Béjaïa at night ------------------------------------------- */
 /* The sky starts in the colour of the section above and lightens towards the
    horizon. The text stands in the sky and the last row in the water; the bay
    fills what is left of the height. The canvas (bay-stage.tsx) covers the whole
-   footer and reads its first colour from background-color. */
+   footer and reads its first colour from the background-color of ::before, which
+   it hides. A click changes the light between three of the sections' colours. */
 .site-foot {
   --sky: var(--deep);
   position: relative;
@@ -1361,7 +1359,35 @@ button[aria-expanded="true"] .xp-name {
   min-height: min(85svh, 62rem);
   overflow: clip;
   color: white;
-  background: linear-gradient(var(--sky), #14425f 65%) var(--sky);
+}
+.site-foot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(ellipse 60% 45% at 58% 50%, #1b4a35, transparent),
+    linear-gradient(var(--sky), #14425f 65%) var(--sky);
+}
+.site-foot:has(.foot-night[data-ready]) {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.site-foot dialog {
+  cursor: auto;
+}
+/* On the home page the footer is the last section: one screen tall, and it
+   melts into the one above by reaching over its empty end. */
+.p2 .site-foot {
+  min-height: calc(100svh + var(--melt));
+  margin-top: calc(var(--melt) * -1);
+}
+.p2 .site-foot::before,
+.p2 .foot-night {
+  mask-image: linear-gradient(var(--melt-in));
+}
+#contact.site-foot {
+  scroll-margin-top: calc(var(--melt) * -1);
 }
 .study-page .site-foot {
   --sky: var(--sea);
@@ -1391,6 +1417,7 @@ button[aria-expanded="true"] .xp-name {
   letter-spacing: normal;
 }
 .foot-time {
+  min-width: 11em; /* the clock only appears in the browser */
   font-variant-numeric: tabular-nums;
 }
 .foot-links :is(nav, .foot-social) {
@@ -2250,12 +2277,9 @@ button[aria-expanded="true"] .xp-name {
     min-height: 38px;
   }
   .pair,
-  .p2-contact .band-in,
+  .p2-contact,
   .study-editorial {
     grid-template-columns: 1fr;
-  }
-  .p2-contact .band-in {
-    gap: 2rem;
   }
   .p2-chat,
   .p2-chat:is([data-wide], [data-answered]) {
@@ -2284,13 +2308,14 @@ button[aria-expanded="true"] .xp-name {
     inset-inline-end: 0.75rem;
   }
   .p2-contact-links {
-    gap: 1rem;
+    align-items: flex-start;
   }
   .foot-links :is(nav, .foot-social) {
     justify-content: flex-start;
   }
   /* No taller than it is wide, so the summit and the lighthouse both fit. */
-  .site-foot {
+  .site-foot,
+  .p2 .site-foot {
     min-height: 0;
   }
   .foot-view {
