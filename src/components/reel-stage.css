@@ -41,7 +41,7 @@
   font-size: 0.8rem;
   font-weight: 500;
   color: var(--ink2);
-  text-shadow: 0 0 8px var(--panel), 0 0 3px var(--panel);
+  text-shadow: 0 0 8px var(--shade), 0 0 3px var(--shade);
 }
 .svc-labels bdi {
   display: block;
