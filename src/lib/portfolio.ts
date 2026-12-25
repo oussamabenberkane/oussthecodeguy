@@ -480,8 +480,8 @@ export const projects: Project[] = [
     stack: ["Django", "Python", "SQLite", "Bootstrap"],
     metric: { label: "lawyers served", value: "1k+" },
     href: "https://barreaubejaia.com",
-    video: "/projects/barreau-portal.mp4",
-    poster: "/projects/barreau-portal-poster.jpg",
+    video: "/projects/barreau-app.mp4",
+    poster: "/projects/barreau-app-poster.jpg",
     translations: {
       fr: {
         summary:
