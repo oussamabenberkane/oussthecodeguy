@@ -182,11 +182,10 @@ export function Journey({
   const span = Math.max(month("Present"), ...all.map((x) => month(x.end))) - from;
   const at = (value: number) => Math.round(((value - from) / span) * 1000) / 10;
   const place = (x: Dated) => ({ start: at(month(x.start)), end: at(month(x.end)) });
-  const firstJob = Math.min(...jobs.map((x) => month(x.start)));
   const years = [];
   // The last few percent belong to the word "Present".
   for (let year = Math.floor(from / 12) + 1; at(year * 12) < 93; year++)
-    years.push({ year, at: at(year * 12), short: year * 12 < firstJob });
+    years.push({ year, at: at(year * 12) });
 
   return (
     <section className="p2-journey band" id="journey">
@@ -216,9 +215,7 @@ export function Journey({
                 <div>
                   <p className="xp-role">{job.role}</p>
                   <p className="xp-meta">
-                    <span className="xp-where">
-                      <bdi>{job.company}</bdi>, {period(job)}
-                    </span>
+                    <span className="xp-where">{period(job)}</span>
                     <span>{job.location}</span>
                     {job.href && (
                       <a href={job.href} target="_blank" rel="noreferrer">
@@ -227,14 +224,7 @@ export function Journey({
                     )}
                   </p>
                   <p className="xp-summary">{job.summary}</p>
-                  {job.highlights.length > 0 && (
-                    <ul className="xp-points">
-                      {job.highlights.map((point) => (
-                        <li key={point}>{point}</li>
-                      ))}
-                    </ul>
-                  )}
-                  <div className="p2-layer-tags" dir="ltr">
+                  <div className="xp-stack" dir="ltr">
                     {job.stack.map((tech) => (
                       <span key={tech}>{tech}</span>
                     ))}
@@ -254,6 +244,13 @@ export function Journey({
                       </Link>
                     ))}
                   </div>
+                )}
+                {job.highlights.length > 0 && (
+                  <ul className="xp-points">
+                    {job.highlights.map((point) => (
+                      <li key={point}>{point}</li>
+                    ))}
+                  </ul>
                 )}
               </div>
             );

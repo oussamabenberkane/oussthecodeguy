@@ -11,7 +11,7 @@ const PHONE = "(max-width: 800px)";
 type Bar = { start: number; end: number }; // percent of the axis
 type Job = Bar & { company: string; period: string };
 type Degree = Bar & { degree: string; institution: string; period: string };
-type Year = { year: number; at: number; short: boolean };
+type Year = { year: number; at: number };
 
 const vars = (values: Record<string, number>) => values as CSSProperties;
 
@@ -60,8 +60,8 @@ export default function CareerMap({
     <div className="xp" data-reveal style={vars({ "--axis-end": total + 3 })}>
       {header}
       <div className="xp-axis" aria-hidden="true">
-        {years.map(({ year, at, short }) => (
-          <span key={year} data-short={short || undefined} style={vars({ "--s": at })}>
+        {years.map(({ year, at }) => (
+          <span key={year} style={vars({ "--s": at })}>
             {year}
           </span>
         ))}
@@ -105,7 +105,7 @@ export default function CareerMap({
           <span className="xp-bar" aria-hidden="true" />
           <p>
             <strong>{d.degree}</strong>
-            {d.institution} <span className="xp-period">{d.period}</span>
+            <span className="xp-school">{d.institution}</span> <span className="xp-period">{d.period}</span>
           </p>
         </div>
       ))}
