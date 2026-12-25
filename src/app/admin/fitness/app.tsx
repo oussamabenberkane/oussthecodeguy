@@ -35,6 +35,9 @@ export function FitnessApp({ server, first }: { server: Fitness; first: Tab }) {
     setTab(next);
     setError(null);
     window.history.replaceState(null, "", next === "today" ? "/admin/fitness" : `/admin/fitness?tab=${next}`);
+    // A new tab starts at its top: the paper scrolls on a computer, the page on a phone.
+    document.getElementById("fit-paper")?.scrollTo(0, 0);
+    window.scrollTo(0, 0);
   }, []);
   const play = useCallback((move: Move) => splash.current?.play(move), []);
   const act = useCallback<App["act"]>(
