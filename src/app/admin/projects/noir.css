@@ -391,15 +391,6 @@
     background: none;
     color: var(--print);
   }
-  @media (max-width: 780px) {
-    .adm:has(.wk-hall[data-style="noir"]) .wk-chip {
-      padding: 0.55rem 1.1rem 0.8rem 0.9rem;
-    }
-    .adm:has(.wk-hall[data-style="noir"]) .wk-chip strong {
-      font-size: 1.8rem;
-    }
-  }
-
   @media (max-width: 620px) {
     .adm .wk-hall[data-style="noir"] .adm-panel {
       padding: 1.15rem 1.3rem 1.4rem 1.1rem;

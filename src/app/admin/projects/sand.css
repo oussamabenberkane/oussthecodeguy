@@ -299,12 +299,6 @@
     border-image-source: var(--plate-hover);
     background: none;
   }
-  @media (max-width: 780px) {
-    .adm:has(.wk-hall[data-style="sand"]) .wk-chip strong {
-      font-size: 1.6rem;
-    }
-  }
-
   @media (max-width: 620px) {
     .adm .wk-hall[data-style="sand"] .wk-clock {
       font-size: clamp(3rem, 15.5vw, 4.6rem);

@@ -1,6 +1,7 @@
-// Signed-in frame shared by every admin page: sidebar on desktop, slim top bar
-// on small screens (admin.css switches at 780px).
+// Signed-in frame shared by every admin page: a slim top bar with a
+// drawer on small screens, a sidebar that folds to icons from 781px (sidebar.tsx).
 
+import { cookies } from "next/headers";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { openCounts, runningTimer } from "@/lib/admin-data";
@@ -9,6 +10,8 @@ import { LogoutButton } from "./controls";
 import { OwnerMark } from "./owner-mark";
 import { Pending } from "./pending";
 import { TimerChip } from "./projects/timer";
+import { isMini, SIDE_COOKIE } from "./side-cookie";
+import { Sidebar } from "./sidebar";
 
 export type AdminSection = "home" | "projects" | "fitness" | "messages" | "analytics" | "outreach" | "chat" | "alerts" | "content";
 
@@ -32,22 +35,25 @@ export default async function AdminShell({
   active?: AdminSection;
   children: ReactNode;
 }) {
-  const [counts, timer]: [Partial<Record<AdminSection, number>>, ActiveTimer | null] = await Promise.all([
+  const [counts, timer, jar]: [
+    Partial<Record<AdminSection, number>>,
+    ActiveTimer | null,
+    Awaited<ReturnType<typeof cookies>>,
+  ] = await Promise.all([
     openCounts(),
     runningTimer(),
+    cookies(),
   ]);
 
   return (
     <div className="adm-shell">
       <OwnerMark />
-      <aside className="adm-side">
-        <div className="adm-brand">
-          <Link href="/admin" className="adm-mark" dir="ltr" aria-label="Admin home">
-            Ouss<span>.</span>
-          </Link>
-          <small>Site admin</small>
-        </div>
-
+      <Sidebar
+        saved={isMini(jar.get(SIDE_COOKIE)?.value)}
+        title={NAV.find((item) => item.id === active)?.label ?? "Admin"}
+        unseen={Object.values(counts).reduce((sum, n) => sum + n, 0)}
+        timer={<TimerChip active={timer} />}
+      >
         <nav className="adm-nav" aria-label="Admin sections">
           {NAV.map((item) => {
             const open = counts[item.id] ?? 0;
@@ -55,12 +61,13 @@ export default async function AdminShell({
             <Link
               key={item.id}
               href={item.href}
+              data-tip={open > 0 ? `${item.label} · ${open} new` : item.label}
               aria-current={active === item.id ? "page" : undefined}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d={item.icon} />
               </svg>
-              {item.label}
+              <span className="adm-word">{item.label}</span>
               <Pending />
               {open > 0 && (
                 <b className="adm-badge" aria-label={`${open} new`}>
@@ -72,18 +79,16 @@ export default async function AdminShell({
           })}
         </nav>
 
-        <TimerChip active={timer} />
-
         <div className="adm-side-foot">
-          <Link href="/" target="_blank" rel="noreferrer">
+          <Link href="/" target="_blank" rel="noreferrer" data-tip="View site">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5" />
             </svg>
-            View site
+            <span className="adm-word">View site</span>
           </Link>
           <LogoutButton />
         </div>
-      </aside>
+      </Sidebar>
       <div className="adm-main">{children}</div>
     </div>
   );

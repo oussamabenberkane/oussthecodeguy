@@ -757,28 +757,6 @@
   }
 }
 @media (max-width: 780px) {
-  /* Logo and sign out, then the timer on its own row, then the sections. */
-  .adm-side-foot {
-    order: 1;
-  }
-  .wk-chip {
-    display: flex;
-    order: 2;
-    flex: 1 1 100%;
-    align-items: center;
-    gap: 0.8rem;
-    padding: 0.4rem 0.6rem;
-  }
-  .wk-chip a {
-    display: flex;
-    flex: 1;
-    align-items: baseline;
-    gap: 0.6rem;
-    min-width: 0;
-  }
-  .wk-chip strong {
-    font-size: 1.25rem;
-  }
   .wk-quote-bar {
     position: static;
   }

@@ -12,6 +12,7 @@ export function LogoutButton() {
       type="button"
       className="adm-btn"
       data-quiet=""
+      data-tip="Sign out"
       disabled={busy}
       onClick={async () => {
         setBusy(true);
@@ -22,7 +23,7 @@ export function LogoutButton() {
       <svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
         <path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9" />
       </svg>
-      {busy ? "Signing out…" : "Sign out"}
+      <span className="adm-word">{busy ? "Signing out…" : "Sign out"}</span>
     </button>
   );
 }

@@ -12,6 +12,7 @@ import "./admin-tools.css";
 import "./fields.css";
 import "./projects/projects.css";
 import "./projects/player.css";
+import "./sidebar.css";
 import { MusicPlayer } from "./projects/player";
 
 const sans = Geist({ subsets: ["latin"], variable: "--adm-sans" });

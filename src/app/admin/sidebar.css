@@ -1,0 +1,400 @@
+/* ------------------------------------------------------------------
+   The admin's sidebar (sidebar.tsx). A phone comes first: one slim row
+   and a drawer. From 781px up the same content stands beside the page
+   and folds to a rail of icons.
+------------------------------------------------------------------- */
+.adm {
+  --side: 232px;
+}
+.adm-main {
+  min-width: 0;
+}
+
+/* ---- the phone's row ------------------------------------------------ */
+.adm-side {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 56px;
+  padding: 0.3rem 0.75rem 0.3rem 0.4rem;
+  border-block-end: 1px solid var(--line);
+  background: var(--deep);
+}
+.adm-bar {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.adm-bar-title {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.adm-icon {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  color: var(--soft);
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.adm-icon:is(:hover, :active) {
+  background: #ffffff12;
+  color: var(--ink);
+}
+.adm-icon[data-new]::after {
+  content: "";
+  position: absolute;
+  top: 9px;
+  inset-inline-end: 8px;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--deep);
+  border-radius: 50%;
+  background: var(--lime);
+}
+.adm-side svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.adm-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* ---- what the drawer and the sidebar both hold ----------------------- */
+.adm-brand {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-inline-start: 0.6rem;
+}
+.adm-brand > div {
+  display: grid;
+  gap: 0.15rem;
+}
+.adm-mark {
+  font-family: Georgia, serif;
+  font-size: 1.9rem;
+  font-weight: bold;
+  letter-spacing: -0.075em;
+  line-height: 1.1;
+}
+.adm-mark i {
+  font-style: normal;
+}
+.adm-mark span {
+  color: var(--lime);
+}
+.adm-brand small {
+  color: var(--mute);
+  font-size: 0.78rem;
+}
+.adm-nav,
+.adm-side-foot {
+  display: grid;
+  gap: 0.2rem;
+}
+.adm-side-foot {
+  margin-top: auto;
+}
+.adm-nav a,
+.adm-side-foot :is(a, .adm-btn) {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.7rem;
+  min-height: 46px;
+  padding: 0.5rem 0.6rem;
+  border: 0;
+  border-radius: 6px;
+  color: var(--soft);
+  font-size: 1rem;
+  font-weight: 500;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.adm-nav a:is(:hover, :active),
+.adm-side-foot a:is(:hover, :active) {
+  background: #ffffff12;
+  color: var(--ink);
+}
+.adm-nav a[aria-current="page"] {
+  background: #bdf34518;
+  color: var(--ink);
+}
+.adm-nav a[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  inset-block: 8px;
+  inset-inline-start: 0;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--lime);
+}
+
+/* ---- the running timer, kept small in the row and in the rail ---------
+   The classes are doubled to win over the Projects page's two styles.    */
+.adm-side .wk-chip a > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 780px) {
+  .adm-menu {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: min(19rem, calc(100vw - 56px));
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0.75rem 0.75rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
+    border: 0;
+    border-inline-end: 1px solid var(--line);
+    background: var(--deep);
+    color: var(--ink);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    transform: translateX(-100%);
+    transition:
+      transform 0.18s ease-in,
+      display 0.18s allow-discrete,
+      overlay 0.18s allow-discrete;
+  }
+  .adm-menu:popover-open {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    transform: none;
+    transition-duration: 0.26s;
+    transition-timing-function: var(--ease);
+  }
+  .adm-menu::backdrop {
+    background: #020d16a6;
+    opacity: 0;
+    transition:
+      opacity 0.18s,
+      display 0.18s allow-discrete,
+      overlay 0.18s allow-discrete;
+  }
+  .adm-menu:popover-open::backdrop {
+    opacity: 1;
+  }
+  @starting-style {
+    .adm-menu:popover-open {
+      transform: translateX(-100%);
+    }
+    .adm-menu:popover-open::backdrop {
+      opacity: 0;
+    }
+  }
+  html:has(.adm-menu:popover-open) {
+    overflow: hidden;
+  }
+  .adm-fold {
+    display: none;
+  }
+
+  .adm .adm-shell .adm-side .wk-chip.wk-chip {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0;
+    border: 0;
+    border-image: none;
+    background: none;
+  }
+  .adm .adm-shell .adm-side .wk-chip.wk-chip a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .adm .adm-shell .adm-side .wk-chip.wk-chip strong {
+    font-size: 1.15rem;
+  }
+  /* The project's name stays for screen readers. */
+  .adm .adm-shell .adm-side .wk-chip.wk-chip a > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+  .adm .adm-shell .adm-side .wk-chip.wk-chip button {
+    min-height: 44px;
+    padding-inline: 0.65rem;
+  }
+  .adm-side .wk-chip p {
+    position: absolute;
+    inset: 100% 0 auto;
+    padding: 0.5rem 0.9rem;
+    background: var(--deep);
+  }
+}
+
+/* ---- beside the page -------------------------------------------------- */
+@media (min-width: 781px) {
+  .adm-shell {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .adm-side {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2rem;
+    width: var(--side);
+    height: calc(100dvh - var(--mp, 0px));
+    padding: 1.5rem 0.9rem;
+    border-block-end: 0;
+    border-inline-end: 1px solid var(--line);
+  }
+  .adm-bar,
+  .adm-close {
+    display: none;
+  }
+  /* Its parts line up with the timer, which stands between the sections and the foot. */
+  .adm-menu {
+    display: contents;
+  }
+  .adm-side .wk-chip {
+    order: 1;
+  }
+  .adm-side-foot {
+    order: 2;
+  }
+  .adm-nav {
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .adm-nav a,
+  .adm-side-foot :is(a, .adm-btn) {
+    min-height: 40px;
+    font-size: 0.88rem;
+  }
+  .adm-nav a:focus-visible {
+    outline-offset: -2px;
+  }
+  .adm-icon {
+    width: 36px;
+    height: 36px;
+  }
+  .adm-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  /* ---- folded: a rail of icons ---- */
+  .adm-side[data-mini] {
+    --side: 64px;
+    gap: 1.1rem;
+    padding: 1.1rem 0.6rem;
+  }
+  .adm-side[data-mini] .adm-brand {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0;
+  }
+  .adm-side[data-mini] :is(.adm-mark i, .adm-brand small) {
+    display: none;
+  }
+  .adm-side[data-mini] :is(.adm-nav a, .adm-side-foot a, .adm-side-foot .adm-btn) {
+    justify-content: center;
+    padding-inline: 0;
+  }
+  .adm-side[data-mini] :is(.adm-word, .wk-chip a > span) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  /* A dot; how many is in the name that shows beside the icon. */
+  .adm-side[data-mini] .adm-badge {
+    position: absolute;
+    top: 7px;
+    inset-inline-end: 7px;
+    min-width: 0;
+    width: 9px;
+    height: 9px;
+    padding: 0;
+    overflow: hidden;
+    border: 1.5px solid var(--deep);
+    color: transparent;
+    font-size: 0;
+  }
+  .adm .adm-side[data-mini] .wk-chip.wk-chip {
+    gap: 0.35rem;
+    padding: 0;
+    border: 0;
+    border-image: none;
+    background: none;
+    text-align: center;
+  }
+  .adm .adm-side[data-mini] .wk-chip.wk-chip strong {
+    font-size: 0.82rem;
+    letter-spacing: -0.02em;
+  }
+  .adm-side[data-mini] .wk-chip div {
+    flex-direction: column;
+  }
+  .adm .adm-side[data-mini] .wk-chip.wk-chip button {
+    padding: 0.2rem 0;
+    font-size: 0.7rem;
+    line-height: 1.15;
+    white-space: normal;
+  }
+  .adm-side[data-mini] .wk-chip p {
+    position: absolute;
+    inset-inline-start: calc(100% + 8px);
+    width: 14rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    background: var(--deep);
+    text-align: start;
+  }
+  .adm-tip {
+    position: fixed;
+    inset-inline-start: calc(64px + 6px);
+    padding: 0.3rem 0.65rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    background: var(--raise);
+    color: var(--ink);
+    font-size: 0.82rem;
+    font-weight: 500;
+    white-space: nowrap;
+    pointer-events: none;
+    transform: translateY(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .adm-menu,
+  .adm-menu::backdrop {
+    transition: none !important;
+  }
+}

@@ -7,11 +7,6 @@
 .adm-shell {
   min-height: calc(100dvh - var(--mp, 0px));
 }
-@media (min-width: 781px) {
-  .adm-side {
-    height: calc(100dvh - var(--mp, 0px));
-  }
-}
 .mp {
   position: sticky;
   inset-block-end: 0;

@@ -21,7 +21,6 @@
   --warn: #ffb454;
   --bad: #ff9c8c;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --side: 232px;
 
   min-height: 100dvh;
   color: var(--ink);
@@ -112,100 +111,6 @@
   color: var(--ink);
 }
 
-/* ---- shell: sidebar + main ----------------------------------------- */
-.adm-shell {
-  display: grid;
-  grid-template-columns: var(--side) minmax(0, 1fr);
-  min-height: 100dvh;
-}
-.adm-side {
-  position: sticky;
-  top: 0;
-  height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  gap: 2rem;
-  padding: 1.5rem 0.9rem;
-  background: var(--deep);
-  border-inline-end: 1px solid var(--line);
-}
-.adm-brand {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  padding-inline: 0.6rem;
-}
-.adm-mark {
-  font-family: Georgia, serif;
-  font-size: 1.9rem;
-  font-weight: bold;
-  letter-spacing: -0.075em;
-  line-height: 1.1;
-}
-.adm-mark span {
-  color: var(--lime);
-}
-.adm-brand small {
-  color: var(--mute);
-  font-size: 0.78rem;
-}
-.adm-nav {
-  display: grid;
-  gap: 0.2rem;
-}
-.adm-nav a,
-.adm-side-foot a {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  min-height: 40px;
-  padding: 0.5rem 0.6rem;
-  border-radius: 6px;
-  color: var(--soft);
-  font-size: 0.88rem;
-  font-weight: 500;
-  transition:
-    background 0.2s,
-    color 0.2s;
-}
-.adm-nav a:hover,
-.adm-side-foot a:hover {
-  background: #ffffff12;
-  color: var(--ink);
-}
-.adm-nav a[aria-current="page"] {
-  background: #bdf34518;
-  color: var(--ink);
-}
-.adm-nav a[aria-current="page"]::before {
-  content: "";
-  position: absolute;
-  inset-block: 8px;
-  inset-inline-start: 0;
-  width: 3px;
-  border-radius: 2px;
-  background: var(--lime);
-}
-.adm-nav svg,
-.adm-side-foot svg {
-  flex: none;
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.adm-side-foot {
-  display: grid;
-  gap: 0.2rem;
-  margin-top: auto;
-}
-.adm-main {
-  min-width: 0;
-}
 .adm-page {
   width: min(100%, 1180px);
   margin-inline: auto;
@@ -759,64 +664,13 @@
   font-size: 0.85em;
 }
 
-/* ---- narrow screens: sidebar becomes a top bar ----------------------- */
+/* ---- narrow screens ----------------------- */
 @media (max-width: 960px) {
   .adm-overview {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (max-width: 780px) {
-  .adm-shell {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .adm-side {
-    position: sticky;
-    z-index: 10;
-    height: auto;
-    flex-direction: row;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem 0.75rem;
-    border-inline-end: 0;
-    border-block-end: 1px solid var(--line);
-    background: #061c2df2;
-    backdrop-filter: blur(14px);
-  }
-  .adm-brand {
-    padding-inline: 0;
-  }
-  .adm-brand small {
-    display: none;
-  }
-  .adm-mark {
-    font-size: 1.5rem;
-  }
-  .adm-nav {
-    display: flex;
-    margin-inline-start: 0.5rem;
-  }
-  .adm-side-foot {
-    display: flex;
-    margin-inline-start: auto;
-    margin-top: 0;
-  }
-  .adm-side-foot > a {
-    display: none;
-  }
-  .adm-nav a,
-  .adm-side-foot .adm-btn {
-    padding-inline: 0.7rem;
-  }
-  .adm-nav a svg,
-  .adm-side-foot svg {
-    display: none;
-  }
-  .adm-nav a[aria-current="page"]::before {
-    inset-block: auto 2px;
-    inset-inline: 0.7rem;
-    width: auto;
-    height: 2px;
-  }
   .adm-chat summary {
     flex-wrap: wrap;
     gap: 0.2rem 0.8rem;
