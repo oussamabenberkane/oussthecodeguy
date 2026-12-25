@@ -134,22 +134,17 @@
   display: none;
 }
 /* The photo the passions come out of. The scene fades it and matches its place.
-   Its edges melt into the section on an eased ramp; `melt` in passions-shapes.ts
-   gives its particles the same one, so change both together. The frame reaches
-   a little past the text column, because its outer edge is invisible. */
+   It is a cut-out on transparent, so it stands on the section itself and has to
+   stay clear of the words, whose width is taken off here. */
 .svc-photo {
-  --fade: transparent, rgb(0 0 0 / 0.16) 4.5%, rgb(0 0 0 / 0.5) 9%, rgb(0 0 0 / 0.84) 13.5%, #000 18%,
-    #000 82%, rgb(0 0 0 / 0.84) 86.5%, rgb(0 0 0 / 0.5) 91%, rgb(0 0 0 / 0.16) 95.5%, transparent;
   position: absolute;
-  inset-inline-end: calc(var(--pad) * 0.5);
+  inset-inline-end: var(--pad);
   top: calc(50% - 1.4rem);
-  width: min(53%, 50.5rem, var(--stage) * 1.42);
+  width: min(100% - var(--pad) * 2 - min(25rem, 42%) - 1rem, 50.5rem, var(--stage) * 1.42);
   height: auto;
   aspect-ratio: 3 / 2;
   transform: translateY(-50%);
   object-fit: cover;
-  mask-image: linear-gradient(to right, var(--fade)), linear-gradient(var(--fade));
-  mask-composite: intersect;
   pointer-events: none;
 }
 [dir="rtl"] .svc-copy h3 {

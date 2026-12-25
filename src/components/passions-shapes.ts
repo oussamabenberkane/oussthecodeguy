@@ -88,12 +88,6 @@ const edge = (ring: number[], x: number, y: number) => {
 
 /* ------------------------------------------------------------------ photo */
 
-/** How much of the photo shows at `x` (0 to 1 across it): its edges melt away, as `.svc-photo` does in CSS. */
-const melt = (x: number) => {
-  const f = Math.min(1, Math.min(x, 1 - x) / 0.18);
-  return f * f * (3 - 2 * f);
-};
-
 /** The About photo itself, 3 wide and 2 tall, so it can take the real picture's place. */
 export function photo(count: number, picture: HTMLImageElement | null): Shape {
   const c = cloud(count, 1, ember);
@@ -107,13 +101,20 @@ export function photo(count: number, picture: HTMLImageElement | null): Shape {
     ctx?.drawImage(picture, 0, 0, w, h);
     pixels = ctx?.getImageData(0, 0, w, h).data ?? null;
   }
-  for (let k = 0; k < count; k++) {
+  /** Well inside the cut-out: no glow around its outline, and none from the shadow under it. */
+  const solid = (x: number, y: number) => !pixels || [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].every(([dx, dy]) => {
+    const i = x + dx, j = y + dy;
+    return i >= 0 && j >= 0 && i < w && j < h && pixels[(j * w + i) * 4 + 3] > 230;
+  });
+  for (let k = 0, placed = 0; placed < count && k < count * 8; k++) {
     // An even scatter without visible rows.
     const u = (k * 0.7548776662) % 1, v = (k * 0.569840291) % 1;
-    const at = (Math.floor(v * h) * w + Math.floor(u * w)) * 4;
+    const x = Math.floor(u * w), y = Math.floor(v * h), at = (y * w + x) * 4;
+    if (!solid(x, y)) continue;
     const color: Rgb = pixels ? [pixels[at] / 255, pixels[at + 1] / 255, pixels[at + 2] / 255] : dim(gold, 0.7 * (1 - v));
     const light = (color[0] + color[1] + color[2]) / 3;
-    c.add([(u - 0.5) * 3, (0.5 - v) * 2, (light - 0.5) * 0.22], dim(color, melt(u) * melt(v)));
+    c.add([(u - 0.5) * 3, (0.5 - v) * 2, (light - 0.5) * 0.22], color);
+    placed++;
   }
   return c.finish();
 }
