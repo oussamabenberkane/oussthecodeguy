@@ -5,6 +5,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { CURRENCIES, type QuoteProfile } from "@/lib/quote";
+import { quoteSlug } from "@/lib/slugs";
 import { send } from "../../client";
 import { Problem } from "../controls";
 
@@ -67,7 +68,7 @@ export function QuickQuote({
           setBusy(true);
           setError(null);
           const res = await send("/api/admin/work/quotes", "POST", { from: "tasks", project, client, lang, currency, rate });
-          if (res.ok) return router.push(`/admin/projects/quotes/${(res.data as { id: string }).id}`);
+          if (res.ok) return router.push(`/admin/projects/quotes/${quoteSlug((res.data as { number: string }).number)}`);
           setBusy(false);
           setError(res.error);
         }}
@@ -120,7 +121,7 @@ export function NewQuote({
         setBusy(true);
         setError(null);
         const res = await send("/api/admin/work/quotes", "POST", value);
-        if (res.ok) return router.push(`/admin/projects/quotes/${(res.data as { id: string }).id}`);
+        if (res.ok) return router.push(`/admin/projects/quotes/${quoteSlug((res.data as { number: string }).number)}`);
         setBusy(false);
         setError(res.error);
       }}

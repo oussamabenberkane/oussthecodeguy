@@ -5,15 +5,13 @@ import { guard } from "@/lib/admin-api";
 import { isQuoteLang, LABELS } from "@/lib/quote";
 import { findQuote, quoteProfile } from "@/lib/quote-data";
 import { quotePdf } from "@/lib/quote-pdf";
-import { asUuid } from "@/lib/request";
 
 export const runtime = "nodejs";
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const g = await guard();
   if (g.res) return g.res;
-  const id = asUuid((await params).id);
-  const quote = id && (await findQuote(g.db, id));
+  const quote = await findQuote(g.db, (await params).id);
   if (!quote) return Response.json({ error: "Unknown devis." }, { status: 404 });
   const asked = req.nextUrl.searchParams.get("lang");
   const lang = isQuoteLang(asked) ? asked : quote.lang;

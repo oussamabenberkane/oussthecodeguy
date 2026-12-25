@@ -1,6 +1,7 @@
 // /admin/messages — what people wrote through the contact popup, and the email
 // composer for answering them or writing to anyone else.
 
+import { visitorSlug } from "@/lib/slugs";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { isCmsAdmin } from "@/lib/cms-auth";
@@ -108,7 +109,7 @@ function List({ rows }: { rows: MessageRow[] }) {
               {m.visitor_id && (
                 <>
                   {" · "}
-                  <Link className="adm-text-link" href={`/admin/visitors/${m.visitor_id}`}>
+                  <Link className="adm-text-link" href={`/admin/visitors/${visitorSlug(m.visitor_id)}`}>
                     See this visitor
                   </Link>
                 </>

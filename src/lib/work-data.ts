@@ -4,6 +4,7 @@ import "server-only";
 // reminders and the AI helper. Days are counted in the admin's timezone.
 
 import { database } from "./database";
+import { asUuid } from "./request";
 import { dayKey, TZ } from "./timezone";
 import {
   addDays,
@@ -32,7 +33,7 @@ export const notMigrated = (err: unknown) =>
 
 export async function activeTimer(db: Db): Promise<ActiveTimer | null> {
   const [row] = await db<ActiveTimer[]>`
-    select e.id, e.project_id, p.name as project, e.task_id, t.title as task,
+    select e.id, e.project_id, p.name as project, p.slug as project_slug, e.task_id, t.title as task,
            work_seconds(e) as seconds, e.paused_at is not null as paused, e.target_seconds as target
     from work_entries e join work_projects p on p.id = e.project_id
     left join work_tasks t on t.id = e.task_id
@@ -42,6 +43,7 @@ export async function activeTimer(db: Db): Promise<ActiveTimer | null> {
 
 export interface ProjectSummary {
   id: string;
+  slug: string;
   name: string;
   kind: ProjectKind;
   status: ProjectStatus;
@@ -60,7 +62,7 @@ export interface ProjectSummary {
 export async function projectSummaries(db: Db): Promise<ProjectSummary[]> {
   const week = weekStart(today());
   return db<ProjectSummary[]>`
-    select p.id, p.name, p.kind, p.status, p.client, p.due_on::text as due_on, p.weekly_minutes,
+    select p.id, p.slug, p.name, p.kind, p.status, p.client, p.due_on::text as due_on, p.weekly_minutes,
            coalesce(e.week, 0)::int as week, coalesce(e.total, 0)::int as total,
            coalesce(t.open, 0)::int as open, coalesce(t.done, 0)::int as done,
            n.id as next_id, n.title as next
@@ -81,10 +83,12 @@ export async function projectSummaries(db: Db): Promise<ProjectSummary[]> {
     order by greatest(e.last, p.created_at) desc`;
 }
 
-export async function findProject(db: Db, id: string): Promise<Project | null> {
+/** By the slug in its address, or by id. */
+export async function findProject(db: Db, ref: string): Promise<Project | null> {
+  const id = asUuid(ref);
   const [row] = await db<Project[]>`
-    select id, name, kind, status, goal, client, repo, due_on::text as due_on, weekly_minutes, notes, links
-    from work_projects where id = ${id}`;
+    select id, slug, name, kind, status, goal, client, repo, due_on::text as due_on, weekly_minutes, notes, links
+    from work_projects where ${id ? db`id = ${id}` : db`slug = ${ref}`}`;
   return row ?? null;
 }
 
@@ -176,18 +180,18 @@ export interface DueItem {
 export async function dueItems(db: Db, until: string): Promise<DueItem[]> {
   try {
     return await db<DueItem[]>`
-      select id::text as id, 'project' as what, name as title, null as project, '/admin/projects/' || id as href, due_on::text as due
+      select id::text as id, 'project' as what, name as title, null as project, '/admin/projects/' || slug as href, due_on::text as due
         from work_projects where status = 'active' and due_on <= ${until}::date
       union all
-      select m.id::text, 'milestone', m.title, p.name, '/admin/projects/' || p.id, m.due_on::text
+      select m.id::text, 'milestone', m.title, p.name, '/admin/projects/' || p.slug, m.due_on::text
         from work_milestones m join work_projects p on p.id = m.project_id
         where p.status = 'active' and m.done_at is null and m.due_on <= ${until}::date
       union all
-      select t.id::text, 'task', t.title, p.name, '/admin/projects/' || p.id, t.due_on::text
+      select t.id::text, 'task', t.title, p.name, '/admin/projects/' || p.slug, t.due_on::text
         from work_tasks t join work_projects p on p.id = t.project_id
         where p.status = 'active' and t.done_at is null and t.due_on <= ${until}::date
       union all
-      select id::text, 'quote', number || ' for ' || client_name, null, '/admin/projects/quotes/' || id, valid_until::text
+      select id::text, 'quote', number || ' for ' || client_name, null, '/admin/projects/quotes/' || lower(number), valid_until::text
         from work_quotes where status = 'sent' and valid_until between ${today()}::date and ${until}::date
       order by due, title`;
   } catch (err) {

@@ -1,6 +1,7 @@
 // /admin/outreach — the job-hunt desk: every application link with what happened
 // to it, the companies you're watching for, and the visitors who engaged most.
 
+import { visitorSlug } from "@/lib/slugs";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { isCmsAdmin } from "@/lib/cms-auth";
@@ -306,7 +307,7 @@ export default async function OutreachPage() {
                       ))}
                     </ul>
                     <time className="num">
-                      <Link className="adm-text-link" href={`/admin/visitors/${v.id}`}>
+                      <Link className="adm-text-link" href={`/admin/visitors/${visitorSlug(v.id)}`}>
                         {fmtWhen(v.lastSeen)}
                       </Link>
                     </time>

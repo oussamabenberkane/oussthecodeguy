@@ -40,6 +40,8 @@ export function useStored(key: string): [string | null, (value: string | null) =
 interface Break {
   until: number;
   project: string;
+  /** Missing from a break stored before addresses used slugs. */
+  slug?: string;
   name: string;
   task: string | null;
   focus: number;
@@ -201,7 +203,7 @@ export function TimerChip({ active }: { active: ActiveTimer | null }) {
     if (!rest) return null;
     return (
       <div className="wk-chip" data-rest="">
-        <Link href={`/admin/projects/${rest.project}`}>
+        <Link href={`/admin/projects/${rest.slug ?? rest.project}`}>
           <strong className="num" role="status">
             <Countdown key={rest.until} until={rest.until} onEnd={endOfBreak} />
           </strong>
@@ -226,6 +228,7 @@ export function TimerChip({ active }: { active: ActiveTimer | null }) {
       setRest({
         until: Date.now() + (round.rest * 60 - late) * 1000,
         project: active.project_id,
+        slug: active.project_slug,
         name: active.project,
         task: active.task_id,
         focus: round.work,
@@ -238,7 +241,7 @@ export function TimerChip({ active }: { active: ActiveTimer | null }) {
 
   return (
     <div className="wk-chip" data-paused={active.paused || undefined}>
-      <Link href={`/admin/projects/${active.project_id}`}>
+      <Link href={`/admin/projects/${active.project_slug}`}>
         <strong className="num">
           <Clock key={timerKey(active)} timer={active} onRoundEnd={roundEnd} inTitle>
             {(seconds) => face(active, seconds)}

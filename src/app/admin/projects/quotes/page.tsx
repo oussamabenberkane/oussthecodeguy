@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { formatMoney, QUOTE_STATUSES, totals } from "@/lib/quote";
 import { listQuotes, quoteProfile } from "@/lib/quote-data";
-import { asUuid } from "@/lib/request";
+import { quoteSlug } from "@/lib/slugs";
 import { dayLabel } from "@/lib/work";
 import { today } from "@/lib/work-data";
 import { Pending } from "../../pending";
@@ -24,9 +24,10 @@ export default async function QuotesPage({
 }) {
   const { db, notice } = await ready();
   if (!db) return notice;
-  const wanted = asUuid((await searchParams).project);
+  const asked = (await searchParams).project;
   const [quotes, profile, bar] = await Promise.all([listQuotes(db), quoteProfile(db), barData(db)]);
   const day = today();
+  const wanted = bar.all.find((p) => p.slug === asked || p.id === asked)?.id ?? null;
   const projects = bar.all
     .filter((p) => p.status !== "done" || p.id === wanted)
     .map(({ id, name, client }) => ({ id, name, client }));
@@ -87,7 +88,7 @@ export default async function QuotesPage({
                           return (
                             <tr key={q.id}>
                               <td>
-                                <Link className="adm-text-link" href={`/admin/projects/quotes/${q.id}`}>
+                                <Link className="adm-text-link" href={`/admin/projects/quotes/${quoteSlug(q.number)}`}>
                                   {q.number}
                                   <Pending />
                                 </Link>

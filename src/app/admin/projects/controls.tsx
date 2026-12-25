@@ -44,7 +44,7 @@ export function NewProject({
     else {
       setName("");
       onDone?.();
-      router.push(`/admin/projects/${(res.data as { id: string }).id}`);
+      router.push(`/admin/projects/${(res.data as { slug: string }).slug}`);
     }
   };
 

@@ -13,6 +13,7 @@ import { useTimer } from "./timer";
 
 export interface SwitchProject {
   id: string;
+  slug: string;
   name: string;
   next_id: string | null;
 }
@@ -27,7 +28,7 @@ export function Switcher({
   /** The active projects, plus the one on screen. */
   projects: SwitchProject[];
   /** On hold and done. */
-  others: { id: string; name: string; status: string }[];
+  others: { id: string; slug: string; name: string; status: string }[];
   /** The id of the project on screen, or another page of the workspace. */
   current: string;
   /** The project the timer is on. */
@@ -50,7 +51,7 @@ export function Switcher({
     // By the key's place, as AZERTY keyboards only type figures with Shift.
     const found = digit && (!e.shiftKey || e.key === digit[1]) ? projects[Number(digit[1]) - 1] : undefined;
     if (!found) return false;
-    if (found.id !== current) router.push(`/admin/projects/${found.id}`);
+    if (found.id !== current) router.push(`/admin/projects/${found.slug}`);
     return true;
   });
 
@@ -60,7 +61,7 @@ export function Switcher({
         <ul ref={row}>
           {projects.map((p, i) => (
             <li key={p.id} data-current={p.id === current || undefined} data-on={p.id === running || undefined}>
-              <Link href={`/admin/projects/${p.id}`} aria-current={p.id === current ? "page" : undefined}>
+              <Link href={`/admin/projects/${p.slug}`} aria-current={p.id === current ? "page" : undefined}>
                 {i < 9 && <kbd aria-hidden="true">{i + 1}</kbd>}
                 <span>{p.name}</span>
                 <Pending />
@@ -76,7 +77,7 @@ export function Switcher({
                   aria-label={`Start the timer on ${p.name}`}
                   title={`Start the timer on ${p.name}`}
                   onClick={async () => {
-                    if ((await start(p.id, p.next_id)) && p.id !== current) router.push(`/admin/projects/${p.id}`);
+                    if ((await start(p.id, p.next_id)) && p.id !== current) router.push(`/admin/projects/${p.slug}`);
                   }}
                 >
                   <svg viewBox="0 0 12 12" aria-hidden="true">
@@ -115,7 +116,7 @@ export function Switcher({
           <ul className="wk-repo">
             {others.map((p) => (
               <li key={p.id}>
-                <Link href={`/admin/projects/${p.id}`} onClick={() => document.getElementById("wk-others")?.hidePopover()}>
+                <Link href={`/admin/projects/${p.slug}`} onClick={() => document.getElementById("wk-others")?.hidePopover()}>
                   {p.name}
                 </Link>
                 <small>{p.status}</small>

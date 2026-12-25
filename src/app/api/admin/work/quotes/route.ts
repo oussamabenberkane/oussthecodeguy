@@ -1,6 +1,6 @@
 // /api/admin/work/quotes   Admin-cookie gated.
-// POST {from: "brief" | "tasks" | "blank", client, lang, rate, currency, brief?, project?} → {id}
-// POST {action: "project", id} → {project}   turns a quote's lines into a project's tasks
+// POST {from: "brief" | "tasks" | "blank", client, lang, rate, currency, brief?, project?} → {id, number}
+// POST {action: "project", id} → {project, slug}   turns a quote's lines into a project's tasks
 // PUT {…quote} save · DELETE ?id=
 
 import type { NextRequest } from "next/server";
@@ -51,18 +51,18 @@ export async function POST(req: NextRequest) {
       const [locked] = await tx<{ project_id: string | null }[]>`
         select project_id from work_quotes where id = ${quote.id} for update`;
       if (locked?.project_id) return null;
-      const [row] = await tx<{ id: string }[]>`
+      const [row] = await tx<{ id: string; slug: string }[]>`
         insert into work_projects (name, kind, client, goal)
         values (${(pick(quote.texts, quote.lang, "title") || quote.client_name).slice(0, 80)}, 'client',
-                ${quote.client_name}, ${pick(quote.texts, quote.lang, "intro").slice(0, 1000) || null}) returning id`;
+                ${quote.client_name}, ${pick(quote.texts, quote.lang, "intro").slice(0, 1000) || null}) returning id, slug`;
       await tx`
         insert into work_tasks (project_id, title, estimate_minutes, position)
         select ${row.id}, t.title, t.minutes, t.n
         from jsonb_to_recordset(${JSON.stringify(tasks)}::text::jsonb) as t(title text, minutes int, n int)`;
       await tx`update work_quotes set project_id = ${row.id} where id = ${quote.id}`;
-      return row.id;
+      return row;
     });
-    return project ? Response.json({ project }) : bad("This devis already has a project.", 409);
+    return project ? Response.json({ project: project.id, slug: project.slug }) : bad("This devis already has a project.", 409);
   }
 
   const client = text(body.client, 120);
@@ -117,7 +117,7 @@ export async function POST(req: NextRequest) {
   }
 
   const day = today();
-  const id = await createQuote(g.db, {
+  const made = await createQuote(g.db, {
     project_id: projectId,
     lang,
     client_name: client,
@@ -133,7 +133,7 @@ export async function POST(req: NextRequest) {
     },
     lines,
   });
-  return Response.json({ id });
+  return Response.json(made);
 }
 
 export async function PUT(req: NextRequest) {

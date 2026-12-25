@@ -18,14 +18,14 @@ export default async function ProjectsPage() {
   if (!db) return notice;
 
   const timer = await activeTimer(db);
-  if (timer) redirect(`/admin/projects/${timer.project_id}`);
+  if (timer) redirect(`/admin/projects/${timer.project_slug}`);
   // Active ones first, then whichever had time or a change most recently.
-  const [last] = await db<{ id: string }[]>`
-    select p.id from work_projects p
+  const [last] = await db<{ slug: string }[]>`
+    select p.slug from work_projects p
     order by (p.status = 'active') desc,
              greatest(p.updated_at, (select max(e.started_at) from work_entries e where e.project_id = p.id)) desc
     limit 1`;
-  if (last) redirect(`/admin/projects/${last.id}`);
+  if (last) redirect(`/admin/projects/${last.slug}`);
 
   const bar = await barData(db);
   return (

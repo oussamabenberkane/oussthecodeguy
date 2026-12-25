@@ -26,14 +26,17 @@ export async function ready(): Promise<{ db: Db; notice?: undefined } | { db?: u
     };
   }
   if (!migrated) {
-    const [row] = await db<{ there: boolean }[]>`select to_regclass('work_quotes') is not null as there`;
+    // The latest thing db/06.sql adds, so an older database is asked to run it again.
+    const [row] = await db<{ there: boolean }[]>`
+      select exists (select 1 from information_schema.columns
+                     where table_schema = current_schema() and table_name = 'work_projects' and column_name = 'slug') as there`;
     migrated = row.there;
   }
   if (migrated) return { db };
   return {
     notice: (
       <Notice title="Projects need a database update">
-        <p>The tables for this page don&apos;t exist yet. Run this once, then reload:</p>
+        <p>The database is missing something this page needs. Run this once, then reload:</p>
         <ul>
           <li>
             <code>node --env-file=.env.local scripts/apply-admin-migration.mjs</code>

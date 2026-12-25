@@ -1,10 +1,10 @@
-// /admin/projects/quotes/[id] — one devis: its wording in both languages, its
+// /admin/projects/quotes/<number> — one devis: its wording in both languages, its
 // lines and prices, and the PDF.
 
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { findQuote } from "@/lib/quote-data";
-import { asUuid } from "@/lib/request";
+import { quoteSlug } from "@/lib/slugs";
 import AdminShell from "../../../shell";
 import { barData, TopBar } from "../../bar";
 import { ready } from "../../ready";
@@ -16,9 +16,10 @@ export const dynamic = "force-dynamic";
 export default async function QuotePage({ params }: { params: Promise<{ id: string }> }) {
   const { db, notice } = await ready();
   if (!db) return notice;
-  const id = asUuid((await params).id);
-  const [quote, bar] = await Promise.all([id ? findQuote(db, id) : null, barData(db)]);
+  const ref = (await params).id;
+  const [quote, bar] = await Promise.all([findQuote(db, ref), barData(db)]);
   if (!quote) notFound();
+  if (ref !== quoteSlug(quote.number)) redirect(`/admin/projects/quotes/${quoteSlug(quote.number)}`);
   return (
     <AdminShell active="projects">
       <Hall>
@@ -32,7 +33,7 @@ export default async function QuotePage({ params }: { params: Promise<{ id: stri
               </Link>
             </div>
           </div>
-          <QuoteEditor initial={quote} />
+          <QuoteEditor initial={quote} projectSlug={bar.all.find((p) => p.id === quote.project_id)?.slug ?? null} />
         </main>
       </Hall>
     </AdminShell>

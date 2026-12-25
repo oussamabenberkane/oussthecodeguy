@@ -22,6 +22,7 @@ import {
   type QuoteText,
   type Unit,
 } from "@/lib/quote";
+import { quoteSlug } from "@/lib/slugs";
 import { send } from "../../../client";
 import { RemoveButton } from "../../../outreach/controls";
 import { SideTabs } from "../../side-tabs";
@@ -30,7 +31,14 @@ import { NumberInput } from "../controls";
 const LANGS: Record<QuoteLang, string> = { fr: "French", en: "English" };
 const URL = "/api/admin/work/quotes";
 
-export function QuoteEditor({ initial }: { initial: Quote }) {
+export function QuoteEditor({
+  initial,
+  projectSlug,
+}: {
+  initial: Quote;
+  /** The address of the project it belongs to, when it has one. */
+  projectSlug: string | null;
+}) {
   const router = useRouter();
   const [quote, setQuote] = useState(initial);
   const [state, setState] = useState<"saved" | "waiting" | "failed">("saved");
@@ -120,7 +128,7 @@ export function QuoteEditor({ initial }: { initial: Quote }) {
     const ok = await save();
     setBusy(null);
     if (!ok) return tab?.close();
-    const url = `${URL}/${quote.id}/pdf?lang=${lang}${download ? "&download=1" : ""}`;
+    const url = `${URL}/${quoteSlug(quote.number)}/pdf?lang=${lang}${download ? "&download=1" : ""}`;
     if (tab) tab.location.href = url;
     else window.location.assign(url);
   };
@@ -390,7 +398,7 @@ export function QuoteEditor({ initial }: { initial: Quote }) {
                   </div>
                   <div className="wk-details-foot">
                     {quote.project_id ? (
-                      <Link className="adm-btn" href={`/admin/projects/${quote.project_id}`}>
+                      <Link className="adm-btn" href={`/admin/projects/${projectSlug ?? quote.project_id}`}>
                         Open its project
                       </Link>
                     ) : (
@@ -402,7 +410,7 @@ export function QuoteEditor({ initial }: { initial: Quote }) {
                           setBusy("project");
                           const res = (await save()) ? await send(URL, "POST", { action: "project", id: quote.id }) : null;
                           setBusy(null);
-                          if (res?.ok) router.push(`/admin/projects/${(res.data as { project: string }).project}`);
+                          if (res?.ok) router.push(`/admin/projects/${(res.data as { slug: string }).slug}`);
                           else if (res) setError(res.error);
                         }}
                       >

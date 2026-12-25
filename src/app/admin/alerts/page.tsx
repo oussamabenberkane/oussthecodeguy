@@ -1,6 +1,7 @@
 // /admin/alerts — the feed of things worth knowing (application link opened,
 // watched company visited, highly engaged visitor) and how you hear about them.
 
+import { visitorSlug } from "@/lib/slugs";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { emailConfigured, getAlertSettings, type AlertKind } from "@/lib/alerts";
@@ -108,7 +109,7 @@ export default async function AlertsPage() {
                       <p className="adm-feed-meta">
                         {a.visitor_id && (
                           <>
-                            <Link href={`/admin/visitors/${a.visitor_id}`}>See this visitor</Link>
+                            <Link href={`/admin/visitors/${visitorSlug(a.visitor_id)}`}>See this visitor</Link>
                             {" · "}
                           </>
                         )}

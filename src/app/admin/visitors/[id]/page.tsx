@@ -1,4 +1,4 @@
-// /admin/visitors/[id] — one visitor's whole story: every visit, what they
+// /admin/visitors/<slug> — one visitor's whole story: every visit, what they
 // opened, what they asked and wrote.
 
 import Link from "next/link";
@@ -8,7 +8,7 @@ import { projectTitle, referrerHost, sectionName } from "@/lib/admin-data";
 import { isCmsAdmin } from "@/lib/cms-auth";
 import { database } from "@/lib/database";
 import { HOT_WINDOW_DAYS, loadSignals, scoreVisitor } from "@/lib/engagement";
-import { asUuid } from "@/lib/request";
+import { visitorRange, visitorSlug } from "@/lib/slugs";
 import { LabelEditor } from "../../controls";
 import AdminShell from "../../shell";
 import { Empty, Notice, Panel, Section, fmtDuration, fmtWhen } from "../../ui";
@@ -92,8 +92,9 @@ function describe(e: EventRow): ReactNode {
 
 export default async function VisitorPage({ params }: { params: Promise<{ id: string }> }) {
   if (!(await isCmsAdmin())) redirect("/admin");
-  const id = asUuid((await params).id);
-  if (!id) notFound();
+  const ref = (await params).id;
+  const range = visitorRange(ref);
+  if (!range) notFound();
   const db = database();
   if (!db) {
     return (
@@ -104,6 +105,16 @@ export default async function VisitorPage({ params }: { params: Promise<{ id: st
       </Notice>
     );
   }
+
+  const [found] = await db<{ id: string; label: string | null; company: string | null }[]>`
+    select id, label, company from visitors where id between ${range[0]}::uuid and ${range[1]}::uuid
+    order by last_seen desc limit 1`;
+  if (found) {
+    const slug = visitorSlug(found.id, found.label || found.company);
+    if (ref !== slug) redirect(`/admin/visitors/${slug}`);
+  }
+  // Nothing matches it: the queries come back empty and the page says so.
+  const id = found?.id ?? range[0];
 
   const [[visitor], sessions, events, chats, messages, [signals]] = await Promise.all([
     db<VisitorRow[]>`select id, label, company, visit_count::int as visit_count, first_seen, last_seen,
@@ -238,7 +249,7 @@ export default async function VisitorPage({ params }: { params: Promise<{ id: st
             )}
             {chats.length > 0 && (
               <p className="adm-gap">
-                <Link className="adm-text-link" href={`/admin/chat?visitor=${id}`}>
+                <Link className="adm-text-link" href={`/admin/chat?visitor=${visitorSlug(id)}`}>
                   Read {chats.length === 1 ? "the question and its answer" : `all ${chats.length} questions and answers`}
                 </Link>
               </p>

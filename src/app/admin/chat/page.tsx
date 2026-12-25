@@ -1,12 +1,12 @@
 // /admin/chat — every Ask Ouss question: searchable, tied to the visitor who
 // asked it, with the topics people keep raising and replies you can flag.
 
+import { visitorRange, visitorSlug } from "@/lib/slugs";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { isCmsAdmin } from "@/lib/cms-auth";
 import { database } from "@/lib/database";
 import { notOwner } from "@/lib/owner";
-import { asUuid } from "@/lib/request";
 import AdminShell from "../shell";
 import { Empty, Notice, Panel, Section, fmtWhen } from "../ui";
 import { Markdown } from "@/components/markdown";
@@ -88,7 +88,8 @@ export default async function ChatPage({
   const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
   const q = one(sp.q).trim().slice(0, 80);
   const filter = FILTERS.some((f) => f.id === one(sp.filter)) ? one(sp.filter) : "all";
-  const visitor = asUuid(one(sp.visitor)) ?? "";
+  const asked = visitorRange(one(sp.visitor));
+  const visitor = asked ? visitorSlug(asked[0]) : "";
   const page = Math.max(1, Math.floor(Number(one(sp.page))) || 1);
 
   const like = `%${q.replace(/[\\%_]/g, "\\$&")}%`;
@@ -96,7 +97,7 @@ export default async function ChatPage({
   if (q) conds.push(db`(c.question ilike ${like} or c.reply ilike ${like})`);
   if (filter === "failed") conds.push(db`c.status = 'error'`);
   if (filter === "flagged") conds.push(db`f.chat_id is not null`);
-  if (visitor) conds.push(db`c.visitor_id = ${visitor}`);
+  if (asked) conds.push(db`c.visitor_id between ${asked[0]}::uuid and ${asked[1]}::uuid`);
   const where = conds.reduce((a, b) => db`${a} and ${b}`);
 
   let rows: ChatRow[];
@@ -306,11 +307,11 @@ export default async function ChatPage({
                           {c.visitor_id && (
                             <>
                               {" · "}
-                              <Link href={href({ visitor: c.visitor_id, page: 1 })}>
+                              <Link href={href({ visitor: visitorSlug(c.visitor_id), page: 1 })}>
                                 All their questions
                               </Link>
                               {" · "}
-                              <Link href={`/admin/visitors/${c.visitor_id}`}>Everything they did</Link>
+                              <Link href={`/admin/visitors/${visitorSlug(c.visitor_id)}`}>Everything they did</Link>
                             </>
                           )}
                         </p>

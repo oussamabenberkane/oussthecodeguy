@@ -23,6 +23,7 @@ export interface ProjectLink {
 
 export interface Project {
   id: string;
+  slug: string;
   name: string;
   kind: ProjectKind;
   status: ProjectStatus;
@@ -58,6 +59,7 @@ export interface ActiveTimer {
   id: string;
   project_id: string;
   project: string;
+  project_slug: string;
   task_id: string | null;
   task: string | null;
   seconds: number;

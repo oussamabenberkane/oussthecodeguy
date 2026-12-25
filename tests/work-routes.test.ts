@@ -73,6 +73,22 @@ describe.skipIf(!hasDatabase)("projects workspace", () => {
     expect([a.status, b.status]).toEqual([200, 409]);
   });
 
+  it("gives each project a readable address that a rename keeps", async () => {
+    const slug = async (name: string) =>
+      ((await (await post(addProject, { name })).json()) as { slug: string }).slug;
+    expect(await slug("FlowZone")).toBe("flowzone");
+    expect(await slug("Flow Zone!")).toBe("flow-zone");
+    expect(await slug("flowzone")).toBe("flowzone-2");
+    expect(await slug("Étude à l’été")).toBe("etude-a-l-ete");
+    // Pages of their own, and a name with no Latin letters.
+    expect(await slug("Time")).toBe("time-2");
+    expect(await slug("مشروع")).toBe("project");
+    const found = (await findProject(db(), "flowzone"))!;
+    await post(editProject, { id: found.id, name: "Renamed" }, "PATCH");
+    expect(await findProject(db(), "flowzone")).toMatchObject({ id: found.id, name: "Renamed" });
+    expect(await findProject(db(), found.id)).toMatchObject({ slug: "flowzone" });
+  });
+
   it("counts worked time without the pauses", async () => {
     const entry = await id(await timer({ action: "start", project }));
     await pass(600);
@@ -162,6 +178,7 @@ describe.skipIf(!hasDatabase)("projects workspace", () => {
     const year = today().slice(0, 4);
     expect(numbers).toEqual([1, 2, 3].map((n) => `D-${year}-00${n}`));
     const quote = (await findQuote(db(), first))!;
+    expect(await findQuote(db(), `d-${year}-001`)).toMatchObject({ id: first });
     expect(quote).toMatchObject({ client_name: "Acme", currency: "EUR", texts: { en: { title: "Voteer" } } });
     expect(quote.lines[0]).toMatchObject({ qty: 2, price: 25, en: { title: "Login" } });
 
@@ -176,8 +193,9 @@ describe.skipIf(!hasDatabase)("projects workspace", () => {
     // Deleting the project keeps the quote, which can then start a new one, once.
     await dropProject(new NextRequest(`https://example.test/x?id=${project}`, { method: "DELETE" }));
     const start = () => post(addQuote, { action: "project", id: first });
-    const { project: made } = (await (await start()).json()) as { project: string };
+    const { project: made, slug } = (await (await start()).json()) as { project: string; slug: string };
     expect(await projectTasks(db(), made)).toMatchObject([{ title: "Login", estimate_minutes: 120 }]);
+    expect(await findProject(db(), slug)).toMatchObject({ id: made });
     expect((await start()).status).toBe(409);
   });
 

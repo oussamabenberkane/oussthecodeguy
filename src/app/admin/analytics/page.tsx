@@ -5,6 +5,7 @@
 // always fresh (force-dynamic). Range and bot-visibility live in the URL
 // (?days=7|30|90&bots=1) so the header tabs are plain links.
 
+import { visitorSlug } from "@/lib/slugs";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { figures, projectTitle, referrerHost, sectionName } from "@/lib/admin-data";
@@ -409,7 +410,7 @@ export default async function AdminPage({
                       return (
                         <tr key={s.id}>
                           <td className="num">
-                            <Link className="adm-text-link" href={`/admin/visitors/${s.visitor_id}`}>
+                            <Link className="adm-text-link" href={`/admin/visitors/${visitorSlug(s.visitor_id)}`}>
                               {fmtWhen(s.started_at)}
                             </Link>
                           </td>

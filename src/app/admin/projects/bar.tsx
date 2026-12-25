@@ -41,8 +41,8 @@ export function TopBar({
   return (
     <header className="wk-top">
       <Switcher
-        projects={shown.map(({ id, name, next_id }) => ({ id, name, next_id }))}
-        others={all.filter((p) => !shown.includes(p)).map((p) => ({ id: p.id, name: p.name, status: STATUSES[p.status] }))}
+        projects={shown.map(({ id, slug, name, next_id }) => ({ id, slug, name, next_id }))}
+        others={all.filter((p) => !shown.includes(p)).map((p) => ({ id: p.id, slug: p.slug, name: p.name, status: STATUSES[p.status] }))}
         current={current}
         running={active?.project_id ?? null}
         portfolio={portfolio}

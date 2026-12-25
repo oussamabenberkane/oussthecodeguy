@@ -1,15 +1,15 @@
-// /admin/projects/[id] — the focus desk, on one screen: the timer across the top,
+// /admin/projects/<slug> — the focus desk, on one screen: the timer across the top,
 // then the tasks beside a panel of tabs for everything else. GitHub is loaded on its own, so a slow
 // answer never holds up the page. Reading the session cookie keeps this dynamic;
 // it isn't forced, because that would switch off the short cache on GitHub calls.
 
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { repoActivity } from "@/lib/github";
 import { formatMoney, QUOTE_STATUSES, totals } from "@/lib/quote";
 import { listQuotes, quoteProfile } from "@/lib/quote-data";
-import { asUuid } from "@/lib/request";
+import { quoteSlug } from "@/lib/slugs";
 import { TZ } from "@/lib/timezone";
 import { addDays, dayLabel, dueLabel, hours, KINDS, STATUSES } from "@/lib/work";
 import {
@@ -86,9 +86,11 @@ async function GitHub({ project, repo }: { project: string; repo: string }) {
 export default async function ProjectPage({ params }: { params: Promise<{ id: string }> }) {
   const { db, notice } = await ready();
   if (!db) return notice;
-  const id = asUuid((await params).id);
-  const project = id && (await findProject(db, id));
+  const ref = (await params).id;
+  const project = await findProject(db, ref);
   if (!project) notFound();
+  // An old address with the id still arrives at the right place.
+  if (ref !== project.slug) redirect(`/admin/projects/${project.slug}`);
 
   const day = today();
   const week = weekStart(day);
@@ -242,7 +244,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
                       </dl>
                       <HoursChart days={days.map((d) => ({ ...d, label: dayLabel(d.day, day), text: hours(d.seconds) }))} />
                       <p className="wk-after">
-                        <Link className="adm-text-link" href={`/admin/projects/time?project=${project.id}`}>
+                        <Link className="adm-text-link" href={`/admin/projects/time?project=${project.slug}`}>
                           Open the time sheet
                         </Link>
                       </p>
@@ -282,7 +284,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
                         <ul className="wk-repo">
                           {quotes.map((q) => (
                             <li key={q.id}>
-                              <Link href={`/admin/projects/quotes/${q.id}`}>
+                              <Link href={`/admin/projects/quotes/${quoteSlug(q.number)}`}>
                                 {q.number}, {q.client_name}
                               </Link>
                               <small className="num">

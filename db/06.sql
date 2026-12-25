@@ -19,6 +19,46 @@ create table if not exists work_projects (
   updated_at timestamptz not null default now()
 );
 
+-- The project's address: /admin/projects/<slug>. It is made from the name when the
+-- project is created and stays after a rename, so links to it keep working.
+alter table work_projects add column if not exists slug text unique;
+
+-- Accents are dropped, anything else that isn't a Latin letter or a figure becomes
+-- a dash. 'time' and 'quotes' are pages of their own.
+create or replace function work_project_slug(name text) returns text language plpgsql as $$
+declare
+  base text := regexp_replace(lower(normalize(name, NFD)), '[\u0300-\u036f]', '', 'g');
+  candidate text;
+  n integer := 1;
+begin
+  base := trim(both '-' from left(trim(both '-' from regexp_replace(base, '[^a-z0-9]+', '-', 'g')), 60));
+  if base = '' then base := 'project'; end if;
+  candidate := base;
+  while candidate in ('time', 'quotes') or exists (select 1 from work_projects p where p.slug = candidate) loop
+    n := n + 1;
+    candidate := base || '-' || n;
+  end loop;
+  return candidate;
+end $$;
+
+create or replace function work_project_set_slug() returns trigger language plpgsql as $$
+begin
+  if new.slug is null then new.slug := work_project_slug(new.name); end if;
+  return new;
+end $$;
+drop trigger if exists work_project_slug on work_projects;
+create trigger work_project_slug before insert on work_projects
+  for each row execute function work_project_set_slug();
+
+-- Projects made before slugs existed, oldest first so it gets the plain one.
+do $$
+declare row record;
+begin
+  for row in select id, name from work_projects where slug is null order by created_at loop
+    update work_projects set slug = work_project_slug(row.name) where id = row.id;
+  end loop;
+end $$;
+
 create table if not exists work_milestones (
   id uuid primary key default gen_random_uuid(),
   project_id uuid not null references work_projects(id) on delete cascade,

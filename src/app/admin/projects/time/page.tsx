@@ -2,7 +2,6 @@
 // period, every session, and the same thing as CSV or on paper.
 
 import Link from "next/link";
-import { asUuid } from "@/lib/request";
 import { addDays, asDay, dayLabel, daysBetween, hours } from "@/lib/work";
 import { secondsPerDay, secondsPerProject, sessions, today, weekStart } from "@/lib/work-data";
 import AdminShell from "../../shell";
@@ -40,11 +39,13 @@ export default async function TimePage({
   let to = asDay(one(query.to)) ?? day;
   if (from > to) [from, to] = [to, from];
   if (daysBetween(from, to) > 366) from = addDays(to, -366);
-  const project = asUuid(one(query.project));
+  const bar = await barData(db);
+  const asked = one(query.project);
+  const chosen = bar.all.find((p) => p.slug === asked || p.id === asked);
+  const project = chosen?.id ?? null;
   const range = { from, to, project };
 
-  const [bar, days, split, list] = await Promise.all([
-    barData(db),
+  const [days, split, list] = await Promise.all([
     secondsPerDay(db, range),
     secondsPerProject(db, range),
     sessions(db, range, SHOWN),
@@ -53,8 +54,8 @@ export default async function TimePage({
   const total = days.reduce((n, d) => n + d.seconds, 0);
   const worked = days.filter((d) => d.seconds > 0).length;
   const most = Math.max(1, ...split.map((s) => s.seconds));
-  const name = projects.find((p) => p.id === project)?.name;
-  const link = (f: string, t: string) => `?${new URLSearchParams({ from: f, to: t, ...(project ? { project } : {}) })}`;
+  const name = chosen?.name;
+  const link = (f: string, t: string) => `?${new URLSearchParams({ from: f, to: t, ...(chosen ? { project: chosen.slug } : {}) })}`;
   const period = from === to ? dayLabel(from, day) : `${dayLabel(from, day)} to ${dayLabel(to, day)}`;
 
   return (
@@ -109,10 +110,10 @@ export default async function TimePage({
             </label>
             <label>
               <span>Project</span>
-              <select key={project} name="project" className="adm-select" defaultValue={project ?? ""}>
+              <select key={project} name="project" className="adm-select" defaultValue={chosen?.slug ?? ""}>
                 <option value="">All projects</option>
                 {projects.map((p) => (
-                  <option key={p.id} value={p.id}>
+                  <option key={p.id} value={p.slug}>
                     {p.name}
                   </option>
                 ))}

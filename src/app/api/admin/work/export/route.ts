@@ -2,9 +2,8 @@
 
 import type { NextRequest } from "next/server";
 import { guard } from "@/lib/admin-api";
-import { asUuid } from "@/lib/request";
 import { asDay } from "@/lib/work";
-import { sessions } from "@/lib/work-data";
+import { findProject, sessions } from "@/lib/work-data";
 
 export const runtime = "nodejs";
 
@@ -22,7 +21,9 @@ export async function GET(req: NextRequest) {
   const from = asDay(query.get("from"));
   const to = asDay(query.get("to"));
   if (!from || !to || from > to) return Response.json({ error: "Pick a period." }, { status: 400 });
-  const rows = await sessions(g.db, { from, to, project: asUuid(query.get("project")) }, 20_000);
+  const wanted = query.get("project");
+  const project = wanted ? (await findProject(g.db, wanted))?.id : null;
+  const rows = await sessions(g.db, { from, to, project }, 20_000);
   const csv = [
     ["Date", "Start", "End", "Hours", "Project", "Task", "Note"],
     ...rows.reverse().map((r) => [r.day, r.from, r.to, (r.seconds / 3600).toFixed(2), r.project, r.task, r.note]),

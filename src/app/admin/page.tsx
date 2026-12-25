@@ -1,6 +1,7 @@
 // /admin — what needs you today: project deadlines, unanswered messages, new
 // alerts, applications to follow up and answers to check. Signed-out visitors get the detour page.
 
+import { visitorSlug } from "@/lib/slugs";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { figures } from "@/lib/admin-data";
@@ -78,7 +79,7 @@ async function loadAttention(db: Db) {
       id: a.id,
       title: a.title,
       body: a.body,
-      href: a.visitor_id ? `/admin/visitors/${a.visitor_id}` : "/admin/alerts",
+      href: a.visitor_id ? `/admin/visitors/${visitorSlug(a.visitor_id)}` : "/admin/alerts",
       when: at(a.created_at),
     }))),
     followUps: group(followUps, followUps.map((f) => ({

@@ -1,5 +1,5 @@
 // /api/admin/work/projects
-// POST {name, kind} or {slug} (from the portfolio) → {id} · PATCH {id, …fields} · DELETE ?id=
+// POST {name, kind} or {slug} (from the portfolio) → {id, slug} · PATCH {id, …fields} · DELETE ?id=
 // Admin-cookie gated.
 
 import type { NextRequest } from "next/server";
@@ -33,7 +33,7 @@ export async function POST(req: NextRequest) {
     const [row] = await g.db`
       insert into work_projects (name, kind, goal, links, portfolio_slug)
       values (${project.title}, 'product', ${project.summary}, ${JSON.stringify(links)}::text::jsonb, ${slug})
-      on conflict (portfolio_slug) do nothing returning id`;
+      on conflict (portfolio_slug) do nothing returning id, slug`;
     return row ? Response.json(row) : bad("That project is already here.", 409);
   }
 
@@ -41,7 +41,7 @@ export async function POST(req: NextRequest) {
   if (!name) return bad("Give the project a name.");
   const kind = body?.kind ?? "product";
   if (typeof kind !== "string" || !Object.hasOwn(KINDS, kind)) return bad("Pick a type from the list.");
-  const [row] = await g.db`insert into work_projects (name, kind) values (${name}, ${kind}) returning id`;
+  const [row] = await g.db`insert into work_projects (name, kind) values (${name}, ${kind}) returning id, slug`;
   return Response.json(row);
 }
 
