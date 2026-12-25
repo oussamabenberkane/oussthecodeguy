@@ -26,6 +26,7 @@ import { isOwnerRequest } from "@/lib/owner";
 import { checkHot, raiseAlert } from "@/lib/alerts";
 import { asUuid, clientIp, rateLimiter } from "@/lib/request";
 import { applyRetention } from "@/lib/retention";
+import { companyNetwork, type Connection } from "@/lib/network";
 
 export const runtime = "nodejs";
 
@@ -117,7 +118,7 @@ async function enrichSession(sessionId: string, visitorId: string, ip: string) {
       country?: string;
       city?: string;
       region?: string;
-      connection?: { org?: string; isp?: string };
+      connection?: Connection;
     };
     if (!data?.success) return;
     const org = data.connection?.org?.slice(0, 200) || null;
@@ -129,10 +130,10 @@ async function enrichSession(sessionId: string, visitorId: string, ip: string) {
         ...(data.city ? { city: data.city } : {}),
         ...(data.region ? { region: data.region } : {}),
       })} where id = ${sessionId}`;
-    // Only surface real organizations on the visitor card, not consumer ISPs.
-    if (org && org !== isp) {
-      await db`update visitors set company = ${org} where id = ${visitorId} and company is null`;
-      await checkWatchlist(sessionId, visitorId, org);
+    const company = companyNetwork(data.connection ?? {})?.slice(0, 200);
+    if (company) {
+      await db`update visitors set company = ${company} where id = ${visitorId} and company is null`;
+      await checkWatchlist(sessionId, visitorId, company);
     }
   } catch {
     // enrichment is strictly best-effort

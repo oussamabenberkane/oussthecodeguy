@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { POST as contact } from "@/app/api/contact/route";
 import { POST as login } from "@/app/api/admin/login/route";
 import { DELETE as deleteVisitor } from "@/app/api/admin/visitors/route";
@@ -55,6 +55,32 @@ describe.skipIf(!hasDatabase)("tracking", () => {
     }
     const alerts = await db()`select kind from alerts where visitor_id = ${who.vid}`;
     expect(alerts.map((a) => a.kind)).toEqual(["hot"]);
+  });
+
+  it("raises an alert for a watched company, but not for home customers of a watched provider", async () => {
+    await db()`insert into watchlist (name, match) values ('Initech', 'initech'), ('Big Telecom', 'big telecom')`;
+    const visit = async (ip: string, org: string, isp: string, type: string) => {
+      const who = ids();
+      const lookup = vi
+        .spyOn(globalThis, "fetch")
+        .mockResolvedValue(Response.json({ success: true, connection: { org, isp, type } }));
+      await beacon({ kind: "start", path: "/", ...who }, { ip });
+      await settle();
+      expect(lookup).toHaveBeenCalledOnce();
+      lookup.mockRestore();
+      const alerts = await db()`select kind from alerts where visitor_id = ${who.vid}`;
+      const [v] = await db()`select company from visitors where id = ${who.vid}`;
+      return { alerts: alerts.map((x) => x.kind), company: v.company };
+    };
+    expect(await visit("203.0.113.1", "Initech LLC", "Initech LLC", "business")).toEqual({
+      alerts: ["watchlist"],
+      company: "Initech LLC",
+    });
+    expect(await visit("203.0.113.2", "Initech LLC", "Big Telecom", "isp")).toEqual({
+      alerts: ["watchlist"],
+      company: "Initech LLC",
+    });
+    expect(await visit("203.0.113.3", "Big Telecom", "Big Telecom", "isp")).toEqual({ alerts: [], company: null });
   });
 
   it("ignores the owner and malformed beacons", async () => {
