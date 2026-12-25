@@ -14,8 +14,8 @@ const HOLD = 5; // seconds the beam stays where someone tapped
 const STILL = 14; // the moment shown when nothing may move
 
 /**
- * The colours of the light, one after the other: the haze in the sky, taken from
- * the journey, about and first project sections, then the lamp and its beam.
+ * The colours of the light, one after the other: the haze in the sky
+ * (green, wine, violet), then the lamp and its beam.
  */
 const LIGHTS = [
   [0x1b, 0x4a, 0x35, 0xbd, 0xf3, 0x45],
