@@ -1,4 +1,4 @@
-/** WebGL and point-cloud helpers shared by the two reels (services and passions) and the footer's bay. */
+/** WebGL helpers: the services reel's camera and points, and what every scene on the site uses to start. */
 
 export type Vec3 = [number, number, number];
 export type Frame = {
@@ -22,10 +22,6 @@ export type Scene = {
   /** Builds one shape ahead of time. Returns false when all are ready. */
   prepare: () => boolean;
   draw: (frame: Frame) => Label[];
-  /** What a tap (with its clip-space position) or the scene's button does. */
-  act?: (at?: [number, number]) => void;
-  /** True while something started by the visitor is still moving. */
-  busy?: () => boolean;
   dispose: () => void;
 };
 

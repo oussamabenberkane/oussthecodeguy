@@ -1,0 +1,144 @@
+/* The About section: things on a ledge, a lamp, and their shadows on the section
+   itself. The canvas lies right on top of the section's colour (.melt ::before),
+   reaches as far up as it does and melts in the same way, so it has no edge. */
+.lamp-wall {
+  --unit: calc(100vw / 7.6); /* as in lamplight-plan.ts */
+  position: relative;
+  margin-inline: calc(var(--pad) * -1);
+  /* The ledge, and enough wall above it for the shadows; they may pass behind the words. */
+  padding: 0 var(--pad) min(var(--unit) * 2.4, 816px);
+  /* Sideways drags move the lamp; vertical ones still scroll the page. */
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+.lamp-canvas {
+  position: absolute;
+  inset: calc(var(--melt) * -2) 0 0;
+  z-index: -1;
+  width: 100%;
+  height: calc(100% + var(--melt) * 2);
+  mask-image: linear-gradient(var(--melt-in));
+  opacity: 0;
+  transition: opacity 0.6s;
+  pointer-events: none;
+}
+/* Drawn by scripts/about/still.mjs, in the scene's own proportions. */
+.lamp-still {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -1;
+  width: 100%;
+  height: auto;
+  mask-image: linear-gradient(transparent, #000 30%);
+  transition: opacity 0.6s;
+  pointer-events: none;
+}
+.lamp[data-ready="true"] .lamp-canvas {
+  opacity: 1;
+}
+.lamp[data-ready="true"] .lamp-still {
+  opacity: 0;
+}
+.lamp-head {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 27rem);
+  align-items: end;
+  gap: 0.6rem 5vw;
+}
+.lamp-head .caption {
+  grid-column: 1 / -1;
+}
+.lamp-head h2 {
+  text-wrap: balance;
+}
+.lamp-head > p:not(.caption) {
+  color: var(--ink2);
+}
+
+/* Each name stands under its thing. */
+.lamp-things {
+  position: relative;
+  height: 44px;
+  margin: 0.5rem calc(var(--pad) * -1) 0;
+}
+.lamp-things button {
+  position: absolute;
+  inset-inline-start: calc(var(--at) * 100%);
+  min-width: 44px;
+  height: 44px;
+  padding: 0 0.5rem;
+  font-size: 0.88rem;
+  white-space: nowrap;
+  color: var(--ink2);
+  opacity: 0.78;
+  transform: translateX(-50%);
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+[dir="rtl"] .lamp-things button {
+  transform: translateX(50%);
+}
+.lamp-things button:is(:hover, [aria-pressed="true"]) {
+  opacity: 1;
+}
+.lamp-things button::after {
+  content: "";
+  position: absolute;
+  inset: auto 0.5rem 6px;
+  height: 2px;
+  background: var(--lime);
+  transform: scaleX(0);
+  transition: transform 0.3s var(--ease);
+}
+.lamp-things button[aria-pressed="true"]::after {
+  transform: none;
+}
+.lamp-said {
+  max-width: 46rem;
+  min-height: 3.2em;
+  margin: 0.9rem auto 0;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--ink2);
+}
+.lamp-said strong {
+  font-weight: 600;
+}
+
+@media (max-width: 759px) {
+  .lamp-wall {
+    --unit: 20vw;
+    padding-bottom: calc(var(--unit) * 3.1);
+  }
+  .lamp-head {
+    grid-template-columns: 1fr;
+  }
+  .lamp-things {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    height: auto;
+    margin-inline: 0;
+  }
+  .lamp-things button,
+  [dir="rtl"] .lamp-things button {
+    position: relative;
+    inset: auto;
+    padding: 0;
+    font-size: 0.82rem;
+    transform: none;
+  }
+  .lamp-things button::after {
+    inset-inline: 25%;
+  }
+  .lamp-said {
+    min-height: 6.2em;
+    margin-top: 0.7rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lamp-canvas,
+  .lamp-still,
+  .lamp-things button::after {
+    transition: none;
+  }
+}
