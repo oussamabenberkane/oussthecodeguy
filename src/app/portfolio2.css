@@ -1349,12 +1349,19 @@ button[aria-expanded="true"] .xp-name {
 
 /* ---- footer: Béjaïa at night ------------------------------------------- */
 /* The sky starts in the colour of the section above and lightens towards the
-   horizon; the last row stands in the water. */
+   horizon. The text stands in the sky and the last row in the water; the bay
+   fills what is left of the height. The canvas (bay-stage.tsx) covers the whole
+   footer and reads its first colour from background-color. */
 .site-foot {
   --sky: var(--deep);
   position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template: auto 1fr / 100%;
+  min-height: min(85svh, 62rem);
+  overflow: clip;
   color: white;
-  background: linear-gradient(var(--sky), #14425f 85%);
+  background: linear-gradient(var(--sky), #14425f 65%) var(--sky);
 }
 .study-page .site-foot {
   --sky: var(--sea);
@@ -1374,8 +1381,8 @@ button[aria-expanded="true"] .xp-name {
 .foot-name {
   margin-bottom: 0.4rem;
   font-family: Georgia, serif;
-  font-size: clamp(1.5rem, 2.2vw, 2rem);
-  line-height: 1.15;
+  font-size: clamp(1.9rem, 3.4vw, 3rem);
+  line-height: 1.1;
   letter-spacing: -0.035em;
   color: white;
 }
@@ -1411,23 +1418,29 @@ button[aria-expanded="true"] .xp-name {
   color: var(--lime);
   text-decoration-color: currentColor;
 }
-.foot-bay {
-  display: block;
+.foot-view {
+  position: relative;
+  z-index: -1;
+  grid-area: 2 / 1;
+  min-height: 22rem;
+}
+.foot-bay,
+.foot-night {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: auto;
+  height: 100%;
 }
-.foot-light {
-  animation: foot-light 6s ease-in-out infinite;
+.foot-bay {
+  overflow: visible;
 }
-@keyframes foot-light {
-  0%,
-  45%,
-  100% {
-    opacity: 0.35;
-  }
-  20% {
-    opacity: 1;
-  }
+.foot-night {
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 1.2s;
+}
+.foot-night[data-ready] {
+  opacity: 1;
 }
 .foot-base {
   display: flex;
@@ -1435,11 +1448,11 @@ button[aria-expanded="true"] .xp-name {
   align-items: center;
   justify-content: space-between;
   gap: 0.4rem 1.25rem;
-  margin-top: -1px; /* no hairline of sky between the drawing and its water */
+  grid-area: 2 / 1;
+  align-self: end;
   padding: 0.6rem var(--pad) 1.6rem;
   font-size: 0.8rem;
   color: var(--soft);
-  background: #04141f;
 }
 /* room for the Ask Ouss button, which floats over the end of the home page */
 .p2 .foot-base {
@@ -2276,13 +2289,13 @@ button[aria-expanded="true"] .xp-name {
   .foot-links :is(nav, .foot-social) {
     justify-content: flex-start;
   }
-  /* The whole drawing would be a thin strip: show the mountain and the cape. */
-  .foot-bay {
-    width: 190%;
-    margin-inline-start: -52%;
-  }
+  /* No taller than it is wide, so the summit and the lighthouse both fit. */
   .site-foot {
-    overflow-x: clip;
+    min-height: 0;
+  }
+  .foot-view {
+    height: min(100vw, 62svh);
+    min-height: 0;
   }
 }
 @media (max-width: 600px) {
@@ -2330,8 +2343,8 @@ button[aria-expanded="true"] .xp-name {
   html {
     scroll-behavior: auto;
   }
-  .foot-light {
-    animation: none;
+  .foot-night {
+    transition: none;
   }
   .p2-spark,
   .p2-ai-launch:after,

@@ -1,4 +1,4 @@
-/** WebGL and point-cloud helpers shared by the two reels (services and passions). */
+/** WebGL and point-cloud helpers shared by the two reels (services and passions) and the footer's bay. */
 
 export type Vec3 = [number, number, number];
 export type Frame = {
@@ -111,9 +111,8 @@ export const ease = (t: number) => t * t * (3 - 2 * t);
 export const blend = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /** Keeps the canvas at the right size, and gives up resolution before smoothness. */
-export function surface(gl: WebGLRenderingContext, canvas: HTMLCanvasElement, small: boolean) {
+export function surface(gl: WebGLRenderingContext, canvas: HTMLCanvasElement, small: boolean, limit = small ? 1.75 : 2) {
   const size = { width: 1, height: 1, dpr: 1 };
-  let limit = small ? 1.75 : 2;
   const resize = () => {
     size.width = Math.max(1, canvas.clientWidth);
     size.height = Math.max(1, canvas.clientHeight);

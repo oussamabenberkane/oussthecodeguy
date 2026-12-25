@@ -1,8 +1,9 @@
 // The end of every public page: who this is, the way to the rest of the site,
-// and Béjaïa at night.
+// and Béjaïa at night behind it all.
 
 import Link from "next/link";
 import BayOfBejaia from "@/components/bay-of-bejaia";
+import BayStage from "@/components/bay-stage";
 import BejaiaTime from "@/components/bejaia-time";
 import { pathFor, type Lang } from "@/lib/i18n";
 import { siteContent } from "@/lib/site-content";
@@ -47,7 +48,10 @@ export default async function SiteFooter({ lang, home = false }: { lang: Lang; h
           </div>
         </div>
       </div>
-      <BayOfBejaia />
+      <div className="foot-view">
+        <BayOfBejaia />
+      </div>
+      <BayStage />
       <div className="foot-base">
         <span>
           © 2026 <bdi>Oussama Benberkane</bdi>
