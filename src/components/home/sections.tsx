@@ -136,7 +136,7 @@ function Media({ project: p, sizes, hover }: { project: SiteProject; sizes: stri
 export function Skills({ lang, t }: Props) {
   return (
     <section className="p2-skills" id="skills">
-      <SkillsTabs title={t.skillsLabel} names={t.skillsTabs}>
+      <SkillsTabs label={t.skillsLabel} title={t.skillsTitle} text={t.skillsLede} names={t.skillsTabs}>
         <ServicesStage copy={t.services} talk={t.ui.talk} rtl={lang === "ar"} />
         <div>
           <p className="p2-skills-text">{t.skillsText}</p>
@@ -266,13 +266,13 @@ export function Journey({
 export function About({ lang, t }: Props) {
   return (
     <section className="p2-about band" id="about" aria-label={t.aboutTitle}>
-      <PassionsStage
-        copy={t.passions}
-        caption={t.aboutLabel}
-        title={t.aboutTitle}
-        text={t.aboutText}
-        rtl={lang === "ar"}
-      />
+      <header className="page-head" data-reveal>
+        <div>
+          <h1>{t.aboutTitle}</h1>
+          <p>{t.aboutText}</p>
+        </div>
+      </header>
+      <PassionsStage copy={t.passions} rtl={lang === "ar"} />
     </section>
   );
 }

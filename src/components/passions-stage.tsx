@@ -6,10 +6,10 @@ import Lamplight from "./lamplight";
 import ReelStage, { type ReelCopy } from "./reel-stage";
 import { useSound } from "./sound";
 
-type Props = { copy: ReelCopy; caption: string; title: string; text: string; rtl: boolean };
+type Props = { copy: ReelCopy; rtl: boolean };
 
 /** The person behind the work: a lamp-lit ledge with their things, then music, basketball, gaming, coding and books. */
-export default function PassionsStage({ copy, caption, title, text, rtl }: Props) {
+export default function PassionsStage({ copy, rtl }: Props) {
   const guitar = useRef<ReturnType<typeof createGuitar> | null>(null);
   const { playing } = useSound();
   const audible = useRef(playing);
@@ -30,13 +30,7 @@ export default function PassionsStage({ copy, caption, title, text, rtl }: Props
       rtl={rtl}
       load={load}
       layer={Lamplight}
-      opening={
-        <>
-          <p className="caption">{caption}</p>
-          <h1>{title}</h1>
-          <p>{text}</p>
-        </>
-      }
+      opening={<></>} // the page's heading already says it, so the ledge stands alone
     />
   );
 }

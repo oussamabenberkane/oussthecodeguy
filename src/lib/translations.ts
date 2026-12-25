@@ -20,6 +20,8 @@ const en = {
   viewProject: "View the project",
   visit: "Visit live product",
   skillsLabel: "Skills",
+  skillsTitle: "What I build, and with what.",
+  skillsLede: "Full-stack platforms, AI features and cloud systems, from the first screen to the server.",
   services: {
     label: "Services, interactive presentation",
     hint: "Drag to look around",
@@ -71,7 +73,6 @@ const en = {
   journeyLabel: "Experience",
   journeyTitle: "Experience and education.",
   education: "Education",
-  aboutLabel: "About",
   aboutTitle: "More than the stack.",
   aboutText:
     "I’m based in Béjaïa, Algeria. Off the clock, I play basketball and guitar, and I like a good film or book. Coaching and teaching have taught me how to explain a difficult idea and when to step back and listen.",
@@ -219,6 +220,8 @@ const fr: Translation = {
   viewProject: "Voir le projet",
   visit: "Voir le produit",
   skillsLabel: "Compétences",
+  skillsTitle: "Ce que je construis, et avec quoi.",
+  skillsLede: "Plateformes full-stack, fonctions d’IA et systèmes cloud, du premier écran au serveur.",
   services: {
     label: "Services, présentation interactive",
     hint: "Glissez pour explorer",
@@ -270,7 +273,6 @@ const fr: Translation = {
   journeyLabel: "Expérience",
   journeyTitle: "Le parcours derrière le produit.",
   education: "Formation",
-  aboutLabel: "À propos",
   aboutTitle: "Plus qu'une stack.",
   aboutText:
     "J'aime concevoir des systèmes, mais surtout comprendre ceux qui les utilisent. Le basketball, le coaching, l'enseignement et la musique nourrissent mon approche. Et j'aime les bons films et les bons livres.",
@@ -423,6 +425,8 @@ const ar: Translation = {
   viewProject: "عرض المشروع",
   visit: "زيارة المنتج",
   skillsLabel: "المهارات",
+  skillsTitle: "ما أبنيه، وبماذا أبنيه.",
+  skillsLede: "منصات متكاملة وميزات ذكاء اصطناعي وأنظمة سحابية، من أول شاشة إلى الخادم.",
   services: {
     label: "الخدمات، عرض تفاعلي",
     hint: "اسحب للاستكشاف",
@@ -474,7 +478,6 @@ const ar: Translation = {
   journeyLabel: "الخبرة",
   journeyTitle: "الرحلة وراء العمل.",
   education: "التعليم",
-  aboutLabel: "عني",
   aboutTitle: "أكثر من تقنيات.",
   aboutText:
     "أهتم بالأنظمة وبالأشخاص الذين يستخدمونها. كرة السلة والتدريب والتعليم والموسيقى تمنحني نظرة تعاونية ومتوازنة. وأحب الأفلام الجيدة والكتب.",

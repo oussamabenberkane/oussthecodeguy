@@ -65,7 +65,7 @@
   text-wrap: balance;
 }
 .p2 h2,
-.p2 :where(.sec-head, .p2-about) h1,
+.p2 :where(.sec-head) h1,
 .study-page h2 {
   font-size: clamp(1.9rem, 3.2vw, 3rem);
   line-height: 1.05;
@@ -766,23 +766,36 @@
 
 /* ---- skills -------------------------------------------------------- */
 .p2-skills {
-  --stage: clamp(440px, 66svh, 720px);
+  --stage: clamp(440px, 62svh, 700px);
 }
-.p2-skills-head {
+/* ---- the heading of the Skills and About pages ------------------------- */
+/* Above the reel's canvas, which reaches up behind it. */
+.page-head {
   position: relative;
   z-index: 1;
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 1.75rem 3rem;
+  margin-bottom: clamp(2rem, 5svh, 3.5rem);
 }
-.p2 .p2-skills-head h1 {
-  margin-bottom: 0;
-  font: 600 0.7rem / 1.55 var(--p2-sans), Arial, sans-serif;
-  letter-spacing: 0.12em;
+.p2 .page-head h1 {
+  font-size: clamp(2.5rem, 5.4vw, 4.75rem);
+  line-height: 1.02;
 }
-.p2[dir="rtl"] .p2-skills-head h1 {
-  letter-spacing: normal;
+.p2[dir="rtl"] .page-head h1 {
+  line-height: 1.3;
+}
+.page-head p {
+  max-width: 36em;
+  margin-top: 1.1rem;
+  font-size: clamp(1rem, 1.2vw, 1.15rem);
+  color: var(--soft);
+}
+/* More air under the navbar than a section needs further down a page. */
+.p2 .melt > :is(.p2-skills, .p2-about):first-child {
+  padding-top: calc(var(--nav) + clamp(2.5rem, 10svh, 7rem));
 }
 .p2-tabs {
   display: flex;
@@ -1386,8 +1399,9 @@ button[data-on] .xp-name {
 }
 
 /* ---- about -------------------------------------------------------------- */
+/* The heading and the ledge share the first screen. */
 .p2-about {
-  --stage: clamp(480px, 70svh, 760px);
+  --stage: clamp(480px, 62svh, 700px);
 }
 /* ---- contact: the top of the footer -------------------------------------- */
 /* One centred column in the sky: the title, the text, the button, then the

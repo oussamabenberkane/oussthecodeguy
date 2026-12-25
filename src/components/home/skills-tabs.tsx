@@ -3,8 +3,10 @@
 import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
 /** The two views of the skills section. The first one is open by default. */
-export default function SkillsTabs({ title, names, children }: {
+export default function SkillsTabs({ label, title, text, names, children }: {
+  label: string;
   title: string;
+  text: string;
   names: string[];
   children: ReactNode[];
 }) {
@@ -21,9 +23,12 @@ export default function SkillsTabs({ title, names, children }: {
 
   return (
     <>
-      <div className="p2-skills-head" data-reveal>
-        <h1 className="caption">{title}</h1>
-        <div className="p2-tabs" role="tablist" aria-label={title} onKeyDown={move}>
+      <div className="page-head" data-reveal>
+        <div>
+          <h1>{title}</h1>
+          <p>{text}</p>
+        </div>
+        <div className="p2-tabs" role="tablist" aria-label={label} onKeyDown={move}>
           {names.map((name, i) => (
             <button
               key={name}
