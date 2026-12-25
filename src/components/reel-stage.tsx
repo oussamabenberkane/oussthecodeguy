@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
 import type { Scene } from "./reel-gl";
 import "./reel-stage.css";
 
@@ -9,7 +9,21 @@ export type ReelCopy = {
   hint: string;
   pause: string;
   play: string;
-  scenes: { tab: string; title: string; text: string; labels: string[] }[];
+  /** What the first scene's own layer shows, for someone who can't see it. */
+  picture?: string;
+  scenes: { tab: string; title: string; text: string; labels: string[]; action?: string }[];
+};
+
+/** Something drawn over the canvas and under the words, such as the ledge. */
+export type LayerProps = {
+  /** The scene that is on, and whether the reel is playing by itself. */
+  scene: number;
+  playing: boolean;
+  alt: string;
+  rtl: boolean;
+  /** Gives the scene its full time again, because someone is using it. */
+  stay: () => void;
+  go: (scene: number) => void;
 };
 
 /** Seconds each scene gets, the change into it included. */
@@ -21,13 +35,16 @@ const TURN = Math.PI * 2;
  * An interactive reel of scenes. It plays like a film until someone takes over
  * (tab, tap or drag), then stays on the scene they picked.
  */
-export default function ReelStage({ copy, rtl, load: open, ending }: {
+export default function ReelStage({ copy, rtl, load: open, opening, ending, layer: Layer }: {
   copy: ReelCopy;
   rtl: boolean;
   /** Loads the renderer. Must keep its identity between renders. */
   load: (canvas: HTMLCanvasElement) => Promise<Scene | null>;
+  /** Replaces the first scene's words. */
+  opening?: ReactNode;
   /** Follows the last scene's words. */
   ending?: ReactNode;
+  layer?: ComponentType<LayerProps>;
 }) {
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -37,7 +54,7 @@ export default function ReelStage({ copy, rtl, load: open, ending }: {
   const [paused, setPaused] = useState(false);
   const [ready, setReady] = useState(false);
   // The render loop reads these without re-rendering React every frame.
-  const live = useRef({ active: 0, auto: true, paused: false, clock: 0, wake: () => {} });
+  const live = useRef({ active: 0, auto: true, paused: false, clock: 0, wake: () => {}, act: () => {} });
 
   useEffect(() => {
     Object.assign(live.current, { active, auto, paused });
@@ -53,7 +70,7 @@ export default function ReelStage({ copy, rtl, load: open, ending }: {
     let frame = 0, last = 0, time = 0;
     let from = state.active, to = state.active, mix = 1;
     let yaw = 0, pitch = 0, spin = 0;
-    let drag: { id: number; x: number; y: number } | null = null;
+    let drag: { id: number; x: number; y: number; moved: number } | null = null;
     const pointer: [number, number, number] = [0, 0, 0];
     let felt = 0;
 
@@ -104,12 +121,13 @@ export default function ReelStage({ copy, rtl, load: open, ending }: {
           });
         });
       }
-      const settling = mix < 1 || state.active !== to || drag || Math.abs(yaw) + Math.abs(pitch) > 0.002 || Math.abs(felt - pointer[2]) > 0.01;
+      const settling = mix < 1 || state.active !== to || drag || Math.abs(yaw) + Math.abs(pitch) > 0.002 || Math.abs(felt - pointer[2]) > 0.01 || scene?.busy?.();
       if (!still || settling) wake();
       else last = 0;
     };
     const wake = () => { if (!frame && visible && !document.hidden) frame = requestAnimationFrame(tick); };
     state.wake = wake;
+    state.act = () => { scene?.act?.(); wake(); };
 
     const load = async () => {
       if (scene || loading) return;
@@ -160,19 +178,24 @@ export default function ReelStage({ copy, rtl, load: open, ending }: {
         spin = calm.matches ? 0 : Math.max(-4, Math.min(4, dx * 0.25));
         drag.x = event.clientX;
         drag.y = event.clientY;
+        drag.moved += Math.abs(dx) + Math.abs(dy);
         if (state.auto && Math.abs(yaw) + Math.abs(pitch) > 0.04) setAuto(false);
       }
       wake();
     };
     const down = (event: PointerEvent) => {
       if (event.button) return;
-      drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      drag = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: 0 };
       spin = 0;
       surface.setPointerCapture(event.pointerId);
       move(event);
     };
     const up = (event: PointerEvent) => {
       if (drag?.id === event.pointerId) {
+        if (event.type === "pointerup" && drag.moved < 8 && scene?.act) {
+          scene.act([pointer[0], pointer[1]]);
+          setAuto(false);
+        }
         // It comes back the short way, however often it was turned around.
         yaw -= TURN * Math.round(yaw / TURN);
         drag = null;
@@ -196,7 +219,7 @@ export default function ReelStage({ copy, rtl, load: open, ending }: {
     calm.addEventListener("change", refresh);
     return () => {
       gone = true;
-      state.wake = () => {};
+      state.wake = state.act = () => {};
       cancelAnimationFrame(frame);
       near.disconnect();
       seen.disconnect();
@@ -224,6 +247,12 @@ export default function ReelStage({ copy, rtl, load: open, ending }: {
     if (paused) setAuto(true);
   };
 
+  const stay = useCallback(() => { live.current.clock = 0; }, []);
+  const act = () => {
+    setAuto(false);
+    live.current.act();
+  };
+
   return (
     <div className="svc" ref={stage} role="group" aria-label={copy.label} data-ready={ready} data-auto={auto}>
       <canvas ref={canvas} aria-hidden="true" />
@@ -234,12 +263,18 @@ export default function ReelStage({ copy, rtl, load: open, ending }: {
           </div>
         ))}
       </div>
+      {Layer ? <Layer scene={active} playing={auto && !paused} alt={copy.picture ?? ""} rtl={rtl} stay={stay} go={pick} /> : null}
       <div className="svc-in">
         <div className="svc-copy" aria-live={auto ? "off" : "polite"}>
           {copy.scenes.map((scene, i) => (
             <div key={scene.tab} data-on={i === active} aria-hidden={i !== active}>
-              <h3>{scene.title}</h3>
-              <p>{scene.text}</p>
+              {i === 0 && opening ? opening : (
+                <>
+                  <h3>{scene.title}</h3>
+                  <p>{scene.text}</p>
+                </>
+              )}
+              {scene.action ? <button className="svc-act" type="button" onClick={act}>{scene.action}</button> : null}
               {i === copy.scenes.length - 1 ? ending : null}
             </div>
           ))}

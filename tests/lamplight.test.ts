@@ -1,43 +1,13 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { GOURAYA, heightAt } from "@/components/bay-shape";
-import { BEJAIA, LAMP_Y, LAMP_Z, LASTS, RESTED, THINGS, lampFor, stage, thingAt } from "@/components/lamplight-plan";
-import { FLOATS, PARTS, PART, buildThings, cast, pose, stoneShadow, triangles } from "@/components/lamplight-shapes";
+import { LAMP_Z, LASTS, RESTED, THINGS, lampFor, lampHome, stage, thingAt } from "@/components/lamplight-plan";
+import { FLOATS, PARTS, PART, buildThings, pose, triangles } from "@/components/lamplight-shapes";
 import { LANGS } from "@/lib/i18n";
 import { translations } from "@/lib/translations";
 
 const screens = [
   { width: 1440, narrow: false }, { width: 3440, narrow: false }, { width: 768, narrow: false }, { width: 375, narrow: true },
 ];
-
-/** Height of a stone's shadow at `x`, from its outline: the first two points are its foot. */
-function heightOf(outline: [number, number][], x: number) {
-  const top = outline.slice(2).reverse();
-  for (let i = 1; i < top.length; i++) {
-    const [x0, y0] = top[i - 1], [x1, y1] = top[i];
-    if (x >= x0 && x <= x1 && x1 > x0) return y0 + ((y1 - y0) * (x - x0)) / (x1 - x0);
-  }
-  return 0;
-}
-
-describe("the mountain", () => {
-  const stones = [0, 1, 2, 3, 4].map(stoneShadow);
-
-  it("is the skyline once all five shadows meet, with no gap", () => {
-    for (let x = 210; x < 1060; x += 5) {
-      const highest = Math.max(...stones.map((s) => heightOf(s, (x - 636) * 0.0034)));
-      expect(Math.abs(highest - heightAt(GOURAYA, x) * 0.0061), `at ${x}`).toBeLessThan(0.03);
-    }
-  });
-
-  it("only meets where the lamp rests", () => {
-    // Two points of neighbouring stones that share a place on the wall, seen from there and from a step aside.
-    const [a, b] = [cast(0.2, 0.9, 0.56), cast(0.2, 0.9, 0.88)];
-    const onWall = (p: number[], lamp: number) => lamp + ((p[0] - lamp) * LAMP_Z) / (LAMP_Z - p[2]);
-    expect(onWall(a, 0)).toBeCloseTo(onWall(b, 0), 6);
-    expect(Math.abs(onWall(a, 0.3) - onWall(b, 0.3))).toBeGreaterThan(0.3);
-  });
-});
 
 describe("the ledge", () => {
   const mesh = buildThings();
@@ -71,12 +41,12 @@ describe("the ledge", () => {
         expect(Math.abs(lampFor(on, i)[0])).toBeLessThan(on.half);
         expect(thingAt(on, on.spots[i].x * 1.06, 0.2)).toBe(i);
       });
-      expect(lampFor(on, BEJAIA)).toEqual([on.spots[BEJAIA].x, LAMP_Y]);
+      expect(Math.abs(lampHome(on)[0])).toBeLessThan(on.half / 2);
       expect(thingAt(on, 0, 2.5)).toBe(-1);
     });
 
     it(`comes to rest after every touch at ${width}px${rtl ? ", right to left" : ""}`, () => {
-      const on = stage(width, rtl, narrow), lamp = lampFor(on, BEJAIA);
+      const on = stage(width, rtl, narrow), lamp = lampHome(on);
       const calm = pose(on, lamp, THINGS.map(() => RESTED));
       expect(calm.parts).toHaveLength(PARTS * 16);
       THINGS.forEach((name, i) => {
@@ -98,13 +68,13 @@ describe("the ledge", () => {
   }
 
   it("has a still picture for each screen shape and direction", () => {
-    for (const name of ["wide", "wide-rtl", "narrow", "narrow-rtl"]) expect(existsSync(`public/about/ledge-${name}-1.webp`)).toBe(true);
+    for (const name of ["wide", "wide-rtl", "narrow", "narrow-rtl"]) expect(existsSync(`public/about/ledge-${name}-2.webp`)).toBe(true);
   });
 
-  it("says something about every thing in every language", () => {
-    for (const lang of LANGS) for (const thing of THINGS) {
-      const said = translations[lang].ledge.things[thing];
-      expect(said.name && said.title && said.text, `${lang} ${thing}`).toBeTruthy();
+  it("is the first of the reel's six steps, and described, in every language", () => {
+    for (const lang of LANGS) {
+      expect(translations[lang].passions.scenes).toHaveLength(6);
+      expect(translations[lang].passions.picture, lang).toBeTruthy();
     }
   });
 });

@@ -1380,6 +1380,10 @@ button[data-on] .xp-name {
   }
 }
 
+/* ---- about -------------------------------------------------------------- */
+.p2-about {
+  --stage: clamp(480px, 70svh, 760px);
+}
 /* ---- contact: the top of the home page's footer ------------------------ */
 /* Three rows shared by both sides: the title, the text with the email on its
    first line, and the button with the résumé links on its middle. */

@@ -114,7 +114,7 @@ ${light}
 uniform sampler2D u_shadow;
 uniform vec4 u_map;
 uniform vec4 u_frame; // units per pixel, half the width, the ledge's line, both in units; then the things' size
-uniform vec4 u_spots[${THINGS.length}]; // x, z, and 1 where something needs the ledge darkened under it
+uniform vec2 u_spots[${THINGS.length}]; // where each thing darkens the ledge under it: x, z
 out vec4 o_colour;
 float covered(vec2 wall) {
   if (wall.y < ${f(0.02 - BELOW)} || wall.y > ${f(ABOVE - 0.02)}) return 0.;
@@ -142,8 +142,8 @@ void main() {
     float grow = ${f(LAMP_Z)} / max(${f(LAMP_Z)} - z, .03);
     float under = covered(vec2(u_lamp.x + (x - u_lamp.x) * grow, u_lamp.y - u_lamp.y * grow)) * step(z, ${f(LAMP_Z - 0.03)});
     for (int i = 0; i < ${THINGS.length}; i++) {
-      vec2 d = (vec2(x, z) - u_spots[i].xy) / (vec2(.34, .24) * u_frame.w);
-      rest *= 1. - .45 * u_spots[i].z * exp(-dot(d, d) * 1.6);
+      vec2 d = (vec2(x, z) - u_spots[i]) / (vec2(.34, .24) * u_frame.w);
+      rest *= 1. - .45 * exp(-dot(d, d) * 1.6);
     }
     float grain = .88 + .12 * sin(z * 55. + sin(x * 2.3) * 2.5 + sin(x * .7) * 5.);
     vec3 top = finish(shade(WOOD * grain * rest, vec3(x, 0., z), vec3(0., 1., 0.), .25, 1. - under, .75));
@@ -366,7 +366,7 @@ export function createLamplight(canvas: HTMLCanvasElement): Lamplight | null {
     gl.uniform2f(wall.u("u_lamp"), lamp[0], lamp[1]);
     gl.uniform4f(wall.u("u_map"), ...map);
     gl.uniform4f(wall.u("u_frame"), tall / unit / canvas.height, on.half, (tall - line) / unit, on.size);
-    gl.uniform4fv(wall.u("u_spots"), on.spots.flatMap(({ x, z }) => [x, z, z > 0 ? 1 : 0, 0]));
+    gl.uniform2fv(wall.u("u_spots"), on.spots.flatMap(({ x, z }) => [x, z]));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
     gl.enable(gl.DEPTH_TEST);

@@ -6,7 +6,7 @@ import type { CSSProperties } from "react";
 import CareerMap from "@/components/home/career-map";
 import ContactButton from "@/components/contact-button";
 import LoopVideo from "@/components/loop-video";
-import Lamplight from "@/components/lamplight";
+import PassionsStage from "@/components/passions-stage";
 import ServicesStage from "@/components/services-stage";
 import SkillsTabs from "@/components/home/skills-tabs";
 import { caseStudy } from "@/lib/case-studies";
@@ -266,11 +266,13 @@ export function Journey({
 export function About({ lang, t }: Props) {
   return (
     <section className="p2-about band" id="about" aria-label={t.aboutTitle}>
-      <Lamplight copy={t.ledge} rtl={lang === "ar"}>
-        <p className="caption">{t.aboutLabel}</p>
-        <h2>{t.aboutTitle}</h2>
-        <p>{t.aboutText}</p>
-      </Lamplight>
+      <PassionsStage
+        copy={t.passions}
+        caption={t.aboutLabel}
+        title={t.aboutTitle}
+        text={t.aboutText}
+        rtl={lang === "ar"}
+      />
     </section>
   );
 }

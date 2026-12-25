@@ -24,10 +24,10 @@ registerHooks({
     return next(name, context);
   },
 });
-const { BEJAIA, EYE, LAMP_Z, LEDGE, RESTED, THINGS, lampFor, stage } = await import("../../src/components/lamplight-plan.ts");
+const { EYE, LAMP_Z, LEDGE, RESTED, THINGS, lampFor, lampHome, stage } = await import("../../src/components/lamplight-plan.ts");
 const { FLOATS, KIND, buildThings, pose } = await import("../../src/components/lamplight-shapes.ts");
 
-const VERSION = 1;
+const VERSION = 2;
 const BULB = 0.022;
 
 const things = buildThings();
@@ -101,8 +101,8 @@ function fill(a, b, c, width, height, put) {
   }
 }
 
-function draw({ width, tall, fine, samples = 48, rtl = false, thing = BEJAIA, age = RESTED, at }) {
-  const on = stage(width, rtl, width < 760), lamp = at ?? lampFor(on, thing);
+function draw({ width, tall, fine, samples = 48, rtl = false, thing = -1, age = RESTED, at }) {
+  const on = stage(width, rtl, width < 760), lamp = at ?? (thing < 0 ? lampHome(on) : lampFor(on, thing));
   const ages = THINGS.map((_, i) => (i === thing ? age : RESTED));
   const now = pose(on, lamp, ages);
   const unit = on.unit * fine, W = width * fine, H = Math.round((tall + LEDGE.overhang) * unit), line = tall * unit;
@@ -160,8 +160,7 @@ function draw({ width, tall, fine, samples = 48, rtl = false, thing = BEJAIA, ag
       const z = EYE[2] * (wy / (wy - EYE[1])), wide = EYE[0] + (wx - EYE[0]) * ((EYE[2] - z) / EYE[2]);
       const grow = LAMP_Z / (LAMP_Z - z), dark = z < LAMP_Z - 0.03 ? covered(lamp[0] + (wide - lamp[0]) * grow, lamp[1] - lamp[1] * grow) : 0;
       let rest = 1;
-      on.spots.forEach((spot, i) => {
-        if (i === BEJAIA) return;
+      on.spots.forEach((spot) => {
         const dx = (wide - spot.x) / (0.34 * on.size), dz = (z - spot.z) / (0.24 * on.size);
         rest *= 1 - 0.45 * Math.exp(-(dx * dx + dz * dz) * 1.6);
       });
@@ -228,13 +227,13 @@ async function save({ out, W, H, scale }, file, ground) {
   await (file.endsWith(".png") ? picture.png() : picture.webp({ quality: 82, alphaQuality: 90 })).toFile(file);
 }
 
-const [file, which = "wide", thing = "bejaia", age] = process.argv.slice(2);
-const sizes = { wide: { width: 1600, tall: 2.7, fine: 2 }, narrow: { width: 430, tall: 3.1, fine: 4 } };
+const [file, which = "wide", thing = "", age] = process.argv.slice(2);
+const sizes = { wide: { width: 1600, tall: 2.4, fine: 2 }, narrow: { width: 430, tall: 2.7, fine: 4 } };
 if (file && file !== "only") {
   // Rougher than the real ones, to be quick.
   const rough = { fine: sizes[which.replace("-rtl", "")].fine / 2, samples: 14 };
   const at = thing.includes(",") ? thing.split(",").map(Number) : undefined;
-  const picture = draw({ ...sizes[which.replace("-rtl", "")], ...rough, rtl: which.endsWith("rtl"), thing: at ? BEJAIA : THINGS.indexOf(thing), age: age ? Number(age) : RESTED, at });
+  const picture = draw({ ...sizes[which.replace("-rtl", "")], ...rough, rtl: which.endsWith("rtl"), thing: at ? -1 : THINGS.indexOf(thing), age: age ? Number(age) : RESTED, at });
   await save(picture, file, [84, 38, 40]);
 } else {
   const folder = fileURLToPath(new URL("../../public/about/", import.meta.url));

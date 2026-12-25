@@ -2,8 +2,7 @@
 // (lamplight-scene.ts) and the script that draws its still picture
 // (scripts/about/still.mjs). Units are those of lamplight-plan.ts.
 
-import { GOURAYA, heightAt } from "./bay-shape";
-import { BEJAIA, LAMP_Y, LAMP_Z, THINGS, type Stage, type Thing, type Vec2, type Vec3 } from "./lamplight-plan";
+import { LAMP_Z, THINGS, type Stage, type Thing, type Vec2, type Vec3 } from "./lamplight-plan";
 
 type Mat = number[]; // 4x4, column by column
 
@@ -28,9 +27,9 @@ const SAME = move(0, 0, 0);
 
 export const PART = {
   guitar: 0, hoop: 1, ball: 2, clap: 3, arm: 4, books: 5, page: 6, pad: 7, stickL: 8, stickR: 9,
-  laptop: 10, lid: 11, board: 12, stones: 13, foot: 14, stem: 15, bulb: 16,
+  laptop: 10, lid: 11, board: 12, foot: 13, stem: 14, bulb: 15,
 };
-export const PARTS = 17;
+export const PARTS = 16;
 
 /** What the shaders do with a vertex: strings count up from `string`, buttons from `button`. */
 export const KIND = { plain: 0, ball: 1, screen: 2, board: 3, glow: 4, wood: 5, string: 10, net: 16, button: 20 };
@@ -78,7 +77,7 @@ export function pose(on: Stage, lamp: Vec2, ages: ArrayLike<number>): Pose {
     const spot = on.spots[THINGS.indexOf(thing)];
     return all(move(spot.x, 0, spot.z), turnY(turn), size(on.size));
   };
-  const [music, code, books, , ball, films, games, coaching] = Array.from(ages);
+  const [music, code, books, ball, films, games, coaching] = Array.from(ages);
   const at: Mat[] = [];
 
   at[PART.guitar] = all(stand("music", 0.12), move(0, 0.035, 0), turnX(-0.13), turnZ(-0.05 + 0.045 * after(music, 0, 3) * Math.sin(music * 15)));
@@ -107,8 +106,6 @@ export function pose(on: Stage, lamp: Vec2, ages: ArrayLike<number>): Pose {
   at[PART.lid] = all(at[PART.laptop], move(0, 0.075, -0.17), turnX(-0.24 + 0.95 * nod));
 
   at[PART.board] = all(stand("coaching", -0.12), turnZ(0.05 * after(coaching, 0, 3.5) * Math.sin(coaching * 13)));
-
-  at[PART.stones] = all(move(on.spots[BEJAIA].x, 0, 0), size(on.ridge, 1, 1));
 
   at[PART.foot] = move(lamp[0], 0, LAMP_Z);
   at[PART.stem] = all(at[PART.foot], size(1, lamp[1], 1));
@@ -244,8 +241,8 @@ function modeller() {
     }
   };
 
-  /** A flat shape with thickness and a front edge rounded over `bevel`, `round` deep. `put` may bend where its points land. */
-  const plate = (outline: Vec2[], back: number, front: number, bevel: number, look: Look, rim: Paint = look.paint, round = bevel, put = (x: number, y: number, z: number): Vec3 => [x, y, z]) => {
+  /** A flat shape with thickness and a front edge rounded over `bevel`. */
+  const plate = (outline: Vec2[], back: number, front: number, bevel: number, look: Look, rim: Paint = look.paint) => {
     let area = 0;
     outline.forEach(([x, y], i) => {
       const [x1, y1] = outline[(i + 1) % outline.length];
@@ -260,15 +257,15 @@ function modeller() {
     });
     const row = (inset: number, z: number, lean: number, paint: Paint) => ring.map(([x, y], i) => {
       const [nx, ny] = out[i], flat = Math.sqrt(1 - lean * lean);
-      return vertex(put(x - nx * inset, y - ny * inset, z), [nx * flat, ny * flat, lean], { ...look, paint });
+      return vertex([x - nx * inset, y - ny * inset, z], [nx * flat, ny * flat, lean], { ...look, paint });
     });
     const steps = bevel > 0.02 ? 6 : 2;
     skin([row(0, back, 0, rim), ...Array.from({ length: steps + 1 }, (_, k) => {
       const a = (k / steps) * (Math.PI / 2);
-      return row(bevel * (1 - Math.cos(a)), front - round * (1 - Math.sin(a)), Math.sin(a), k < steps ? rim : look.paint);
+      return row(bevel * (1 - Math.cos(a)), front - bevel * (1 - Math.sin(a)), Math.sin(a), k < steps ? rim : look.paint);
     })], true);
     const inner = ring.map(([x, y], i): Vec2 => [x - out[i][0] * bevel, y - out[i][1] * bevel]);
-    const flat = inner.map(([x, y]) => vertex(put(x, y, front), [0, 0, 1], look));
+    const flat = inner.map(([x, y]) => vertex([x, y, front], [0, 0, 1], look));
     for (const [a, b, c] of triangles(inner)) face(flat[a], flat[b], flat[c]);
   };
 
@@ -348,45 +345,6 @@ function curve(points: Vec2[], steps = 5): Vec2[] {
 const mirrored = (half: Vec2[]): Vec2[] => [...half, ...half.filter(([x]) => x > 0.001).reverse().map(([x, y]): Vec2 => [-x, y])];
 const circle = (r: number, y = 0, count = 28): Vec2[] =>
   Array.from({ length: count }, (_, i) => [Math.cos((i / count) * Math.PI * 2) * r, y + Math.sin((i / count) * Math.PI * 2) * r]);
-
-/* ---- the mountain -------------------------------------------------------- */
-
-const MOUNTAIN = { middle: 636, wide: 0.0034, tall: 0.0061 };
-/** Where one stone's piece of the skyline ends and the next begins, and how far each stands from the wall. */
-const CUTS = [205, 400, 540, 690, 865, 1072];
-const DEPTHS = [0.56, 0.84, 0.64, 0.88, 0.5];
-const THICK = 0.15;
-/** The fort and the lighthouse, as corners of their shadows: x in the drawing's units, y above the sea. */
-const LANDMARKS: Vec2[][] = [
-  [[592, 205], [628, 205], [628, 240], [620, 240], [620, 234], [614, 234], [614, 240], [606, 240], [606, 234], [600, 234], [600, 240], [592, 240]],
-  [[993, 90], [1007, 90], [1005, 126], [1008, 126], [1008, 131], [1004, 131], [1004, 138], [1000, 143], [996, 138], [996, 131], [992, 131], [992, 126], [995, 126]],
-];
-
-/** How much larger than itself a thing's shadow is. */
-const grows = (z: number) => LAMP_Z / (LAMP_Z - z);
-
-/**
- * The outline of the shadow one stone throws, in wall units around the lamp.
- * It follows the skyline between its two cuts and falls away past them, behind
- * its neighbours, so that together they draw the mountain and nothing more.
- */
-export function stoneShadow(i: number): Vec2[] {
-  const from = CUTS[i], to = CUTS[i + 1], past = 46;
-  const first = i === 0, last = i === DEPTHS.length - 1;
-  const start = from - (first ? 60 : past), end = to + (last ? 0 : past);
-  const xs = new Set<number>([from, to]);
-  for (let k = 0; k <= 26; k++) xs.add(start + ((end - start) * k) / 26);
-  const top = [...xs].sort((a, b) => a - b).map((x): Vec2 => {
-    const out = x < from ? (from - x) / (from - start) : x > to ? (x - to) / (end - to) : 0;
-    const round = 0.42 + 0.58 * Math.sqrt(Math.max(0, 1 - out * out));
-    return [(x - MOUNTAIN.middle) * MOUNTAIN.wide, Math.max(heightAt(GOURAYA, x) * round, 9) * MOUNTAIN.tall];
-  });
-  return [[top[0][0], -3], [top[top.length - 1][0], -3], ...top.reverse()];
-}
-
-/** Where a point of the shadow comes from at depth `z`: the same ray from the lamp, whatever the depth. */
-export const cast = (x: number, y: number, z: number): Vec3 =>
-  [x / grows(z), Math.max(0, LAMP_Y + (y - LAMP_Y) / grows(z)), z];
 
 /* ---- the things ---------------------------------------------------------- */
 
@@ -491,23 +449,6 @@ export function buildThings(): Mesh {
     // The page that turns: a thin arched sheet standing on the spine.
     const sheet = Array.from({ length: 10 }, (_, i): Vec2 => [(i / 9) * 0.29, 0.05 * Math.sin((i / 9) * Math.PI)]);
     m.plate([...sheet, ...sheet.map(([x, y]): Vec2 => [x, y + 0.005]).reverse()], -0.19, 0.19, 0.001, { part: PART.page, paint: cream, gloss: 0 });
-  }
-
-  // Five stones. From one place, their shadows meet as Mount Gouraya.
-  {
-    const tones = ["#8d8a92", "#a08872", "#7c8796", "#9a7a68", "#878c84"].map(hex);
-    DEPTHS.forEach((depth, i) => {
-      const [r, g, b] = tones[i];
-      const paint: Paint = ([x, y, z]) => {
-        const vein = 0.86 + 0.14 * Math.sin(x * 21 + y * 34 + i * 2) * Math.sin(y * 13 - x * 17 + z * 40);
-        return [r * vein, g * vein, b * vein];
-      };
-      m.plate(stoneShadow(i), depth - THICK, depth, 0.1, { part: PART.stones, paint, gloss: 0.1 }, paint, THICK * 0.8, cast);
-    });
-    // The fort stands on the summit's stone, the lighthouse on the cape's; both a little larger than life.
-    const [fort, tower] = LANDMARKS.map((corners) => corners.map(([x, y]): Vec2 => [(x - MOUNTAIN.middle) * MOUNTAIN.wide, y * MOUNTAIN.tall]));
-    m.plate(fort, DEPTHS[2] - THICK, DEPTHS[2] - THICK * 0.6, 0.004, { part: PART.stones, paint: hex("#c9a878"), gloss: 0.1 }, undefined, 0.004, cast);
-    m.plate(tower, DEPTHS[4] - THICK, DEPTHS[4] - THICK * 0.6, 0.004, { part: PART.stones, paint: cream, gloss: 0.2 }, undefined, 0.004, cast);
   }
 
   // A small hoop and its ball.
