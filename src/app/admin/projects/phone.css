@@ -1,0 +1,468 @@
+/* ------------------------------------------------------------------
+   The projects pages on a phone: one row of projects, a compact timer
+   that stays in view, and one row of tabs for everything under it.
+   Loaded after the two styles; both keep their colours and shapes.
+------------------------------------------------------------------- */
+@media screen and (max-width: 780px) {
+  .adm .wk-hall {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100dvh - 56px - var(--mp, 0px));
+  }
+  .adm .wk-hall .adm-page {
+    flex: 1;
+    padding: 0.6rem 0.75rem 1.5rem;
+  }
+  /* Chosen once in a while: it goes under the page. */
+  .wk-hall .wk-switch {
+    order: 1;
+    justify-content: center;
+    padding: 0 0.75rem 1.2rem;
+  }
+  .wk-hall .wk-switch button {
+    min-height: 44px;
+  }
+
+  /* ---- the projects, then Time and Devis, in one row ---------------------- */
+  .adm .wk-hall .wk-top {
+    flex-wrap: nowrap;
+    gap: 0.4rem;
+  }
+  .adm .wk-hall .wk-switcher {
+    flex: 1 1 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .adm .wk-hall .wk-switcher nav {
+    flex: none;
+  }
+  .adm .wk-hall .wk-switcher ul {
+    overflow: visible;
+  }
+  .adm .wk-hall .wk-sections {
+    padding-inline-start: 0.4rem;
+    border-inline-start: 1px solid var(--line-strong);
+  }
+  /* Its timer starts from its own page, one tap further, without stray taps here. */
+  .adm .wk-hall .wk-switcher li {
+    min-width: 0;
+  }
+  .adm .wk-hall .wk-switcher li > button {
+    display: none;
+  }
+  .adm .wk-hall .wk-switcher li > .wk-dot {
+    width: 24px;
+  }
+  .adm .wk-hall :is(.wk-switcher li a, .wk-sections a, .wk-tab-btn) {
+    min-height: 44px;
+    font-size: 0.88rem;
+  }
+  .adm .wk-hall .wk-one > .wk-title {
+    flex-wrap: nowrap;
+    gap: 0.7rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    white-space: nowrap;
+  }
+  .adm .wk-hall .wk-one > .wk-title > * {
+    flex: none;
+  }
+  .adm .wk-hall .wk-one > .wk-title h1 {
+    font-size: 1.3rem;
+  }
+  .adm .wk-hall .wk-one > .wk-title > p {
+    order: 1;
+  }
+  .wk-hall .wk-pills {
+    flex-wrap: nowrap;
+  }
+
+  /* ---- the timer ------------------------------------------------------------ */
+  .adm .wk-hall[data-style] .wk-desk.wk-desk {
+    grid-template-areas:
+      "face acts"
+      "now now"
+      "aside aside";
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.35rem 0.6rem;
+    margin-bottom: 0.6rem;
+    padding: 0.65rem 0.8rem;
+    --clock: 2.1rem;
+  }
+  .adm .wk-hall[data-style] .wk-desk.wk-desk:is([data-on], [data-paused]) {
+    position: sticky;
+    top: 56px;
+    z-index: 6;
+    background-color: var(--deep);
+    --clock: 2.5rem;
+  }
+  .adm .wk-hall .wk-desk > .wk-glass {
+    display: none;
+  }
+  .adm .wk-hall[data-style] .wk-desk .wk-clock.wk-clock {
+    font-size: var(--clock);
+  }
+  .adm .wk-hall .wk-face .wk-clock-note {
+    margin-top: 0.1rem;
+    font-size: 0.78rem;
+  }
+  .adm .wk-hall .wk-desk .wk-desk-actions {
+    flex-wrap: nowrap;
+  }
+  .adm .wk-hall .wk-desk-actions > .adm-msg {
+    position: absolute;
+    inset: 100% 0 auto;
+    padding: 0.5rem 0.8rem;
+    background: var(--deep);
+  }
+  .adm .wk-hall .wk-desk .wk-pick {
+    width: 100%;
+    min-height: 44px;
+    justify-content: space-between;
+  }
+  .adm .wk-hall .wk-desk .wk-pick .wk-pick-title {
+    font-size: 1.15rem;
+    -webkit-line-clamp: 1;
+  }
+  .adm .wk-hall .wk-now .wk-facts {
+    margin-top: 0;
+    font-size: 0.82rem;
+  }
+  .adm .wk-hall .wk-spent .wk-meter {
+    width: 4rem;
+  }
+  .adm .wk-hall .wk-desk .wk-last {
+    -webkit-line-clamp: 2;
+  }
+  /* While it runs the bar only holds the clock and the task: the next one is
+     behind "⋯", any other in the task's list. */
+  .adm .wk-hall .wk-desk:is([data-on], [data-paused]) .wk-aside {
+    display: none;
+  }
+  /* The desk is the timer, so the bar on top needn't show it too. */
+  .adm.adm:has(.wk-desk:is([data-on], [data-paused])) .adm-shell .adm-side .wk-chip.wk-chip:not(:has([role="alert"])) {
+    display: none;
+  }
+  .adm .wk-hall .wk-left-off > span .adm-btn {
+    flex: 1;
+  }
+  .adm .wk-hall .adm-more .wk-modes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+  .adm .wk-hall .adm-more .wk-modes span {
+    padding: 0.8rem;
+    font-size: 1rem;
+    text-align: center;
+  }
+
+  /* ---- one part of the page at a time ------------------------------------------ */
+  .adm .wk-hall .wk-board {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+  .adm .wk-hall .wk-board > .wk-side:has(> .wk-tabs) {
+    display: contents;
+  }
+  .wk-hall .wk-board:has(> .wk-side > .wk-tabs) > .wk-main {
+    order: 1;
+  }
+  .adm .wk-hall .wk-board:has(> .wk-side > .wk-tabs):not(:has(> .wk-side[data-beside])) > .wk-main,
+  .adm .wk-hall .wk-side[data-beside] > .wk-scroll {
+    display: none;
+  }
+  /* A tab's contents stand on a panel of their own. */
+  .adm .wk-hall .wk-side:has(> .wk-tabs) > .wk-scroll:not([hidden]) {
+    container-type: inline-size;
+    padding: 1rem;
+    border: 1px solid var(--line-strong);
+    background: var(--deep);
+  }
+  .adm .wk-hall .wk-side[data-beside]:has(> .wk-tabs) > .wk-scroll:not([hidden]) {
+    display: none;
+  }
+  .adm .wk-hall .wk-board .wk-tabs {
+    flex-wrap: nowrap;
+    flex: none;
+    margin: 0 -0.75rem 0.6rem;
+    padding-inline: 0.4rem;
+    overflow-x: auto;
+    background: var(--bg);
+    scrollbar-width: none;
+  }
+  .adm .wk-hall .wk-board .wk-tabs button {
+    flex: 1 0 auto;
+    min-height: 46px;
+    padding-inline: 0.7rem;
+    font-size: 0.9rem;
+  }
+  .adm .wk-hall .adm-views .adm-view-tabs {
+    margin-inline: -0.75rem;
+  }
+  /* A whole section can be the tab itself: its name is on the tab. */
+  .adm .wk-hall .wk-board > .wk-main > header h3 {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .adm .wk-hall .wk-board > .wk-main > header {
+    justify-content: flex-end;
+    margin-bottom: 0.3rem;
+  }
+
+  /* ---- tasks and sessions ---------------------------------------------------------- */
+  .adm .wk-hall .wk-one .wk-task {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0.2rem;
+  }
+  .adm .wk-hall .wk-one .wk-tasks > li {
+    padding-block: 0.35rem;
+  }
+  /* The box keeps its size; the space around it takes the tap. */
+  .adm .wk-hall .wk-task .wk-check {
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    min-height: 48px;
+    margin-inline-start: -0.7rem;
+  }
+  .adm .wk-hall .wk-check input {
+    width: 1.5rem;
+    height: 1.5rem;
+    margin: 0;
+  }
+  .adm .wk-hall :is(.wk-milestones, .wk-found) .wk-check {
+    align-items: center;
+    min-height: 44px;
+  }
+  .adm .wk-hall .wk-milestones :is(small, .wk-meter) {
+    margin-inline-start: 0.35rem;
+  }
+  .adm .wk-hall .wk-one .wk-task .wk-row-actions {
+    grid-column: 3;
+    grid-row: 1;
+    flex-wrap: nowrap;
+    margin: 0;
+  }
+  .adm .wk-hall .wk-add:has(.wk-date) {
+    flex-wrap: wrap;
+  }
+  .adm .wk-hall .wk-add:has(.wk-date) label:first-child {
+    flex-basis: 100%;
+  }
+  .adm .wk-hall .wk-act svg {
+    width: 18px;
+    height: 18px;
+  }
+  .adm .wk-hall .adm-more:popover-open .wk-act.wk-act {
+    justify-content: flex-start;
+    gap: 0.8rem;
+    width: 100%;
+    min-height: 50px;
+    padding: 0.6rem;
+  }
+  .adm .wk-hall .wk-more summary {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 0.95rem;
+  }
+  .adm .wk-hall .adm-dots.adm-dots {
+    min-height: 44px;
+    border-color: transparent;
+    border-image: none;
+    background: none;
+    color: var(--soft);
+  }
+  .adm .wk-hall .adm-more.adm-more:popover-open {
+    border-radius: 0;
+  }
+  .adm .wk-hall .wk-sessions li:not(:has(form)) {
+    grid-template-columns: minmax(0, 1fr) auto 44px;
+    align-items: center;
+    gap: 0.1rem 0.6rem;
+  }
+  .adm .wk-hall .wk-sessions li:not(:has(form)) > div {
+    grid-row: 2;
+    grid-column: 1 / 3;
+  }
+  .adm .wk-hall .wk-sessions li:not(:has(form)) .wk-row-actions {
+    grid-row: 1 / 3;
+    grid-column: 3;
+  }
+  .adm .wk-hall .wk-sessions time small {
+    display: inline;
+    margin-inline-start: 0.5rem;
+  }
+
+  /* ---- time ------------------------------------------------------------------------------ */
+  .adm .wk-hall .wk-toolbar .wk-export {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+  .adm .wk-hall .wk-export .adm-btn {
+    padding-inline: 0.5rem;
+  }
+  .adm .wk-hall .wk-export [popovertarget] {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  .adm .wk-hall .wk-filter {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+  }
+  .adm .wk-hall .wk-filter :is(.adm-seg, label:last-of-type) {
+    grid-column: 1 / -1;
+  }
+  .adm .wk-hall .wk-filter .adm-select {
+    width: 100%;
+    max-width: none;
+  }
+  .adm .wk-hall .adm-seg a {
+    min-height: 44px;
+  }
+
+  /* ---- devis -------------------------------------------------------------------------------- */
+  .adm .wk-hall .wk-toolbar > .adm-btn {
+    flex: 1 1 auto;
+  }
+  .adm .wk-hall .adm-open-sheet {
+    order: -1;
+    margin-bottom: 0.7rem;
+  }
+  .wk-quote-table td:nth-child(1) {
+    grid-area: 2 / 1;
+  }
+  .adm .wk-quote-table td:nth-child(2) {
+    grid-area: 1 / 1;
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .adm .wk-quote-table td:nth-child(3) {
+    grid-area: 1 / 2;
+    color: var(--ink);
+    text-align: end;
+  }
+  .wk-quote-table td:nth-child(4) {
+    grid-area: 2 / 2;
+    text-align: end;
+  }
+  .adm .wk-quote-table td:nth-child(5) {
+    display: none;
+  }
+  .adm .wk-quote-table td:nth-child(6) {
+    grid-area: 3 / 1 / auto / span 2;
+    color: var(--mute);
+    font-size: 0.82rem;
+  }
+  .wk-quote-table td:nth-child(6)::before {
+    content: "Valid until: ";
+  }
+  .wk-quote-table tr {
+    position: relative;
+  }
+  .wk-quote-table .adm-text-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .adm .wk-hall .wk-quote-bar {
+    position: static;
+    justify-content: space-between;
+    margin: 0;
+    padding: 0 0 0.7rem;
+    background: none;
+  }
+  .adm .wk-hall .wk-quote-bar > .adm-btn {
+    display: none; /* they are in the row that stays in view */
+  }
+  .adm .wk-hall .wk-quote-state {
+    margin-inline-end: 0;
+  }
+  .adm .wk-hall .wk-modes span {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    font-size: 0.88rem;
+  }
+  .adm .wk-hall .wk-main .wk-lines > li {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1.3fr);
+    gap: 0.6rem;
+  }
+  .adm .wk-hall .wk-main .wk-lines > li strong {
+    grid-column: 1 / 3;
+    align-self: center;
+    margin: 0;
+    padding: 0;
+    font-size: 1.05rem;
+    text-align: start;
+  }
+  .adm .wk-hall .wk-main .wk-lines > li .wk-row-actions {
+    grid-column: 3;
+  }
+  .adm .wk-hall .wk-lines + .adm-btn {
+    width: 100%;
+  }
+  .adm .wk-hall .wk-quote-foot {
+    position: sticky;
+    bottom: var(--mp, 0px);
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 -0.75rem;
+    padding: 0.6rem 0.75rem;
+    border-top: 1px solid var(--line-strong);
+    background: var(--deep);
+  }
+  .wk-quote-foot p {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    line-height: 1.2;
+  }
+  .wk-quote-foot small {
+    color: var(--mute);
+  }
+  .wk-quote-foot strong {
+    font-size: 1.05rem;
+  }
+  .wk-quote-foot .adm-btn {
+    padding-inline: 0.8rem;
+  }
+
+  /* ---- the pop-ups are sheets ------------------------------------------------------------------ */
+  .adm .wk-hall[data-style] .adm-sheet.wk-pop.adm-panel:popover-open {
+    width: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0 1rem;
+    border: 0;
+    border-image: none;
+    background: var(--bg);
+  }
+  .adm .wk-hall .wk-pop > header {
+    display: none;
+  }
+  .adm .wk-hall .wk-pop .wk-repo li {
+    min-height: 56px;
+  }
+  .adm .wk-hall .wk-pop .wk-repo a {
+    padding-block: 0.6rem;
+  }
+  .adm .wk-hall .adm-sheet > .adm-panel.wk-pane.wk-pane {
+    padding: 0;
+    border-image: none;
+    background: none;
+  }
+  .adm .wk-hall .adm-sheet > .wk-pane > .wk-scroll {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    overflow: visible;
+  }
+}

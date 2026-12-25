@@ -7,6 +7,7 @@ import { dueLabel, hours, parseMinutes, parseTask, type Milestone, type Task } f
 import { send } from "../../client";
 import { DateField, Select } from "../../fields";
 import { RemoveButton, useRefresh } from "../../outreach/controls";
+import { More, usePhone } from "../../phone";
 import { Problem } from "../controls";
 import { useShortcuts } from "../keys";
 import { useTimer } from "../timer";
@@ -19,6 +20,7 @@ function AddTask({ project }: { project: string }) {
   const [busy, setBusy] = useState(false);
   const { refresh } = useRefresh();
   const field = useRef<HTMLInputElement>(null);
+  const phone = usePhone();
   useShortcuts((e) => {
     if (e.key.toLowerCase() !== "n" || e.shiftKey) return false;
     field.current?.focus();
@@ -49,7 +51,7 @@ function AddTask({ project }: { project: string }) {
           aria-keyshortcuts="N"
           onChange={(e) => setValue(e.target.value)}
           maxLength={210}
-          placeholder="Add a task (N). ~2h estimates it"
+          placeholder={phone ? "Add a task ~2h" : "Add a task (N). ~2h estimates it"}
         />
       </label>
       <button type="submit" className="adm-btn" disabled={busy || !value.trim()}>
@@ -117,13 +119,14 @@ function EditTask({ task, milestones, close }: { task: Task; milestones: Milesto
   );
 }
 
-/** A small icon button; its words are read aloud and shown on hover. */
-function Act({ label, d, ...rest }: { label: string; d: string; disabled?: boolean; onClick: () => void }) {
+/** A small icon button; its words are read aloud and shown on hover. In a phone's "⋯" menu, `word` stands beside it. */
+function Act({ label, word, d, ...rest }: { label: string; word?: string; d: string; disabled?: boolean; onClick: () => void }) {
   return (
     <button type="button" className="adm-btn wk-act" data-quiet="" aria-label={label} title={label} {...rest}>
       <svg viewBox="0 0 16 16" aria-hidden="true">
         <path d={d} />
       </svg>
+      {word && <span className="adm-phone">{word}</span>}
     </button>
   );
 }
@@ -203,10 +206,12 @@ function TaskRow({
         {!done && !on && (
           <Act label={`Start the timer on ${task.title}`} disabled={busy} onClick={() => void start(project, task.id)} d="M5 3.5 13 8l-8 4.5z" />
         )}
-        {!done && !first && (
-          <Act label={`Do ${task.title} next`} onClick={() => void patch({ next: true })} d="M8 13V3.5M3.5 8 8 3.5 12.500 8" />
-        )}
-        <Act label={`Edit ${task.title}`} onClick={() => setEditing(true)} d="M3 13l.7-3L11 2.700 13.300 5 6 12.300zM9.500 4.200l2.300 2.300" />
+        <More label={`More for ${task.title}`} title={task.title}>
+          {!done && !first && (
+            <Act word="Do it next" label={`Do ${task.title} next`} onClick={() => void patch({ next: true })} d="M8 13V3.5M3.5 8 8 3.5 12.500 8" />
+          )}
+          <Act word="Edit" label={`Edit ${task.title}`} onClick={() => setEditing(true)} d="M3 13l.7-3L11 2.700 13.300 5 6 12.300zM9.500 4.200l2.300 2.300" />
+        </More>
       </span>
     </li>
   );

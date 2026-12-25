@@ -1,7 +1,7 @@
 // Presentational pieces for the admin — server-renderable, no state.
 // All styling lives in admin.css (shared tokens with the public site).
 
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { TZ } from "@/lib/timezone";
 
 export { dayKey } from "@/lib/timezone";
@@ -266,7 +266,8 @@ export function Funnel({
           const prev = i > 0 ? stages[i - 1].count : 0;
           const kept = i > 0 && prev > 0 ? Math.round((st.count / prev) * 100) : null;
           return (
-            <li key={st.label}>
+            // --part: the step's share of all visits, for the phone's bars.
+            <li key={st.label} style={{ "--part": `${(st.count / total) * 100}%` } as CSSProperties}>
               <strong className="num">{st.count}</strong>
               <span>{st.label}</span>
               <small>

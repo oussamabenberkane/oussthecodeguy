@@ -209,6 +209,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
 
             <SideTabs
               label="More about this project"
+              main="Tasks"
               tabs={[
                 { id: "notes", label: "Notes", content: <Notes project={project.id} initial={project.notes ?? ""} /> },
                 {

@@ -167,7 +167,7 @@ export default async function ChatPage({
           </div>
         </header>
 
-        <div className="adm-overview" style={{ alignItems: "start" }}>
+        <div className="adm-overview adm-chat-figures" style={{ alignItems: "start" }}>
           <Panel title="What people ask about" note="Last 90 days, words asked twice or more">
             {topicList.length === 0 ? (
               <Empty>

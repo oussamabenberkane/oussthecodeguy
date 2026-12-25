@@ -9,6 +9,7 @@ import { database } from "@/lib/database";
 import { gmailAddress } from "@/lib/gmail";
 import { LANGS } from "@/lib/i18n";
 import { RemoveButton } from "../outreach/controls";
+import { More } from "../phone";
 import AdminShell from "../shell";
 import { Empty, Notice, Panel, Section, fmtWhen } from "../ui";
 import { EmailButton } from "./composer";
@@ -103,7 +104,9 @@ function List({ rows }: { rows: MessageRow[] }) {
               />
             )}
             <DoneButton id={m.id} done={!!m.done_at} />
-            <RemoveButton url={`/api/admin/messages?id=${m.id}`} what="message" />
+            <More label="More for this message">
+              <RemoveButton url={`/api/admin/messages?id=${m.id}`} what="message" />
+            </More>
             <span>
               {m.lang && `Written on the ${LANGUAGE[m.lang] ?? m.lang} site`}
               {m.visitor_id && (

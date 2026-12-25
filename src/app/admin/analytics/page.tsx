@@ -13,6 +13,7 @@ import { isCmsAdmin } from "@/lib/cms-auth";
 import { database } from "@/lib/database";
 import { notOwner } from "@/lib/owner";
 import { LabelEditor } from "../controls";
+import { Views } from "../phone";
 import AdminShell from "../shell";
 import {
   Compare,
@@ -250,218 +251,259 @@ export default async function AdminPage({
           </div>
         </header>
 
-        {/* ── overview: the big number + chart, next to the key figures ── */}
-        <div className="adm-overview">
-          <Panel title="Visits per day" note={`Last ${days} days`}>
-            <div className="adm-hero-num">
-              <strong>{now.visits}</strong>
-              <span>
-                visits from {now.visitors} unique {now.visitors === 1 ? "device" : "devices"}
-                <Compare now={now.visits} before={before?.visits} />
-              </span>
-            </div>
-            {sessions.length === 0 ? (
-              <Empty>
-                No visits recorded yet. The tracker only runs on the deployed site, not on
-                localhost.
-              </Empty>
-            ) : (
-              <DailyBars days={dayBars} />
-            )}
-          </Panel>
+        <Views
+          label="Parts of the analytics"
+          views={[
+            {
+              id: "overview",
+              label: "Overview",
+              content: (
+                <>
+                {/* ── overview: the big number + chart, next to the key figures ── */}
+                <div className="adm-overview">
+                  <Panel title="Visits per day" note={`Last ${days} days`}>
+                    <div className="adm-hero-num">
+                      <strong>{now.visits}</strong>
+                      <span>
+                        visits from {now.visitors} unique {now.visitors === 1 ? "device" : "devices"}
+                        <Compare now={now.visits} before={before?.visits} />
+                      </span>
+                    </div>
+                    {sessions.length === 0 ? (
+                      <Empty>
+                        No visits recorded yet. The tracker only runs on the deployed site, not on
+                        localhost.
+                      </Empty>
+                    ) : (
+                      <DailyBars days={dayBars} />
+                    )}
+                  </Panel>
 
-          <Panel
-            title="Key figures"
-            note={before ? `Compared with the ${days} days before` : `Last ${days} days`}
-          >
-            <dl className="adm-figures">
-              <div>
-                <dt>
-                  Time on site
-                  <small>average, {now.timed} timed</small>
-                </dt>
-                <dd>
-                  {fmtDuration(now.avgMs)}
-                  <Compare now={now.avgMs} before={before?.avgMs} format={fmtDuration} />
-                </dd>
-              </div>
-              <div>
-                <dt>CV downloads</dt>
-                <dd>
-                  {now.cv}
-                  <Compare now={now.cv} before={before?.cv} />
-                </dd>
-              </div>
-              <div>
-                <dt>Contact clicks</dt>
-                <dd>
-                  {now.contact}
-                  <Compare now={now.contact} before={before?.contact} />
-                </dd>
-              </div>
-              <div>
-                <dt>Ask Ouss questions</dt>
-                <dd>
-                  {now.questions}
-                  <Compare now={now.questions} before={before?.questions} />
-                </dd>
-              </div>
-            </dl>
-          </Panel>
-        </div>
+                  <Panel
+                    title="Key figures"
+                    note={before ? `Compared with the ${days} days before` : `Last ${days} days`}
+                  >
+                    <dl className="adm-figures">
+                      <div>
+                        <dt>
+                          Time on site
+                          <small>average, {now.timed} timed</small>
+                        </dt>
+                        <dd>
+                          {fmtDuration(now.avgMs)}
+                          <Compare now={now.avgMs} before={before?.avgMs} format={fmtDuration} />
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>CV downloads</dt>
+                        <dd>
+                          {now.cv}
+                          <Compare now={now.cv} before={before?.cv} />
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>Contact clicks</dt>
+                        <dd>
+                          {now.contact}
+                          <Compare now={now.contact} before={before?.contact} />
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>Ask Ouss questions</dt>
+                        <dd>
+                          {now.questions}
+                          <Compare now={now.questions} before={before?.questions} />
+                        </dd>
+                      </div>
+                    </dl>
+                  </Panel>
+                </div>
 
-        <Section
-          title="How far visitors get"
-          intro="A visit counts at a step if it got at least that far."
-        >
-          <Panel title="From landing to action" note={`Last ${days} days`}>
-            {sessions.length === 0 ? (
-              <Empty>No visits in this range yet.</Empty>
-            ) : (
-              <Funnel stages={funnel} />
-            )}
-          </Panel>
-        </Section>
-
-        <Section title="Traffic" intro="How people found the site.">
-          <div className="adm-grid">
-            <Panel title="Where visitors come from">
-              <MeterList items={referrers} total={sessions.length} />
-            </Panel>
-            <Panel title="Campaign links" note={<Link href="/admin/outreach">Manage in Outreach</Link>}>
-              <MeterList
-                items={campaigns}
-                total={sessions.length}
-                empty="No tagged visits yet. Share links like oussamabenberkane.com/?ref=acme-application to see which application a visit came from."
-              />
-            </Panel>
-            <Panel title="Company networks" note="Office networks only">
-              <MeterList
-                items={companies}
-                total={sessions.length}
-                empty="No company networks identified in this range."
-              />
-            </Panel>
-          </div>
-        </Section>
-
-        <Section title="Audience" intro="Where visitors are and what they use.">
-          <div className="adm-grid">
-            <Panel title="Locations">
-              <MeterList items={countries} total={sessions.length} />
-            </Panel>
-            <Panel title="Devices">
-              <MeterList items={devices} total={sessions.length} />
-            </Panel>
-            <Panel title="Browsers">
-              <MeterList items={browsers} total={sessions.length} />
-            </Panel>
-          </div>
-        </Section>
-
-        <Section title="Behaviour" intro="What visitors did once they arrived.">
-          <div className="adm-grid">
-            <Panel title="Sections viewed">
-              <MeterList items={sections} total={events.length} />
-            </Panel>
-            <Panel title="Projects opened" note="Case-study pages">
-              <MeterList
-                items={topProjects}
-                total={projectViews.length}
-                empty="No case study opened in this range yet."
-              />
-            </Panel>
-            {modes.length > 0 && (
-              <Panel title="Entry mode">
-                <MeterList items={modes} total={sessions.length} />
-              </Panel>
-            )}
-            {shellCmds.length > 0 && (
-              <Panel title="Commands typed" note="In the terminal view">
-                <MeterList items={shellCmds} total={events.length} />
-              </Panel>
-            )}
-          </div>
-        </Section>
-
-        <Section title="Recent visits" intro="Open a date to see everything that visitor did. Click a label to name them.">
-          <Panel title="Latest 25 sessions" note={`${sessions.length} in range`}>
-            {sessions.length === 0 ? (
-              <Empty>No visits in this range yet.</Empty>
-            ) : (
-              <div className="adm-table-wrap">
-                <table className="adm-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">When</th>
-                      <th scope="col">Visitor</th>
-                      <th scope="col">Where from</th>
-                      <th scope="col">Device</th>
-                      <th scope="col">Source</th>
-                      <th scope="col">Time</th>
-                      <th scope="col">Events</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {sessions.slice(0, 25).map((s) => {
-                      const company = s.org && s.org !== s.isp;
-                      const place = [s.city, s.country].filter(Boolean).join(", ");
-                      const events = eventsBySession.get(s.id) ?? 0;
-                      return (
-                        <tr key={s.id}>
-                          <td className="num">
-                            <Link className="adm-text-link" href={`/admin/visitors/${visitorSlug(s.visitor_id)}`}>
-                              {fmtWhen(s.started_at)}
-                            </Link>
-                          </td>
-                          <td>
-                            <div className="who">
-                              <LabelEditor
-                                visitorId={s.visitor_id}
-                                initial={s.visitors?.label ?? null}
-                              />
-                              {(s.visitors?.visit_count ?? 1) > 1 && (
-                                <span className="adm-pill" title="Visits from this device">
-                                  ×{s.visitors?.visit_count}
-                                </span>
-                              )}
-                              {s.is_bot && (
-                                <span className="adm-pill" data-warn="">
-                                  bot
-                                </span>
-                              )}
-                            </div>
-                          </td>
-                          <td className="two" title={s.org ?? s.isp ?? ""}>
-                            <b>{place || "Unknown"}</b>
-                            <small className={company ? "hl" : undefined}>
-                              {s.org ?? s.isp ?? "Network unknown"}
-                            </small>
-                          </td>
-                          <td className="two">
-                            <b>{s.device ?? "Unknown"}</b>
-                            <small>
-                              {[s.browser, s.os].filter(Boolean).join(" · ") || "—"}
-                            </small>
-                          </td>
-                          <td className={s.ref_code ? "hl" : undefined}>
-                            {s.ref_code ?? referrerHost(s.referrer) ?? "(direct)"}
-                          </td>
-                          <td className="num" data-zero={!s.duration_ms || undefined}>
-                            {fmtDuration(s.duration_ms)}
-                          </td>
-                          <td className="num" data-zero={events === 0 || undefined}>
-                            {events}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </Panel>
-        </Section>
+                <Section
+                  title="How far visitors get"
+                  intro="A visit counts at a step if it got at least that far."
+                >
+                  <Panel title="From landing to action" note={`Last ${days} days`}>
+                    {sessions.length === 0 ? (
+                      <Empty>No visits in this range yet.</Empty>
+                    ) : (
+                      <Funnel stages={funnel} />
+                    )}
+                  </Panel>
+                </Section>
+                </>
+              ),
+            },
+            {
+              id: "traffic",
+              label: "Traffic",
+              content: (
+                <>
+                <Section title="Traffic" intro="How people found the site.">
+                  <div className="adm-grid">
+                    <Panel title="Where visitors come from">
+                      <MeterList items={referrers} total={sessions.length} />
+                    </Panel>
+                    <Panel title="Campaign links" note={<Link href="/admin/outreach">Manage in Outreach</Link>}>
+                      <MeterList
+                        items={campaigns}
+                        total={sessions.length}
+                        empty="No tagged visits yet. Share links like oussamabenberkane.com/?ref=acme-application to see which application a visit came from."
+                      />
+                    </Panel>
+                    <Panel title="Company networks" note="Office networks only">
+                      <MeterList
+                        items={companies}
+                        total={sessions.length}
+                        empty="No company networks identified in this range."
+                      />
+                    </Panel>
+                  </div>
+                </Section>
+                </>
+              ),
+            },
+            {
+              id: "audience",
+              label: "Audience",
+              content: (
+                <>
+                <Section title="Audience" intro="Where visitors are and what they use.">
+                  <div className="adm-grid">
+                    <Panel title="Locations">
+                      <MeterList items={countries} total={sessions.length} />
+                    </Panel>
+                    <Panel title="Devices">
+                      <MeterList items={devices} total={sessions.length} />
+                    </Panel>
+                    <Panel title="Browsers">
+                      <MeterList items={browsers} total={sessions.length} />
+                    </Panel>
+                  </div>
+                </Section>
+                </>
+              ),
+            },
+            {
+              id: "behaviour",
+              label: "Behaviour",
+              content: (
+                <>
+                <Section title="Behaviour" intro="What visitors did once they arrived.">
+                  <div className="adm-grid">
+                    <Panel title="Sections viewed">
+                      <MeterList items={sections} total={events.length} />
+                    </Panel>
+                    <Panel title="Projects opened" note="Case-study pages">
+                      <MeterList
+                        items={topProjects}
+                        total={projectViews.length}
+                        empty="No case study opened in this range yet."
+                      />
+                    </Panel>
+                    {modes.length > 0 && (
+                      <Panel title="Entry mode">
+                        <MeterList items={modes} total={sessions.length} />
+                      </Panel>
+                    )}
+                    {shellCmds.length > 0 && (
+                      <Panel title="Commands typed" note="In the terminal view">
+                        <MeterList items={shellCmds} total={events.length} />
+                      </Panel>
+                    )}
+                  </div>
+                </Section>
+                </>
+              ),
+            },
+            {
+              id: "visits",
+              label: "Visits",
+              content: (
+                <>
+                <Section title="Recent visits" intro="Open a date to see everything that visitor did. Click a label to name them.">
+                  <Panel title="Latest 25 sessions" note={`${sessions.length} in range`}>
+                    {sessions.length === 0 ? (
+                      <Empty>No visits in this range yet.</Empty>
+                    ) : (
+                      <div className="adm-table-wrap">
+                        <table className="adm-table adm-visit-table">
+                          <thead>
+                            <tr>
+                              <th scope="col">When</th>
+                              <th scope="col">Visitor</th>
+                              <th scope="col">Where from</th>
+                              <th scope="col">Device</th>
+                              <th scope="col">Source</th>
+                              <th scope="col">Time</th>
+                              <th scope="col">Events</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {sessions.slice(0, 25).map((s) => {
+                              const company = s.org && s.org !== s.isp;
+                              const place = [s.city, s.country].filter(Boolean).join(", ");
+                              const events = eventsBySession.get(s.id) ?? 0;
+                              return (
+                                <tr key={s.id}>
+                                  <td className="num">
+                                    <Link className="adm-text-link" href={`/admin/visitors/${visitorSlug(s.visitor_id)}`}>
+                                      {fmtWhen(s.started_at)}
+                                    </Link>
+                                  </td>
+                                  <td>
+                                    <div className="who">
+                                      <LabelEditor
+                                        visitorId={s.visitor_id}
+                                        initial={s.visitors?.label ?? null}
+                                      />
+                                      {(s.visitors?.visit_count ?? 1) > 1 && (
+                                        <span className="adm-pill" title="Visits from this device">
+                                          ×{s.visitors?.visit_count}
+                                        </span>
+                                      )}
+                                      {s.is_bot && (
+                                        <span className="adm-pill" data-warn="">
+                                          bot
+                                        </span>
+                                      )}
+                                    </div>
+                                  </td>
+                                  <td className="two" title={s.org ?? s.isp ?? ""}>
+                                    <b>{place || "Unknown"}</b>
+                                    <small className={company ? "hl" : undefined}>
+                                      {s.org ?? s.isp ?? "Network unknown"}
+                                    </small>
+                                  </td>
+                                  <td className="two">
+                                    <b>{s.device ?? "Unknown"}</b>
+                                    <small>
+                                      {[s.browser, s.os].filter(Boolean).join(" · ") || "—"}
+                                    </small>
+                                  </td>
+                                  <td className={s.ref_code ? "hl" : undefined}>
+                                    {s.ref_code ?? referrerHost(s.referrer) ?? "(direct)"}
+                                  </td>
+                                  <td className="num" data-zero={!s.duration_ms || undefined}>
+                                    {fmtDuration(s.duration_ms)}
+                                  </td>
+                                  <td className="num" data-zero={events === 0 || undefined}>
+                                    {events}
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </Panel>
+                </Section>
+                </>
+              ),
+            },
+          ]}
+        />
       </main>
     </AdminShell>
   );

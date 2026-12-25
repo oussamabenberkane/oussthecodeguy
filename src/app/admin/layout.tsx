@@ -13,6 +13,8 @@ import "./fields.css";
 import "./projects/projects.css";
 import "./projects/player.css";
 import "./sidebar.css";
+import "./phone.css";
+import { PhoneRoom } from "./phone";
 import { MusicPlayer } from "./projects/player";
 
 const sans = Geist({ subsets: ["latin"], variable: "--adm-sans" });
@@ -30,6 +32,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <div className={`adm ${sans.variable}`}>
           {children}
           <MusicPlayer />
+          <PhoneRoom />
         </div>
       </body>
     </html>

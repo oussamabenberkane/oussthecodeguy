@@ -25,6 +25,7 @@ import {
 import { quoteSlug } from "@/lib/slugs";
 import { send } from "../../../client";
 import { DateField, Select, toOptions } from "../../../fields";
+import { More } from "../../../phone";
 import { RemoveButton } from "../../../outreach/controls";
 import { SideTabs } from "../../side-tabs";
 import { NumberInput } from "../controls";
@@ -241,26 +242,28 @@ export function QuoteEditor({
                   </label>
                   <strong className="num">{money(lineTotal(l))}</strong>
                   <span className="wk-row-actions">
-                    <button type="button" className="adm-btn" data-quiet="" disabled={i === 0} onClick={() => move(i, -1)}>
-                      Up
-                    </button>
-                    <button
-                      type="button"
-                      className="adm-btn"
-                      data-quiet=""
-                      disabled={i === quote.lines.length - 1}
-                      onClick={() => move(i, 1)}
-                    >
-                      Down
-                    </button>
-                    <button
-                      type="button"
-                      className="adm-btn"
-                      data-quiet=""
-                      onClick={() => change({ lines: quote.lines.filter((o) => o.id !== l.id) })}
-                    >
-                      Remove
-                    </button>
+                    <More label={`More for line ${i + 1}`}>
+                      <button type="button" className="adm-btn" data-quiet="" disabled={i === 0} onClick={() => move(i, -1)}>
+                        Up
+                      </button>
+                      <button
+                        type="button"
+                        className="adm-btn"
+                        data-quiet=""
+                        disabled={i === quote.lines.length - 1}
+                        onClick={() => move(i, 1)}
+                      >
+                        Down
+                      </button>
+                      <button
+                        type="button"
+                        className="adm-btn"
+                        data-quiet=""
+                        onClick={() => change({ lines: quote.lines.filter((o) => o.id !== l.id) })}
+                      >
+                        Remove
+                      </button>
+                    </More>
                   </span>
                 </li>
               ))}
@@ -315,6 +318,7 @@ export function QuoteEditor({
         </section>
         <SideTabs
           label="Client, wording and terms"
+          main="Lines"
           tabs={[
             {
               id: "client",
@@ -455,6 +459,20 @@ export function QuoteEditor({
             },
           ]}
         />
+      </div>
+
+      {/* The total and the PDF stay in view on a phone; a desktop has them above. */}
+      <div className="wk-quote-foot adm-phone">
+        <p>
+          <small>Total</small>
+          <strong className="num">{money(sum.gross)}</strong>
+        </p>
+        <button type="button" className="adm-btn" disabled={!!busy} onClick={() => void pdf(false)}>
+          Preview
+        </button>
+        <button type="button" className="adm-btn" data-primary="" disabled={!!busy} onClick={() => void pdf(true)}>
+          {busy === "pdf" ? "Preparing…" : `${LANGS[lang]} PDF`}
+        </button>
       </div>
     </div>
   );

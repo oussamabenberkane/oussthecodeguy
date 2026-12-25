@@ -29,8 +29,8 @@ interface AlertRow {
 
 const KIND: Record<AlertKind, { label: string; href: string }> = {
   campaign: { label: "Application link", href: "/admin/outreach" },
-  watchlist: { label: "Watched company", href: "/admin/outreach" },
-  hot: { label: "Engaged visitor", href: "/admin/outreach" },
+  watchlist: { label: "Watched company", href: "/admin/outreach#watchlist" },
+  hot: { label: "Engaged visitor", href: "/admin/outreach#visitors" },
   message: { label: "Messages", href: "/admin/messages" },
   work: { label: "Projects", href: "/admin/projects" },
 };

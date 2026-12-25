@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { onPhone } from "../phone";
 
 const MIN_W = 220;
 const MAX_W = 520;
@@ -132,6 +133,8 @@ export default function ContentWorkspace({ initialEntries, missing }: { initialE
   const [selected, select] = useState<Entry | undefined>(entries[0]);
   const [query, search] = useState("");
   const [open, setOpen] = useState(true);
+  // A phone shows the list or the entry; a desktop shows both.
+  const [view, setView] = useState<"list" | "entry">("list");
   const [width, setWidth] = useState(300);
   const [dragging, setDragging] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -185,7 +188,7 @@ export default function ContentWorkspace({ initialEntries, missing }: { initialE
     }
   }
 
-  return <main className="cms-shell" data-empty={!entries.length} data-collapsed={!open} data-dragging={dragging}
+  return <main className="cms-shell" data-empty={!entries.length} data-view={view} data-collapsed={!open} data-dragging={dragging}
     style={{ "--cms-w": width + "px" } as React.CSSProperties}>
     <aside className="cms-list">
       <div className="cms-list-head">
@@ -203,9 +206,13 @@ export default function ContentWorkspace({ initialEntries, missing }: { initialE
       <nav aria-label="Content entries">
         {filtered.map(e => <button key={e.id} disabled={busy} aria-current={selected?.id === e.id}
           onClick={() => {
-            if (selected?.id === e.id || (dirty && !confirm("Discard unsaved edits?"))) return;
-            select(e);
-            report("");
+            if (selected?.id !== e.id) {
+              if (dirty && !confirm("Discard unsaved edits?")) return;
+              select(e);
+              report("");
+            }
+            setView("entry");
+            if (onPhone()) window.scrollTo(0, 0);
           }}>
           <strong>{title(e)}</strong>
           <small>{e.kind} · {!e.live ? "original" : e.status === "published" ? "published" : "unpublished changes"}</small>
@@ -235,6 +242,10 @@ export default function ContentWorkspace({ initialEntries, missing }: { initialE
     </aside>
     <section className="cms-editor">
       {selected ? <>
+        <button type="button" className="adm-btn adm-phone cms-back" data-quiet="" onClick={() => setView("list")}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+          All entries
+        </button>
         <header>
           <span className="cms-tags"><small className="adm-pill" data-status={selected.status}>{selected.status}</small><small className="adm-pill">{selected.kind}</small></span>
           <h1>{title(selected) || "Untitled"}</h1>

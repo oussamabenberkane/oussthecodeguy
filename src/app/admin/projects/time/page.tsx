@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { addDays, asDay, dayLabel, daysBetween, hours } from "@/lib/work";
 import { secondsPerDay, secondsPerProject, sessions, today, weekStart } from "@/lib/work-data";
+import { SheetHead, Views } from "../../phone";
 import AdminShell from "../../shell";
 import { DateField, Select } from "../../fields";
 import { Empty, Panel } from "../../ui";
@@ -122,7 +123,8 @@ export default async function TimePage({
           </Filter>
 
           {projects.length > 0 && (
-            <div id="wk-add-session" popover="auto" className="wk-pop adm-panel">
+            <div id="wk-add-session" popover="auto" className="adm-sheet wk-pop adm-panel">
+              <SheetHead title="Add a session by hand" target="wk-add-session" />
               <header>
                 <h3>Add a session by hand</h3>
               </header>
@@ -134,39 +136,56 @@ export default async function TimePage({
             <Empty>Nothing was tracked in this period. Start a timer on a project, or add hours by hand.</Empty>
           ) : (
             <div className="wk-board" data-two="">
-              <div className="wk-scroll wk-stacked">
-                <Panel title="Hours per day">
-                  <p className="adm-hero-num">
-                    <strong>{hours(total)}</strong>
-                    <span>
-                      over {worked} {worked === 1 ? "day" : "days"}, {hours(total / worked)} a day
-                    </span>
-                  </p>
-                  <HoursChart days={days.map((d) => ({ ...d, label: dayLabel(d.day, day), text: hours(d.seconds) }))} />
-                </Panel>
-                <Panel title="By project">
-                  <ul className="adm-meters">
-                    {split.map((s) => (
-                      <li key={s.id}>
-                        <span>{s.name}</span>
-                        <span>{hours(s.seconds)}</span>
-                        <span className="track" aria-hidden="true">
-                          <i style={{ width: `${(s.seconds / most) * 100}%` }} />
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </Panel>
-              </div>
-              <section className="adm-panel wk-pane wk-side" aria-label="Sessions">
-                <header>
-                  <h3>Sessions</h3>
-                  {list.length === SHOWN && <span>The latest {SHOWN}. The CSV has them all.</span>}
-                </header>
-                <div className="wk-scroll">
-                  <SessionList sessions={list} today={day} named={!project} />
-                </div>
-              </section>
+              <Views
+                label="Parts of the time sheet"
+                views={[
+                  {
+                    id: "hours",
+                    label: "Hours",
+                    content: (
+                    <div className="wk-scroll wk-stacked">
+                      <Panel title="Hours per day">
+                        <p className="adm-hero-num">
+                          <strong>{hours(total)}</strong>
+                          <span>
+                            over {worked} {worked === 1 ? "day" : "days"}, {hours(total / worked)} a day
+                          </span>
+                        </p>
+                        <HoursChart days={days.map((d) => ({ ...d, label: dayLabel(d.day, day), text: hours(d.seconds) }))} />
+                      </Panel>
+                      <Panel title="By project">
+                        <ul className="adm-meters">
+                          {split.map((s) => (
+                            <li key={s.id}>
+                              <span>{s.name}</span>
+                              <span>{hours(s.seconds)}</span>
+                              <span className="track" aria-hidden="true">
+                                <i style={{ width: `${(s.seconds / most) * 100}%` }} />
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </Panel>
+                    </div>
+                    ),
+                  },
+                  {
+                    id: "sessions",
+                    label: "Sessions",
+                    content: (
+                    <section className="adm-panel wk-pane wk-side" aria-label="Sessions">
+                      <header>
+                        <h3>Sessions</h3>
+                        {list.length === SHOWN && <span>The latest {SHOWN}. The CSV has them all.</span>}
+                      </header>
+                      <div className="wk-scroll">
+                        <SessionList sessions={list} today={day} named={!project} />
+                      </div>
+                    </section>
+                    ),
+                  },
+                ]}
+              />
             </div>
           )}
         </main>

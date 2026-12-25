@@ -1,0 +1,855 @@
+/* ------------------------------------------------------------------
+   The admin on a phone. The pieces of phone.tsx come first, then each
+   page. A desktop (781px and up) sees none of it: the pieces vanish
+   there and what they hold stands in the page.
+   The projects pages have their own: projects/phone.css.
+------------------------------------------------------------------- */
+@media (min-width: 781px) {
+  .adm .adm-phone.adm-phone {
+    display: none;
+  }
+  .adm-sheet:not(.adm-compose, .wk-pop),
+  .adm-app-buttons,
+  .adm-more,
+  .adm-views,
+  .adm-view {
+    display: contents;
+  }
+  /* What the neighbouring sections had before they were put in views. */
+  .adm-view ~ .adm-view > .adm-section {
+    margin-top: 3.25rem;
+  }
+}
+
+@media (max-width: 780px) {
+  /* ---- sizes: a thumb, and no zooming in on a field -------------------- */
+  .adm-btn,
+  .adm-select {
+    min-height: 44px;
+    font-size: 0.92rem;
+  }
+  .adm button,
+  .adm a,
+  .adm summary,
+  .adm label {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .adm-btn:active:not(:disabled),
+  .adm-more > *:active {
+    opacity: 0.75;
+  }
+  .adm :is(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea) {
+    font-size: 1rem;
+  }
+  .adm-page {
+    padding: 1rem 1rem 3rem;
+  }
+  .adm-panel {
+    padding: 1rem;
+  }
+  .adm-section,
+  .adm-section + .adm-section,
+  .adm-stack + .adm-section {
+    margin-top: 2rem;
+  }
+  .adm-section > header {
+    margin-bottom: 0.8rem;
+  }
+  .adm-section > header h2 {
+    font-size: 1.35rem;
+  }
+  .adm-section > header h2::before {
+    width: 1.1rem;
+  }
+  .adm-grid,
+  .adm-overview,
+  .adm-stack {
+    gap: 0.75rem;
+  }
+  /* The bar on top already says which page this is. */
+  .adm-shell:has(.adm-nav a[aria-current="page"]) .adm-head h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .adm-head {
+    gap: 0.8rem;
+    margin-bottom: 1rem;
+  }
+  .adm-head h1 {
+    font-size: 1.7rem;
+  }
+  .adm-head p {
+    margin-top: 0.2rem;
+    font-size: 0.9rem;
+  }
+  .adm-head > .adm-btn {
+    flex: 1 1 100%;
+  }
+  .adm-seg a {
+    display: grid;
+    flex: 1 1 auto;
+    place-items: center;
+    min-height: 40px;
+  }
+  .adm-toggle {
+    min-height: 44px;
+  }
+  .adm-panel > header span a {
+    display: inline-block;
+    margin-block: -0.7rem;
+    padding-block: 0.7rem;
+  }
+
+  /* ---- a form as a sheet ------------------------------------------------- */
+  .adm-open-sheet {
+    width: 100%;
+    min-height: 48px;
+  }
+  .adm .adm-sheet:popover-open {
+    position: fixed;
+    inset: var(--seen-top, 0px) 0 auto;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: none;
+    height: var(--seen, 100dvh);
+    max-height: none;
+    margin: 0;
+    padding: 0 1rem;
+    border: 0;
+    background: var(--bg);
+    color: var(--ink);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    animation: adm-sheet-in 0.24s var(--ease);
+  }
+  @keyframes adm-sheet-in {
+    from {
+      transform: translateY(2.5rem);
+      opacity: 0;
+    }
+  }
+  html:has(.adm-sheet:popover-open, .adm-more:popover-open) {
+    overflow: hidden;
+  }
+  .adm-sheet-head {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 56px;
+    margin: 0 -1rem 1rem;
+    padding-inline: 1rem 0.4rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--deep);
+  }
+  .adm-sheet-head strong {
+    overflow: hidden;
+    font-size: 1.05rem;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .adm-sheet-head svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+  /* What was a panel in the page is the sheet itself. */
+  .adm .adm-sheet > .adm-panel {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 0;
+    border: 0;
+    border-image: none;
+    background: none;
+  }
+  .adm .adm-sheet > .adm-panel > header {
+    display: none;
+  }
+  .adm .adm-sheet form {
+    display: flex;
+    flex: 1 0 auto;
+    flex-flow: column nowrap;
+    align-items: stretch;
+    gap: 1rem;
+  }
+  .adm .adm-sheet form > label {
+    flex: none;
+  }
+  .adm .adm-sheet form > :is(.adm-btn[type="submit"], .adm-compose-actions, .adm-sheet-foot, :last-child:has(> .adm-btn[type="submit"])) {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    order: 9;
+    margin-top: auto;
+  }
+  .adm .adm-sheet form > .adm-btn[type="submit"],
+  .adm .adm-sheet form > :last-child > .adm-btn[type="submit"] {
+    width: 100%;
+    min-height: 50px;
+  }
+  .adm .adm-sheet form > .adm-btn[type="submit"] {
+    bottom: 0.8rem;
+    margin-bottom: 0.8rem;
+    box-shadow: 0 0 0 0.8rem var(--bg);
+  }
+  .adm .adm-sheet form > .adm-btn[type="submit"]:disabled {
+    opacity: 1;
+    border-color: var(--line-strong);
+    background: var(--panel);
+    color: var(--mute);
+  }
+
+  /* ---- spare actions ------------------------------------------------------- */
+  .adm .adm-dots.adm-dots {
+    flex: none;
+    justify-content: center;
+    width: 44px;
+    padding: 0;
+  }
+  .adm-dots svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3.2;
+    stroke-linecap: round;
+  }
+  .adm .adm-more:popover-open {
+    position: fixed;
+    inset: auto 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    width: 100%;
+    max-width: none;
+    max-height: 80dvh;
+    margin: 0;
+    padding: 0.9rem 1rem calc(1rem + env(safe-area-inset-bottom, 0px));
+    border: 0;
+    border-top: 1px solid var(--line-strong);
+    border-radius: 16px 16px 0 0;
+    background: var(--deep);
+    color: var(--ink);
+    overflow-y: auto;
+    animation: adm-sheet-in 0.2s var(--ease);
+  }
+  .adm-sheet::backdrop,
+  .adm-more::backdrop {
+    background: #020d16b3;
+  }
+  .adm-more > strong {
+    padding: 0 0.6rem 0.5rem;
+    color: var(--mute);
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+  .adm .adm-more:popover-open :is(.adm-btn, .adm-btn[data-quiet]) {
+    justify-content: flex-start;
+    width: 100%;
+    min-height: 50px;
+    padding: 0.6rem;
+    border: 0;
+    border-image: none;
+    border-radius: 8px;
+    background: none;
+    color: var(--ink);
+    font-size: 1rem;
+    font-weight: 500;
+  }
+  .adm .adm-more:popover-open .adm-btn[data-danger] {
+    color: var(--bad);
+  }
+  .adm .adm-more .adm-confirm {
+    display: grid;
+  }
+
+  /* ---- a long page as tabs --------------------------------------------------- */
+  .adm-view-tabs {
+    position: sticky;
+    top: 56px;
+    z-index: 5;
+    display: flex;
+    margin: 0 -1rem 1rem;
+    padding-inline: 0.5rem;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--line-strong);
+    background: var(--bg);
+    scrollbar-width: none;
+  }
+  .adm-view-tabs button {
+    flex: 1 0 auto;
+    min-height: 46px;
+    padding-inline: 0.7rem;
+    border-bottom: 3px solid transparent;
+    color: var(--soft);
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .adm-view-tabs button[aria-current] {
+    border-bottom-color: var(--lime);
+    color: var(--ink);
+  }
+  .adm-view[data-off] {
+    display: none;
+  }
+  .adm-view > .adm-section:first-child {
+    margin-top: 0;
+  }
+  /* The tab just said it. */
+  .adm-view > .adm-section:first-child > header h2 {
+    display: none;
+  }
+
+  /* ---- lists of news: home and alerts ------------------------------------------ */
+  .adm-feed > li {
+    position: relative;
+    grid-template-columns: 10px minmax(0, 1fr);
+    gap: 0.1rem 0.8rem;
+    padding-block: 0.8rem;
+  }
+  .adm-feed time {
+    grid-row: 1;
+    grid-column: 2;
+    font-size: 0.8rem;
+  }
+  .adm-feed i {
+    grid-row: 1;
+    margin-top: 0.3rem;
+  }
+  .adm-feed > li > div {
+    grid-column: 2;
+  }
+  .adm-feed-body {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+  /* The whole row opens it. */
+  .adm-feed-title a::after {
+    content: "";
+    position: absolute;
+    inset: 0 -1rem;
+  }
+  .adm-feed > li:has(.adm-feed-title a:active) {
+    opacity: 0.7;
+  }
+  .adm .adm-feed-title a {
+    text-decoration: none;
+  }
+  .adm-feed-meta a {
+    display: inline-block;
+    padding-block: 0.7rem;
+    font-size: 0.88rem;
+  }
+  .adm-week {
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  .adm-week dd {
+    font-size: 1.6rem;
+  }
+
+  /* ---- messages ---------------------------------------------------------------- */
+  .adm-messages footer > .adm-btn:not(.adm-dots) {
+    flex: 1 1 0;
+  }
+  .adm-messages footer > span:not(.adm-msg) {
+    flex-basis: 100%;
+  }
+  .adm-messages footer > span .adm-text-link {
+    display: inline-block;
+    padding-block: 0.6rem;
+  }
+  .adm .adm-compose form {
+    max-width: none;
+    padding: 0;
+    border: 0;
+  }
+  .adm-compose textarea {
+    min-height: 11rem;
+  }
+  .adm .adm-compose .adm-compose-actions {
+    margin-inline: -1rem;
+    padding: 0.7rem 1rem calc(0.7rem + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--line);
+    background: var(--bg);
+  }
+  .adm-compose-actions .adm-btn {
+    flex: 1 1 auto;
+    min-height: 48px;
+  }
+  .adm .adm-compose-signature label {
+    min-height: 44px;
+  }
+  .adm-compose-signature input {
+    width: 1.3rem;
+    height: 1.3rem;
+  }
+
+  /* ---- analytics ------------------------------------------------------------------ */
+  .adm-controls,
+  .adm-controls .adm-seg {
+    flex: 1 1 auto;
+  }
+  .adm-hero-num strong {
+    font-size: 3rem;
+  }
+  .adm-figures > div {
+    padding-block: 0.65rem;
+  }
+  .adm-figures dd {
+    font-size: 1.5rem;
+  }
+  .adm-meters li {
+    font-size: 0.95rem;
+  }
+  .adm-meters li > span:first-child {
+    white-space: normal;
+  }
+  /* The narrowing ribbon has no room for its words: a bar for each step instead. */
+  .adm-funnel svg {
+    display: none;
+  }
+  .adm .adm-funnel ol {
+    grid-template-columns: minmax(0, 1fr) !important; /* set in the markup */
+    gap: 0.9rem;
+    margin: 0;
+    text-align: start;
+  }
+  .adm-funnel li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0 1rem;
+  }
+  .adm-funnel li::after {
+    content: "";
+    grid-column: 1 / -1;
+    height: 8px;
+    margin-top: 0.35rem;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--lime) var(--part), #ffffff1a 0);
+  }
+  .adm-funnel strong {
+    grid-row: 1 / 3;
+    grid-column: 2;
+    align-self: center;
+    font-size: 1.7rem;
+  }
+  .adm-funnel li > span {
+    font-size: 0.95rem;
+  }
+  .adm-funnel small {
+    grid-column: 1;
+    font-size: 0.8rem;
+  }
+
+  /* ---- a table as cards -------------------------------------------------------------- */
+  .adm-table-wrap {
+    margin: 0;
+    overflow: visible;
+  }
+  .adm-table,
+  .adm-table tbody {
+    display: block;
+    font-size: 0.92rem;
+  }
+  .adm-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .adm-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.15rem 1rem;
+    padding-block: 0.8rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .adm-table tbody tr:first-child {
+    padding-top: 0;
+  }
+  .adm-table tbody tr:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+  .adm-table tbody td,
+  .adm-table tbody td.two {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    white-space: normal;
+  }
+  .adm-table tbody tr:hover td {
+    background: none;
+  }
+  .adm-table td.two :is(b, small),
+  .adm-table .ellip {
+    max-width: none;
+  }
+  .adm-table .who .adm-pill {
+    flex: none;
+  }
+  .adm-table .who .adm-label {
+    flex: 1;
+    width: 0;
+    min-width: 0;
+    margin-inline-start: -0.45rem;
+    font-weight: 600;
+  }
+  .adm-table td .adm-text-link {
+    display: inline-block;
+    padding-block: 0.65rem;
+  }
+  /* A visit: who and when, where from and how long, then what it was. */
+  .adm-visit-table tr > :nth-child(1) {
+    grid-area: 1 / 2;
+  }
+  .adm-visit-table tr > :nth-child(2) {
+    grid-area: 1 / 1;
+  }
+  .adm-visit-table tr > :nth-child(3) {
+    grid-area: 2 / 1;
+  }
+  .adm-visit-table tr > :nth-child(4) {
+    grid-area: 3 / 1;
+  }
+  .adm-visit-table tr > :nth-child(5) {
+    grid-area: 3 / 2;
+    max-width: 9rem;
+    text-align: end;
+  }
+  .adm-visit-table tr > :nth-child(6) {
+    grid-area: 2 / 2;
+    text-align: end;
+  }
+  .adm .adm-visit-table tr > :nth-child(7) {
+    display: none; /* the visitor's page lists them */
+  }
+  .adm-table td.two :is(b, small) {
+    display: inline;
+    white-space: normal;
+  }
+  .adm-table td.two b::after {
+    content: " · ";
+    color: var(--mute);
+  }
+  .adm-label {
+    min-height: 44px;
+  }
+
+  /* ---- outreach ------------------------------------------------------------------------ */
+  .adm-app {
+    gap: 0.9rem;
+    padding: 1rem;
+  }
+  .adm-app-stats {
+    gap: 0.6rem 1rem;
+    padding-top: 0.8rem;
+  }
+  .adm-app-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.6rem;
+  }
+  .adm-app-actions label:not(.adm-app-note) {
+    font-size: 0.82rem;
+  }
+  .adm-app-actions .fld {
+    width: 100%;
+  }
+  .adm-app-note,
+  .adm-app-actions .adm-msg {
+    grid-column: 1 / -1;
+  }
+  .adm-app-note .adm-input {
+    min-height: 46px;
+  }
+  .adm-app-buttons {
+    display: flex;
+    grid-column: 1 / -1;
+    gap: 0.6rem;
+  }
+  .adm-app-buttons > .adm-btn:not(.adm-dots) {
+    flex: 1;
+  }
+  .adm-watch li > :last-child {
+    justify-self: start;
+    margin-inline-start: -1.05rem;
+  }
+  .adm-hot > li {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+  .adm-hot-who .adm-label {
+    width: 100%;
+  }
+  .adm-hot-why {
+    grid-row: auto;
+  }
+  .adm-hot time {
+    grid-column: 1 / -1;
+  }
+  .adm-hot time .adm-text-link {
+    display: inline-block;
+    padding-block: 0.65rem;
+  }
+
+  /* ---- ask ouss --------------------------------------------------------------------------- */
+  .adm-topics {
+    flex-wrap: nowrap;
+    margin-inline: -1rem;
+    padding-inline: 1rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .adm-topics li {
+    flex: none;
+  }
+  .adm-topics a {
+    min-height: 44px;
+  }
+  .adm-search {
+    flex-wrap: wrap;
+  }
+  .adm-search label {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .adm-search .adm-seg {
+    flex: 1 1 100%;
+  }
+  .adm-search .adm-seg a {
+    padding-inline: 0.4rem;
+  }
+  /* Four figures in the height of two. */
+  .adm-chat-figures .adm-figures {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem 1.4rem;
+  }
+  .adm-chat-figures .adm-figures > div {
+    padding: 0;
+    border: 0;
+  }
+  .adm-chat-figures dt small {
+    display: none;
+  }
+  .adm-chat summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 0.8rem;
+  }
+  .adm-chat summary time {
+    grid-row: 1;
+    grid-column: 1;
+  }
+  .adm-chat summary > span {
+    grid-column: 1;
+  }
+  .adm-chat summary::before {
+    grid-row: 1 / 3;
+    grid-column: 2;
+    align-self: center;
+    margin: 0;
+    transform: rotate(45deg);
+  }
+  .adm-chat details[open] summary::before {
+    transform: rotate(-135deg);
+  }
+  .adm-chat .reply {
+    margin-inline-start: 0;
+  }
+  .adm-chat-meta {
+    margin-inline-start: 0;
+    font-size: 0.92rem;
+  }
+  .adm-chat-meta a {
+    display: inline-block;
+    padding-block: 0.6rem;
+  }
+  .adm-pager .adm-btn {
+    flex: 1;
+  }
+
+  /* ---- one visitor -------------------------------------------------------------------------- */
+  .adm-steps-list li {
+    grid-template-columns: 6.4rem minmax(0, 1fr);
+  }
+  .adm-facts dd:has(.adm-label) {
+    flex: 1;
+  }
+  .adm-facts .adm-label {
+    width: 100%;
+    text-align: end;
+  }
+  .adm-head:has(> .adm-dots) {
+    flex-wrap: nowrap;
+    align-items: flex-start;
+  }
+  .adm-head:has(> .adm-dots) > :first-child {
+    flex: 1;
+    min-width: 0;
+  }
+  .adm-more .adm-lede {
+    padding: 0 0.6rem 0.6rem;
+  }
+
+  /* ---- content: the list, then the entry -------------------------------------------------------- */
+  .adm .cms-shell[data-view="list"] .cms-editor,
+  .adm .cms-shell[data-view="entry"] .cms-list,
+  .adm .cms-toggle {
+    display: none;
+  }
+  /* Before the first import there is no list to show. */
+  .adm .cms-shell[data-empty="true"] .cms-editor {
+    display: block;
+  }
+  .adm .cms-shell .cms-list,
+  .adm .cms-shell[data-collapsed="true"] .cms-list {
+    position: static;
+    display: flex;
+    height: auto;
+    padding: 1rem;
+    border: 0;
+    background: none;
+  }
+  .adm .cms-shell[data-view="entry"] .cms-list.cms-list {
+    display: none;
+  }
+  .adm .cms-shell[data-collapsed="true"] .cms-list-body {
+    display: flex;
+  }
+  .adm .cms-list h2 {
+    padding: 0;
+    font-size: 1.35rem;
+  }
+  .adm .cms-list input[type="search"] {
+    min-height: 46px;
+  }
+  .adm .cms-list nav {
+    max-height: none;
+    overflow: visible;
+  }
+  .adm .cms-list nav button {
+    min-height: 58px;
+    border-radius: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .adm .cms-list nav button strong {
+    font-size: 1rem;
+  }
+  .adm .cms-list nav button[aria-current="true"] {
+    background: none;
+    box-shadow: none;
+  }
+  .adm .cms-shell .cms-editor.cms-editor {
+    padding: 0.5rem 1rem 0;
+  }
+  .adm .cms-back {
+    margin: 0 0 0.6rem -0.6rem;
+  }
+  .adm .cms-back svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .adm .cms-editor > header {
+    margin-bottom: 1.2rem;
+  }
+  .adm .cms-editor > header h1 {
+    font-size: 1.6rem;
+  }
+  .adm .cms-item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .adm .cms-item > .adm-btn {
+    justify-self: end;
+  }
+  .adm .cms-group-body {
+    padding: 0.8rem;
+  }
+  .adm .cms-group > summary {
+    min-height: 50px;
+  }
+  .adm .cms-check {
+    min-height: 44px;
+  }
+  .adm .cms-editor footer {
+    bottom: var(--mp, 0px);
+    margin-inline: -1rem;
+    padding: 0.7rem 1rem;
+    background: var(--bg);
+  }
+  .adm .cms-editor footer span {
+    flex: 1 1 100%;
+  }
+  .adm .cms-editor footer .adm-btn {
+    flex: 1 1 auto;
+    padding-inline: 0.6rem;
+  }
+
+  /* ---- dates and lists to choose from -------------------------------------------------------------- */
+  .fld-days button {
+    height: 42px;
+  }
+  .fld-month button {
+    width: 44px;
+    height: 44px;
+  }
+  .fld-quick button {
+    min-height: 44px;
+  }
+}
+
+/* On a desktop the composer opens under its button, not over the page. */
+@media (min-width: 781px) {
+  .adm .adm-compose {
+    position: static;
+    display: none;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: none;
+    color: inherit;
+  }
+  .adm .adm-compose[data-open] {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adm .adm-sheet:popover-open,
+  .adm .adm-more:popover-open {
+    animation: none;
+  }
+}
+
+@media (max-width: 780px) {
+  /* A form whose button shares its last row with a message. */
+  .adm .adm-sheet form > :last-child:has(> .adm-btn[type="submit"]) {
+    padding-block: 0.8rem;
+    background: var(--bg);
+  }
+}

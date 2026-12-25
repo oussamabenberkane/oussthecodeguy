@@ -356,7 +356,10 @@ export function createWarrior(canvas: HTMLCanvasElement, hall: HTMLElement, firs
   const gl = canvas.getContext("webgl", { alpha: true, antialias: false, depth: false, powerPreference: "low-power" });
   if (!gl) return null;
   const small = window.matchMedia("(max-width: 780px), (pointer: coarse)").matches;
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  // A phone gets the still picture too, upright or on its side: it saves the battery.
+  const reduced = window.matchMedia(
+    "(prefers-reduced-motion: reduce), (max-width: 780px), (pointer: coarse) and (max-height: 500px)",
+  );
   const page = (hall.closest(".adm") as HTMLElement | null) ?? hall;
 
   const costumeOf = (style: string): Costume => (style === "noir" ? "noir" : "desert");
@@ -618,7 +621,7 @@ export function createWarrior(canvas: HTMLCanvasElement, hall: HTMLElement, firs
     frame = 0;
     last = 0;
   };
-  /** Runs while it can be seen; with reduced motion, one picture per change. */
+  /** Runs while it can be seen; with reduced motion or on a phone, one picture per change. */
   const wake = () => {
     if (lost || document.hidden) return stop();
     if (reduced.matches) {

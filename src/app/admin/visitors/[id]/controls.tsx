@@ -11,13 +11,13 @@ export function DeleteVisitor({ id }: { id: string }) {
 
   if (!asking) {
     return (
-      <button type="button" className="adm-btn" onClick={() => setAsking(true)}>
+      <button type="button" className="adm-btn" data-stay="" onClick={() => setAsking(true)}>
         Delete this visitor&apos;s data
       </button>
     );
   }
   return (
-    <div role="group" aria-label="Confirm deletion">
+    <div role="group" aria-label="Confirm deletion" data-stay="">
       <p className="adm-lede">
         Deletes their visits, questions, messages and alerts. This can&apos;t be undone.
       </p>

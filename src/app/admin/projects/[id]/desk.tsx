@@ -8,6 +8,7 @@ import { clock, dueLabel, hours, ROUNDS, type ActiveTimer, type Milestone, type 
 import { send } from "../../client";
 import { Select } from "../../fields";
 import { useRefresh } from "../../outreach/controls";
+import { More } from "../../phone";
 import { useShortcuts } from "../keys";
 import { Clock, face, timerKey, useStored, useTimer } from "../timer";
 import { Hourglass } from "./hourglass";
@@ -211,7 +212,7 @@ export function Desk({
           {here ? (here.paused ? "Resume" : "Pause") : timing ? "Starting…" : round ? "Start round" : "Start timer"}
         </button>
         {here ? (
-          <>
+          <More label="More for this session" title={task?.title ?? "This session"}>
             {task && !task.done && (
               <button type="button" className="adm-btn" disabled={busy} onClick={() => void finishTask()}>
                 {finishing ? "Finishing…" : next ? "Done, start next" : "Done, stop"}
@@ -236,25 +237,27 @@ export function Desk({
             >
               Discard
             </button>
-          </>
+          </More>
         ) : (
-          <fieldset className="wk-modes">
-            <legend className="adm-sr">Length</legend>
-            {[null, ...ROUNDS].map((r) => {
-              const value = r ? String(r.work) : null;
-              return (
-                <label key={value ?? "plain"} title={r ? `${r.work} minutes, then a ${r.rest}-minute break` : undefined}>
-                  <input
-                    type="radio"
-                    name="mode"
-                    checked={(round ? mode : null) === value}
-                    onChange={() => setMode(value)}
-                  />
-                  <span>{r ? `${r.work} / ${r.rest}` : "No limit"}</span>
-                </label>
-              );
-            })}
-          </fieldset>
+          <More label="Length of the session" title="How long to work">
+            <fieldset className="wk-modes">
+              <legend className="adm-sr">Length</legend>
+              {[null, ...ROUNDS].map((r) => {
+                const value = r ? String(r.work) : null;
+                return (
+                  <label key={value ?? "plain"} title={r ? `${r.work} minutes, then a ${r.rest}-minute break` : undefined}>
+                    <input
+                      type="radio"
+                      name="mode"
+                      checked={(round ? mode : null) === value}
+                      onChange={() => setMode(value)}
+                    />
+                    <span>{r ? `${r.work} / ${r.rest}` : "No limit"}</span>
+                  </label>
+                );
+              })}
+            </fieldset>
+          </More>
         )}
         <span className="wk-hint">
           <kbd>Space</kbd> {here ? (here.paused ? "resumes" : "pauses") : "starts"}

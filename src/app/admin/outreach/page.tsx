@@ -10,6 +10,7 @@ import { notOwner } from "@/lib/owner";
 import { applicationLink } from "@/lib/link-target";
 import { HOT_THRESHOLD, HOT_WINDOW_DAYS, loadSignals, scoreVisitor } from "@/lib/engagement";
 import { LabelEditor } from "../controls";
+import { Sheet, Views } from "../phone";
 import AdminShell from "../shell";
 import { Empty, Notice, Panel, Section, dayKey, fmtWhen } from "../ui";
 import { ApplicationActions, NewApplication, NewWatch, RemoveButton } from "./controls";
@@ -145,178 +146,209 @@ export default async function OutreachPage() {
           </div>
         </header>
 
-        <Section
-          title="Applications"
-          intro={
-            apps.length
-              ? `${apps.length} link${apps.length === 1 ? "" : "s"}, ${sent} sent, ${opened} opened.`
-              : "One link per application shows exactly which one got attention."
-          }
-        >
-          <Panel title="New application link" note="Creates a ?ref= link you can paste into an email">
-            <NewApplication />
-          </Panel>
+        <Views
+          label="Parts of the outreach"
+          views={[
+            {
+              id: "applications",
+              label: "Applications",
+              content: (
+                <>
+                <Section
+                  title="Applications"
+                  intro={
+                    apps.length
+                      ? `${apps.length} link${apps.length === 1 ? "" : "s"}, ${sent} sent, ${opened} opened.`
+                      : "One link per application shows exactly which one got attention."
+                  }
+                >
+                  <Sheet title="New application link">
+                    <Panel title="New application link" note="Creates a ?ref= link you can paste into an email">
+                      <NewApplication />
+                    </Panel>
+                  </Sheet>
 
-          {apps.length === 0 ? (
-            <div className="adm-gap">
-              <Empty>
-                No applications yet. Create a link above, paste it into your application, then set
-                its status to Sent. Opens and CV downloads appear here on their own.
-              </Empty>
-            </div>
-          ) : (
-            <ul className="adm-apps">
-              {apps.map((a) => {
-                const link = applicationLink(a.target, a.code);
-                const due =
-                  !!a.follow_up_on && a.follow_up_on <= today && !["closed", "offer"].includes(a.status);
-                const last = iso(a.last_visit);
-                return (
-                  <li key={a.id} className="adm-app" data-opened={a.visits > 0}>
-                    <div className="adm-app-top">
-                      <div>
-                        <h3>{a.company}</h3>
-                        {a.role && <p>{a.role}</p>}
-                        {due && (
-                          <span className="adm-pill" data-warn="">
-                            Follow up now
-                          </span>
-                        )}
-                      </div>
-                      <code className="adm-link" dir="ltr" title={link}>
-                        {a.target}?ref={a.code}
-                      </code>
+                  {apps.length === 0 ? (
+                    <div className="adm-gap">
+                      <Empty>
+                        No applications yet. Create a link above, paste it into your application, then set
+                        its status to Sent. Opens and CV downloads appear here on their own.
+                      </Empty>
                     </div>
-                    <Rail app={a} />
-                    <dl className="adm-app-stats">
-                      <div>
-                        <dt>Opened</dt>
-                        <dd className="num">
-                          {a.visits}
-                          <small>{a.visitors > 1 ? ` by ${a.visitors} people` : ""}</small>
-                        </dd>
-                      </div>
-                      <div>
-                        <dt>Last opened</dt>
-                        <dd>{last ? fmtWhen(last) : "Not yet"}</dd>
-                      </div>
-                      <div>
-                        <dt>CV downloads</dt>
-                        <dd className="num">{a.cv}</dd>
-                      </div>
-                      <div>
-                        <dt>Contact clicks</dt>
-                        <dd className="num">{a.contact}</dd>
-                      </div>
-                    </dl>
-                    <ApplicationActions
-                      id={a.id}
-                      status={a.status}
-                      code={a.code}
-                      target={a.target}
-                      followUp={a.follow_up_on}
-                      notes={a.notes}
-                    />
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </Section>
-
-        <Section
-          title="Company watchlist"
-          intro="Get an alert when someone browsing from one of these companies' networks visits."
-        >
-          <div className="adm-grid" data-wide="">
-            <Panel title="Watch a company" note="Matched against the visitor's network name">
-              <NewWatch />
-            </Panel>
-            <Panel title="Watching" note={`Visits in the last 90 days`}>
-              {watch.length === 0 ? (
-                <Empty>
-                  Nobody on the list. Add a company you applied to. The keyword only needs to be
-                  part of its network name, such as “stripe”.
-                </Empty>
-              ) : (
-                <ul className="adm-watch">
-                  {watch.map((w) => {
-                    const last = iso(w.last_visit);
-                    return (
-                      <li key={w.id}>
-                        <div>
-                          <strong>{w.name}</strong>
-                          <small>
-                            keyword: <code>{w.match}</code>
-                          </small>
-                        </div>
-                        <div className="num">
-                          {w.visits > 0 ? (
-                            <>
-                              <b>{w.visits}</b> visit{w.visits === 1 ? "" : "s"}
-                              <small>last {last ? fmtWhen(last) : ""}</small>
-                            </>
-                          ) : (
-                            <small>No visits yet</small>
-                          )}
-                        </div>
-                        <RemoveButton url={`/api/admin/watchlist?id=${w.id}`} what="company" />
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </Panel>
-          </div>
-        </Section>
-
-        <Section
-          title="Most engaged visitors"
-          intro={`Scored from repeat visits, CV downloads, contact clicks, chat questions and time spent, over the last ${HOT_WINDOW_DAYS} days. ${HOT_THRESHOLD}+ is hot and triggers an alert.`}
-        >
-          <Panel title="Ranked by engagement" note={`${hot.length} shown`}>
-            {hot.length === 0 ? (
-              <Empty>
-                No one has engaged enough to rank yet. A visitor appears here after a return visit,
-                a CV download or a chat question.
-              </Empty>
-            ) : (
-              <ol className="adm-hot">
-                {hot.map((v) => (
-                  <li key={v.id} data-hot={v.score >= HOT_THRESHOLD}>
-                    <div className="adm-hot-score" aria-label={`Score ${v.score}`}>
-                      <strong className="num">{v.score}</strong>
-                      <span className="adm-hot-bar" aria-hidden="true">
-                        <i style={{ width: `${Math.min(100, (v.score / 12) * 100)}%` }} />
-                        <b style={{ left: `${(HOT_THRESHOLD / 12) * 100}%` }} />
-                      </span>
-                    </div>
-                    <div className="adm-hot-who">
-                      <LabelEditor visitorId={v.id} initial={v.label} />
-                      <small>
-                        {[v.company, [v.city, v.country].filter(Boolean).join(", ")]
-                          .filter(Boolean)
-                          .join(" · ") || "Location unknown"}
-                      </small>
-                    </div>
-                    <ul className="adm-hot-why">
-                      {v.reasons.map((r) => (
-                        <li key={r}>
-                          <span className="adm-pill">{r}</span>
-                        </li>
-                      ))}
+                  ) : (
+                    <ul className="adm-apps">
+                      {apps.map((a) => {
+                        const link = applicationLink(a.target, a.code);
+                        const due =
+                          !!a.follow_up_on && a.follow_up_on <= today && !["closed", "offer"].includes(a.status);
+                        const last = iso(a.last_visit);
+                        return (
+                          <li key={a.id} className="adm-app" data-opened={a.visits > 0}>
+                            <div className="adm-app-top">
+                              <div>
+                                <h3>{a.company}</h3>
+                                {a.role && <p>{a.role}</p>}
+                                {due && (
+                                  <span className="adm-pill" data-warn="">
+                                    Follow up now
+                                  </span>
+                                )}
+                              </div>
+                              <code className="adm-link" dir="ltr" title={link}>
+                                {a.target}?ref={a.code}
+                              </code>
+                            </div>
+                            <Rail app={a} />
+                            <dl className="adm-app-stats">
+                              <div>
+                                <dt>Opened</dt>
+                                <dd className="num">
+                                  {a.visits}
+                                  <small>{a.visitors > 1 ? ` by ${a.visitors} people` : ""}</small>
+                                </dd>
+                              </div>
+                              <div>
+                                <dt>Last opened</dt>
+                                <dd>{last ? fmtWhen(last) : "Not yet"}</dd>
+                              </div>
+                              <div>
+                                <dt>CV downloads</dt>
+                                <dd className="num">{a.cv}</dd>
+                              </div>
+                              <div>
+                                <dt>Contact clicks</dt>
+                                <dd className="num">{a.contact}</dd>
+                              </div>
+                            </dl>
+                            <ApplicationActions
+                              id={a.id}
+                              status={a.status}
+                              code={a.code}
+                              target={a.target}
+                              followUp={a.follow_up_on}
+                              notes={a.notes}
+                            />
+                          </li>
+                        );
+                      })}
                     </ul>
-                    <time className="num">
-                      <Link className="adm-text-link" href={`/admin/visitors/${visitorSlug(v.id)}`}>
-                        {fmtWhen(v.lastSeen)}
-                      </Link>
-                    </time>
-                  </li>
-                ))}
-              </ol>
-            )}
-          </Panel>
-        </Section>
+                  )}
+                </Section>
+                </>
+              ),
+            },
+            {
+              id: "watchlist",
+              label: "Watchlist",
+              content: (
+                <>
+                <Section
+                  title="Company watchlist"
+                  intro="Get an alert when someone browsing from one of these companies' networks visits."
+                >
+                  <div className="adm-grid" data-wide="">
+                    <Sheet title="Watch a company">
+                      <Panel title="Watch a company" note="Matched against the visitor's network name">
+                        <NewWatch />
+                      </Panel>
+                    </Sheet>
+                    <Panel title="Watching" note={`Visits in the last 90 days`}>
+                      {watch.length === 0 ? (
+                        <Empty>
+                          Nobody on the list. Add a company you applied to. The keyword only needs to be
+                          part of its network name, such as “stripe”.
+                        </Empty>
+                      ) : (
+                        <ul className="adm-watch">
+                          {watch.map((w) => {
+                            const last = iso(w.last_visit);
+                            return (
+                              <li key={w.id}>
+                                <div>
+                                  <strong>{w.name}</strong>
+                                  <small>
+                                    keyword: <code>{w.match}</code>
+                                  </small>
+                                </div>
+                                <div className="num">
+                                  {w.visits > 0 ? (
+                                    <>
+                                      <b>{w.visits}</b> visit{w.visits === 1 ? "" : "s"}
+                                      <small>last {last ? fmtWhen(last) : ""}</small>
+                                    </>
+                                  ) : (
+                                    <small>No visits yet</small>
+                                  )}
+                                </div>
+                                <RemoveButton url={`/api/admin/watchlist?id=${w.id}`} what="company" />
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      )}
+                    </Panel>
+                  </div>
+                </Section>
+                </>
+              ),
+            },
+            {
+              id: "visitors",
+              label: "Visitors",
+              content: (
+                <>
+                <Section
+                  title="Most engaged visitors"
+                  intro={`Scored from repeat visits, CV downloads, contact clicks, chat questions and time spent, over the last ${HOT_WINDOW_DAYS} days. ${HOT_THRESHOLD}+ is hot and triggers an alert.`}
+                >
+                  <Panel title="Ranked by engagement" note={`${hot.length} shown`}>
+                    {hot.length === 0 ? (
+                      <Empty>
+                        No one has engaged enough to rank yet. A visitor appears here after a return visit,
+                        a CV download or a chat question.
+                      </Empty>
+                    ) : (
+                      <ol className="adm-hot">
+                        {hot.map((v) => (
+                          <li key={v.id} data-hot={v.score >= HOT_THRESHOLD}>
+                            <div className="adm-hot-score" aria-label={`Score ${v.score}`}>
+                              <strong className="num">{v.score}</strong>
+                              <span className="adm-hot-bar" aria-hidden="true">
+                                <i style={{ width: `${Math.min(100, (v.score / 12) * 100)}%` }} />
+                                <b style={{ left: `${(HOT_THRESHOLD / 12) * 100}%` }} />
+                              </span>
+                            </div>
+                            <div className="adm-hot-who">
+                              <LabelEditor visitorId={v.id} initial={v.label} />
+                              <small>
+                                {[v.company, [v.city, v.country].filter(Boolean).join(", ")]
+                                  .filter(Boolean)
+                                  .join(" · ") || "Location unknown"}
+                              </small>
+                            </div>
+                            <ul className="adm-hot-why">
+                              {v.reasons.map((r) => (
+                                <li key={r}>
+                                  <span className="adm-pill">{r}</span>
+                                </li>
+                              ))}
+                            </ul>
+                            <time className="num">
+                              <Link className="adm-text-link" href={`/admin/visitors/${visitorSlug(v.id)}`}>
+                                {fmtWhen(v.lastSeen)}
+                              </Link>
+                            </time>
+                          </li>
+                        ))}
+                      </ol>
+                    )}
+                  </Panel>
+                </Section>
+                </>
+              ),
+            },
+          ]}
+        />
       </main>
     </AdminShell>
   );

@@ -8,6 +8,7 @@ import { quoteSlug } from "@/lib/slugs";
 import { dayLabel } from "@/lib/work";
 import { today } from "@/lib/work-data";
 import { Pending } from "../../pending";
+import { Sheet, SheetHead } from "../../phone";
 import AdminShell from "../../shell";
 import { Empty } from "../../ui";
 import { barData, TopBar } from "../bar";
@@ -52,7 +53,8 @@ export default async function QuotesPage({
               Your details
             </button>
           </div>
-          <div id="wk-sender" popover="auto" className="wk-pop adm-panel" data-wide="">
+          <div id="wk-sender" popover="auto" className="adm-sheet wk-pop adm-panel" data-wide="">
+            <SheetHead title="Sender and defaults" target="wk-sender" />
             <header>
               <h3>Sender and defaults</h3>
               <span>Printed on every devis</span>
@@ -71,7 +73,7 @@ export default async function QuotesPage({
                   <Empty>None yet. The first one you create appears here.</Empty>
                 ) : (
                   <div className="adm-table-wrap">
-                    <table className="adm-table">
+                    <table className="adm-table wk-quote-table">
                       <thead>
                         <tr>
                           <th>Number</th>
@@ -111,19 +113,21 @@ export default async function QuotesPage({
                 )}
               </div>
             </section>
-            <section className="adm-panel wk-pane wk-side" aria-label="New devis">
-              <header>
-                <h3>New devis</h3>
-              </header>
-              <div className="wk-scroll">
-                <NewQuote
-                  projects={projects}
-                  project={projects.some((p) => p.id === wanted) ? wanted : null}
-                  rate={profile.rate}
-                  currency={profile.currency}
-                />
-              </div>
-            </section>
+            <Sheet title="New devis" start={!!wanted}>
+              <section className="adm-panel wk-pane wk-side" aria-label="New devis">
+                <header>
+                  <h3>New devis</h3>
+                </header>
+                <div className="wk-scroll">
+                  <NewQuote
+                    projects={projects}
+                    project={projects.some((p) => p.id === wanted) ? wanted : null}
+                    rate={profile.rate}
+                    currency={profile.currency}
+                  />
+                </div>
+              </section>
+            </Sheet>
           </div>
         </main>
       </Hall>

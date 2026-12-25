@@ -10,6 +10,7 @@ import { database } from "@/lib/database";
 import { HOT_WINDOW_DAYS, loadSignals, scoreVisitor } from "@/lib/engagement";
 import { visitorRange, visitorSlug } from "@/lib/slugs";
 import { LabelEditor } from "../../controls";
+import { More } from "../../phone";
 import AdminShell from "../../shell";
 import { Empty, Notice, Panel, Section, fmtDuration, fmtWhen } from "../../ui";
 import { DeleteVisitor } from "./controls";
@@ -206,7 +207,9 @@ export default async function VisitorPage({ params }: { params: Promise<{ id: st
                 "Location unknown"}
             </p>
           </div>
-          <DeleteVisitor id={id} />
+          <More label="More for this visitor">
+            <DeleteVisitor id={id} />
+          </More>
         </header>
 
         <div className="adm-grid" data-wide="">

@@ -9,12 +9,13 @@ import { useEffect, useId, useRef, useState } from "react";
 import { languageOf, personalEmail, signatureHtml } from "@/lib/email-template";
 import type { Lang } from "@/lib/i18n";
 import { send } from "../client";
+import { onPhone, SheetHead } from "../phone";
 
 type Busy = "" | "draft" | "send";
 /** The message being answered. `lang` is the site language it was written on. */
 type Reply = { id: string; to: string; lang?: Lang };
 
-/** A button that opens the composer under it. What was typed survives closing it. */
+/** Opens the composer: under the button, or over the whole screen on a phone. What was typed survives closing it. */
 export function EmailButton({
   label,
   sender,
@@ -29,6 +30,7 @@ export function EmailButton({
 }) {
   const [open, setOpen] = useState<boolean | null>(null); // null: never opened
   const panel = useId();
+  const sheet = useRef<HTMLDivElement>(null);
   return (
     <>
       <button
@@ -37,11 +39,25 @@ export function EmailButton({
         data-primary={primary && !open ? "" : undefined}
         aria-expanded={!!open}
         aria-controls={panel}
-        onClick={() => setOpen(!open)}
+        onClick={() => {
+          if (!onPhone()) return setOpen(!open);
+          setOpen(true);
+          sheet.current?.showPopover();
+        }}
       >
         {open ? "Close" : label}
       </button>
-      <div id={panel} className="adm-compose" hidden={!open}>
+      <div
+        ref={sheet}
+        id={panel}
+        popover="auto"
+        className="adm-sheet adm-compose"
+        data-open={open || undefined}
+        onToggle={(e) => {
+          if (e.target === e.currentTarget && e.newState === "closed") setOpen(false);
+        }}
+      >
+        <SheetHead title={reply ? `Reply to ${reply.to}` : label} target={panel} />
         {open !== null && <Composer sender={sender} reply={reply} />}
       </div>
     </>

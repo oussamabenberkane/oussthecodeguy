@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { Pending } from "../pending";
+import { SheetHead } from "../phone";
 import { NewProject } from "./controls";
 import { useShortcuts } from "./keys";
 import { useTimer } from "./timer";
@@ -43,7 +44,9 @@ export function Switcher({
   useEffect(() => {
     const list = row.current;
     const chip = list?.querySelector<HTMLElement>("[data-current]");
-    if (list && chip) list.scrollLeft += chip.getBoundingClientRect().left - list.getBoundingClientRect().left - 2;
+    // On a phone the whole row scrolls, "+ New" included.
+    for (const box of [list, list?.closest<HTMLElement>(".wk-switcher")])
+      if (box && chip) box.scrollLeft += chip.getBoundingClientRect().left - box.getBoundingClientRect().left - 2;
   }, [current]);
 
   useShortcuts((e) => {
@@ -102,14 +105,16 @@ export function Switcher({
           {error}
         </p>
       )}
-      <div id="wk-new" popover="auto" className="wk-pop adm-panel">
+      <div id="wk-new" popover="auto" className="adm-sheet wk-pop adm-panel">
+        <SheetHead title="New project" target="wk-new" />
         <header>
           <h3>New project</h3>
         </header>
         <NewProject portfolio={portfolio} onDone={() => document.getElementById("wk-new")?.hidePopover()} />
       </div>
       {others.length > 0 && (
-        <div id="wk-others" popover="auto" className="wk-pop adm-panel">
+        <div id="wk-others" popover="auto" className="adm-sheet wk-pop adm-panel">
+          <SheetHead title="On hold and done" target="wk-others" />
           <header>
             <h3>On hold and done</h3>
           </header>

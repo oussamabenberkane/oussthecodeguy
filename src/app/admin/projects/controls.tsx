@@ -9,6 +9,7 @@ import { dayLabel, hours, KINDS, parseMinutes, type ProjectKind, type Session } 
 import { send } from "../client";
 import { DateField, Select, TimeField, toOptions } from "../fields";
 import { RemoveButton, useRefresh } from "../outreach/controls";
+import { closeSheet, More } from "../phone";
 
 export function Problem({ children }: { children: string | null }) {
   return children ? (
@@ -190,6 +191,7 @@ export function AddSession({ projects, today }: { projects: { id: string; name: 
       onSave={async (body) => {
         const res = await send("/api/admin/work/entries", "POST", body);
         if (!res.ok) return res.error;
+        closeSheet(document.getElementById("wk-add-session"));
         setAdded(added + 1);
         refresh();
         return null;
@@ -232,10 +234,12 @@ export function SessionList({ sessions, today, named }: { sessions: Session[]; t
               </div>
               <strong className="num">{hours(s.seconds)}</strong>
               <span className="wk-row-actions">
-                <button type="button" className="adm-btn" data-quiet="" onClick={() => setEditing(s.id)}>
-                  Edit
-                </button>
-                <RemoveButton url={`/api/admin/work/entries?id=${s.id}`} what="session" />
+                <More label="More for this session" title={s.task ?? "This session"}>
+                  <button type="button" className="adm-btn" data-quiet="" onClick={() => setEditing(s.id)}>
+                    Edit
+                  </button>
+                  <RemoveButton url={`/api/admin/work/entries?id=${s.id}`} what="session" />
+                </More>
               </span>
             </>
           )}

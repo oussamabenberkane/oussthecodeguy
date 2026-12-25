@@ -10,6 +10,7 @@ import type { Lang } from "@/lib/i18n";
 import { LINK_PAGES, LINK_TARGETS, applicationLink } from "@/lib/link-target";
 import { send } from "../client";
 import { DateField, Select, toOptions } from "../fields";
+import { closeSheet, More } from "../phone";
 
 export const STATUS_LABELS: Record<string, string> = {
   planned: "Not sent yet",
@@ -63,14 +64,16 @@ export function NewApplication() {
   const [busy, setBusy] = useState(false);
   const { refresh } = useRefresh();
 
-  const submit = async (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (busy || !company.trim()) return;
+    const form = e.currentTarget;
     setBusy(true);
     setError(null);
     const res = await send("/api/admin/campaigns", "POST", { company, role, target });
     setBusy(false);
     if (!res.ok) return setError(res.error);
+    closeSheet(form);
     setCompany("");
     setRole("");
     refresh();
@@ -209,10 +212,14 @@ export function ApplicationActions({
         <DateField value={day} onChange={pickDay} quick="ahead" />
       </label>
       <TargetPicker value={page} change={(next) => void changePage(next)} />
-      <button type="button" className="adm-btn" onClick={copy}>
-        {copied ? "Copied" : "Copy link"}
-      </button>
-      <RemoveButton url={`/api/admin/campaigns?id=${id}`} what="application" />
+      <span className="adm-app-buttons">
+        <button type="button" className="adm-btn" onClick={copy}>
+          {copied ? "Copied" : "Copy link"}
+        </button>
+        <More label="More for this application">
+          <RemoveButton url={`/api/admin/campaigns?id=${id}`} what="application" />
+        </More>
+      </span>
       <label className="adm-app-note">
         <span className="adm-sr">Notes</span>
         <input
@@ -249,6 +256,7 @@ export function RemoveButton({ url, what, then }: { url: string; what: string; t
         type="button"
         className="adm-btn"
         data-quiet=""
+        data-stay=""
         onClick={() => setAsking(true)}
         aria-label={`Remove ${what}`}
       >
@@ -257,7 +265,7 @@ export function RemoveButton({ url, what, then }: { url: string; what: string; t
     );
   }
   return (
-    <span className="adm-confirm">
+    <span className="adm-confirm" data-stay="">
       <button
         type="button"
         className="adm-btn"
@@ -288,14 +296,16 @@ export function NewWatch() {
   const [busy, setBusy] = useState(false);
   const { refresh } = useRefresh();
 
-  const submit = async (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (busy || !name.trim()) return;
+    const form = e.currentTarget;
     setBusy(true);
     setError(null);
     const res = await send("/api/admin/watchlist", "POST", { name, match });
     setBusy(false);
     if (!res.ok) return setError(res.error);
+    closeSheet(form);
     setName("");
     setMatch("");
     refresh();
