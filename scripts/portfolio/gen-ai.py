@@ -174,12 +174,12 @@ PROJECTS = [
         ai_badge="AI-Powered Recruitment SaaS",
         chips=["LLM Integration", "Next.js 15", "TypeScript", "Supabase", "PostgreSQL"],
         desc=("An AI-powered recruitment platform that reimagines how organizations discover and evaluate talent. "
-              "Built end to end as the founding engineer, Wedey uses large language models to automate candidate screening, "
+              "Built end to end as a Full-Stack Engineer, Wedey uses large language models to automate candidate screening, "
               "extract skills from resumes, and rank applicants against job requirements — replacing hours of manual review "
               "with intelligent, context-aware evaluation. The platform serves 80+ tenant organizations with multi-role "
               "dashboards, real-time job management, and an AI-driven onboarding funnel."),
         metrics=[("80+", "tenant organizations"), ("LLM-powered", "candidate screening"), ("End-to-end", "AI pipeline")],
-        role_summary="Founding Engineer — AI pipeline & full product",
+        role_summary="Full-Stack Engineer — AI pipeline & full product",
         bullets=[
             "Designed and implemented the AI screening pipeline: LLM-powered resume parsing, skill extraction, and context-aware candidate-job matching that replaces manual shortlisting.",
             "Built the complete multi-role organization dashboard with real-time job management, skill matching algorithms, and interactive onboarding flows — all backed by Supabase and PostgreSQL.",
@@ -246,7 +246,7 @@ AI_SKILLS = [
 EXPERIENCE_AI = [
     dict(role="Full Stack Engineer · AI & Automation", org="Global Immo Béjaïa · Béjaïa · Hybrid", date="Nov 2026 — Present",
          b=["AI integration (Claude, Codex) and workflow automation across the company's Next.js platforms."]),
-    dict(role="Founding Engineer · AI Full Stack", org="Wedey (wedey.ai) · Remote", date="Jan 2026 — Nov 2026",
+    dict(role="Full-Stack Engineer · AI", org="Wedey (wedey.ai) · Remote", date="Jan 2026 — Nov 2026",
          b=["Built AI-powered recruitment SaaS — LLM screening, skill matching, 80+ tenants."]),
     dict(role="Full Stack Developer · AI Integration", org="Orkestra · Swiss Insurance", date="2025",
          b=["AI agents (Mistral) for renewals, payments, reporting. LPD Art. 16 compliant."]),

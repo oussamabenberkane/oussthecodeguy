@@ -81,9 +81,9 @@ export const experience: Experience[] = [
     end: "Nov 2026",
     location: "Remote · Full Time",
     summary:
-      "Founding engineer who architected and shipped a full-stack AI-powered recruitment SaaS end to end.",
+      "Full-Stack Engineer who architected and shipped an AI-powered recruitment SaaS end to end.",
     highlights: [
-      "Architected and shipped wedey.ai — an AI-powered recruitment SaaS — as a founding engineer (Next.js 15, Supabase, PostgreSQL).",
+      "Architected and shipped wedey.ai — an AI-powered recruitment SaaS — as a Full-Stack Engineer (Next.js 15, Supabase, PostgreSQL).",
       "Designed relational data models and the API layer for job management, skill matching, and multi-role organization dashboards.",
       "Built AI-driven candidate screening features and end-to-end flows including waitlist and interactive demo onboarding.",
     ],
@@ -95,9 +95,9 @@ export const experience: Experience[] = [
         role: "Développeur Full-Stack",
         location: "À distance · Temps plein",
         summary:
-          "Ingénieur fondateur : j’ai conçu et livré de bout en bout une plateforme SaaS de recrutement assisté par IA.",
+          "Ingénieur full-stack : j’ai conçu et livré de bout en bout une plateforme SaaS de recrutement assisté par IA.",
         highlights: [
-          "J’ai conçu et livré wedey.ai, un SaaS de recrutement assisté par IA, comme ingénieur fondateur (Next.js 15, Supabase, PostgreSQL).",
+          "J’ai conçu et livré wedey.ai, un SaaS de recrutement assisté par IA, comme ingénieur full-stack (Next.js 15, Supabase, PostgreSQL).",
           "J’ai conçu les modèles de données et l’API pour la gestion des offres, la correspondance des compétences et les tableaux de bord multi-rôles.",
           "J’ai développé la présélection des candidats par IA et des parcours complets, de la liste d’attente à la démo interactive.",
         ],
@@ -105,9 +105,9 @@ export const experience: Experience[] = [
       ar: {
         role: "مطوّر تطبيقات متكاملة",
         location: "عن بُعد · دوام كامل",
-        summary: "مهندس مؤسس صمّم وأطلق بالكامل منصة توظيف مدعومة بالذكاء الاصطناعي.",
+        summary: "مهندس تطوير متكامل صمّم وأطلق بالكامل منصة توظيف مدعومة بالذكاء الاصطناعي.",
         highlights: [
-          "صمّمت وأطلقت wedey.ai، وهي منصة توظيف مدعومة بالذكاء الاصطناعي، بصفتي مهندسًا مؤسسًا (Next.js 15 وSupabase وPostgreSQL).",
+          "صمّمت وأطلقت wedey.ai، وهي منصة توظيف مدعومة بالذكاء الاصطناعي، بصفتي مهندس تطوير متكامل (Next.js 15 وSupabase وPostgreSQL).",
           "صمّمت نماذج البيانات وواجهة البرمجة لإدارة عروض العمل ومطابقة المهارات ولوحات متابعة متعددة الأدوار.",
           "طوّرت فرز المرشحين بالذكاء الاصطناعي ومسارات كاملة من قائمة الانتظار إلى العرض التفاعلي.",
         ],

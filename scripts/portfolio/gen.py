@@ -127,11 +127,11 @@ PROJECTS = [
         name="Wedey", year="2026", url="wedey.ai", poster=POSTER_W,
         chips=["Next.js 15", "TypeScript", "Supabase", "PostgreSQL", "AI/LLM"],
         desc=("An AI-powered recruitment SaaS that transforms how organizations hire. "
-              "Built end to end as the founding engineer, Wedey delivers intelligent job management, "
+              "Built end to end as a Full-Stack Engineer, Wedey delivers intelligent job management, "
               "skill-based candidate matching, multi-role organization dashboards, and AI-driven screening "
               "that cuts time-to-hire. The platform serves 80+ tenant organizations and is actively growing."),
         metrics=[("80+", "tenant organizations"), ("AI-powered", "candidate screening"), ("Full SaaS", "multi-tenant architecture")],
-        role_summary="Founding Engineer — built the entire product from concept to production",
+        role_summary="Full-Stack Engineer — built the entire product from concept to production",
         bullets=[
             "Architected the full-stack application: Next.js 15 frontend with TypeScript, Supabase for auth/database, PostgreSQL for the relational data model.",
             "Designed and implemented the AI-driven candidate screening pipeline using LLM integration, reducing manual resume review by orders of magnitude.",
@@ -173,7 +173,7 @@ PROJECTS = [
 EXPERIENCE = [
     dict(role="Full Stack Engineer · AI & Automation", org="Global Immo Béjaïa · Béjaïa · Hybrid", date="Nov 2026 — Present",
          b=["Sila and EimaraCo platforms on Next.js, PostgreSQL and Redis; AI integration and workflow automation."]),
-    dict(role="Founding Engineer · Full Stack", org="Wedey (wedey.ai) · Remote", date="Jan 2026 — Nov 2026",
+    dict(role="Full-Stack Engineer", org="Wedey (wedey.ai) · Remote", date="Jan 2026 — Nov 2026",
          b=["Built an AI-powered recruitment SaaS end to end — 80+ tenant organizations."]),
     dict(role="Backend Engineer · Java / Spring Boot", org="Tech-Instinct · Béjaïa", date="Nov 2023 — Jan 2026",
          b=["Voteer platform (5 frontends, 100+ users), AWS cross-region migration, intern mentoring."]),

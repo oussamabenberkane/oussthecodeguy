@@ -1,7 +1,7 @@
 """Localized copy for the software CVs."""
 
 PROJECTS = [
-    ("Wedey", "wedey.ai", "AI recruitment SaaS built end to end as founding engineer.", "Plateforme SaaS de recrutement assisté par IA développée de bout en bout comme ingénieur fondateur.", "منصة توظيف بالذكاء الاصطناعي طوّرتها بالكامل بصفتي مهندسًا مؤسسًا."),
+    ("Wedey", "wedey.ai", "AI recruitment SaaS built end to end as a full-stack engineer.", "Plateforme SaaS de recrutement assisté par IA développée de bout en bout comme ingénieur full-stack.", "منصة توظيف بالذكاء الاصطناعي طوّرتها بالكامل بصفتي مهندس تطوير متكامل."),
     ("Orkestra", "orkestra-cockpit.vercel.app", "Dashboard for Swiss insurance brokers that connects BrokerStar and Odoo for renewals, overdue payments and reporting.", "Tableau de bord reliant BrokerStar et Odoo pour le suivi des renouvellements, des impayés et des rapports des courtiers suisses.", "لوحة لوسطاء التأمين في سويسرا تربط BrokerStar وOdoo لمتابعة التجديدات والمتأخرات وإعداد التقارير."),
     ("Sila", "sila.globalimmobejaia.com", "Multilingual property search with maps, listings, events and articles.", "Recherche immobilière multilingue avec cartes, annonces, événements et articles.", "منصة عقارية متعددة اللغات تضم خرائط وإعلانات وفعاليات ومقالات."),
     ("EimaraCo", "eimaraco.com", "Installable app for residence fees, maintenance, assemblies, messaging and AI-assisted support.", "Application installable de gestion des charges, interventions, assemblées et messages, avec assistance par IA.", "تطبيق قابل للتثبيت لإدارة رسوم الإقامة والصيانة والاجتماعات والمراسلة ودعم السكان بالذكاء الاصطناعي."),
@@ -26,7 +26,7 @@ def populate(en, fr, ar):
                  b=["Built Orkestra with Yani Ferhaten to help Swiss insurance teams manage renewals and follow up on overdue payments with AI.",
                     "Started FlowZone for a client and continued it as a personal project after the engagement ended."]),
             dict(role="Full-Stack Developer", org="Wedey · Remote", date="Jan 2026 — Nov 2026",
-                 b=["As a founding engineer, built a public AI recruitment SaaS with Next.js, TypeScript, Supabase and PostgreSQL.",
+                 b=["As a full-stack engineer, built a public AI recruitment SaaS with Next.js, TypeScript, Supabase and PostgreSQL.",
                     "Developed job management, skill matching, recruiter dashboards, candidate screening and onboarding."]),
             dict(role="Backend Engineer", org="Tech-Instinct", date="Nov 2023 — Jan 2026",
                  b=["Built Voteer’s Spring Boot backend and added distributed caching with Hazelcast.",
@@ -44,7 +44,7 @@ def populate(en, fr, ar):
                  b=["Avec Yani Ferhaten, j’ai développé Orkestra pour aider les courtiers suisses à préparer les renouvellements et à suivre les impayés grâce à l’IA.",
                     "J’ai lancé FlowZone pour un client et poursuivi son développement à titre personnel après la mission."]),
             dict(role="Développeur Full-Stack", org="Wedey · À distance", date="Janv. 2026 — Nov. 2026",
-                 b=["Ingénieur fondateur, j’ai développé une plateforme SaaS publique de recrutement assisté par IA avec Next.js, TypeScript, Supabase et PostgreSQL.",
+                 b=["Ingénieur full-stack, j’ai développé une plateforme SaaS publique de recrutement assisté par IA avec Next.js, TypeScript, Supabase et PostgreSQL.",
                     "J’ai conçu la gestion des offres, la correspondance des compétences, les tableaux de bord, la présélection et le parcours d’accueil."]),
             dict(role="Ingénieur Backend", org="Tech-Instinct", date="Nov. 2023 — Janv. 2026",
                  b=["J’ai développé le backend de Voteer avec Spring Boot et intégré un cache distribué avec Hazelcast.",
@@ -66,7 +66,7 @@ def populate(en, fr, ar):
                  b=["طوّرت Orkestra مع Yani Ferhaten لمساعدة وسطاء التأمين في سويسرا على تجديد العقود ومتابعة المتأخرات بالذكاء الاصطناعي.",
                     "بدأت تطوير FlowZone لعميل ثم واصلته كمشروع شخصي بعد انتهاء التعاقد."]),
             dict(role="مطوّر تطبيقات متكاملة", org="Wedey · عن بُعد", date="يناير 2026 — نوفمبر 2026",
-                 b=["بصفتي مهندسًا مؤسسًا، بنيت منصة توظيف متاحة للجمهور تعتمد على الذكاء الاصطناعي باستخدام Next.js وTypeScript وSupabase وPostgreSQL.",
+                 b=["بصفتي مهندس تطوير متكامل، بنيت منصة توظيف متاحة للجمهور تعتمد على الذكاء الاصطناعي باستخدام Next.js وTypeScript وSupabase وPostgreSQL.",
                     "طوّرت إدارة عروض العمل ومطابقة المهارات ولوحات المتابعة وفرز الطلبات وتهيئة المستخدمين الجدد."]),
             dict(role="مهندس أنظمة خلفية", org="Tech-Instinct", date="نوفمبر 2023 — يناير 2026",
                  b=["طوّرت النظام الخلفي لمنصة Voteer باستخدام Spring Boot وأضفت تخزينًا مؤقتًا موزعًا باستخدام Hazelcast.",
