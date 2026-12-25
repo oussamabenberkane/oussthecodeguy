@@ -67,6 +67,17 @@ describe("the ledge", () => {
     });
   }
 
+  it("keeps the tallest thing on a low screen", () => {
+    for (const rtl of [false, true]) {
+      const on = stage(1366, rtl, false, 300);
+      expect(on.unit * 1.9).toBeLessThan(300);
+      expect(on.half * 2 * on.unit).toBeCloseTo(1366);
+      THINGS.forEach((_, i) => expect(thingAt(on, on.spots[i].x * 1.06, 0.2)).toBe(i));
+    }
+    // With room to spare the height changes nothing.
+    expect(stage(1440, false, false, 600)).toEqual(stage(1440, false, false));
+  });
+
   it("has a still picture for each screen shape and direction", () => {
     for (const name of ["wide", "wide-rtl", "narrow", "narrow-rtl"]) expect(existsSync(`public/about/ledge-${name}-2.webp`)).toBe(true);
   });

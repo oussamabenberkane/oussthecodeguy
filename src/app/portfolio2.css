@@ -2,7 +2,8 @@
    Portfolio — dark only.
    Proportions: the hero is one screen tall minus --peek, so the first project
    shows beneath the fold. Every section after it is as tall as its content,
-   with the same --space above and below.
+   with the same --space above and below. Skills, Journey and About, which have
+   their own pages, fill one screen.
 ------------------------------------------------------------------- */
 .p2,
 .study-page {
@@ -764,10 +765,40 @@
   color: var(--link);
 }
 
-/* ---- skills -------------------------------------------------------- */
-.p2-skills {
-  --stage: clamp(440px, 62svh, 700px);
+/* ---- skills, journey and about: one screen each -------------------------- */
+/* Each fills the screen, and what is under its heading takes the height that is
+   left. Nothing is cut off: on a screen too low for its content the page grows. */
+.p2-skills,
+.p2-journey,
+.p2-about {
+  --top: clamp(1.25rem, 5svh, 4rem); /* the air under the navbar */
 }
+@media (min-width: 760px) {
+  .p2-skills,
+  .p2-about {
+    display: flex;
+    flex-direction: column;
+    min-height: min(100svh, 72rem);
+  }
+  .p2-skills-panel:not([hidden]),
+  .p2-about .svc {
+    flex: 1 0 auto;
+  }
+}
+@media (min-width: 901px) {
+  .p2-journey {
+    min-height: min(100svh, 72rem);
+  }
+}
+@media (max-width: 759px) {
+  .p2-skills,
+  .p2-journey,
+  .p2-about {
+    --top: clamp(2.5rem, 10svh, 7rem);
+  }
+}
+
+/* ---- skills -------------------------------------------------------- */
 /* ---- the heading of the Skills and About pages ------------------------- */
 /* Above the reel's canvas, which reaches up behind it. */
 .page-head {
@@ -778,10 +809,10 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 1.75rem 3rem;
-  margin-bottom: clamp(2rem, 5svh, 3.5rem);
+  margin-bottom: clamp(1.25rem, 4svh, 3rem);
 }
 .p2 .page-head h1 {
-  font-size: clamp(2.5rem, 5.4vw, 4.75rem);
+  font-size: clamp(2.5rem, min(5.4vw, 8.5svh), 4.75rem);
   line-height: 1.02;
 }
 .p2[dir="rtl"] .page-head h1 {
@@ -789,13 +820,27 @@
 }
 .page-head p {
   max-width: 36em;
-  margin-top: 1.1rem;
+  margin-top: clamp(0.6rem, 1.8svh, 1.1rem);
   font-size: clamp(1rem, 1.2vw, 1.15rem);
   color: var(--soft);
 }
-/* More air under the navbar than a section needs further down a page. */
+/* The longer text of the About page stands beside its title, which leaves the
+   height to the ledge. */
+@media (min-width: 901px) {
+  .p2-about .page-head > div {
+    display: grid;
+    grid-template-columns: auto minmax(0, 36em);
+    align-items: end;
+    justify-content: space-between;
+    gap: 3rem;
+    width: 100%;
+  }
+  .p2-about .page-head p {
+    margin-top: 0;
+  }
+}
 .p2 .melt > :is(.p2-skills, .p2-journey, .p2-about):first-child {
-  padding-top: calc(var(--nav) + clamp(2.5rem, 10svh, 7rem));
+  padding-top: calc(var(--nav) + var(--top));
 }
 .p2-tabs {
   display: flex;
@@ -820,14 +865,16 @@
   background: var(--ink2);
   color: var(--deep);
 }
-/* Both views share a height on wide screens, so switching never moves the page. */
+/* Both views fill the same height, so switching doesn't move the page. */
 .p2-skills-panel:not([hidden]) {
   display: grid;
   align-items: center;
-  min-height: var(--stage);
+}
+.p2-skills-panel > .svc {
+  align-self: stretch;
 }
 .p2-skills-text {
-  margin-block: 1.4rem;
+  margin-bottom: clamp(0.8rem, 2.4svh, 1.4rem);
   max-width: 34em;
   color: var(--soft);
 }
@@ -838,7 +885,7 @@
 }
 .p2-layer {
   position: relative;
-  padding: 1.5rem 1.1rem 1.6rem;
+  padding: clamp(0.9rem, 2.6svh, 1.6rem) 1.1rem;
   border-inline-start: 1px solid var(--line);
   transition: background 0.35s;
 }
@@ -866,18 +913,18 @@
   background: #ffffff09;
 }
 .p2-layer h3 {
-  font-size: 1.45rem;
+  font-size: clamp(1.2rem, 1.9vw, 1.45rem);
   line-height: 1.1;
 }
 .p2-layer > p {
   min-height: 4.4em;
-  margin: 0.5rem 0 1.1rem;
+  margin: 0.5rem 0 clamp(0.6rem, 1.9svh, 1.1rem);
   font-size: 0.82rem;
   color: var(--soft);
 }
 .p2-lead {
   display: block;
-  font-size: 1.6rem;
+  font-size: clamp(1.3rem, 2.1vw, 1.6rem);
   line-height: 1.1;
   color: var(--lime);
   margin-bottom: 0.7rem;
@@ -887,7 +934,7 @@
   transform: translateX(4px);
 }
 .p2-layer li {
-  padding: 0.38rem 0;
+  padding: clamp(0.15rem, 0.7svh, 0.45rem) 0;
   border-top: 1px solid #ffffff17;
   font-size: 0.84rem;
   opacity: 0;
@@ -1118,6 +1165,19 @@ button[aria-expanded="true"] .xp-sign::after {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     row-gap: 4px;
+    /* Closed, the blocks take the height the rest of the map leaves: the heading's
+       own line, the thin bars (48px each), the margins and the years. */
+    --head: 5.5rem;
+    --block: clamp(
+      156px,
+      (100svh - var(--nav) - var(--top) - var(--space) - var(--head) - var(--minor-lanes) * 48px - 6.9rem) /
+        (var(--axis) - 2 - var(--minor-lanes)),
+      22rem
+    );
+  }
+  /* A job is open: the map draws in, to leave the screen to the deck. */
+  .xp[data-open] {
+    --block: 7.5rem;
   }
   .xp ol,
   .xp-job {
@@ -1151,7 +1211,7 @@ button[aria-expanded="true"] .xp-sign::after {
     gap: 0.35rem;
     width: 100%;
     height: 100%;
-    min-height: 156px;
+    min-height: var(--block);
     padding: 1.1rem 1.1rem 2.6rem;
     overflow: hidden;
     border-radius: 14px;
@@ -1187,6 +1247,14 @@ button[aria-expanded="true"] .xp-sign::after {
   .xp-job:not([data-minor]) h2,
   .xp-study {
     margin-top: 2.6rem;
+  }
+  .xp[data-open] :is(.xp-job:not([data-minor]) h2, .xp-study) {
+    margin-top: 1.25rem;
+  }
+  @media (pointer: fine) {
+    .xp[data-open] .xp-job[data-minor] button {
+      min-height: 34px;
+    }
   }
   /* One that still goes on points into the time after today. */
   .xp-job[data-now] button {
@@ -1352,6 +1420,40 @@ button[aria-expanded="true"] .xp-sign::after {
 }
 /* The thin bars start with the first job, so the heading stands before them. */
 @media (min-width: 1101px) {
+  .xp {
+    --head: 0rem;
+  }
+  /* The deck is wide and low: the job, what was done, and the projects. */
+  .xp-panel {
+    padding: clamp(1.5rem, 2.2vw, 2.1rem);
+  }
+  .xp-detail {
+    grid-template: auto / minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: clamp(1.75rem, 3vw, 2.75rem);
+  }
+  .xp-detail:has(.xp-made) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+  .xp-did {
+    grid-area: 1 / 2;
+  }
+  .xp-made {
+    grid-area: 1 / 3;
+  }
+  .xp-made a:not(:first-child) {
+    grid-template-columns: 9rem 1fr;
+  }
+  .xp-role {
+    font-size: clamp(1.5rem, 2vw, 1.9rem);
+  }
+  .xp-summary {
+    font-size: 0.95rem;
+  }
+  .xp-points {
+    gap: 0.5rem;
+    margin-bottom: 1.1rem;
+    font-size: 0.86rem;
+  }
   .xp > h1 {
     grid-area: 2 / 1 / span var(--minor-lanes);
     max-width: calc(32 * 1cqi);
@@ -1450,11 +1552,6 @@ button[aria-expanded="true"] .xp-sign::after {
   }
 }
 
-/* ---- about -------------------------------------------------------------- */
-/* The heading and the ledge share the first screen. */
-.p2-about {
-  --stage: clamp(480px, 62svh, 700px);
-}
 /* ---- contact: the top of the footer -------------------------------------- */
 /* One column at the start of the line, in the open sky beside the mountain: the
    title, the text and the button, then a row each for the email, the profiles
@@ -2346,7 +2443,7 @@ button[aria-expanded="true"] .xp-sign::after {
 }
 
 /* ---- responsive --------------------------------------------------------- */
-@media (max-width: 1100px) {
+@media (max-width: 900px) {
   .p2-layers {
     grid-template-columns: repeat(2, 1fr);
     border-bottom: 0;

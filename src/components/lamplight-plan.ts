@@ -34,6 +34,8 @@ const NARROW: typeof WIDE = {
 };
 /** Pixels per unit stop growing here, so a very wide screen gets more ledge instead of bigger things. */
 const BIGGEST = 340;
+/** Units from the bottom edge to just above the hoop, the tallest thing. A low screen gets smaller things on a longer ledge. */
+const HEADROOM = 1.95;
 
 export type Stage = {
   /** Pixels per unit, and half the ledge's width in units. */
@@ -45,9 +47,10 @@ export type Stage = {
   spots: { x: number; z: number }[];
 };
 
-export function stage(width: number, rtl: boolean, narrow: boolean): Stage {
+/** `height` is how much of the wall shows, in pixels. */
+export function stage(width: number, rtl: boolean, narrow: boolean, height = Infinity): Stage {
   const { units, size, at, z } = narrow ? NARROW : WIDE;
-  const unit = Math.min(width / units, BIGGEST);
+  const unit = Math.min(width / units, BIGGEST, height / HEADROOM);
   const span = width / unit;
   return {
     unit,

@@ -266,7 +266,7 @@ export function Journey({
                         <div className="xp-shot">
                           <Media
                             project={p}
-                            sizes={i ? "(max-width:900px) 90vw, 15rem" : "(max-width:900px) 90vw, 50vw"}
+                            sizes={i ? "(max-width:900px) 90vw, 15rem" : "(max-width:900px) 90vw, (max-width:1100px) 50vw, 24rem"}
                             hover={i > 0}
                           />
                         </div>

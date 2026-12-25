@@ -69,7 +69,7 @@ export default function CareerMap({
       // Bring the deck into view, but never push the pressed job off the screen.
       const deck = document.getElementById(`${id}-panel-${at}`);
       if (!deck) return;
-      const below = deck.getBoundingClientRect().bottom + 40 - window.innerHeight;
+      const below = deck.getBoundingClientRect().bottom + 24 - window.innerHeight;
       const by = Math.min(below, now - NAV);
       if (by > 0) window.scrollBy({ top: by });
     }
@@ -92,6 +92,7 @@ export default function CareerMap({
   return (
     <div
       className="xp"
+      data-open={at !== null || undefined}
       data-reveal
       style={vars({ "--axis": lanes + 2, "--minor-lanes": minorLanes })}
     >

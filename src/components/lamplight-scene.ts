@@ -12,7 +12,7 @@ import { FLOATS, KIND, PARTS, buildThings, pose } from "./lamplight-shapes";
 
 export type Lamplight = {
   /** `line` is where the wall meets the ledge, in CSS pixels from the canvas's top. */
-  resize: (line: number, rtl: boolean, narrow: boolean) => Stage;
+  resize: (line: number, rtl: boolean, narrow: boolean, tall: number) => Stage;
   draw: (lamp: Vec2, ages: ArrayLike<number>) => void;
   /** Call once a frame while something moves: gives up sharpness before smoothness. */
   watch: () => void;
@@ -296,10 +296,10 @@ export function createLamplight(canvas: HTMLCanvasElement): Lamplight | null {
     gl.drawBuffers(list.map((_, i) => gl.COLOR_ATTACHMENT0 + i));
   };
 
-  const resize = (at: number, rtl: boolean, narrow: boolean) => {
+  const resize = (at: number, rtl: boolean, narrow: boolean, tall: number) => {
     screen.resize();
     line = at;
-    on = stage(screen.width, rtl, narrow);
+    on = stage(screen.width, rtl, narrow, tall);
     const w = Math.round(small ? Math.min(900, screen.width * 1.25) : Math.min(1200, screen.width));
     const h = Math.round((w * (ABOVE + BELOW)) / (on.half * 2));
     if (w !== width || h !== height) {

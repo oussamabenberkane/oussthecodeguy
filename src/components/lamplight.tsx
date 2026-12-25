@@ -116,8 +116,9 @@ export default function Lamplight({ scene: step, playing, alt, rtl, stay, go }: 
     const measure = () => {
       if (!scene) return;
       const rect = surface.getBoundingClientRect();
-      const { unit } = stage(rect.width, rtl, narrow.matches);
-      room = scene.resize(rect.height - LEDGE.overhang * unit, rtl, narrow.matches);
+      const tall = box.clientHeight; // the canvas reaches further up, but fades there
+      const { unit } = stage(rect.width, rtl, narrow.matches, tall);
+      room = scene.resize(rect.height - LEDGE.overhang * unit, rtl, narrow.matches, tall);
       if (!follow) lamp = null;
     };
     const load = async () => {

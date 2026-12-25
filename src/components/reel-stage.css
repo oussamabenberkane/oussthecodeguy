@@ -3,8 +3,10 @@
   --played: 0;
   position: relative;
   isolation: isolate;
+  display: grid; /* the words fill it, however tall the page makes it */
+  grid-template-columns: minmax(0, 1fr);
   margin-inline: calc(var(--pad) * -1);
-  height: var(--stage);
+  min-height: 21.5rem;
   /* The picture reaches up behind the section tabs, so it has no visible edge. */
   --rise: 5.5rem;
 }
@@ -53,7 +55,6 @@
 }
 .svc-in {
   position: relative;
-  height: 100%;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -85,7 +86,7 @@
 .svc-copy h3 {
   font-family: Georgia, serif;
   font-weight: 400;
-  font-size: clamp(1.9rem, 3.5vw, 3.25rem);
+  font-size: clamp(1.9rem, min(3.5vw, 6.5svh), 3.25rem);
   line-height: 1.04;
   letter-spacing: -0.045em;
   text-wrap: balance;
