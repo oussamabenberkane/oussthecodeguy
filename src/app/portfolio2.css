@@ -927,21 +927,27 @@
 }
 
 /* ---- journey: the career map -------------------------------------------
-   Jobs and studies are bars on one time axis. --s and --e are where a bar
-   starts and ends, in percent of the map's width (1cqi each). On a wide screen
-   the list items dissolve into one grid, a row per bar and the years below, and
-   a job opens in a pop-up (.xp-pop). On a phone each job is a row that opens in place, and its bar
-   lies on the line under it. */
+   Jobs and studies on one time axis. --s and --e are where one starts and ends,
+   in percent of the map's width (1cqi each). On a wide screen the list items
+   dissolve into one grid: the main jobs are blocks on the first line, the short
+   ones thin bars, then the studies, the years, and the stage, where the chosen
+   job is always open. On a phone each job is a row that opens in place, and its
+   bar lies on the line under it. */
 .xp {
   position: relative;
   container-type: inline-size;
+  overflow-anchor: none; /* career-map.tsx keeps the tapped row in place itself */
+}
+.xp h1 {
+  font-size: clamp(1.9rem, 3.2vw, 3rem);
+  line-height: 1.05;
+  margin-bottom: 1.4rem;
+}
+.xp h2 {
+  font: inherit;
+  letter-spacing: normal;
 }
 .xp-bar {
-  flex: none;
-  width: calc((var(--e) - var(--s)) * 1cqi);
-  min-width: 14px;
-  height: 8px;
-  border-radius: 4px;
   background: #b57a98;
   transform-origin: left;
   transition:
@@ -959,40 +965,44 @@
   transform: scaleX(0);
 }
 .xp-job button {
-  color: var(--soft);
-  cursor: pointer;
-  transition: color 0.2s;
-}
-.xp-job button:is(:hover, :focus-visible, [data-on]) {
   color: var(--ink2);
+  text-align: start;
+  cursor: pointer;
 }
-.xp-job button[data-on] .xp-bar {
+.xp-job[data-at] .xp-bar {
   background: var(--lime);
 }
 .xp-name {
-  font-size: 0.92rem;
+  font-weight: 600;
   line-height: 1.25;
 }
-button[data-on] .xp-name {
-  font-weight: 600;
-}
-.xp-study .xp-bar {
-  background: none;
-  box-shadow: inset 0 0 0 1px #b57a98;
+.xp-post {
+  font-size: 0.82rem;
+  line-height: 1.35;
+  color: #ecd9e4;
 }
 .xp-study p {
   font-size: 0.82rem;
   line-height: 1.35;
-  color: var(--soft);
+  color: #d9c3d0;
 }
 .xp-study strong {
   font-weight: 500;
   color: var(--ink2);
 }
+.xp-panel {
+  display: none;
+}
+.xp-job[data-at] .xp-panel {
+  display: block;
+}
+.xp[data-used] .xp-job[data-at] .xp-panel {
+  animation: rise 0.4s var(--ease) both;
+}
 .xp-role {
   font-family: Georgia, serif;
-  font-size: clamp(1.5rem, 2.2vw, 2.1rem);
-  line-height: 1.12;
+  font-size: clamp(1.6rem, 2.5vw, 2.3rem);
+  line-height: 1.1;
   letter-spacing: -0.035em;
   text-wrap: balance;
 }
@@ -1004,9 +1014,12 @@ button[data-on] .xp-name {
   display: flex;
   flex-wrap: wrap;
   gap: 0.15rem 1.2rem;
-  margin-top: 0.6rem;
   font-size: 0.85rem;
-  color: var(--soft);
+  color: #d9c3d0;
+}
+.xp-meta bdi.xp-where {
+  font-weight: 600;
+  color: var(--ink2);
 }
 .xp-meta a {
   color: var(--link);
@@ -1017,18 +1030,18 @@ button[data-on] .xp-name {
 }
 .xp-summary {
   max-width: 52ch;
-  margin-top: 1.4rem;
+  margin-top: 1.1rem;
   font-size: 1rem;
 }
 .xp-points {
   display: grid;
-  gap: 0.8rem;
-  max-width: 68ch;
-  margin-top: 1.6rem;
+  gap: 0.7rem;
+  max-width: 62ch;
+  margin-bottom: 1.4rem;
   padding-inline-start: 1.1rem;
   list-style: disc;
   font-size: 0.9rem;
-  color: #dbe5ea;
+  color: #eadfe5;
 }
 .xp-points li::marker {
   color: var(--lime);
@@ -1037,13 +1050,15 @@ button[data-on] .xp-name {
   display: flex;
   flex-wrap: wrap;
   gap: 0.2rem 1.2rem;
-  margin-top: 1.4rem;
   font-size: 0.82rem;
-  color: var(--soft);
+  color: #d9c3d0;
+}
+[dir="rtl"] .xp-stack {
+  justify-content: flex-end;
 }
 .xp-made {
   display: grid;
-  gap: 1rem;
+  gap: 1.2rem;
   align-content: start;
 }
 .xp-made a {
@@ -1077,133 +1092,144 @@ button[data-on] .xp-name {
 .xp-shot img {
   object-fit: cover;
 }
-.xp-pop {
-  width: min(66rem, calc(100vw - 3rem));
-  /* held by its top, so the buttons stay put from one job to the next */
-  margin: clamp(1.5rem, 10dvh, 6rem) auto auto;
-  max-height: calc(100dvh - clamp(1.5rem, 10dvh, 6rem) - 1.5rem);
-  padding: 0;
-  overflow: auto;
-  overscroll-behavior: contain;
-  color: var(--ink2);
-  background: #35172f;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  box-shadow: 0 30px 80px #000a;
-}
-.xp-pop::backdrop {
-  background: #12050ecc;
-}
-.xp-pop[open] {
-  animation: rise 0.3s var(--ease);
-}
-.xp-pop-in {
-  padding: 0 clamp(1.5rem, 3.5vw, 3rem) clamp(1.8rem, 3.5vw, 3rem);
-}
-.xp-pop header {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  margin-bottom: 1rem;
-  padding-block: 1.1rem 0.8rem;
-  background: #35172f;
-}
-.xp-pop h2 {
-  margin-inline-end: auto;
-  font-family: inherit;
-  font-size: 1rem;
-  font-weight: 600;
-  letter-spacing: normal;
-  color: var(--lime);
-}
-.xp-pop header button {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  font-size: 1.15rem;
-  cursor: pointer;
-  transition: background 0.2s;
-}
-.xp-pop header button:last-child {
-  margin-inline-end: -0.7rem;
-  font-size: 1.5rem;
-}
-.xp-pop header button:hover {
-  background: #ffffff14;
-}
-.xp-pop header button[aria-disabled="true"] {
-  opacity: 0.3;
-  cursor: default;
-  background: none;
-}
-.xp-panel:not([hidden]) {
-  animation: rise 0.4s var(--ease) both;
-}
 
-@media (min-width: 801px) {
+@media (min-width: 901px) {
   .xp {
-    --row-h: 42px;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
+    row-gap: 4px;
   }
   .xp ol,
   .xp-job {
     display: contents;
   }
-  .xp > .sec-head {
-    grid-row: 1;
+  .xp > h1 {
+    grid-area: 1 / 1;
   }
-  .xp-job h3,
+  .xp-job h2,
   .xp-study {
     grid-column: 1;
     grid-row: var(--row);
     z-index: 1;
-    display: flex;
-    align-items: center;
-    min-height: var(--row-h);
+    width: calc((var(--e) - var(--s)) * 1cqi - 4px);
+    margin-inline-start: calc(var(--s) * 1cqi);
   }
-  /* The row the years are written in. */
-  .xp::after {
-    content: "";
-    grid-row: calc(var(--axis-end) - 1);
-    height: 3rem;
-  }
-  /* A job's name stands before its bar: the years before it are always free. */
-  .xp-job h3 {
-    justify-content: flex-end;
-    padding-inline-end: calc((100 - var(--e)) * 1cqi);
-    pointer-events: none;
-  }
-  .xp-job button {
-    display: flex;
-    align-items: center;
-    gap: 0.8rem;
-    min-height: var(--row-h);
-    text-align: end;
-    pointer-events: auto;
-  }
-  .xp-job button:is(:hover, :focus-visible) .xp-bar {
-    background: var(--lime);
-  }
-  .xp-job :is(.xp-period, .xp-sign),
-  .xp-panel {
+  /* The dates are on the stage, and the years below say the rest. */
+  .xp-job :is(.xp-period, .xp-sign) {
     display: none;
   }
-  /* A degree's stands after it, because the first one starts at the edge. */
+
+  /* A main job is a block with its name inside. */
+  .xp-job:not([data-minor]) h2 {
+    container-type: inline-size;
+  }
+  .xp-job:not([data-minor]) button {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    width: 100%;
+    height: 100%;
+    min-height: 88px;
+    padding: 0.75rem 0.8rem;
+    overflow: hidden;
+    border-radius: 10px;
+    transition: color 0.25s;
+  }
+  .xp-job:not([data-minor]) .xp-bar {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: #8a466c;
+  }
+  .xp-job:not([data-minor]) button:hover .xp-bar {
+    background: #a2587f;
+  }
+  .xp-job[data-at]:not([data-minor]) button .xp-bar {
+    background: var(--lime);
+  }
+  .xp-job[data-at]:not([data-minor]) button,
+  .xp-job[data-at]:not([data-minor]) .xp-post {
+    color: var(--deep);
+  }
+  /* One that still goes on points into the time after today. */
+  .xp-job[data-now] button {
+    padding-inline-end: 1.6rem;
+  }
+  .xp-job[data-now] .xp-bar {
+    clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 50%, calc(100% - 20px) 100%, 0 100%);
+  }
+  [dir="rtl"] .xp-job[data-now] .xp-bar {
+    clip-path: polygon(20px 0, 100% 0, 100% 100%, 20px 100%, 0 50%);
+  }
+  @container (max-width: 149px) {
+    .xp-post {
+      display: none;
+    }
+  }
+
+  /* A short one is a thin bar with its name after it, or before it late on. */
+  .xp-job[data-minor] h2 {
+    width: auto;
+    min-width: 0;
+  }
+  .xp-job[data-minor] button {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    max-width: 100%;
+    min-height: 30px;
+    white-space: nowrap;
+  }
+  .xp-job[data-minor] .xp-bar {
+    order: -1;
+    flex: none;
+    width: calc((var(--e) - var(--s)) * 1cqi - 4px);
+    min-width: 12px;
+    height: 10px;
+    border-radius: 5px;
+  }
+  .xp-job[data-minor] .xp-name {
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+  .xp-job[data-minor] .xp-post {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .xp-job[data-minor]:is([data-at], :hover) .xp-name {
+    color: var(--lime);
+  }
+  .xp-job[data-minor][data-late] h2 {
+    margin-inline: 0 calc((100 - var(--e)) * 1cqi);
+  }
+  .xp-job[data-minor][data-late] button {
+    flex-direction: row-reverse;
+    margin-inline-start: auto;
+  }
+
+  /* Studies are outlined: they are there to read, not to open. */
   .xp-study {
-    gap: 0.8rem;
-    padding-inline-start: calc(var(--s) * 1cqi);
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 60px;
+    margin-top: 0.5rem;
+    padding: 0.5rem 0.8rem;
+  }
+  .xp-study .xp-bar {
+    position: absolute;
+    inset: 0;
+    border: 1px solid #b57a98;
+    border-radius: 10px;
+    background: none;
+    pointer-events: none;
   }
   .xp-school {
-    margin-inline-start: 0.7rem;
+    display: block;
+    font-size: 0.76rem;
   }
-  /* The years below already say when; screen readers still get the dates. */
   .xp-study .xp-period,
   .xp-edu {
     position: absolute;
@@ -1212,99 +1238,109 @@ button[data-on] .xp-name {
     overflow: hidden;
     clip-path: inset(50%);
   }
+
   .xp-axis {
     position: relative;
     grid-column: 1;
-    grid-row: 2 / var(--axis-end);
-    border-bottom: 1px solid var(--line);
-    pointer-events: none;
+    grid-row: var(--axis);
+    height: 2.2rem;
+    margin-top: 0.7rem;
+    border-top: 1px solid #ffffff40;
+    font-size: 0.78rem;
+    font-variant-numeric: tabular-nums;
+    color: #d9c3d0;
   }
   .xp-axis span {
     position: absolute;
-    bottom: 0;
-    inset-inline-start: calc(var(--s) * 1cqi);
-    padding: 0 0.45rem 0.4rem;
-    border-inline-start: 1px solid var(--line);
-    font-size: 0.78rem;
-    font-variant-numeric: tabular-nums;
-    color: var(--soft);
+    top: 0;
+    inset-inline-start: calc(var(--s) * 1%);
+    padding: 0.4rem 0.45rem 0;
+    border-inline-start: 1px solid #ffffff40;
+    white-space: nowrap;
   }
   .xp-axis .xp-today {
-    inset-inline: auto 0;
-    padding-inline-end: 0;
-    border: 0;
+    border-color: var(--lime);
     color: var(--lime);
   }
-  /* The time of the job pointed at or open, carried down to the years. */
-  .xp-beam {
+  /* The chosen job's time, which slides along the axis to the next one. */
+  .xp-axis i {
+    position: absolute;
+    top: -2px;
+    inset-inline-start: calc(var(--s) * 1%);
+    width: calc((var(--e) - var(--s)) * 1% - 4px);
+    min-width: 12px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--lime);
+    transition:
+      inset-inline-start 0.5s var(--ease),
+      width 0.5s var(--ease);
+  }
+
+  .xp-panel {
     grid-column: 1;
-    grid-row: var(--row) / var(--axis-end);
-    width: calc((var(--e) - var(--s)) * 1cqi);
-    min-width: 14px;
-    margin-top: calc(var(--row-h) / 2);
-    margin-inline-start: auto;
-    margin-inline-end: calc((100 - var(--e)) * 1cqi);
-    background: linear-gradient(#bdf34524, #bdf34508);
-    pointer-events: none;
-    animation: xp-beam 0.35s var(--ease) both;
+    grid-row: calc(var(--axis) + 1);
+    min-height: 24rem;
+    padding-top: clamp(1.4rem, 3.5svh, 2.2rem);
+  }
+  .xp-meta {
+    margin-top: 0.7rem;
   }
   .xp-detail {
     display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    column-gap: clamp(2rem, 4vw, 3.5rem);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    grid-template-rows: auto 1fr;
+    gap: 1.3rem clamp(2rem, 4.5vw, 4rem);
   }
-  /* What I did runs the full width under the summary and the clips. */
-  .xp-points {
-    grid-column: 1 / -1;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.1rem clamp(2rem, 4vw, 3.5rem);
-    max-width: none;
-    margin-top: 2.2rem;
-  }
-  .xp-made[data-many] {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .xp-made[data-many] a {
-    grid-template-columns: 1fr;
-  }
-}
-@keyframes xp-beam {
-  from {
-    opacity: 0;
-  }
-}
-/* The first rows are empty until 2023, so the heading stands in them. */
-@media (min-width: 1001px) {
-  .xp > .sec-head {
-    grid-row: 2 / span 4;
+  .xp-detail > :first-child,
+  .xp-did {
     grid-column: 1;
-    z-index: 1;
-    max-width: 14ch;
-    width: max-content;
+  }
+  .xp-made {
+    grid-area: 1 / 2 / span 2;
+  }
+  /* The first project is the picture; any other is a smaller one under it. */
+  .xp-made a:not(:first-child) {
+    grid-template: auto auto / 13rem 1fr;
+    align-content: center;
+    column-gap: 1.2rem;
+  }
+  .xp-made a:not(:first-child) .xp-shot {
+    grid-area: 1 / 1 / span 2;
     margin: 0;
-    font-size: clamp(1.9rem, 3.2vw, 3rem);
-    pointer-events: none;
   }
-  .xp > .sec-head .caption {
-    font-size: 0.7rem;
+  .xp-made a:not(:first-child) strong {
+    align-self: end;
   }
-}
-@media (min-width: 801px) and (pointer: coarse) {
-  .xp {
-    --row-h: 44px;
+  .xp-made a:not(:first-child) > span {
+    align-self: start;
   }
 }
-@media (max-width: 800px) {
+/* The job lines are empty until the first job, so the heading stands in them. */
+@media (min-width: 1101px) {
+  .xp > h1 {
+    grid-area: 2 / 1 / span var(--job-lanes);
+    max-width: calc(32 * 1cqi);
+    margin: 0;
+  }
+}
+@media (min-width: 901px) and (pointer: coarse) {
+  .xp-job[data-minor] button {
+    min-height: 44px;
+  }
+}
+@media (max-width: 900px) {
   .xp-axis,
-  .xp-beam,
-  .xp-where {
+  .xp-role,
+  .xp-where,
+  .xp[data-shut] .xp-job[data-at] .xp-panel {
     display: none;
   }
   .xp-job,
   .xp-study {
     border-bottom: 1px solid var(--line);
   }
-  /* An open job stands on a lighter ground, a little wider than its text. */
+  /* The open job stands on a lighter ground, a little wider than its text. */
   .xp-job {
     position: relative;
     isolation: isolate;
@@ -1328,21 +1364,30 @@ button[data-on] .xp-name {
     align-items: center;
     width: 100%;
     padding-top: 0.9rem;
-    text-align: start;
-    color: var(--ink2);
+  }
+  .xp-job :is(.xp-name, .xp-post, .xp-period) {
+    grid-column: 1;
   }
   .xp-name {
-    font-size: 1.05rem;
+    font-size: 1.15rem;
+  }
+  .xp-post {
+    font-size: 0.9rem;
+  }
+  .xp-job[data-minor] .xp-name {
+    font-size: 0.95rem;
+    font-weight: 500;
+  }
+  .xp-job[data-minor] .xp-post {
+    font-size: 0.82rem;
   }
   .xp-period {
-    font-size: 0.82rem;
-    font-weight: 400;
-    color: var(--soft);
+    font-size: 0.8rem;
+    color: #d9c3d0;
   }
   .xp-sign {
     position: relative;
-    grid-row: 1 / span 2;
-    grid-column: 2;
+    grid-area: 1 / 2 / span 3;
     width: 14px;
     height: 14px;
     margin-inline-end: 4px;
@@ -1362,39 +1407,38 @@ button[data-on] .xp-name {
     transform: none;
   }
   .xp-bar {
+    display: block;
+    grid-column: 1 / -1;
+    width: calc((var(--e) - var(--s)) * 1cqi);
+    min-width: 14px;
     height: 4px;
     margin-top: 0.75rem;
     margin-inline-start: min(calc(var(--s) * 1cqi), calc(100cqi - 14px));
     border-radius: 2px;
   }
-  .xp-job .xp-bar {
-    grid-column: 1 / -1;
+  .xp[data-shut] .xp-job[data-at] .xp-bar {
+    background: #b57a98;
   }
   .xp-panel {
-    padding: 1.2rem 0 1.8rem;
+    padding: 1.1rem 0 1.8rem;
   }
-  .xp-made {
+  .xp-made,
+  .xp-did {
     margin-top: 1.5rem;
-    gap: 1.4rem;
   }
   .xp-edu {
     margin-top: 2.2rem;
+  }
+  .xp .xp-edu {
     font-family: Georgia, serif;
-    font-weight: 400;
     font-size: 1.35rem;
     letter-spacing: -0.03em;
   }
   .xp-study {
-    display: flex;
-    flex-direction: column-reverse;
     padding-top: 0.9rem;
   }
   .xp-study :is(strong, .xp-school, .xp-period) {
     display: block;
-  }
-  .xp-study .xp-bar {
-    background: #b57a98;
-    box-shadow: none;
   }
 }
 

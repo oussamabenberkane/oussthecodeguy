@@ -164,6 +164,25 @@ export function Skills({ lang, t }: Props) {
 
 type Dated = { start: string; end: string };
 
+// The map's scale. The years before the first job take less room than the
+// working ones, and the room after today belongs to whatever still goes on.
+const STUDY_YEARS = 0.6;
+const TODAY = 86; // percent
+const SHORT = 6; // months: a job shorter than this is a thin bar
+
+/** Puts each bar on the first line that is free when it starts, from line `first` down. */
+function lanes<T extends { start: number; end: number }>(bars: T[], first: number) {
+  const ends: number[] = [];
+  const placed = new Map<T, number>();
+  for (const bar of [...bars].sort((a, b) => a.start - b.start)) {
+    const free = ends.findIndex((end) => end <= bar.start);
+    const lane = free < 0 ? ends.length : free;
+    ends[lane] = bar.end;
+    placed.set(bar, first + lane);
+  }
+  return { of: (bar: T) => placed.get(bar)!, next: first + ends.length };
+}
+
 export function Journey({
   lang,
   t,
@@ -173,41 +192,57 @@ export function Journey({
 }: Props & Pick<SiteContent, "projects" | "experience" | "education">) {
   const month = (value: string) => monthIndex(value) ?? 0;
   const period = (x: Dated) => `${formatMonth(x.start, lang)} – ${formatMonth(x.end, lang)}`;
-  const jobs = experience.map((x) => localize(x, lang)).sort((a, b) => month(b.start) - month(a.start));
-  const degrees = education.map((x) => localize(x, lang)).sort((a, b) => month(b.start) - month(a.start));
+  const newest = (a: Dated, b: Dated) => month(b.start) - month(a.start);
+  const jobs = experience.map((x) => localize(x, lang)).sort(newest);
+  const degrees = education.map((x) => localize(x, lang)).sort(newest);
 
-  // Everything on the map is a percentage of the time from the first start to today.
-  const all = [...jobs, ...degrees];
-  const from = Math.min(...all.map((x) => month(x.start)));
-  const span = Math.max(month("Present"), ...all.map((x) => month(x.end))) - from;
-  const at = (value: number) => Math.round(((value - from) / span) * 1000) / 10;
-  const place = (x: Dated) => ({ start: at(month(x.start)), end: at(month(x.end)) });
+  const now = month("Present");
+  const from = Math.min(...[...jobs, ...degrees].map((x) => month(x.start)));
+  const work = Math.min(now, ...jobs.map((x) => month(x.start)));
+  const room = (value: number) => (Math.min(value, work) - from) * STUDY_YEARS + Math.max(0, value - work);
+  const at = (value: number) => Math.min(100, Math.round((room(value) / room(now)) * TODAY * 10) / 10);
+  const goesOn = (x: Dated) => /^present$/i.test(x.end);
+  const bar = (x: Dated) => ({ start: at(month(x.start)), end: goesOn(x) ? 100 : at(month(x.end)) });
+
+  const jobBars = jobs.map((job) => {
+    const now = goesOn(job);
+    return { ...bar(job), now, minor: !now && month(job.end) - month(job.start) < SHORT };
+  });
+  const main = lanes(jobBars.filter((x) => !x.minor), 0);
+  // A short job's name stands beside it, so each has a line to itself.
+  const minor = jobBars.filter((x) => x.minor);
+  const jobLanes = main.next + minor.length;
+  const degreeBars = degrees.map(bar);
+  const studies = lanes(degreeBars, jobLanes);
+
   const years = [];
-  // The last few percent belong to the word "Present".
-  for (let year = Math.floor(from / 12) + 1; at(year * 12) < 93; year++)
+  for (let year = Math.floor(from / 12) + 1; at(year * 12) < TODAY - 5; year++)
     years.push({ year, at: at(year * 12) });
 
   return (
     <section className="p2-journey band" id="journey">
       <div className="band-in">
         <CareerMap
-          header={
-            <header className="sec-head">
-              <p className="caption">{t.journeyLabel}</p>
-              <h1>{t.journeyTitle}</h1>
-            </header>
-          }
-          jobs={jobs.map((job) => ({ company: job.company, period: period(job), ...place(job) }))}
+          title={t.journeyTitle}
+          jobs={jobs.map((job, i) => ({
+            ...jobBars[i],
+            lane: jobBars[i].minor ? main.next + minor.indexOf(jobBars[i]) : main.of(jobBars[i]),
+            company: job.company,
+            role: job.role,
+            period: period(job),
+          }))}
           education={t.education}
-          degrees={degrees.map((e) => ({
+          degrees={degrees.map((e, i) => ({
+            ...degreeBars[i],
+            lane: studies.of(degreeBars[i]),
             degree: e.degree,
             institution: e.institution,
             period: period(e),
-            ...place(e),
           }))}
           years={years}
-          today={formatMonth("Present", lang)}
-          closeLabel={t.ui.close}
+          today={{ label: formatMonth("Present", lang), at: TODAY }}
+          lanes={studies.next}
+          jobLanes={jobLanes}
           rtl={lang === "ar"}
         >
           {jobs.map((job) => {
@@ -217,6 +252,7 @@ export function Journey({
                 <div>
                   <p className="xp-role">{job.role}</p>
                   <p className="xp-meta">
+                    <bdi className="xp-where">{job.company}</bdi>
                     <span className="xp-where">{period(job)}</span>
                     <span>{job.location}</span>
                     {job.href && (
@@ -226,18 +262,17 @@ export function Journey({
                     )}
                   </p>
                   <p className="xp-summary">{job.summary}</p>
-                  <div className="xp-stack" dir="ltr">
-                    {job.stack.map((tech) => (
-                      <span key={tech}>{tech}</span>
-                    ))}
-                  </div>
                 </div>
                 {made.length > 0 && (
-                  <div className="xp-made" data-many={made.length > 1 || undefined}>
-                    {made.map((p) => (
+                  <div className="xp-made">
+                    {made.map((p, i) => (
                       <Link key={p.slug} href={pathFor(lang, `/projects/${p.slug}`)}>
                         <div className="xp-shot">
-                          <Media project={p} sizes="(max-width:800px) 90vw, 40vw" hover={made.length > 1} />
+                          <Media
+                            project={p}
+                            sizes={i ? "(max-width:900px) 90vw, 15rem" : "(max-width:900px) 90vw, 50vw"}
+                            hover={i > 0}
+                          />
                         </div>
                         <strong>{p.title}</strong>
                         <span>
@@ -247,13 +282,20 @@ export function Journey({
                     ))}
                   </div>
                 )}
-                {job.highlights.length > 0 && (
-                  <ul className="xp-points">
-                    {job.highlights.map((point) => (
-                      <li key={point}>{point}</li>
+                <div className="xp-did">
+                  {job.highlights.length > 0 && (
+                    <ul className="xp-points">
+                      {job.highlights.map((point) => (
+                        <li key={point}>{point}</li>
+                      ))}
+                    </ul>
+                  )}
+                  <div className="xp-stack" dir="ltr">
+                    {job.stack.map((tech) => (
+                      <span key={tech}>{tech}</span>
                     ))}
-                  </ul>
-                )}
+                  </div>
+                </div>
               </div>
             );
           })}

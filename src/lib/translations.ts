@@ -70,7 +70,6 @@ const en = {
     "Durable data models and deliberate access patterns.",
     "Reliable delivery, observability, and cloud operations.",
   ],
-  journeyLabel: "Experience",
   journeyTitle: "Experience and education.",
   education: "Education",
   aboutTitle: "More than the stack.",
@@ -270,8 +269,7 @@ const fr: Translation = {
     "Modèles de données fiables et accès maîtrisé.",
     "Déploiements fiables, observabilité et cloud.",
   ],
-  journeyLabel: "Expérience",
-  journeyTitle: "Le parcours derrière le produit.",
+  journeyTitle: "Expérience et formation.",
   education: "Formation",
   aboutTitle: "Plus qu'une stack.",
   aboutText:
@@ -475,8 +473,7 @@ const ar: Translation = {
     "نماذج بيانات متينة وتحكم في الوصول.",
     "نشر موثوق ومراقبة وخدمات سحابية.",
   ],
-  journeyLabel: "الخبرة",
-  journeyTitle: "الرحلة وراء العمل.",
+  journeyTitle: "الخبرة والتعليم.",
   education: "التعليم",
   aboutTitle: "أكثر من تقنيات.",
   aboutText:
