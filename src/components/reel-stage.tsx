@@ -12,8 +12,10 @@ export type ReelCopy = {
   scenes: { tab: string; title: string; text: string; labels: string[]; action?: string }[];
 };
 
-const HOLD = 7.5;
-const CHANGE = 2.4;
+/** Seconds each scene gets, the change into it included. */
+const HOLD = 4;
+const CHANGE = 1.6;
+const TURN = Math.PI * 2;
 
 /**
  * An interactive reel of scenes. It plays like a film until someone takes over
@@ -87,8 +89,9 @@ export default function ReelStage({ copy, rtl, load: open, opening, ending, chil
 
       if (!drag) {
         yaw += spin * dt;
-        spin *= Math.exp(-dt * 3);
-        const home = calm.matches ? 1 : Math.exp(-dt * 0.55);
+        // Let go, and the shape is back in place within about a second.
+        spin *= Math.exp(-dt * 7);
+        const home = calm.matches ? 1 : Math.exp(-dt * 3.5);
         yaw *= home;
         pitch *= home;
       }
@@ -180,6 +183,8 @@ export default function ReelStage({ copy, rtl, load: open, opening, ending, chil
           scene.act([pointer[0], pointer[1]]);
           setAuto(false);
         }
+        // It comes back the short way, however often it was turned around.
+        yaw -= TURN * Math.round(yaw / TURN);
         drag = null;
       }
       if (event.pointerType !== "mouse") felt = 0;
