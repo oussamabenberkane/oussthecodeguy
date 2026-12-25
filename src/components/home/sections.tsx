@@ -1,4 +1,4 @@
-// Everything below the hero. Server components only.
+// The home page's projects, and the sections of the other pages. Server components only.
 
 import Image from "next/image";
 import Link from "next/link";
@@ -194,7 +194,7 @@ export function Journey({
           header={
             <header className="sec-head">
               <p className="caption">{t.journeyLabel}</p>
-              <h2>{t.journeyTitle}</h2>
+              <h1>{t.journeyTitle}</h1>
             </header>
           }
           jobs={jobs.map((job) => ({ company: job.company, period: period(job), ...place(job) }))}
@@ -277,7 +277,7 @@ export function About({ lang, t }: Props) {
   );
 }
 
-/** The top of the home page's footer, which gives it its id and its sky. */
+/** The top of the footer, which gives it its id and its sky. */
 export function Contact({ lang, t, profile }: Props & { profile: Profile }) {
   return (
     <section className="p2-contact" aria-labelledby="contact-title">

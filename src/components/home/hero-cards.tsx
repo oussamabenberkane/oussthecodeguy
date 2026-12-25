@@ -1,8 +1,10 @@
-// Four shortcuts in the hero, one per section, each with one fact from it.
+// Four shortcuts in the hero, to the projects below and the three section pages,
+// each with one fact from it.
 // Clicks are counted by the listener in track.ts, through data-card.
 
+import Link from "next/link";
 import type { CSSProperties } from "react";
-import type { Lang } from "@/lib/i18n";
+import { pathFor, type Lang } from "@/lib/i18n";
 import "./hero-cards.css";
 
 const facts = {
@@ -63,12 +65,12 @@ export default function HeroCards({
     <ul className="hero-cards" data-load style={style}>
       {cards.map((card) => (
         <li key={card.id}>
-          <a href={`#${card.id}`} data-card={card.id}>
+          <Link href={card.id === "work" ? "#work" : pathFor(lang, `/${card.id}`)} data-card={card.id}>
             <strong>
-              {card.title} <i aria-hidden="true">↓</i>
+              {card.title} <i aria-hidden="true">{card.id === "work" ? "↓" : "↗"}</i>
             </strong>
             <span>{card.fact}</span>
-          </a>
+          </Link>
         </li>
       ))}
     </ul>

@@ -33,7 +33,7 @@ export default function PassionsStage({ copy, caption, title, text, rtl }: Props
       opening={
         <>
           <p className="caption">{caption}</p>
-          <h2>{title}</h2>
+          <h1>{title}</h1>
           <p>{text}</p>
         </>
       }

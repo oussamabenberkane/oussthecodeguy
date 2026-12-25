@@ -65,6 +65,7 @@
   text-wrap: balance;
 }
 .p2 h2,
+.p2 :where(.sec-head, .p2-about) h1,
 .study-page h2 {
   font-size: clamp(1.9rem, 3.2vw, 3rem);
   line-height: 1.05;
@@ -402,10 +403,14 @@
 .melt .hero-scene {
   --ground: #0a2031;
 }
-/* nothing above the first section */
-.melt .hero-scene::before {
+/* nothing above the first section of a page */
+.melt > :first-child::before {
   top: 0;
   mask-image: none;
+}
+/* A section that opens its own page starts below the navbar. */
+.p2 .melt > :is(.p2-skills, .band):first-child {
+  padding-top: calc(var(--nav) + 2rem);
 }
 
 /* ---- sections: the same space above and below each one --------------- */
@@ -771,12 +776,12 @@
   justify-content: space-between;
   gap: 1rem;
 }
-.p2 .p2-skills-head h2 {
+.p2 .p2-skills-head h1 {
   margin-bottom: 0;
   font: 600 0.7rem / 1.55 var(--p2-sans), Arial, sans-serif;
   letter-spacing: 0.12em;
 }
-.p2[dir="rtl"] .p2-skills-head h2 {
+.p2[dir="rtl"] .p2-skills-head h1 {
   letter-spacing: normal;
 }
 .p2-tabs {
@@ -1384,7 +1389,7 @@ button[data-on] .xp-name {
 .p2-about {
   --stage: clamp(480px, 70svh, 760px);
 }
-/* ---- contact: the top of the home page's footer ------------------------ */
+/* ---- contact: the top of the footer -------------------------------------- */
 /* Three rows shared by both sides: the title, the text with the email on its
    first line, and the button with the résumé links on its middle. */
 .p2-contact {
@@ -1476,8 +1481,8 @@ button[data-on] .xp-name {
 .site-foot dialog {
   cursor: auto;
 }
-/* On the home page the footer is the last section: one screen tall, and it
-   melts into the one above by reaching over its empty end. */
+/* On the home page and the section pages the footer is the last section: one
+   screen tall, and it melts into the one above by reaching over its empty end. */
 .p2 .site-foot {
   min-height: calc(100svh + var(--melt));
   margin-top: calc(var(--melt) * -1);

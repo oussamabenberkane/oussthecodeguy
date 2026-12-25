@@ -22,7 +22,7 @@ export default function SkillsTabs({ title, names, children }: {
   return (
     <>
       <div className="p2-skills-head" data-reveal>
-        <h2 className="caption">{title}</h2>
+        <h1 className="caption">{title}</h1>
         <div className="p2-tabs" role="tablist" aria-label={title} onKeyDown={move}>
           {names.map((name, i) => (
             <button

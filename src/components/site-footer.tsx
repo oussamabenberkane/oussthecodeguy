@@ -13,7 +13,7 @@ import { translations } from "@/lib/translations";
 const SECTIONS = ["work", "skills", "journey", "about", "contact"]; // in the order of `nav`
 
 /**
- * `children` is the home page's contact section. It takes the place of the name
+ * `children` is the contact section, on the home page and the section pages. It takes the place of the name
  * and the links, which the navbar and the section itself already give there.
  */
 export default async function SiteFooter({ lang, children }: { lang: Lang; children?: ReactNode }) {
@@ -32,7 +32,10 @@ export default async function SiteFooter({ lang, children }: { lang: Lang; child
           <div className="foot-links">
             <nav aria-label={t.footer.nav}>
               {SECTIONS.map((id, i) => (
-                <Link key={id} href={`${pathFor(lang)}#${id}`}>
+                <Link
+                  key={id}
+                  href={id === "work" || id === "contact" ? `${pathFor(lang)}#${id}` : pathFor(lang, `/${id}`)}
+                >
                   {t.nav[i]}
                 </Link>
               ))}
