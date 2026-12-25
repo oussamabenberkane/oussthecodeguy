@@ -1278,6 +1278,24 @@ button[data-on] .xp-name {
   .xp-study {
     border-bottom: 1px solid var(--line);
   }
+  /* An open job stands on a lighter ground, a little wider than its text. */
+  .xp-job {
+    position: relative;
+    isolation: isolate;
+  }
+  .xp-job::before {
+    content: "";
+    position: absolute;
+    inset: 0 calc(var(--pad) * -0.6);
+    z-index: -1;
+    border-radius: 14px;
+    background: #1b5044;
+    opacity: 0;
+    transition: opacity 0.25s var(--ease);
+  }
+  .xp-job:has(button[aria-expanded="true"])::before {
+    opacity: 1;
+  }
   .xp-job button {
     display: grid;
     grid-template-columns: 1fr auto;
