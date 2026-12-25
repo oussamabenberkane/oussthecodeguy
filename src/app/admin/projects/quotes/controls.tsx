@@ -7,7 +7,14 @@ import { useState } from "react";
 import { CURRENCIES, type QuoteProfile } from "@/lib/quote";
 import { quoteSlug } from "@/lib/slugs";
 import { send } from "../../client";
+import { Select } from "../../fields";
 import { Problem } from "../controls";
+
+const LANGUAGES = [
+  { value: "fr", label: "French" },
+  { value: "en", label: "English" },
+];
+const MONEY = CURRENCIES.map((c) => ({ value: c, label: c }));
 
 const SOURCES = [
   { id: "brief", label: "A client’s brief" },
@@ -77,10 +84,7 @@ export function QuickQuote({
       </button>
       <label>
         <span>Tasks are in</span>
-        <select className="adm-select" value={lang} onChange={(e) => setLang(e.target.value)}>
-          <option value="fr">French</option>
-          <option value="en">English</option>
-        </select>
+        <Select value={lang} onChange={setLang} options={LANGUAGES} />
       </label>
       <Problem>{error}</Problem>
     </div>
@@ -152,22 +156,13 @@ export function NewQuote({
       {value.from === "tasks" && (
         <label>
           <span>Project</span>
-          <select
-            className="adm-select"
+          <Select
             value={value.project}
-            onChange={(e) =>
-              set({
-                project: e.target.value,
-                client: value.client || (projects.find((p) => p.id === e.target.value)?.client ?? ""),
-              })
+            onChange={(id) =>
+              set({ project: id, client: value.client || (projects.find((p) => p.id === id)?.client ?? "") })
             }
-          >
-            {projects.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </select>
+            options={projects.map((p) => ({ value: p.id, label: p.name }))}
+          />
         </label>
       )}
       <label>
@@ -183,10 +178,7 @@ export function NewQuote({
       </label>
       <label>
         <span>{value.from === "tasks" ? "The tasks are written in" : "Language to send"}</span>
-        <select className="adm-select" value={value.lang} onChange={(e) => set({ lang: e.target.value })}>
-          <option value="fr">French</option>
-          <option value="en">English</option>
-        </select>
+        <Select value={value.lang} onChange={(v) => set({ lang: v })} options={LANGUAGES} />
       </label>
       <label>
         <span>Price per hour</span>
@@ -194,11 +186,7 @@ export function NewQuote({
       </label>
       <label>
         <span>Currency</span>
-        <select className="adm-select" value={value.currency} onChange={(e) => set({ currency: e.target.value })}>
-          {CURRENCIES.map((c) => (
-            <option key={c}>{c}</option>
-          ))}
-        </select>
+        <Select value={value.currency} onChange={(v) => set({ currency: v })} options={MONEY} />
       </label>
       <div className="wk-wide">
         <button type="submit" className="adm-btn" data-primary="" disabled={busy}>
@@ -254,15 +242,7 @@ export function ProfileForm({ initial }: { initial: QuoteProfile }) {
       </label>
       <label>
         <span>Currency</span>
-        <select
-          className="adm-select"
-          value={value.currency}
-          onChange={(e) => set({ currency: e.target.value as QuoteProfile["currency"] })}
-        >
-          {CURRENCIES.map((c) => (
-            <option key={c}>{c}</option>
-          ))}
-        </select>
+        <Select value={value.currency} onChange={(v) => set({ currency: v as QuoteProfile["currency"] })} options={MONEY} />
       </label>
       <label>
         <span>Price per hour</span>

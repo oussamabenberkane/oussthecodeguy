@@ -9,6 +9,7 @@ import { useRef, useState, useTransition } from "react";
 import type { Lang } from "@/lib/i18n";
 import { LINK_PAGES, LINK_TARGETS, applicationLink } from "@/lib/link-target";
 import { send } from "../client";
+import { DateField, Select, toOptions } from "../fields";
 
 export const STATUS_LABELS: Record<string, string> = {
   planned: "Not sent yet",
@@ -36,31 +37,19 @@ function TargetPicker({ value, change }: { value: string; change: (target: strin
     <>
       <label>
         <span>Opens</span>
-        <select
-          className="adm-select"
+        <Select
           value={current.path}
-          onChange={(e) => pick(current.lang, e.target.value)}
-        >
-          {LINK_PAGES.map((p) => (
-            <option key={p.path} value={p.path}>
-              {p.label}
-            </option>
-          ))}
-        </select>
+          onChange={(path) => pick(current.lang, path)}
+          options={LINK_PAGES.map((p) => ({ value: p.path, label: p.label }))}
+        />
       </label>
       <label>
         <span>Language</span>
-        <select
-          className="adm-select"
+        <Select
           value={current.lang}
-          onChange={(e) => pick(e.target.value as Lang, current.path)}
-        >
-          {Object.entries(LANGUAGES).map(([lang, label]) => (
-            <option key={lang} value={lang}>
-              {label}
-            </option>
-          ))}
-        </select>
+          onChange={(lang) => pick(lang as Lang, current.path)}
+          options={toOptions(LANGUAGES)}
+        />
       </label>
     </>
   );
@@ -213,26 +202,11 @@ export function ApplicationActions({
     <div className="adm-app-actions" aria-busy={pending}>
       <label>
         <span>Status</span>
-        <select
-          className="adm-select"
-          value={current}
-          onChange={(e) => changeStatus(e.target.value)}
-        >
-          {Object.entries(STATUS_LABELS).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
+        <Select value={current} onChange={changeStatus} options={toOptions(STATUS_LABELS)} />
       </label>
       <label>
         <span>Follow up on</span>
-        <input
-          type="date"
-          className="adm-select"
-          value={day}
-          onChange={(e) => pickDay(e.target.value)}
-        />
+        <DateField value={day} onChange={pickDay} quick="ahead" />
       </label>
       <TargetPicker value={page} change={(next) => void changePage(next)} />
       <button type="button" className="adm-btn" onClick={copy}>

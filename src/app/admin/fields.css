@@ -1,0 +1,192 @@
+/* The admin's own dropdown, date picker and time field (fields.tsx). Every colour
+   is a token, so on the projects pages they follow the style that is on. */
+.fld {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  min-width: 0;
+  text-align: start;
+  cursor: pointer;
+}
+.fld:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.fld.adm-select {
+  padding-inline-end: 0.7rem;
+}
+.fld-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fld-value[data-empty] {
+  color: var(--mute);
+}
+.fld-icon {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: var(--soft);
+  stroke-width: 1.8;
+}
+.fld-icon-day {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.4;
+}
+.fld:is(:hover, [aria-expanded="true"]):not(:disabled) .fld-icon {
+  stroke: var(--lime);
+}
+.fld.adm-select[aria-expanded="true"] {
+  border-color: var(--lime);
+}
+
+/* ---- what opens under it --------------------------------------------------- */
+.fld-pop {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 5px;
+  overflow: auto;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--deep);
+  box-shadow: 0 16px 36px -10px #000d;
+  color: var(--ink);
+  font-size: 0.88rem;
+  font-weight: 500;
+  letter-spacing: normal;
+  line-height: 1.35;
+  scrollbar-color: var(--line-strong) transparent;
+  scrollbar-width: thin;
+}
+.wk-hall .fld-pop {
+  border-radius: 0;
+}
+.fld-list > div {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2rem;
+  min-height: 36px;
+  padding: 0.4rem 0.7rem;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.wk-hall .fld-list > div {
+  border-radius: 0;
+}
+.fld-list > [data-active] {
+  background: color-mix(in srgb, var(--lime) 18%, transparent);
+}
+.fld-list > [aria-selected="true"] {
+  box-shadow: inset 3px 0 0 var(--lime);
+  font-weight: 700;
+}
+.fld-list small {
+  flex: none;
+  color: var(--mute);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+/* ---- calendar ---------------------------------------------------------------- */
+.fld-cal {
+  width: 296px;
+  padding: 0.7rem;
+}
+.fld-cal button {
+  color: var(--ink);
+}
+.fld-month {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.fld-month strong {
+  font-size: 0.95rem;
+}
+.fld-month button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+}
+.fld-month svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+.fld-week,
+.fld-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+}
+.fld-week {
+  margin-block: 0.3rem 0.2rem;
+  color: var(--mute);
+  font-size: 0.72rem;
+}
+.fld-days button {
+  height: 34px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+}
+.fld-days [data-out] {
+  color: var(--mute);
+  opacity: 0.65;
+}
+.fld-cal button:hover {
+  background: color-mix(in srgb, var(--lime) 18%, transparent);
+}
+.fld-days [aria-current="date"] {
+  border-color: var(--lime);
+}
+.fld-days [aria-pressed="true"],
+.fld-days [aria-pressed="true"]:hover {
+  background: var(--lime);
+  color: var(--sea);
+  font-weight: 700;
+  opacity: 1;
+}
+.adm .fld-cal button:focus-visible {
+  outline-offset: -2px;
+}
+.fld-quick {
+  display: flex;
+  gap: 0.2rem;
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--line);
+}
+.fld-quick button {
+  min-height: 32px;
+  padding-inline: 0.5rem;
+  border-radius: 6px;
+  color: var(--soft);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.fld-quick [data-clear] {
+  margin-inline-start: auto;
+  color: var(--bad);
+}
+.wk-hall .fld-cal button {
+  border-radius: 0;
+}
+@media (pointer: coarse) {
+  .fld-list > div {
+    min-height: 44px;
+  }
+  .fld-days button {
+    height: 38px;
+  }
+}

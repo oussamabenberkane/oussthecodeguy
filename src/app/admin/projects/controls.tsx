@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { dayLabel, hours, KINDS, parseMinutes, type ProjectKind, type Session } from "@/lib/work";
 import { send } from "../client";
+import { DateField, Select, TimeField, toOptions } from "../fields";
 import { RemoveButton, useRefresh } from "../outreach/controls";
 
 export function Problem({ children }: { children: string | null }) {
@@ -70,13 +71,7 @@ export function NewProject({
         </label>
         <label>
           <span>Type</span>
-          <select className="adm-select" value={kind} onChange={(e) => setKind(e.target.value as ProjectKind)}>
-            {Object.entries(KINDS).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
+          <Select value={kind} onChange={(v) => setKind(v as ProjectKind)} options={toOptions(KINDS)} />
         </label>
         <button type="submit" className="adm-btn" data-primary="" disabled={!!busy || !name.trim()}>
           {busy === "new" ? "Creating…" : "Create project"}
@@ -124,9 +119,9 @@ function SessionForm({
   const [error, setError] = useState<string | null>(null);
   const field = (key: keyof typeof value) => ({
     value: value[key],
-    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
-      setValue({ ...value, [key]: e.target.value }),
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) => setValue({ ...value, [key]: e.target.value }),
   });
+  const pick = (key: keyof typeof value) => (next: string) => setValue({ ...value, [key]: next });
 
   return (
     <form
@@ -146,22 +141,20 @@ function SessionForm({
       {projects && (
         <label>
           <span>Project</span>
-          <select className="adm-select" {...field("project")}>
-            {projects.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </select>
+          <Select
+            value={value.project}
+            onChange={pick("project")}
+            options={projects.map((p) => ({ value: p.id, label: p.name }))}
+          />
         </label>
       )}
       <label>
         <span>Day</span>
-        <input type="date" className="adm-input" required {...field("day")} />
+        <DateField className="adm-input" required quick="back" value={value.day} onChange={pick("day")} />
       </label>
       <label>
         <span>Started at</span>
-        <input type="time" className="adm-input" required {...field("from")} />
+        <TimeField value={value.from} onChange={pick("from")} />
       </label>
       <label>
         <span>Length</span>

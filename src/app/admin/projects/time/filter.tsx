@@ -1,17 +1,24 @@
 "use client";
 
-// The time sheet's filter. A choice in a list applies at once; typed dates wait
-// for Show, so a half-written year never reloads the page.
+// The time sheet's filter. Whatever is picked applies at once, without a full
+// reload, so the music carries on.
 
-import type { ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { useTransition, type ReactNode } from "react";
 
 export function Filter({ children }: { children: ReactNode }) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
   return (
     <form
       className="wk-filter"
       method="get"
-      onChange={(e) => {
-        if (e.target instanceof HTMLSelectElement) e.currentTarget.requestSubmit();
+      aria-busy={pending}
+      onSubmit={(e) => {
+        e.preventDefault();
+        const fields = [...new FormData(e.currentTarget)].map(([key, value]) => [key, String(value)]);
+        const query = new URLSearchParams(fields.filter(([, value]) => value));
+        start(() => router.push(`?${query}`));
       }}
     >
       {children}

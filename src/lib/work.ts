@@ -121,6 +121,14 @@ export function parseMinutes(raw: string): number | null {
   return minutes > 0 && minutes <= 60_000 ? minutes : null;
 }
 
+/** "9", "930", "9:30" or "9h30" → "09:30"; null when it isn't a time of day. */
+export function parseClock(raw: string): string | null {
+  const match = /^(\d{1,2})\s*(?:[:h.]?\s*(\d{2}))?\s*h?$/i.exec(raw.trim());
+  if (!match) return null;
+  const [h, m] = [Number(match[1]), Number(match[2] ?? 0)];
+  return h < 24 && m < 60 ? `${two(h)}:${two(m)}` : null;
+}
+
 /** "Fix invite emails ~2h" → the title and its estimate. */
 export function parseTask(raw: string): { title: string; estimate: number | null } {
   const text = raw.trim();

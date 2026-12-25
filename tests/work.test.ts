@@ -13,8 +13,8 @@ import {
   type Quote,
 } from "@/lib/quote";
 import { quotePdf, wrap } from "@/lib/quote-pdf";
-import { asDay, clock, dueLabel, hours, parseMinutes, parseRepo, parseTask } from "@/lib/work";
-import { applyTranslation, parseQuote, parseTasks, textsToTranslate } from "@/lib/work-ai";
+import { asDay, clock, dueLabel, hours, parseClock, parseMinutes, parseRepo, parseTask } from "@/lib/work";
+import { applyTranslation, MAX_TASKS, parseQuote, parseTasks, textsToTranslate } from "@/lib/work-ai";
 
 describe("time", () => {
   it("is written and read the same way", () => {
@@ -24,6 +24,12 @@ describe("time", () => {
       expect(parseMinutes(text), text).toBe(minutes);
     }
     for (const text of ["", "h", "0", "soon", "-2h", "1h30x"]) expect(parseMinutes(text), text).toBeNull();
+  });
+
+  it("of day is read however it is typed", () => {
+    for (const text of ["9:30", "09:30", "930", "0930", "9h30", "9.30"]) expect(parseClock(text), text).toBe("09:30");
+    expect([parseClock("9"), parseClock("17h"), parseClock("0:05")]).toEqual(["09:00", "17:00", "00:05"]);
+    for (const text of ["", "24", "9:75", "soon", "9:3"]) expect(parseClock(text), text).toBeNull();
   });
 
   it("can follow a task title", () => {
@@ -146,7 +152,10 @@ describe("answers from the model", () => {
       { title: "Add login", minutes: 90 },
       { title: "Ship", minutes: null },
     ]);
-    expect(parseTasks("I can't do that")).toEqual([]);
+    expect(parseTasks("I can't do that")).toBeNull();
+    expect(parseTasks('{"tasks":[]}')).toEqual([]);
+    const many = Array.from({ length: 15 }, (_, i) => ({ title: `Task ${i + 1}`, minutes: 30 }));
+    expect(parseTasks(JSON.stringify({ tasks: many }))).toHaveLength(MAX_TASKS);
     expect(parseQuote('{"title":{"fr":"Site"},"lines":[]}')).toBeNull();
     const draft = parseQuote('{"title":{"fr":"Site","en":"Site"},"lines":[{"hours":8,"fr":{"title":"Accueil"},"en":{"title":"Home"}}]}')!;
     expect(draft.lines[0]).toEqual({ hours: 8, fr: { title: "Accueil", detail: "" }, en: { title: "Home", detail: "" } });

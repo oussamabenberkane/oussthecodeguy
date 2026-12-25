@@ -15,6 +15,7 @@ import {
   type ProjectLink,
 } from "@/lib/work";
 import { send } from "../../client";
+import { DateField, Select, toOptions } from "../../fields";
 import { RemoveButton, useRefresh } from "../../outreach/controls";
 import { Problem } from "../controls";
 
@@ -155,7 +156,7 @@ export function Milestones({
         </label>
         <label className="wk-date">
           <span className="adm-sr">Milestone date</span>
-          <input type="date" className="adm-input" value={due} onChange={(e) => setDue(e.target.value)} />
+          <DateField className="adm-input" placeholder="Date" quick="ahead" value={due} onChange={setDue} aria-label="Milestone date" />
         </label>
         <button type="submit" className="adm-btn" disabled={!title.trim()}>
           Add milestone
@@ -216,20 +217,15 @@ export function ProgressUpdate({ project }: { project: string }) {
       >
         <label>
           <span>Period</span>
-          <select className="adm-select" value={days} onChange={(e) => setDays(Number(e.target.value))}>
-            {PERIODS.map((p) => (
-              <option key={p.days} value={p.days}>
-                {p.label}
-              </option>
-            ))}
-          </select>
+          <Select
+            value={String(days)}
+            onChange={(v) => setDays(Number(v))}
+            options={PERIODS.map((p) => ({ value: String(p.days), label: p.label }))}
+          />
         </label>
         <label>
           <span>Language</span>
-          <select className="adm-select" value={lang} onChange={(e) => setLang(e.target.value)}>
-            <option value="fr">French</option>
-            <option value="en">English</option>
-          </select>
+          <Select value={lang} onChange={setLang} options={toOptions({ fr: "French", en: "English" })} />
         </label>
         <button type="submit" className="adm-btn" disabled={busy}>
           {busy ? "Writing…" : text ? "Write it again" : "Write update"}
@@ -278,13 +274,14 @@ export function Details({ project }: { project: Project }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ bad: boolean; text: string } | null>(null);
   const { refresh } = useRefresh();
+  const set = (key: keyof typeof value) => (next: string) => {
+    setValue({ ...value, [key]: next });
+    setMessage(null);
+  };
   const field = (key: keyof typeof value) => ({
-    className: key === "kind" || key === "status" ? "adm-select" : "adm-input",
+    className: "adm-input",
     value: value[key],
-    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-      setValue({ ...value, [key]: e.target.value });
-      setMessage(null);
-    },
+    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => set(key)(e.target.value),
   });
   const setLink = (i: number, next: Partial<ProjectLink>) => {
     setLinks(links.map((l, n) => (n === i ? { ...l, ...next } : l)));
@@ -314,23 +311,11 @@ export function Details({ project }: { project: Project }) {
       </label>
       <label>
         <span>Status</span>
-        <select {...field("status")}>
-          {Object.entries(STATUSES).map(([v, label]) => (
-            <option key={v} value={v}>
-              {label}
-            </option>
-          ))}
-        </select>
+        <Select value={value.status} onChange={set("status")} options={toOptions(STATUSES)} />
       </label>
       <label>
         <span>Type</span>
-        <select {...field("kind")}>
-          {Object.entries(KINDS).map(([v, label]) => (
-            <option key={v} value={v}>
-              {label}
-            </option>
-          ))}
-        </select>
+        <Select value={value.kind} onChange={set("kind")} options={toOptions(KINDS)} />
       </label>
       <label>
         <span>Client, employer or school</span>
@@ -338,7 +323,7 @@ export function Details({ project }: { project: Project }) {
       </label>
       <label>
         <span>Deadline</span>
-        <input type="date" {...field("due_on")} />
+        <DateField className="adm-input" placeholder="None" quick="ahead" value={value.due_on} onChange={set("due_on")} />
       </label>
       <label>
         <span>Weekly goal</span>

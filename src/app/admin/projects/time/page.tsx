@@ -5,6 +5,7 @@ import Link from "next/link";
 import { addDays, asDay, dayLabel, daysBetween, hours } from "@/lib/work";
 import { secondsPerDay, secondsPerProject, sessions, today, weekStart } from "@/lib/work-data";
 import AdminShell from "../../shell";
+import { DateField, Select } from "../../fields";
 import { Empty, Panel } from "../../ui";
 import { barData, TopBar } from "../bar";
 import { AddSession, SessionList } from "../controls";
@@ -102,26 +103,22 @@ export default async function TimePage({
             </span>
             <label>
               <span>From</span>
-              <input key={from} type="date" name="from" className="adm-select" defaultValue={from} />
+              <DateField key={from} name="from" defaultValue={from} required quick="back" submit />
             </label>
             <label>
               <span>To</span>
-              <input key={to} type="date" name="to" className="adm-select" defaultValue={to} />
+              <DateField key={to} name="to" defaultValue={to} required quick="back" submit />
             </label>
             <label>
               <span>Project</span>
-              <select key={project} name="project" className="adm-select" defaultValue={chosen?.slug ?? ""}>
-                <option value="">All projects</option>
-                {projects.map((p) => (
-                  <option key={p.id} value={p.slug}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
+              <Select
+                key={project}
+                name="project"
+                defaultValue={chosen?.slug ?? ""}
+                options={[{ value: "", label: "All projects" }, ...projects.map((p) => ({ value: p.slug, label: p.name }))]}
+                submit
+              />
             </label>
-            <button type="submit" className="adm-btn">
-              Show
-            </button>
           </Filter>
 
           {projects.length > 0 && (

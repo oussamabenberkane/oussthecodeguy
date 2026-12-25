@@ -51,7 +51,7 @@
   }
 
   /* ---- lettering: headlines ------------------------------------------------ */
-  .adm .wk-hall[data-style="noir"] :is(h1, h2, h3) {
+  .adm .wk-hall[data-style="noir"] :is(h1, h2, h3, .wk-pick-title) {
     font-weight: 900;
     letter-spacing: 0;
   }
@@ -152,9 +152,6 @@
   .adm .wk-hall[data-style="noir"] .adm-input:focus {
     border-color: var(--ink);
     box-shadow: 0 0 0 3px var(--lime);
-  }
-  .adm .wk-hall[data-style="noir"] .wk-check input {
-    accent-color: var(--ink);
   }
   /* Tabs stand on a heavy line; the open one is a red block. */
   .adm .wk-hall[data-style="noir"] .adm-seg {

@@ -44,7 +44,7 @@
   }
 
   /* ---- lettering ------------------------------------------------------- */
-  .adm .wk-hall[data-style="sand"] :is(h1, h2, h3) {
+  .adm .wk-hall[data-style="sand"] :is(h1, h2, h3, .wk-pick-title) {
     font-weight: 800;
     letter-spacing: -0.01em;
   }

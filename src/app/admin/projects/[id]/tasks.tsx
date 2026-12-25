@@ -5,6 +5,7 @@
 import { useRef, useState } from "react";
 import { dueLabel, hours, parseMinutes, parseTask, type Milestone, type Task } from "@/lib/work";
 import { send } from "../../client";
+import { DateField, Select } from "../../fields";
 import { RemoveButton, useRefresh } from "../../outreach/controls";
 import { Problem } from "../controls";
 import { useShortcuts } from "../keys";
@@ -92,19 +93,16 @@ function EditTask({ task, milestones, close }: { task: Task; milestones: Milesto
       </label>
       <label>
         <span>Due</span>
-        <input type="date" className="adm-input" value={due} onChange={(e) => setDue(e.target.value)} />
+        <DateField className="adm-input" placeholder="None" quick="ahead" value={due} onChange={setDue} />
       </label>
       {milestones.length > 0 && (
         <label>
           <span>Milestone</span>
-          <select className="adm-select" value={milestone} onChange={(e) => setMilestone(e.target.value)}>
-            <option value="">None</option>
-            {milestones.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.title}
-              </option>
-            ))}
-          </select>
+          <Select
+            value={milestone}
+            onChange={setMilestone}
+            options={[{ value: "", label: "None" }, ...milestones.map((m) => ({ value: m.id, label: m.title }))]}
+          />
         </label>
       )}
       <button type="submit" className="adm-btn" data-primary="" disabled={busy}>
@@ -218,6 +216,7 @@ function TaskRow({
 function PlanWithAi({ project }: { project: string }) {
   const [brief, setBrief] = useState("");
   const [found, setFound] = useState<{ title: string; minutes: number | null; keep: boolean }[]>([]);
+  const [covered, setCovered] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { refresh } = useRefresh();
@@ -226,6 +225,7 @@ function PlanWithAi({ project }: { project: string }) {
   const call = async (url: string, body: unknown) => {
     setBusy(true);
     setError(null);
+    setCovered(false);
     const res = await send(url, "POST", body);
     setBusy(false);
     if (!res.ok) setError(res.error);
@@ -242,7 +242,9 @@ function PlanWithAi({ project }: { project: string }) {
           const data = (await call("/api/admin/work/ai", { action: "tasks", project, brief })) as {
             tasks: { title: string; minutes: number | null }[];
           } | null;
-          if (data) setFound(data.tasks.map((t) => ({ ...t, keep: true })));
+          if (!data) return;
+          setFound(data.tasks.map((t) => ({ ...t, keep: true })));
+          setCovered(data.tasks.length === 0);
         }}
       >
         <label>
@@ -292,6 +294,11 @@ function PlanWithAi({ project }: { project: string }) {
             Add {chosen.length} {chosen.length === 1 ? "task" : "tasks"}
           </button>
         </div>
+      )}
+      {covered && (
+        <p className="adm-msg" role="status">
+          Your tasks already cover this.
+        </p>
       )}
       <Problem>{error}</Problem>
     </details>

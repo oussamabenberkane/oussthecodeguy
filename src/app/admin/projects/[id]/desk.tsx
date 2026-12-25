@@ -6,6 +6,7 @@
 import { useState } from "react";
 import { clock, dueLabel, hours, ROUNDS, type ActiveTimer, type Milestone, type Task } from "@/lib/work";
 import { send } from "../../client";
+import { Select } from "../../fields";
 import { useRefresh } from "../../outreach/controls";
 import { useShortcuts } from "../keys";
 import { Clock, face, timerKey, useStored, useTimer } from "../timer";
@@ -165,30 +166,28 @@ export function Desk({
       </div>
 
       <div className="wk-now">
-        {/* The heading is the list: a see-through select lies over it. */}
-        <div className="wk-pick">
-          <h2>{task?.title ?? "No task in particular"}</h2>
-          <svg viewBox="0 0 12 12" aria-hidden="true">
-            <path d="M2 4l4 4 4-4" />
-          </svg>
-          <select
-            aria-label={here ? "Working on" : "Start with"}
-            title="Choose another task"
-            value={id ?? ""}
-            disabled={busy}
-            onChange={(e) => {
-              if (here) void run({ action: "task", id: here.id, task: e.target.value || null });
-              else setChosen(e.target.value);
-            }}
-          >
-            {open.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.title}
-              </option>
-            ))}
-            <option value="">No task in particular</option>
-          </select>
-        </div>
+        {/* The task's name is the list to choose another from. */}
+        <Select
+          className="wk-pick"
+          aria-label={`${here ? "Working on" : "Start with"} ${task?.title ?? "no task in particular"}`}
+          title="Choose another task"
+          value={id ?? ""}
+          disabled={busy}
+          onChange={(to) => {
+            if (here) void run({ action: "task", id: here.id, task: to || null });
+            else setChosen(to);
+          }}
+          options={[
+            ...open.map((t) => ({
+              value: t.id,
+              label: t.title,
+              hint: t.estimate_minutes ? hours(t.estimate_minutes * 60) : undefined,
+            })),
+            { value: "", label: "No task in particular" },
+          ]}
+        >
+          <span className="wk-pick-title">{task?.title ?? "No task in particular"}</span>
+        </Select>
         {task && (
           <p className="wk-facts">
             {here ? (

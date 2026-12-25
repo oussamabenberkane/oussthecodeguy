@@ -78,7 +78,7 @@ export async function POST(req: NextRequest) {
       limited() ??
       ask(TASKS_PROMPT, tasksInput(brief, project, tasks.map((t) => t.title)), 4000, (answer) => {
         const found = parseTasks(answer);
-        return found.length ? { tasks: found } : null;
+        return found && { tasks: found };
       })
     );
   }

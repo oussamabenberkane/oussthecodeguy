@@ -24,6 +24,7 @@ import {
 } from "@/lib/quote";
 import { quoteSlug } from "@/lib/slugs";
 import { send } from "../../../client";
+import { DateField, Select, toOptions } from "../../../fields";
 import { RemoveButton } from "../../../outreach/controls";
 import { SideTabs } from "../../side-tabs";
 import { NumberInput } from "../controls";
@@ -147,17 +148,11 @@ export function QuoteEditor({
         </fieldset>
         <label>
           <span className="adm-sr">Status</span>
-          <select
-            className="adm-select"
+          <Select
             value={quote.status}
-            onChange={(e) => change({ status: e.target.value as Quote["status"] })}
-          >
-            {Object.entries(QUOTE_STATUSES).map(([v, label]) => (
-              <option key={v} value={v}>
-                {label}
-              </option>
-            ))}
-          </select>
+            onChange={(v) => change({ status: v as Quote["status"] })}
+            options={toOptions(QUOTE_STATUSES)}
+          />
         </label>
         <span className="wk-quote-state" role="status" data-bad={state === "failed" || undefined}>
           {{ saved: "Saved", waiting: "Saving…", failed: "Not saved" }[state]}
@@ -234,17 +229,11 @@ export function QuoteEditor({
                   </label>
                   <label>
                     <span>Unit</span>
-                    <select
-                      className="adm-select"
+                    <Select
                       value={l.unit}
-                      onChange={(e) => setLine(l.id, { unit: e.target.value as Unit })}
-                    >
-                      {(["hour", "day", "item"] as const).map((u) => (
-                        <option key={u} value={u}>
-                          {LABELS[lang].units[u][0]}
-                        </option>
-                      ))}
-                    </select>
+                      onChange={(v) => setLine(l.id, { unit: v as Unit })}
+                      options={(["hour", "day", "item"] as const).map((u) => ({ value: u, label: LABELS[lang].units[u][0] }))}
+                    />
                   </label>
                   <label>
                     <span>Unit price</span>
@@ -354,33 +343,29 @@ export function QuoteEditor({
                     </label>
                     <label>
                       <span>Issued on</span>
-                      <input
-                        type="date"
+                      <DateField
                         className="adm-input"
+                        required
                         value={quote.issued_on}
-                        onChange={(e) => e.target.value && change({ issued_on: e.target.value })}
+                        onChange={(day) => change({ issued_on: day })}
                       />
                     </label>
                     <label>
                       <span>Valid until</span>
-                      <input
-                        type="date"
+                      <DateField
                         className="adm-input"
+                        placeholder="No limit"
                         value={quote.valid_until ?? ""}
-                        onChange={(e) => change({ valid_until: e.target.value || null })}
+                        onChange={(day) => change({ valid_until: day || null })}
                       />
                     </label>
                     <label>
                       <span>Currency</span>
-                      <select
-                        className="adm-select"
+                      <Select
                         value={quote.currency}
-                        onChange={(e) => change({ currency: e.target.value as Quote["currency"] })}
-                      >
-                        {CURRENCIES.map((c) => (
-                          <option key={c}>{c}</option>
-                        ))}
-                      </select>
+                        onChange={(v) => change({ currency: v as Quote["currency"] })}
+                        options={CURRENCIES.map((c) => ({ value: c, label: c }))}
+                      />
                     </label>
                     <label>
                       <span>Tax (%)</span>
