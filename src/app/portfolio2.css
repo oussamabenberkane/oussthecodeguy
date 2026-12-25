@@ -1377,41 +1377,56 @@ button[data-on] .xp-name {
   --stage: clamp(480px, 70svh, 760px);
 }
 /* ---- contact: the top of the home page's footer ------------------------ */
+/* Three rows shared by both sides: the title, the text with the email on its
+   first line, and the button with the résumé links on its middle. */
 .p2-contact {
   display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: end;
-  gap: 2rem 5vw;
+  grid-template: auto auto auto / 1fr auto;
+  column-gap: 5vw;
   padding: calc(var(--space) * 2) var(--pad) 0;
+}
+.p2-contact > div:first-child {
+  display: grid;
+  grid-row: 1 / 4;
+  grid-template-rows: subgrid;
+  justify-items: start;
 }
 .p2-contact h2 {
   max-width: 14ch;
+  margin-bottom: 0.9rem;
+  margin-inline-start: -0.04em; /* the L's own margin */
   font-size: clamp(2.4rem, 4.8vw, 4.4rem);
 }
 .p2-contact h2 + p {
   max-width: 32em;
-  margin-top: 0.9rem;
+  margin-bottom: 1.5rem;
   color: #dbe5ea;
 }
 .p2-contact-mail {
   display: inline-flex;
-  margin-top: 1.5rem;
-  padding: 0.8rem 1.3rem;
+  align-items: center;
+  height: 3rem;
+  padding: 0 1.3rem;
   font-size: 0.92rem;
 }
 .p2-contact-links {
+  grid-area: 2 / 2 / 4;
   flex-direction: column;
   align-items: flex-end;
-  gap: 0.5rem;
-  font-size: 0.9rem;
+  justify-content: space-between;
+  gap: 0;
 }
 .p2-contact-links > a {
-  font-size: 1.05rem;
+  margin-top: -0.25rem; /* its padding, so the words share the text's line */
 }
 .p2-contact-links p {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.2rem 1.2rem;
+}
+.p2-contact-links p:last-child {
+  min-height: 3rem;
 }
 .p2-contact-links p a {
   margin-inline: -0.3rem;
@@ -1550,13 +1565,15 @@ button[data-on] .xp-name {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.4rem 1.25rem;
+  gap: 0.4rem 2rem;
   grid-area: 2 / 1;
   align-self: end;
   padding: 0.6rem var(--pad) 1.6rem;
   font-size: 0.8rem;
   color: var(--soft);
+}
+.foot-base a:first-of-type {
+  margin-inline-start: auto; /* links end where the links above them end */
 }
 /* room for the Ask Ouss button, which floats over the end of the home page */
 .p2 .foot-base {
@@ -2385,7 +2402,16 @@ button[data-on] .xp-name {
     inset-inline-end: 0.75rem;
   }
   .p2-contact-links {
+    grid-area: auto;
     align-items: flex-start;
+    gap: 0.3rem;
+    margin-top: 1.5rem;
+  }
+  .p2-contact-links p:last-child {
+    min-height: 0;
+  }
+  .foot-base a:first-of-type {
+    margin-inline-start: 0;
   }
   .foot-links :is(nav, .foot-social) {
     justify-content: flex-start;
