@@ -1,10 +1,17 @@
+import Image from "next/image";
 import { Fragment, type ReactNode } from "react";
+import LoopVideo from "@/components/loop-video";
+import { MEDIA_REF, mediaKey, type Media, type MediaMap } from "@/lib/chat-media";
+import { pathFor, type Lang } from "@/lib/i18n";
 
 /*
   Small, dependency-free markdown renderer for the chat.
   - Builds React elements only (never raw HTML), so model output can't inject markup.
   - Supports: paragraphs, headings, bold, italic, strike, inline code, fenced code,
     links, bare URLs, bullet / numbered / nested lists, blockquotes, rules, tables.
+  - `![description](key)` shows an entry of `media`: a card on a line of its own,
+    a grid for several in a row, a thumbnail inside text or a table. Other
+    addresses show nothing.
   - `partial` is for text that is still being revealed: unclosed `**`, `*`, `` ` ``
     or `[` are closed at the end so half-typed formatting doesn't flash raw symbols.
 */
@@ -16,13 +23,56 @@ const RULE = /^\s*([-*_])(\s*\1){2,}\s*$/;
 const TABLE_SEP = /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/;
 const FENCE = /^\s*(```|~~~)\s*([\w+-]*)\s*$/;
 
+type Context = { media: MediaMap; lang: Lang };
+
+const find = ({ media }: Context, address: string): Media | undefined =>
+  Object.hasOwn(media, mediaKey(address)) ? media[mediaKey(address)] : undefined;
+
+/* ------------------------------------------------------------------- media */
+
+function Shots({ items, lang }: { items: { media: Media; alt: string }[]; lang: Lang }) {
+  const many = items.length > 1;
+  return (
+    <div className="md-media" data-many={many || undefined}>
+      {items.map(({ media, alt }) => {
+        const label = alt || media.title;
+        const inside = (
+          <>
+            <span className="md-frame">
+              {media.video ? (
+                <LoopVideo src={media.video} start={media.start} poster={media.image} label={label} hover={many} />
+              ) : (
+                <Image src={media.image} alt={label} fill sizes="(max-width: 800px) 100vw, 800px" />
+              )}
+            </span>
+            <span className="md-caption">
+              {media.title}
+              {media.page && <span aria-hidden="true">↗</span>}
+            </span>
+          </>
+        );
+        // A new tab, so the conversation stays open.
+        return media.page ? (
+          <a key={media.image} className="md-shot" href={pathFor(lang, media.page)} target="_blank" rel="noopener">
+            {inside}
+          </a>
+        ) : (
+          <span key={media.image} className="md-shot">
+            {inside}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
 /* ------------------------------------------------------------------ inline */
 
 function isWordChar(ch: string | undefined) {
   return !!ch && /[\p{L}\p{N}]/u.test(ch);
 }
 
-function parseInline(src: string, partial: boolean, key: string): ReactNode[] {
+function parseInline(src: string, partial: boolean, key: string, ctx: Context): ReactNode[] {
   const out: ReactNode[] = [];
   let buf = "";
   let n = 0;
@@ -83,7 +133,7 @@ function parseInline(src: string, partial: boolean, key: string): ReactNode[] {
       const inner = end === -1 ? (partial ? src.slice(i + 2) : null) : src.slice(i + 2, end);
       if (inner !== null && !/^\s/.test(inner)) {
         if (inner) {
-          const kids = parseInline(inner, partial && end === -1, `${key}-${n}`);
+          const kids = parseInline(inner, partial && end === -1, `${key}-${n}`, ctx);
           push(double === "~~" ? <del>{kids}</del> : <strong>{kids}</strong>);
         }
         i = end === -1 ? src.length : end + 2;
@@ -112,24 +162,36 @@ function parseInline(src: string, partial: boolean, key: string): ReactNode[] {
           }
         }
         if (end > i + 1) {
-          push(<em>{parseInline(src.slice(i + 1, end), false, `${key}-${n}`)}</em>);
+          push(<em>{parseInline(src.slice(i + 1, end), false, `${key}-${n}`, ctx)}</em>);
           i = end + 1;
           continue;
         }
         if (end === -1 && partial) {
           const inner = src.slice(i + 1);
-          if (inner) push(<em>{parseInline(inner, true, `${key}-${n}`)}</em>);
+          if (inner) push(<em>{parseInline(inner, true, `${key}-${n}`, ctx)}</em>);
           i = src.length;
           continue;
         }
       }
     }
 
+    // ![description](key)
+    if (rest.startsWith("![")) {
+      const m = MEDIA_REF.exec(rest);
+      if (m) {
+        const media = find(ctx, m[2]);
+        if (media) push(<Image className="md-thumb" src={media.image} alt={m[1] || media.title} width={64} height={36} />);
+        i += m[0].length;
+        continue;
+      }
+      if (partial) break; // still arriving
+    }
+
     // [text](url)
     if (ch === "[") {
       const m = /^\[([^\]]+)\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/.exec(rest);
       if (m) {
-        const kids = parseInline(m[1], false, `${key}-${n}`);
+        const kids = parseInline(m[1], false, `${key}-${n}`, ctx);
         if (SAFE_URL.test(m[2])) {
           push(
             <a href={m[2]} target="_blank" rel="noopener noreferrer">
@@ -146,7 +208,7 @@ function parseInline(src: string, partial: boolean, key: string): ReactNode[] {
         // `[label](http://par` or `[label` still arriving: show the label only.
         const open = /^\[([^\]]*)\]?(\([^)]*)?$/.exec(rest);
         if (open) {
-          if (open[1]) push(<>{parseInline(open[1], true, `${key}-${n}`)}</>);
+          if (open[1]) push(<>{parseInline(open[1], true, `${key}-${n}`, ctx)}</>);
           i = src.length;
           continue;
         }
@@ -209,19 +271,58 @@ function splitRow(line: string): string[] {
 
 const indentOf = (line: string) => /^\s*/.exec(line)![0].length;
 
-function parseBlocks(lines: string[], partial: boolean, key: string): ReactNode[] {
+function parseBlocks(lines: string[], partial: boolean, key: string, ctx: Context): ReactNode[] {
   const out: ReactNode[] = [];
   let i = 0;
   let b = 0;
-  const id = () => `${key}-${b++}`;
 
   while (i < lines.length) {
     const line = lines[i];
     const last = (end: number) => partial && end >= lines.length;
+    // Children build on this key, so a block isn't remounted while it grows.
+    const id = `${key}-${b++}`;
 
     if (!line.trim()) {
       i++;
       continue;
+    }
+
+    // pictures and clips: neighbouring ones share a grid
+    if (/^\s*!\[/.test(line)) {
+      const items = new Map<string, { media: Media; alt: string }>();
+      let j = i;
+      let text = line;
+      let found = false;
+      let more = false; // another one may still follow
+      for (;;) {
+        const m = MEDIA_REF.exec(text);
+        if (m) {
+          found = true;
+          const media = find(ctx, m[2]);
+          if (media) items.set(media.image, { media, alt: m[1] });
+          text = text.slice(m[0].length);
+          continue;
+        }
+        if (text.trim()) break;
+        let k = j + 1;
+        while (k < lines.length && !lines[k].trim()) k++;
+        if (k >= lines.length || !MEDIA_REF.test(lines[k])) {
+          more = last(k) || (last(k + 1) && lines[k].startsWith("!"));
+          j++;
+          text = "";
+          break;
+        }
+        j = k;
+        text = lines[k];
+      }
+      if (items.size && !more) out.push(<Shots key={id} items={[...items.values()]} lang={ctx.lang} />);
+      if (found) {
+        // Words after the last picture carry on as text.
+        if (text.trim()) lines[j] = text.replace(/^[\s:–—-]+/, "");
+        i = j;
+        continue;
+      }
+      if (last(i + 1)) break; // still arriving
     }
 
     // fenced code
@@ -231,7 +332,7 @@ function parseBlocks(lines: string[], partial: boolean, key: string): ReactNode[
       let j = i + 1;
       while (j < lines.length && !lines[j].trim().startsWith(fence[1])) body.push(lines[j++]);
       out.push(
-        <pre key={id()}>
+        <pre key={id}>
           <code>{body.join("\n")}</code>
         </pre>,
       );
@@ -244,7 +345,7 @@ function parseBlocks(lines: string[], partial: boolean, key: string): ReactNode[
     if (heading) {
       const Tag = `h${Math.min(heading[1].length + 2, 6)}` as "h3" | "h4" | "h5" | "h6";
       out.push(
-        <Tag key={id()}>{parseInline(heading[2], last(i + 1), id())}</Tag>,
+        <Tag key={id}>{parseInline(heading[2], last(i + 1), id, ctx)}</Tag>,
       );
       i++;
       continue;
@@ -252,7 +353,7 @@ function parseBlocks(lines: string[], partial: boolean, key: string): ReactNode[
 
     // rule
     if (RULE.test(line)) {
-      out.push(<hr key={id()} />);
+      out.push(<hr key={id} />);
       i++;
       continue;
     }
@@ -263,7 +364,7 @@ function parseBlocks(lines: string[], partial: boolean, key: string): ReactNode[
       let j = i;
       while (j < lines.length && /^\s*>/.test(lines[j])) quote.push(lines[j++].replace(/^\s*>\s?/, ""));
       out.push(
-        <blockquote key={id()}>{parseBlocks(quote, last(j), id())}</blockquote>,
+        <blockquote key={id}>{parseBlocks(quote, last(j), id, ctx)}</blockquote>,
       );
       i = j;
       continue;
@@ -273,20 +374,20 @@ function parseBlocks(lines: string[], partial: boolean, key: string): ReactNode[
     if (line.includes("|") && i + 1 < lines.length && TABLE_SEP.test(lines[i + 1]) && lines[i + 1].includes("-")) {
       const head = splitRow(line);
       const align = splitRow(lines[i + 1]).map((c) =>
-        /^:-+:$/.test(c) ? "center" : /-:$/.test(c) ? "right" : "left",
+        /^:-+:$/.test(c) ? "center" : /-:$/.test(c) ? "end" : "start",
       );
       const rows: string[][] = [];
       let j = i + 2;
       while (j < lines.length && lines[j].trim() && lines[j].includes("|")) rows.push(splitRow(lines[j++]));
       const tail = last(j);
       out.push(
-        <div className="md-table" key={id()}>
+        <div className="md-table" key={id}>
           <table>
             <thead>
               <tr>
                 {head.map((c, k) => (
-                  <th key={k} style={{ textAlign: align[k] ?? "left" }}>
-                    {parseInline(c, false, id())}
+                  <th key={k} style={{ textAlign: align[k] ?? "start" }}>
+                    {parseInline(c, false, `${id}-h${k}`, ctx)}
                   </th>
                 ))}
               </tr>
@@ -295,8 +396,8 @@ function parseBlocks(lines: string[], partial: boolean, key: string): ReactNode[
               {rows.map((r, ri) => (
                 <tr key={ri}>
                   {head.map((_, k) => (
-                    <td key={k} style={{ textAlign: align[k] ?? "left" }}>
-                      {parseInline(r[k] ?? "", tail && ri === rows.length - 1, id())}
+                    <td key={k} style={{ textAlign: align[k] ?? "start" }}>
+                      {parseInline(r[k] ?? "", tail && ri === rows.length - 1, `${id}-${ri}-${k}`, ctx)}
                     </td>
                   ))}
                 </tr>
@@ -346,17 +447,17 @@ function parseBlocks(lines: string[], partial: boolean, key: string): ReactNode[
 
       const List = ordered ? "ol" : "ul";
       out.push(
-        <List key={id()} start={ordered && start !== 1 ? start : undefined}>
+        <List key={id} start={ordered && start !== 1 ? start : undefined}>
           {items.map((it, ii) => {
             const [first, ...more] = it;
             const cut = more.length ? Math.min(...more.map(indentOf)) : 0;
             const body = [first, ...more.map((l) => l.slice(cut))];
             const isLast = ii === items.length - 1 && last(j);
             // tight item: a single paragraph renders inline, no <p> wrapper
-            const nested = body.length > 1 || LIST_ITEM.test(first) ? parseBlocks(body, isLast, id()) : null;
+            const nested = body.length > 1 || LIST_ITEM.test(first) ? parseBlocks(body, isLast, `${id}-${ii}`, ctx) : null;
             return (
               <li key={ii}>
-                {nested ?? parseInline(first, isLast, id())}
+                {nested ?? parseInline(first, isLast, `${id}-${ii}`, ctx)}
               </li>
             );
           })}
@@ -376,18 +477,31 @@ function parseBlocks(lines: string[], partial: boolean, key: string): ReactNode[
       !FENCE.test(lines[j]) &&
       !LIST_ITEM.test(lines[j]) &&
       !RULE.test(lines[j]) &&
+      !MEDIA_REF.test(lines[j]) &&
       !/^\s*>/.test(lines[j]) &&
       !(lines[j].includes("|") && j + 1 < lines.length && TABLE_SEP.test(lines[j + 1]))
     ) {
       para.push(lines[j++]);
     }
-    out.push(<p key={id()}>{parseInline(para.join("\n"), last(j), id())}</p>);
+    out.push(<p key={id}>{parseInline(para.join("\n"), last(j), id, ctx)}</p>);
     i = j;
   }
   return out;
 }
 
-export function Markdown({ text, partial = false }: { text: string; partial?: boolean }) {
+const NONE: MediaMap = {};
+
+export function Markdown({
+  text,
+  partial = false,
+  media = NONE,
+  lang = "en",
+}: {
+  text: string;
+  partial?: boolean;
+  media?: MediaMap;
+  lang?: Lang;
+}) {
   const lines = text.replace(/\r\n?/g, "\n").replace(/\t/g, "    ").split("\n");
-  return <div className="p2-md">{parseBlocks(lines, partial, "md")}</div>;
+  return <div className="p2-md">{parseBlocks(lines, partial, "md", { media, lang })}</div>;
 }

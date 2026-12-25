@@ -7,7 +7,7 @@
 //
 // Contract (see ASK-OUSS-00-SHARED-SPEC §3):
 //   POST { messages: { role: "user"|"assistant", content: string }[] }
-//        → 200 { reply: string (markdown) }
+//        → 200 { reply: string (markdown), media: the pictures and clips it shows }
 //        → 400 malformed body / empty messages / user message > 500 chars
 //        → 405 non-POST/GET method
 //        → 429 IP rate limit exceeded (+ Retry-After header)
@@ -21,6 +21,7 @@ import { after } from "next/server";
 import { askModel, gatewayToken, modelId } from "@/lib/ai";
 import { checkHot } from "@/lib/alerts";
 import { buildSystemPrompt } from "@/lib/chat-context";
+import { chatMedia, dropCutMedia, mediaIn, type MediaMap } from "@/lib/chat-media";
 import { database } from "@/lib/database";
 import { isOwnerRequest } from "@/lib/owner";
 import { builtinContent, siteContent } from "@/lib/site-content";
@@ -35,22 +36,26 @@ export const runtime = "nodejs";
 const wait = rateLimiter(12, 15 * 60_000); // 12 questions per IP every 15 minutes
 const MAX_INPUT_CHARS = 500;
 const MAX_HISTORY = 8;
-const MAX_BODY_BYTES = 32 * 1024;
-const MAX_OUTPUT_TOK = 600;
+const MAX_BODY_BYTES = 64 * 1024; // four long Arabic answers fit
+const MAX_OUTPUT_TOK = 1400; // room for a table
 
 // Graceful reply when the model returns nothing, so the UI never shows an empty
 // bubble.
 const EMPTY_FALLBACK =
   "Hmm, I didn't quite get that. Could you say it another way?";
 
-async function generateReply(messages: ChatMessage[], token: string): Promise<string> {
+async function generateReply(
+  messages: ChatMessage[],
+  token: string,
+): Promise<{ reply: string; media: MediaMap }> {
   const content = await siteContent().catch(() => builtinContent);
   const { text } = await askModel(token, {
     instructions: buildSystemPrompt(content, new Date().toISOString().slice(0, 10)),
     input: messages,
     maxTokens: MAX_OUTPUT_TOK,
   });
-  return text;
+  const reply = dropCutMedia(text) || EMPTY_FALLBACK;
+  return { reply, media: mediaIn(reply, chatMedia(content)) };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -186,7 +191,7 @@ export async function POST(req: NextRequest) {
 
   // 6. Generate (one-shot). 7/8. Respond / handle errors.
   try {
-    const reply = (await generateReply(trimmed, token)) || EMPTY_FALLBACK;
+    const { reply, media } = await generateReply(trimmed, token);
     const lastQuestion = [...trimmed].reverse().find((m) => m.role === "user")?.content ?? "";
     if (!isOwnerRequest(req)) {
       after(async () => {
@@ -194,7 +199,7 @@ export async function POST(req: NextRequest) {
         if (visitorId) await checkHot(sessionId, visitorId);
       });
     }
-    return Response.json({ reply });
+    return Response.json({ reply, media });
   } catch (err) {
     // Log the real error server-side only — never leak provider errors out.
     console.error(

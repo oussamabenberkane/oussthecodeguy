@@ -100,7 +100,7 @@ export default function LoopVideo({
     preload.observe(el);
     io.observe(el);
     const leave = hover
-      ? joinHoverPlay(el.closest(".card") ?? el, (next) => {
+      ? joinHoverPlay(el.closest(".card, .md-shot") ?? el, (next) => {
           setMine(next);
           if (turn === next) return;
           turn = next;

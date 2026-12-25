@@ -1065,6 +1065,38 @@ textarea.adm-input {
   border-inline-start: 3px solid var(--line-strong);
   color: var(--soft);
 }
+.adm .p2-md .md-media {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.adm .p2-md .md-shot {
+  width: min(220px, 100%);
+}
+.adm .p2-md .md-frame {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.adm .p2-md .md-frame img {
+  object-fit: cover;
+}
+.adm .p2-md .md-caption {
+  display: flex;
+  gap: 0.3rem;
+  font-size: 0.8rem;
+}
+.adm .p2-md .md-thumb {
+  display: inline-block;
+  border-radius: 4px;
+  vertical-align: middle;
+}
+.adm .p2-md .md-table {
+  overflow-x: auto;
+}
 .adm .p2-md table {
   border-collapse: collapse;
   font-size: 0.85rem;

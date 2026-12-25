@@ -10,6 +10,8 @@ import { notOwner } from "@/lib/owner";
 import AdminShell from "../shell";
 import { Empty, Notice, Panel, Section, fmtWhen } from "../ui";
 import { Markdown } from "@/components/markdown";
+import { chatMedia } from "@/lib/chat-media";
+import { builtinContent, siteContent } from "@/lib/site-content";
 import { FlagControl } from "./controls";
 
 export const dynamic = "force-dynamic";
@@ -138,6 +140,10 @@ export default async function ChatPage({
       </Notice>
     );
   }
+
+  // Stills are enough here: no clip plays in the list.
+  const media = chatMedia(await siteContent().catch(() => builtinContent));
+  for (const m of Object.values(media)) m.video = undefined;
 
   const hasNext = rows.length > PAGE;
   rows = rows.slice(0, PAGE);
@@ -297,7 +303,7 @@ export default async function ChatPage({
                         </span>
                       </summary>
                       <div className="reply">
-                        {c.reply ? <Markdown text={c.reply} /> : "No reply was recorded."}
+                        {c.reply ? <Markdown text={c.reply} media={media} /> : "No reply was recorded."}
                       </div>
                       <div className="adm-chat-meta">
                         <p>

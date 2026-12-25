@@ -14,26 +14,34 @@ import {
   useRef,
   useState,
 } from "react";
+import type { MediaMap } from "@/lib/chat-media";
 import { dirOf, pathFor, type Lang } from "@/lib/i18n";
 import { getTrackIds } from "@/lib/track";
 import type { Ui } from "@/lib/translations";
 
 const Markdown = dynamic(() => import("@/components/markdown").then((mod) => mod.Markdown));
 
-type Message = { role: "user" | "assistant"; content: string; fresh?: boolean };
+type Message = { role: "user" | "assistant"; content: string; media?: MediaMap; fresh?: boolean };
+
+const WIDE_KEY = "p2-chat-wide";
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function Reply({
   text,
+  media,
+  lang,
   animate,
   onGrow,
 }: {
   text: string;
+  media?: MediaMap;
+  lang: Lang;
   animate: boolean;
   onGrow: () => void;
 }) {
   const words = text.split(/(\s+)/);
+  const step = Math.max(2, Math.ceil(words.length / 140)); // four seconds at most
   const [shown, setShown] = useState(animate ? 0 : words.length);
   useEffect(() => {
     if (!animate || reducedMotion()) {
@@ -46,7 +54,7 @@ function Reply({
           window.clearInterval(timer);
           return n;
         }
-        return n + 2;
+        return n + step;
       });
       onGrow();
     }, 28);
@@ -54,7 +62,12 @@ function Reply({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [animate, text]);
   return (
-    <Markdown text={words.slice(0, shown).join("")} partial={shown < words.length} />
+    <Markdown
+      text={words.slice(0, shown).join("")}
+      partial={shown < words.length}
+      media={media}
+      lang={lang}
+    />
   );
 }
 
@@ -64,6 +77,7 @@ export const ChatContext = createContext<Chat>({ ask: () => {}, busy: false });
 export function useCompanion({ lang, ui, privacy }: { lang: Lang; ui: Ui; privacy: string }) {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [wide, setWide] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -71,23 +85,59 @@ export function useCompanion({ lang, ui, privacy }: { lang: Lang; ui: Ui; privac
   const scroll = useRef<HTMLDivElement>(null);
   const closing = useRef<number>(0);
 
-  const toBottom = useCallback(() => {
+  // Follows the newest message down, but stops once its first line is at the
+  // top, so a long answer is read from its start.
+  const follow = useCallback((behavior: ScrollBehavior = "instant") => {
     const el = scroll.current;
-    if (el) el.scrollTo({ top: el.scrollHeight });
+    const newest = [...(el?.querySelectorAll(".p2-msg") ?? [])].at(-1);
+    if (!el || !newest) return;
+    const start = el.scrollTop + newest.getBoundingClientRect().top - el.getBoundingClientRect().top - 14;
+    const top = Math.min(start, el.scrollHeight - el.clientHeight);
+    if (top > el.scrollTop) el.scrollTo({ top, behavior });
   }, []);
+  const onGrow = useCallback(() => follow(), [follow]);
   useEffect(() => {
-    scroll.current?.scrollTo({
-      top: scroll.current.scrollHeight,
-      behavior: reducedMotion() ? "instant" : "smooth",
-    });
-  }, [messages, busy, mounted]);
+    follow(reducedMotion() ? "instant" : "smooth");
+  }, [messages, busy, mounted, follow]);
+  // An error comes after the newest message, so go all the way down for it.
+  useEffect(() => {
+    if (error) scroll.current?.scrollTo({ top: scroll.current.scrollHeight });
+  }, [error]);
+
+  // On phones the chat fills what the keyboard leaves free (see .p2-chat).
+  const box = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const view = window.visualViewport;
+    if (!mounted || !view) return;
+    const fit = () => {
+      if (view.scale > 1.01) return; // zoomed in: leave the layout alone
+      box.current?.style.setProperty("--view-h", `${view.height}px`);
+      box.current?.style.setProperty("--view-top", `${view.offsetTop}px`);
+    };
+    fit();
+    view.addEventListener("resize", fit);
+    view.addEventListener("scroll", fit);
+    return () => {
+      view.removeEventListener("resize", fit);
+      view.removeEventListener("scroll", fit);
+    };
+  }, [mounted]);
 
   const openChat = useCallback(() => {
     void import("@/components/markdown");
     window.clearTimeout(closing.current);
+    try {
+      setWide(localStorage.getItem(WIDE_KEY) === "1");
+    } catch {} // storage can be blocked
     setMounted(true);
     setOpen(true);
   }, []);
+  const resize = () => {
+    setWide(!wide);
+    try {
+      localStorage.setItem(WIDE_KEY, wide ? "0" : "1");
+    } catch {}
+  };
   const close = useCallback(() => {
     setOpen(false);
     closing.current = window.setTimeout(() => setMounted(false), 260);
@@ -119,9 +169,9 @@ export function useCompanion({ lang, ui, privacy }: { lang: Lang; ui: Ui; privac
         }),
       });
       if (!response.ok) throw new Error("Chat unavailable");
-      const result = (await response.json()) as { reply?: string };
+      const result = (await response.json()) as { reply?: string; media?: MediaMap };
       if (!result.reply) throw new Error("Empty reply");
-      setMessages([...next, { role: "assistant", content: result.reply, fresh: true }]);
+      setMessages([...next, { role: "assistant", content: result.reply, media: result.media, fresh: true }]);
     } catch {
       setError(ui.errors);
     } finally {
@@ -131,7 +181,9 @@ export function useCompanion({ lang, ui, privacy }: { lang: Lang; ui: Ui; privac
 
   const panel = mounted && (
     <aside
+      ref={box}
       className="p2-chat"
+      data-wide={wide || undefined}
       data-state={open ? "open" : "closed"}
       role="dialog"
       aria-modal="false"
@@ -146,6 +198,24 @@ export function useCompanion({ lang, ui, privacy }: { lang: Lang; ui: Ui; privac
             <i className="p2-online" /> {ui.assistantStatus}
           </span>
         </div>
+        <button
+          type="button"
+          className="p2-chat-size"
+          onClick={resize}
+          aria-label={wide ? ui.shrink : ui.expand}
+          title={wide ? ui.shrink : ui.expand}
+        >
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <path
+              d={wide ? "M20 10h-6V4M14 10l6-6M4 14h6v6M10 14l-6 6" : "M14 4h6v6M20 4l-6 6M10 20H4v-6M4 20l6-6"}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
         <button type="button" onClick={close} aria-label={ui.close}>
           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
             <path
@@ -190,7 +260,13 @@ export function useCompanion({ lang, ui, privacy }: { lang: Lang; ui: Ui; privac
             )}
             {m.role === "assistant" ? (
               <div className="p2-bubble">
-                <Reply text={m.content} animate={!!m.fresh} onGrow={toBottom} />
+                <Reply
+                  text={m.content}
+                  media={m.media}
+                  lang={lang}
+                  animate={!!m.fresh}
+                  onGrow={onGrow}
+                />
               </div>
             ) : (
               <p>{m.content}</p>

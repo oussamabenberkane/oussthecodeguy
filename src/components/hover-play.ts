@@ -16,10 +16,12 @@ function claim(el: Element) {
 function pickCentered() {
   frame = 0;
   if (!window.matchMedia("(hover: none)").matches) return;
+  // An open chat covers the page, so only its own clips count.
+  const inChat = [...cards].filter(({ el }) => el.closest(".p2-chat"));
   const side = document.documentElement.dir === "rtl" ? -1 : 1;
   let best: Element | null = null;
   let distance = Infinity;
-  for (const { el } of cards) {
+  for (const { el } of inChat.length ? inChat : cards) {
     const r = el.getBoundingClientRect();
     if (r.bottom <= 0 || r.top >= window.innerHeight) continue;
     // Two cards side by side: aim higher on the first and lower on the second,
@@ -46,7 +48,7 @@ export function joinHoverPlay(el: Element, set: Card["set"]) {
   const onFocus = () => claim(el);
 
   if (!cards.size) {
-    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true, capture: true });
     window.addEventListener("resize", onScroll);
   }
   cards.add(card);
@@ -60,7 +62,7 @@ export function joinHoverPlay(el: Element, set: Card["set"]) {
     el.removeEventListener("pointerenter", onPointer);
     el.removeEventListener("focusin", onFocus);
     if (cards.size) return;
-    window.removeEventListener("scroll", onScroll);
+    window.removeEventListener("scroll", onScroll, { capture: true });
     window.removeEventListener("resize", onScroll);
     cancelAnimationFrame(frame);
     frame = 0;

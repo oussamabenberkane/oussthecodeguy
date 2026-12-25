@@ -288,7 +288,6 @@
 .hero {
   isolation: isolate;
   position: relative;
-  background: #0a2031;
   color: white;
   min-height: calc(100svh - var(--peek));
   display: flex;
@@ -366,6 +365,48 @@
   inset: 0;
   z-index: -2;
 }
+/* The photo and its shade dissolve into the first project's colour. */
+.hero-photo,
+.hero:before {
+  mask-image: linear-gradient(to top, var(--melt-in));
+}
+
+/* ---- melt: sections run into each other, with no line between them ----
+   Each section's colour (--ground) is painted on a layer that reaches --melt
+   past both of its edges and fades in at the top over the layer before it, so
+   it works in any order. A section must not paint a background of its own or
+   clip its overflow, or the hard edge comes back. */
+.melt {
+  --melt: clamp(6rem, 22svh, 13rem);
+  /* an eased ramp: a straight one shows where it starts and stops */
+  --melt-in: transparent, #0000001a calc(var(--melt) * 0.4),
+    #00000059 calc(var(--melt) * 0.8), #000000a6 calc(var(--melt) * 1.2),
+    #000000e6 calc(var(--melt) * 1.6), #000 calc(var(--melt) * 2);
+  isolation: isolate;
+}
+.melt :is(.hero-scene, .project-scene, .band, .p2-skills) {
+  position: relative;
+}
+.melt :is(.hero-scene, .project-scene, .band, .p2-skills)::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--melt) * -1) 0;
+  z-index: -1;
+  background: var(--ground, var(--bg2));
+  mask-image: linear-gradient(var(--melt-in));
+  pointer-events: none;
+}
+.melt .hero-scene {
+  --ground: #0a2031;
+}
+/* nothing above the first section, and the footer right below the last */
+.melt .hero-scene::before {
+  top: 0;
+  mask-image: none;
+}
+.melt .p2-contact::before {
+  bottom: 0;
+}
 
 /* ---- bands: one screen minus the peek ------------------------------ */
 .band {
@@ -389,7 +430,7 @@
 }
 .p2-skills,
 .p2-about {
-  background: var(--panel);
+  --ground: var(--panel);
 }
 
 /* scroll reveal (only armed once JS is running) */
@@ -405,7 +446,6 @@
 
 /* ---- headline projects ---------------------------------------------- */
 .p2 .pair {
-  background: var(--deep);
   color: var(--ink2);
 }
 .main-card {
@@ -415,19 +455,22 @@
   gap: 5vw;
   min-height: calc(100svh - var(--peek));
   padding: calc(var(--nav) + 4rem) var(--pad) 5rem;
-  background: radial-gradient(ellipse at 80% 50%, #194564, transparent 65%), var(--deep);
-  overflow: clip;
+}
+.project-scene {
+  --ground: radial-gradient(ellipse at 80% 50%, #194564, transparent 65%), var(--deep);
+}
+.project-scene:nth-child(even) {
+  --ground: radial-gradient(ellipse at 20% 50%, #15483d, transparent 68%), #07242a;
 }
 .project-scene:nth-child(even) .main-card {
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  background: radial-gradient(ellipse at 20% 50%, #15483d, transparent 68%), #07242a;
 }
 /* The colour belongs to the project, the left/right layout to its position. */
-.project-scene[data-project="flowzone"] .main-card {
-  background: radial-gradient(ellipse at 80% 50%, #4d3070, transparent 65%), #1c1433;
+.project-scene[data-project="flowzone"] {
+  --ground: radial-gradient(ellipse at 80% 50%, #4d3070, transparent 65%), #1c1433;
 }
-.project-scene[data-project="voteer-platform"] .main-card {
-  background: radial-gradient(ellipse at 20% 50%, #15483d, transparent 68%), #07242a;
+.project-scene[data-project="voteer-platform"] {
+  --ground: radial-gradient(ellipse at 20% 50%, #15483d, transparent 68%), #07242a;
 }
 .main-card:focus-visible { outline-offset: -5px; }
 .main-media {
@@ -956,7 +999,10 @@
   margin-top: 1rem;
   color: #dbe5ea;
 }
-.p2-contact,
+.p2-contact {
+  --ground: var(--deep);
+  color: white;
+}
 .p2-footer {
   background: var(--deep);
   color: white;
@@ -1000,6 +1046,9 @@
   border-top: 1px solid #ffffff26;
   padding: 1.4rem var(--pad) 5rem;
   font-size: 0.8rem;
+}
+.p2-footer {
+  border-top: 0;
 }
 
 /* contact popup */
@@ -1188,8 +1237,8 @@
   z-index: 40;
   inset-inline-end: 1.2rem;
   bottom: 1.2rem;
-  width: min(400px, calc(100vw - 2rem));
-  height: min(580px, calc(100dvh - 6rem));
+  width: min(460px, calc(100vw - 2.4rem));
+  height: min(680px, calc(100dvh - 6rem));
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -1204,6 +1253,13 @@
     inset 0 1px 0 #ffffff1f;
   transform-origin: bottom right;
   animation: chat-in 0.45s cubic-bezier(0.2, 1.15, 0.3, 1) both;
+  transition:
+    width 0.35s var(--ease),
+    height 0.35s var(--ease);
+}
+.p2-chat[data-wide] {
+  width: min(860px, calc(100vw - 2.4rem));
+  height: min(860px, calc(100dvh - 6rem));
 }
 [dir="rtl"].p2-chat,
 .p2-chat[dir="rtl"] {
@@ -1263,6 +1319,9 @@
   background: #ffffff1f;
   transform: rotate(90deg);
 }
+.p2-chat-head .p2-chat-size:hover {
+  transform: scale(1.1);
+}
 .p2-avatar {
   width: 40px;
   height: 40px;
@@ -1298,6 +1357,7 @@
 }
 .p2-chat-body {
   overflow: auto;
+  overscroll-behavior: contain;
   flex: 1;
   padding: 0.9rem;
   font-size: 0.9rem;
@@ -1365,6 +1425,12 @@
   border: 1px solid #ffffff1a;
   border-end-start-radius: 5px;
 }
+.p2-msg-assistant .p2-bubble {
+  max-width: 100%;
+}
+.p2-msg-assistant .p2-bubble:has(.md-media, .md-table) {
+  flex: 1;
+}
 .p2-msg-user {
   justify-content: flex-end;
 }
@@ -1391,6 +1457,9 @@
 /* ---- markdown inside assistant replies ------------------------------------ */
 .p2-md > * + * {
   margin-top: 0.65em;
+}
+.p2-md > :is(p, ul, ol, blockquote) {
+  max-width: 68ch;
 }
 .p2-md :is(h3, h4, h5, h6) {
   font-family: Georgia, serif;
@@ -1473,6 +1542,58 @@
   border: 0;
   border-top: 1px solid #ffffff26;
 }
+/* One clip fills the answer, several share a grid. */
+.p2-md > .md-media {
+  display: grid;
+  gap: 0.6rem;
+  margin-block: 0.8em;
+}
+.md-media[data-many] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.p2-md .md-shot {
+  display: block;
+  overflow: hidden;
+  border: 1px solid #ffffff24;
+  border-radius: 12px;
+  background: var(--deep);
+  color: #fff;
+  text-decoration: none;
+  transition: border-color 0.2s;
+}
+.p2-md a.md-shot:hover {
+  border-color: #bdf34580;
+}
+.md-frame {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+}
+.md-frame img {
+  object-fit: cover;
+  object-position: top;
+}
+.md-caption {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.md-caption span {
+  color: var(--lime);
+}
+.md-thumb {
+  display: inline-block;
+  width: 64px;
+  height: 36px;
+  border-radius: 5px;
+  object-fit: cover;
+  vertical-align: middle;
+}
 .md-table {
   overflow-x: auto;
   border: 1px solid #ffffff1f;
@@ -1486,8 +1607,10 @@
 }
 .md-table :is(th, td) {
   padding: 0.45rem 0.7rem;
+  min-width: 6.5rem;
   border-bottom: 1px solid #ffffff1a;
   vertical-align: top;
+  overflow-wrap: break-word;
 }
 .md-table th {
   background: #ffffff0f;
@@ -1720,11 +1843,25 @@
   .p2-contact .band-in {
     gap: 2rem;
   }
-  .p2-chat {
-    inset-inline: 0.6rem;
-    bottom: 0.6rem;
+  .p2-chat,
+  .p2-chat[data-wide] {
+    inset: var(--view-top, 0) 0 auto;
     width: auto;
-    height: min(78dvh, 620px);
+    height: var(--view-h, 100dvh);
+    border: 0;
+    border-radius: 0;
+    background: linear-gradient(#10344e, #08243a);
+    transition: none;
+  }
+  html:has(.p2-chat[data-state="open"]) {
+    overflow: hidden;
+  }
+  .p2-chat-size,
+  .p2-msg .p2-avatar-sm {
+    display: none !important;
+  }
+  .p2-chat-form input {
+    font-size: 1rem; /* smaller text makes iPhones zoom in */
   }
   .p2-ai-launch {
     font-size: 0.8rem;
