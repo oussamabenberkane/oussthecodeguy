@@ -70,7 +70,7 @@ describe.skipIf(!hasDatabase || !process.env.TEST_BUILD)("the built site", () =>
   }, 30_000);
 
   it("keeps the admin closed to strangers", async () => {
-    for (const path of ["/admin/analytics", "/admin/messages", "/admin/content", "/admin/outreach"]) {
+    for (const path of ["/admin/analytics", "/admin/messages", "/admin/content", "/admin/outreach", "/admin/fitness"]) {
       const res = await fetch(origin + path, { redirect: "manual" });
       expect(res.status, path).toBe(307);
     }
