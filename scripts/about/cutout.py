@@ -2,7 +2,7 @@
 
     python scripts/about/cutout.py
 
-Reads public/ouss-room.webp and writes public/ouss-cutout.webp in the same
+Reads public/ouss-room.webp and writes public/ouss-seated.webp in the same
 1536x1024 frame: Oussama and the things around him on the floor, on
 transparent, with a soft shadow under them.
 
@@ -144,6 +144,16 @@ def follow(photo, target, radius, eps):
     return (box(slope) * guide).sum(-1) + box(offset)
 
 
+def smooth(alpha):
+    """Irons the steps out of the outline and draws it in by half a pixel, away from the wall."""
+    def iron(sigma, width):
+        return np.clip((cv2.GaussianBlur(alpha, (0, 0), sigma) - 0.56) / width + 0.5, 0, 1)
+
+    # Whatever stood in the rug has a rougher edge.
+    low = np.clip((np.arange(alpha.shape[0]) - 925) / 20, 0, 1)[:, None]
+    return iron(1.8, 0.4) * (1 - low) + iron(3, 0.3) * low
+
+
 def clean(photo, alpha):
     """Edge pixels still hold some wall: give them the colour just inside the edge."""
     sure = (alpha > 0.97).astype(np.float64)
@@ -170,7 +180,7 @@ def main():
 
     head = np.clip((follow(lifted, np.maximum(hair(lifted), things), 7, 3e-4) - 0.3) / 0.6, 0, 1)
     zone = cv2.GaussianBlur((fill(size, HAIR_OUT) > 127).astype(np.float64), (0, 0), 2)
-    alpha = alpha * (1 - zone) + head * zone
+    alpha = smooth(alpha) * (1 - zone) + head * zone
     alpha[alpha < 0.03] = 0
 
     photo = cv2.inpaint(photo, fill(size, LEAF), 5, cv2.INPAINT_TELEA)
@@ -181,11 +191,13 @@ def main():
         layer = np.zeros(size)
         cv2.ellipse(layer, center, axes, 0, 0, 360, 1, -1)
         shadow = np.maximum(shadow, cv2.GaussianBlur(layer, (0, 0), 9))
-    shadow *= 0.5
+    # Gone before the sides of the picture, which would cut it off.
+    across = np.arange(size[1])
+    shadow *= 0.5 * np.clip(np.minimum(across, size[1] - 1 - across) / 60, 0, 1)
     out = alpha + shadow * (1 - alpha)
     color *= (alpha / np.maximum(out, 1e-6))[..., None]
     picture = np.dstack([color, out * 255]).round().clip(0, 255).astype(np.uint8)
-    Image.fromarray(picture).save(PUBLIC / "ouss-cutout.webp", quality=90, alpha_quality=95, method=6)
+    Image.fromarray(picture).save(PUBLIC / "ouss-seated.webp", quality=90, alpha_quality=95, method=6)
 
 
 if __name__ == "__main__":

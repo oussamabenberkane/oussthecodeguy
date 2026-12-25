@@ -20,7 +20,7 @@ const is = (kind: number) => `kind < ${(kind + 0.5).toFixed(1)}`;
 
 const vertex = `
 attribute vec4 a_place, a_paint, b_place, b_paint, a_seed;
-uniform float u_mix, u_time, u_clock, u_scale, u_aperture, u_typed, u_page, u_net, u_voice;
+uniform float u_mix, u_time, u_clock, u_scale, u_aperture, u_typed, u_page, u_net, u_voice, u_shown;
 uniform float u_strings[6], u_press[8];
 uniform vec2 u_stick;
 uniform vec3 u_pointer, u_caret;
@@ -93,7 +93,7 @@ void main() {
   gl_Position = clip;
   gl_PointSize = min(u_scale * (size + blur) / clip.w, 90. * u_lens.w);
   v_blur = clamp(blur / size, 0., 1.);
-  float fade = pow(size / (size + blur), 1.7) * smoothstep(.5, 1.6, clip.w);
+  float fade = pow(size / (size + blur), 1.7) * smoothstep(.5, 1.6, clip.w) * u_shown;
   v_color = vec4(color * fade * (1. + push * .5), 1.);
 }`;
 
@@ -284,7 +284,7 @@ export function createScene(
     const all = caret.length - 1;
     if (typed < goal) {
       const was = Math.floor(typed);
-      typed = Math.min(goal, typed + dt * 13);
+      typed = Math.min(goal, typed + dt * Math.max(13, all / 2.8)); // all of it fits in one scene
       if (Math.floor(typed) > was) hit((stroke = (stroke * 5 + 3) % 8));
     } else if (current === CODING && !still) {
       rest += dt;
@@ -306,7 +306,13 @@ export function createScene(
       if (to === CODING && !still) { typed = 0; goal = caret.length - 1; }
     }
     const settled = mix > 0.5 || first === to ? to : first;
-    if (settled !== current) { current = settled; idle = 0; waiting.length = 0; before = null; }
+    if (settled !== current) {
+      current = settled;
+      // The shot and the page turn start early enough to finish before the reel moves on.
+      idle = settled === COURT ? 4.6 : settled === BOOKS ? 1.8 : 0;
+      waiting.length = 0;
+      before = null;
+    }
     step(now);
 
     const { width, height, dpr } = screen;
@@ -331,11 +337,15 @@ export function createScene(
     };
     if (current === MUSIC && first === to) strum(pointer);
 
-    // The real photo covers its particles while it is at rest and facing us.
+    // The real photo stands in for its particles while it is at rest and facing us.
+    // They go dark behind it, or they would glow around its outline.
+    let shown = 1;
     if (picture) {
       const leaving = first === 0 ? 1 - mix * 12 : 0, coming = to === 0 && first !== 0 ? mix * 14 - 13 : 0;
       const facing = 1 - (Math.abs(yaw) + Math.abs(pitch)) * 14;
-      picture.style.opacity = Math.max(0, Math.min(1, Math.max(leaving, coming), facing)).toFixed(3);
+      const opacity = Math.max(0, Math.min(1, Math.max(leaving, coming), facing));
+      picture.style.opacity = opacity.toFixed(3);
+      if (picture.complete && picture.naturalWidth) shown = 1 - opacity * opacity;
     }
 
     gl.clear(gl.COLOR_BUFFER_BIT);
@@ -359,6 +369,7 @@ export function createScene(
     gl.uniform2f(u("u_stick"), stick[0], stick[1]);
     gl.uniform1f(u("u_net"), net);
     gl.uniform1f(u("u_voice"), voice);
+    gl.uniform1f(u("u_shown"), shown);
     gl.uniform1f(u("u_typed"), Math.floor(typed) / (caret.length - 1));
     gl.uniform3f(u("u_caret"), ...caret[Math.floor(typed)]);
     gl.uniform1f(u("u_page"), page);
