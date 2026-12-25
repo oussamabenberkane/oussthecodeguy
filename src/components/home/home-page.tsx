@@ -59,7 +59,7 @@ export default async function HomePage({ lang }: { lang: Lang }) {
         <About lang={lang} t={t} />
         <Contact lang={lang} t={t} profile={content.profile} />
       </main>
-      <SiteFooter lang={lang} href="#top" label={`${t.home} ↑`} />
+      <SiteFooter lang={lang} home />
     </HomeShell>
   );
 }

@@ -107,10 +107,8 @@
 .action,
 .quick,
 .p2-ask,
-.p2-footer,
 .p2-contact-links,
 .study-nav,
-.study-footer,
 .study-next {
   display: flex;
   align-items: center;
@@ -1011,10 +1009,6 @@
   --ground: var(--deep);
   color: white;
 }
-.p2-footer {
-  background: var(--deep);
-  color: white;
-}
 .p2-contact .band-in {
   display: grid;
   grid-template-columns: 1.2fr 1fr;
@@ -1048,15 +1042,104 @@
   color: var(--lime);
   padding-inline-start: 0.5rem;
 }
-.p2-footer,
-.study-footer {
-  justify-content: space-between;
-  border-top: 1px solid #ffffff26;
-  padding: 1.4rem var(--pad) 5rem;
-  font-size: 0.8rem;
+
+/* ---- footer: Béjaïa at night ------------------------------------------- */
+/* The sky starts in the colour of the section above and lightens towards the
+   horizon; the last row stands in the water. */
+.site-foot {
+  --sky: var(--deep);
+  position: relative;
+  color: white;
+  background: linear-gradient(var(--sky), #14425f 85%);
 }
-.p2-footer {
-  border-top: 0;
+.study-page .site-foot {
+  --sky: var(--sea);
+}
+.study-legal + .site-foot {
+  --sky: var(--bg2);
+}
+.foot-in {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1.6rem 3rem;
+  padding: clamp(2rem, 5svh, 3.2rem) var(--pad) 0;
+  font-size: 0.9rem;
+  color: #dbe5ea;
+}
+.foot-name {
+  margin-bottom: 0.4rem;
+  font-family: Georgia, serif;
+  font-size: clamp(1.5rem, 2.2vw, 2rem);
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  color: white;
+}
+[dir="rtl"] .foot-name {
+  line-height: 1.4;
+  letter-spacing: normal;
+}
+.foot-time {
+  font-variant-numeric: tabular-nums;
+}
+.foot-links :is(nav, .foot-social) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.2rem 1.6rem;
+}
+.foot-links nav {
+  font-size: 1rem;
+  color: white;
+}
+.foot-links .foot-social {
+  margin-top: 0.5rem;
+}
+.site-foot a {
+  padding-block: 0.25rem;
+  text-decoration: underline transparent;
+  text-underline-offset: 0.3em;
+  transition:
+    color 0.2s,
+    text-decoration-color 0.2s;
+}
+.site-foot a:hover {
+  color: var(--lime);
+  text-decoration-color: currentColor;
+}
+.foot-bay {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.foot-light {
+  animation: foot-light 6s ease-in-out infinite;
+}
+@keyframes foot-light {
+  0%,
+  45%,
+  100% {
+    opacity: 0.35;
+  }
+  20% {
+    opacity: 1;
+  }
+}
+.foot-base {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1.25rem;
+  margin-top: -1px; /* no hairline of sky between the drawing and its water */
+  padding: 0.6rem var(--pad) 1.6rem;
+  font-size: 0.8rem;
+  color: var(--soft);
+  background: #04141f;
+}
+/* room for the Ask Ouss button, which floats over the end of the home page */
+.p2 .foot-base {
+  padding-bottom: 5rem;
 }
 
 /* contact popup */
@@ -1888,13 +1971,19 @@
     bottom: 0.75rem;
     inset-inline-end: 0.75rem;
   }
-  .p2-footer,
   .p2-contact-links {
     gap: 1rem;
   }
-  .p2-footer {
-    flex-wrap: wrap;
-    font-size: 0.77rem;
+  .foot-links :is(nav, .foot-social) {
+    justify-content: flex-start;
+  }
+  /* The whole drawing would be a thin strip: show the mountain and the cape. */
+  .foot-bay {
+    width: 190%;
+    margin-inline-start: -52%;
+  }
+  .site-foot {
+    overflow-x: clip;
   }
 }
 @media (max-width: 600px) {
@@ -1942,6 +2031,9 @@
   html {
     scroll-behavior: auto;
   }
+  .foot-light {
+    animation: none;
+  }
   .p2-spark,
   .p2-ai-launch:after,
   .p2-sound .p2-eq i {
@@ -1976,7 +2068,7 @@
   .p2-chat :is(button, input),
   .p2-ai-launch,
   .study-next a,
-  :is(.p2-footer, .study-footer) a {
+  .site-foot a {
     min-height: 44px;
   }
   .p2-chat-head button,
@@ -1988,7 +2080,7 @@
   .quick a,
   .card-meta a,
   .p2-ai-launch,
-  :is(.p2-footer, .study-footer) a {
+  .site-foot a {
     display: inline-flex;
     align-items: center;
   }

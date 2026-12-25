@@ -138,9 +138,6 @@
   border: 1px solid #ffffff55;
   white-space: normal;
 }
-.study-footer {
-  padding-bottom: 2rem;
-}
 [dir="rtl"] .study-arrow {
   display: inline-block;
   transform: scaleX(-1);
@@ -228,8 +225,5 @@
     position: absolute;
     clip-path: inset(50%);
     white-space: nowrap;
-  }
-  .study-footer {
-    flex-wrap: wrap;
   }
 }

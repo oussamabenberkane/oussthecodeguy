@@ -189,7 +189,7 @@ export default async function StudyPage({ lang, slug }: { lang: Lang; slug: stri
           </Link>
         </div>
       </section>
-      <SiteFooter className="study-footer" lang={lang} href={pathFor(lang)} label={`${t.top} ↑`} />
+      <SiteFooter lang={lang} />
     </main>
   );
 }

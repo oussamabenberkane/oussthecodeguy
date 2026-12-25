@@ -55,7 +55,7 @@ export default async function PrivacyPage({ lang }: { lang: Lang }) {
           </a>
         </p>
       </article>
-      <SiteFooter className="study-footer" lang={lang} href={pathFor(lang)} label={`${t.study.top} ↑`} />
+      <SiteFooter lang={lang} />
     </main>
   );
 }

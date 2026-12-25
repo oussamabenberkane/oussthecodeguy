@@ -132,6 +132,7 @@ const en = {
   resume: "Download résumé",
   email: "Email",
   privacy: "Privacy",
+  footer: { nav: "Sections of the site", time: "It’s {time} in Béjaïa", top: "Back to top" },
   metrics: {} as Record<string, string>,
   tags: {} as Record<string, string>,
   study: {
@@ -155,7 +156,6 @@ const en = {
     reflection: "Reflection",
     visit: "Visit project",
     next: "Next",
-    top: "Return to portfolio",
   },
   ui: {
     talk: "Let's talk",
@@ -331,6 +331,7 @@ const fr: Translation = {
   resume: "Télécharger mon CV",
   email: "E-mail",
   privacy: "Confidentialité",
+  footer: { nav: "Rubriques du site", time: "Il est {time} à Béjaïa", top: "Haut de page" },
   metrics: { "concurrent users": "utilisateurs simultanés", tenants: "organisations clientes" },
   tags: {
     Product: "Produit",
@@ -360,7 +361,6 @@ const fr: Translation = {
     reflection: "Recul",
     visit: "Voir le projet",
     next: "Suivant",
-    top: "Retour au portfolio",
   },
   ui: {
     talk: "Discutons",
@@ -532,6 +532,7 @@ const ar: Translation = {
   resume: "تحميل السيرة الذاتية",
   email: "البريد الإلكتروني",
   privacy: "الخصوصية",
+  footer: { nav: "أقسام الموقع", time: "الساعة الآن {time} في بجاية", top: "العودة إلى الأعلى" },
   metrics: { "concurrent users": "مستخدم متزامن", tenants: "مؤسسة مشتركة" },
   tags: {
     Product: "منتج",
@@ -563,7 +564,6 @@ const ar: Translation = {
     reflection: "خلاصة",
     visit: "زيارة المشروع",
     next: "التالي",
-    top: "العودة إلى الموقع",
   },
   ui: {
     talk: "لنتحدث",
