@@ -15,3 +15,6 @@ export const STYLE_PATH = "/admin/projects";
 
 /** The style a cookie names, or Warrior Within when there is none or it isn't ours. */
 export const asStyle = (value: string | undefined): HallStyle => STYLES.find((s) => s.id === value)?.id ?? "sand";
+
+/** Whether the desk's side panel was left folded to its tabs. Same path as the style. */
+export const SIDE_COOKIE = "work-side";

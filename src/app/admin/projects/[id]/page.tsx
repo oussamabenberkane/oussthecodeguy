@@ -4,12 +4,10 @@
 // it isn't forced, because that would switch off the short cache on GitHub calls.
 
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { repoActivity } from "@/lib/github";
-import { formatMoney, QUOTE_STATUSES, totals } from "@/lib/quote";
-import { listQuotes, quoteProfile } from "@/lib/quote-data";
-import { quoteSlug } from "@/lib/slugs";
 import { TZ } from "@/lib/timezone";
 import { addDays, dayLabel, dueLabel, hours, KINDS, STATUSES } from "@/lib/work";
 import {
@@ -27,7 +25,6 @@ import { Empty, fmtWhen } from "../../ui";
 import { barData, TopBar } from "../bar";
 import { ClipForm } from "../clip";
 import { SessionList } from "../controls";
-import { QuickQuote } from "../quotes/controls";
 import { HoursChart, ready } from "../ready";
 import { SideTabs } from "../side-tabs";
 import { Desk } from "./desk";
@@ -35,6 +32,7 @@ import { Details, IssueToTask, Milestones, Notes, ProgressUpdate } from "./side"
 import { Tape, type TapePart } from "./tape";
 import { Tasks } from "./tasks";
 import { Hall } from "../theme";
+import { SIDE_COOKIE } from "../styles";
 
 const CHART_DAYS = 14;
 const ASK_FOR_NOTE_MINUTES = 30;
@@ -95,14 +93,13 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   const day = today();
   const week = weekStart(day);
   const from = addDays(day, 1 - CHART_DAYS);
-  const [tasks, milestones, bar, days, recent, todays, quotes, [sum], [note], [ended], profile, clip] = await Promise.all([
+  const [tasks, milestones, bar, days, recent, todays, [sum], [note], [ended], clip] = await Promise.all([
     projectTasks(db, project.id),
     projectMilestones(db, project.id),
     barData(db),
     secondsPerDay(db, { from, to: day, project: project.id }),
     sessions(db, { from: "2000-01-01", to: day, project: project.id }, 6),
     sessions(db, { from: day, to: day }),
-    listQuotes(db, project.id),
     db<{ total: number; now: number }[]>`
       select coalesce((select sum(work_seconds(e)) from work_entries e
                         where e.project_id = ${project.id} and e.ended_at is not null), 0)::int as total,
@@ -115,10 +112,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
       select e.id, work_seconds(e) as seconds, e.note,
              e.ended_at > now() - make_interval(mins => ${ASK_FOR_NOTE_MINUTES}) as fresh
       from work_entries e where e.project_id = ${project.id} and e.ended_at is not null order by e.ended_at desc limit 1`,
-    quoteProfile(db),
     clipFile(db),
   ]);
   const { active } = bar;
+  const folded = (await cookies()).get(SIDE_COOKIE)?.value === "folded";
 
   const here = active?.project_id === project.id ? active : null;
   const thisWeek = days.filter((d) => d.day >= week).reduce((n, d) => n + d.seconds, 0) + (here?.seconds ?? 0);
@@ -210,6 +207,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
             <SideTabs
               label="More about this project"
               main="Tasks"
+              folded={folded}
               tabs={[
                 { id: "notes", label: "Notes", content: <Notes project={project.id} initial={project.notes ?? ""} /> },
                 {
@@ -267,37 +265,6 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
                     ]
                   : []),
                 { id: "update", label: "Update", content: <ProgressUpdate project={project.id} /> },
-                {
-                  id: "devis",
-                  label: "Devis",
-                  content: (
-                    <>
-                      <QuickQuote
-                        project={project.id}
-                        client={project.client ?? project.name}
-                        rate={profile.rate}
-                        currency={profile.currency}
-                        open={tasks.some((t) => !t.done)}
-                      />
-                      {quotes.length === 0 ? (
-                        <Empty>None for this project yet.</Empty>
-                      ) : (
-                        <ul className="wk-repo">
-                          {quotes.map((q) => (
-                            <li key={q.id}>
-                              <Link href={`/admin/projects/quotes/${quoteSlug(q.number)}`}>
-                                {q.number}, {q.client_name}
-                              </Link>
-                              <small className="num">
-                                {formatMoney(totals(q).gross, q.currency, "en")}, {QUOTE_STATUSES[q.status].toLowerCase()}
-                              </small>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </>
-                  ),
-                },
                 {
                   id: "edit",
                   label: "Edit",

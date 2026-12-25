@@ -45,52 +45,6 @@ export function NumberInput({
   );
 }
 
-/** A devis from the project's open tasks in one click, then straight to its editor. */
-export function QuickQuote({
-  project,
-  client,
-  rate,
-  currency,
-  open,
-}: {
-  project: string;
-  client: string;
-  rate: number;
-  currency: string;
-  /** Whether there is a task to put on it. */
-  open: boolean;
-}) {
-  const router = useRouter();
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [lang, setLang] = useState("fr");
-  return (
-    <div className="wk-quick">
-      <button
-        type="button"
-        className="adm-btn"
-        data-primary=""
-        disabled={busy || !open}
-        onClick={async () => {
-          setBusy(true);
-          setError(null);
-          const res = await send("/api/admin/work/quotes", "POST", { from: "tasks", project, client, lang, currency, rate });
-          if (res.ok) return router.push(`/admin/projects/quotes/${quoteSlug((res.data as { number: string }).number)}`);
-          setBusy(false);
-          setError(res.error);
-        }}
-      >
-        {busy ? "Creating…" : "New devis from open tasks"}
-      </button>
-      <label>
-        <span>Tasks are in</span>
-        <Select value={lang} onChange={setLang} options={LANGUAGES} />
-      </label>
-      <Problem>{error}</Problem>
-    </div>
-  );
-}
-
 export function NewQuote({
   projects,
   project,

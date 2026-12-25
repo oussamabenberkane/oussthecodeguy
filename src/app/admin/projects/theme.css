@@ -448,19 +448,51 @@
   .wk-hall .wk-after {
     margin-block: 0.8rem;
   }
-  .wk-hall .wk-quick {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem 1rem;
-    margin-bottom: 0.8rem;
+  /* The arrow that folds the desk's panel up to its tabs. Not on phones. */
+  .wk-hall .wk-fold {
+    display: none;
   }
-  .wk-hall .wk-quick label {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    color: var(--soft);
-    font-size: 0.8rem;
+  @media (min-width: 781px) {
+    .adm .wk-hall .wk-side {
+      position: relative;
+    }
+    .wk-hall .wk-fold {
+      position: absolute;
+      top: 0.9rem;
+      inset-inline-end: 0.7rem;
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--soft);
+    }
+    .wk-hall .wk-fold:hover {
+      color: var(--ink);
+    }
+    .wk-hall .wk-fold svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+    }
+    .wk-hall .wk-fold[aria-expanded="false"] svg {
+      rotate: 180deg;
+    }
+    .wk-hall .wk-side:has(> .wk-fold) > .wk-tabs {
+      padding-inline-end: 2.2rem;
+    }
+    .adm .wk-hall .wk-side[data-folded] {
+      align-self: start;
+      padding-bottom: 0.9rem;
+    }
+    .wk-hall .wk-side[data-folded] > .wk-tabs {
+      margin-bottom: 0;
+      border-bottom: 0;
+    }
   }
   .wk-hall .wk-side .wk-tape {
     margin-bottom: 1rem;
