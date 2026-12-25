@@ -429,17 +429,19 @@
   color: var(--soft);
   max-width: 34em;
 }
-/* Neighbours never share a colour: blue, violet, green, wine, navy. --shade is
-   the flat colour behind the reels' captions. */
+/* The page is one evening: violet, indigo, blue, teal, green, each a step from
+   the one before and none used twice, then the one warm section (about, at home)
+   and the navy the night footer starts from. --shade is the flat colour behind
+   the reels' captions. */
 .gallery {
   --ground: radial-gradient(ellipse at 75% 40%, #175078, transparent 68%), #0a2b45;
 }
 .p2-skills {
-  --shade: #1c1433;
-  --ground: radial-gradient(ellipse at 70% 50%, #4d3070, transparent 65%), var(--shade);
+  --shade: #062a33;
+  --ground: radial-gradient(ellipse at 70% 50%, #12525c, transparent 65%), var(--shade);
 }
 .p2-journey {
-  --ground: radial-gradient(ellipse at 20% 40%, #15483d, transparent 68%), #07242a;
+  --ground: radial-gradient(ellipse at 20% 40%, #1b4a35, transparent 68%), #0a261f;
 }
 .p2-about {
   --shade: #2a1220;
@@ -468,20 +470,13 @@
   gap: 5vw;
 }
 .project-scene {
-  --ground: radial-gradient(ellipse at 80% 50%, #194564, transparent 65%), var(--deep);
+  --ground: radial-gradient(ellipse at 80% 50%, #4d3070, transparent 65%), #1c1433;
 }
 .project-scene:nth-child(even) {
-  --ground: radial-gradient(ellipse at 20% 50%, #15483d, transparent 68%), #07242a;
+  --ground: radial-gradient(ellipse at 20% 50%, #2f3a80, transparent 68%), #121a3a;
 }
 .project-scene:nth-child(even) .main-card {
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-}
-/* The colour belongs to the project, the left/right layout to its position. */
-.project-scene[data-project="flowzone"] {
-  --ground: radial-gradient(ellipse at 80% 50%, #4d3070, transparent 65%), #1c1433;
-}
-.project-scene[data-project="voteer-platform"] {
-  --ground: radial-gradient(ellipse at 20% 50%, #15483d, transparent 68%), #07242a;
 }
 .main-card:focus-visible { outline-offset: -5px; }
 .main-media {
@@ -919,79 +914,395 @@
   border-radius: 99px;
 }
 
-/* ---- journey --------------------------------------------------------- */
-.p2-timeline > li,
-.p2-education > div {
-  display: grid;
-  grid-template-columns: 11rem 1fr;
-  gap: 1rem;
-  border-top: 1px solid var(--line);
-  padding: 0.85rem 0;
+/* ---- journey: the career map -------------------------------------------
+   Jobs and studies are bars on one time axis. --s and --e are where a bar
+   starts and ends, in percent of the map's width (1cqi each). On a wide screen
+   the list items dissolve into one grid: a row per bar, the years below, then
+   the open job. On a phone each job is a row that opens in place, and its bar
+   lies on the line under it. */
+.xp {
+  position: relative;
+  container-type: inline-size;
 }
-.p2-timeline h3 {
-  font-size: 1.1rem;
-  letter-spacing: -0.02em;
+.xp-bar {
+  flex: none;
+  width: calc((var(--e) - var(--s)) * 1cqi);
+  min-width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: #7fb9a4;
+  transform-origin: left;
+  transition:
+    background 0.25s,
+    transform 0.8s var(--ease) calc(var(--i, 0) * 70ms);
+}
+[dir="rtl"] .xp-bar {
+  transform-origin: right;
+}
+.p2.armed .xp[data-reveal]:not([data-in]) {
+  opacity: 1;
+  transform: none;
+}
+.p2.armed .xp:not([data-in]) .xp-bar {
+  transform: scaleX(0);
+}
+.xp-job button {
+  color: var(--soft);
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.xp-job button:hover,
+.xp-job button[aria-expanded="true"] {
+  color: var(--ink2);
+}
+.xp-job button:hover .xp-bar {
+  background: #b9e3d2;
+}
+.xp-job button[aria-expanded="true"] .xp-bar {
+  background: var(--lime);
+}
+.xp-name {
+  font-size: 0.95rem;
+  font-weight: 600;
   line-height: 1.25;
 }
-.p2-timeline li > div > p {
-  max-width: 48rem;
-  font-size: 0.92rem;
-  color: #dbe5ea;
+.xp-study .xp-bar {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px #7fb9a4;
 }
-.p2-timeline li > div > .p2-job-role {
-  margin-bottom: 0.3rem;
+.xp-study p {
+  font-size: 0.82rem;
+  line-height: 1.35;
+  color: var(--soft);
+}
+.xp-study strong {
+  display: block;
+  font-weight: 600;
+  color: var(--ink2);
+}
+.xp-role {
+  max-width: 24ch;
+  font-family: Georgia, serif;
+  font-size: clamp(1.5rem, 2.2vw, 2.1rem);
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+[dir="rtl"] .xp-role {
+  line-height: 1.35;
+  letter-spacing: normal;
+}
+.xp-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 1.2rem;
+  margin-top: 0.6rem;
   font-size: 0.85rem;
   color: var(--soft);
 }
-.p2-job-period small {
-  display: block;
-  font-size: inherit;
-}
-.p2-timeline .p2-layer-tags {
-  margin-top: 0.7rem;
-}
-.p2-edu-heading {
-  font-family: Georgia, serif;
-  font-weight: 400;
-  font-size: 1.35rem;
-  margin-top: 1.6rem;
-  letter-spacing: -0.03em;
-}
-.p2-job-period,
-.p2-education span {
-  font-size: 0.8rem;
-  color: var(--soft);
-}
-.p2-job-details summary,
-.study-node summary {
-  cursor: pointer;
+.xp-meta a {
   color: var(--link);
-  margin-top: 0.25rem;
-  font-size: 0.82rem;
 }
-.p2-job-details ul {
-  max-width: 48rem;
-  margin: 0.4rem 0 0.2rem;
+.xp-meta a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.xp-summary {
+  max-width: 60ch;
+  margin-top: 1rem;
+  font-size: 1rem;
+}
+.xp-points {
+  display: grid;
+  gap: 0.45rem;
+  max-width: 68ch;
+  margin-top: 0.9rem;
   padding-inline-start: 1.1rem;
   list-style: disc;
-  font-size: 0.88rem;
+  font-size: 0.9rem;
+  color: #dbe5ea;
 }
-.p2-job-details li + li {
-  margin-top: 0.35rem;
-}
-.p2-job-details li::marker {
+.xp-points li::marker {
   color: var(--lime);
 }
-.p2-job-details[open] > :not(summary) {
-  animation: rise 0.5s var(--ease) both;
+.xp-detail .p2-layer-tags {
+  margin-top: 1.1rem;
 }
-.p2-education {
-  margin-top: 0.6rem;
+.xp-made {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
 }
-.p2-education > div {
-  grid-template-columns: 11rem 2fr 1.4fr;
-  padding: 0.7rem 0;
-  font-size: 0.88rem;
+.xp-made a {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 0.2rem 1rem;
+  font-size: 0.85rem;
+}
+.xp-made strong {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.xp-made a > span {
+  color: var(--link);
+}
+.xp-made a:hover > span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.xp-shot {
+  position: relative;
+  grid-column: 1 / -1;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 0.4rem;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--sea);
+  outline: 1px solid #ffffff24;
+}
+.xp-shot img {
+  object-fit: cover;
+}
+.xp-panel:not([hidden]) {
+  animation: rise 0.4s var(--ease) both;
+}
+
+@media (min-width: 801px) {
+  .xp {
+    --row-h: 40px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .xp ol,
+  .xp-job {
+    display: contents;
+  }
+  .xp > .sec-head {
+    grid-row: 1;
+  }
+  .xp-job h3,
+  .xp-study {
+    grid-column: 1;
+    grid-row: var(--row);
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    min-height: var(--row-h);
+  }
+  /* The row the years are written in. */
+  .xp::after {
+    content: "";
+    grid-row: calc(var(--axis-end) - 1);
+    height: 2rem;
+  }
+  /* A job's name stands before its bar: the years before it are always free. */
+  .xp-job h3 {
+    justify-content: flex-end;
+    padding-inline-end: calc((100 - var(--e)) * 1cqi);
+    pointer-events: none;
+  }
+  .xp-job button {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    min-height: var(--row-h);
+    text-align: end;
+    pointer-events: auto;
+  }
+  .xp-job :is(.xp-period, .xp-sign) {
+    display: none;
+  }
+  /* A degree's stands after it, because the first one starts at the edge. */
+  .xp-study {
+    gap: 0.8rem;
+    min-height: 48px;
+    padding-inline-start: calc(var(--s) * 1cqi);
+  }
+  .xp-study .xp-period {
+    margin-inline-start: 0.9rem;
+  }
+  .xp-edu {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .xp-axis {
+    position: relative;
+    grid-column: 1;
+    grid-row: 2 / var(--axis-end);
+    border-bottom: 1px solid var(--line);
+    pointer-events: none;
+  }
+  .xp-axis span {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--s) * 1cqi);
+    display: flex;
+    align-items: flex-end;
+    padding: 0 0.45rem 0.4rem;
+    border-inline-start: 1px solid #ffffff1c;
+    font-size: 0.78rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--soft);
+  }
+  /* Years before the first job only reach the studies, clear of the heading. */
+  .xp-axis span[data-short] {
+    top: auto;
+    height: 8rem;
+  }
+  .xp-axis .xp-today {
+    inset-inline: auto 0;
+    padding-inline-end: 0;
+    border: 0;
+    color: var(--lime);
+  }
+  /* The open job's time, carried down to the years. */
+  .xp-beam {
+    grid-column: 1;
+    grid-row: var(--row) / var(--axis-end);
+    width: calc((var(--e) - var(--s)) * 1cqi);
+    min-width: 14px;
+    margin-top: calc(var(--row-h) / 2);
+    margin-inline-start: auto;
+    margin-inline-end: calc((100 - var(--e)) * 1cqi);
+    background: linear-gradient(#bdf34530, #bdf3450d);
+    pointer-events: none;
+    animation: xp-beam 0.35s var(--ease) both;
+  }
+  .xp-panel {
+    grid-column: 1;
+    grid-row: var(--axis-end);
+    min-height: 24rem;
+    padding-top: 2rem;
+  }
+  .xp-detail {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 4vw;
+  }
+  .xp-detail > :only-child {
+    grid-column: 1 / -1;
+  }
+  .xp-made[data-many] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .xp-made[data-many] a {
+    grid-template-columns: 1fr;
+  }
+}
+@keyframes xp-beam {
+  from {
+    opacity: 0;
+  }
+}
+/* The first rows are empty until 2023, so the heading stands in them. */
+@media (min-width: 1001px) {
+  .xp > .sec-head {
+    grid-row: 2 / span 4;
+    grid-column: 1;
+    z-index: 1;
+    max-width: 14ch;
+    width: max-content;
+    margin: 0;
+    font-size: clamp(1.9rem, 3.2vw, 3rem);
+    pointer-events: none;
+  }
+  .xp > .sec-head .caption {
+    font-size: 0.7rem;
+  }
+}
+@media (min-width: 801px) and (pointer: coarse) {
+  .xp {
+    --row-h: 44px;
+  }
+}
+@media (max-width: 800px) {
+  .xp-axis,
+  .xp-beam,
+  .xp-where {
+    display: none;
+  }
+  .xp-job,
+  .xp-study {
+    border-bottom: 1px solid var(--line);
+  }
+  .xp-job button {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    width: 100%;
+    padding-top: 0.9rem;
+    text-align: start;
+    color: var(--ink2);
+  }
+  .xp-name {
+    font-size: 1.05rem;
+  }
+  .xp-period {
+    font-size: 0.82rem;
+    font-weight: 400;
+    color: var(--soft);
+  }
+  .xp-sign {
+    position: relative;
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    width: 14px;
+    height: 14px;
+    margin-inline-end: 4px;
+  }
+  .xp-sign::before,
+  .xp-sign::after {
+    content: "";
+    position: absolute;
+    inset: 6px 0;
+    background: var(--link);
+    transition: transform 0.25s var(--ease);
+  }
+  .xp-sign::after {
+    transform: rotate(90deg);
+  }
+  button[aria-expanded="true"] .xp-sign::after {
+    transform: none;
+  }
+  .xp-bar {
+    height: 4px;
+    margin-top: 0.75rem;
+    margin-inline-start: min(calc(var(--s) * 1cqi), calc(100cqi - 14px));
+    border-radius: 2px;
+  }
+  .xp-job .xp-bar {
+    grid-column: 1 / -1;
+  }
+  .xp-panel {
+    padding: 1.2rem 0 1.8rem;
+  }
+  .xp-made {
+    margin-top: 1.5rem;
+    gap: 1.4rem;
+  }
+  .xp-edu {
+    margin-top: 2.2rem;
+    font-family: Georgia, serif;
+    font-weight: 400;
+    font-size: 1.35rem;
+    letter-spacing: -0.03em;
+  }
+  .xp-study {
+    display: flex;
+    flex-direction: column-reverse;
+    padding-top: 0.9rem;
+  }
+  .xp-study .xp-period {
+    display: block;
+  }
+  .xp-study .xp-bar {
+    background: #7fb9a4;
+    box-shadow: none;
+  }
 }
 
 /* ---- about / contact --------------------------------------------------- */
@@ -1937,11 +2248,6 @@
   .study-editorial {
     grid-template-columns: 1fr;
   }
-  .p2-timeline > li,
-  .p2-education > div {
-    grid-template-columns: 1fr;
-    gap: 0.2rem;
-  }
   .p2-contact .band-in {
     gap: 2rem;
   }
@@ -2064,7 +2370,8 @@
   .p2-ask button,
   .quick a,
   .card-meta a,
-  .p2-job-details summary,
+  .xp-meta a,
+  .xp-made a,
   .p2-chat :is(button, input),
   .p2-ai-launch,
   .study-next a,
@@ -2079,6 +2386,7 @@
   .p2-mast .mark,
   .quick a,
   .card-meta a,
+  .xp-meta a,
   .p2-ai-launch,
   .site-foot a {
     display: inline-flex;
@@ -2091,9 +2399,6 @@
     display: flex;
     align-items: center;
     min-height: 44px;
-  }
-  .p2-job-details summary {
-    padding-block: 0.7rem;
   }
   /* The slim bar is for pointers that can hover it open. */
   .p2-mast[data-compact="true"] {

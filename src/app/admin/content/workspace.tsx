@@ -9,7 +9,7 @@ const MAX_W = 520;
 type Fields = Record<string, unknown>;
 type Entry = { id: string; kind: string; slug: string | null; status: string; data: Fields; updated_at: string; live: boolean; used: boolean };
 
-const LABELS: Record<string, string> = { href: "Link", poster: "Image", fr: "French", ar: "Arabic", stack: "Technologies", intro: "Introduction (project page)" };
+const LABELS: Record<string, string> = { href: "Link", poster: "Image", fr: "French", ar: "Arabic", projects: "Projects shown beside the job", thesis: "Thesis (Ask Ouss mentions it)", stack: "Technologies", intro: "Introduction (project page)" };
 
 function title(entry: Entry) {
   return String(entry.data.title || entry.data.company || entry.data.name || entry.slug || entry.kind);
@@ -64,6 +64,22 @@ function ImageField({ label, value, change }: { label: string; value: string; ch
       </div>
     </div>
   </div>;
+}
+
+type ProjectOption = { slug: string; title: string };
+
+/** Which projects a job shows, kept in the order they are ticked. */
+function ProjectPicker({ value, options, change }: { value: string[]; options: ProjectOption[]; change: (next: string[]) => void }) {
+  return <fieldset className="cms-picks">
+    <legend>{LABELS.projects}</legend>
+    <p>Each one shows its clip and a link to its page. Change the clip, picture or link in the project&apos;s own entry.</p>
+    <div>
+      {options.map(({ slug, title }) => <label className="cms-check" key={slug}>
+        <input type="checkbox" checked={value.includes(slug)}
+          onChange={e => change(e.target.checked ? [...value, slug] : value.filter(s => s !== slug))} /> {title}
+      </label>)}
+    </div>
+  </fieldset>;
 }
 
 /** An empty item with the same fields, for "Add". */
@@ -128,7 +144,9 @@ function Field({ name, value, change, depth = 0 }: {
   </label>;
 }
 
-export default function ContentWorkspace({ initialEntries, missing }: { initialEntries: Entry[] | null; missing: number }) {
+export default function ContentWorkspace({ initialEntries, missing, projects }: {
+  initialEntries: Entry[] | null; missing: number; projects: ProjectOption[];
+}) {
   const [entries, setEntries] = useState(initialEntries ?? []);
   const [selected, select] = useState<Entry | undefined>(entries[0]);
   const [query, search] = useState("");
@@ -252,11 +270,15 @@ export default function ContentWorkspace({ initialEntries, missing }: { initialE
           <p>{liveNote(original ?? selected)}</p>
         </header>
         <fieldset key={selected.id} disabled={busy} className="cms-fields">
-          {Object.entries(selected.data).map(([key, value]) =>
-            <Field key={key} name={key} value={value} change={next => {
+          {Object.entries(selected.data).map(([key, value]) => {
+            const change = (next: unknown) => {
               select({ ...selected, data: { ...selected.data, [key]: next } });
               report("");
-            }} />)}
+            };
+            return selected.kind === "experience" && key === "projects"
+              ? <ProjectPicker key={key} value={value as string[]} options={projects} change={change} />
+              : <Field key={key} name={key} value={value} change={change} />;
+          })}
         </fieldset>
         <footer>
           <span role="status" data-dirty={dirty}>{message || (dirty ? "Unsaved changes" : "All changes saved")}</span>
@@ -273,7 +295,7 @@ export default function ContentWorkspace({ initialEntries, missing }: { initialE
         <button className="adm-btn" onClick={() => window.location.reload()}>Try again</button>
       </div> : <div className="cms-empty">
         <h1>Import your portfolio</h1>
-        <p>Bring your profile, projects and work experience into the editor as drafts.</p>
+        <p>Bring your profile, projects, work experience and studies into the editor as drafts.</p>
         <button className="adm-btn" data-primary="" disabled={busy} onClick={() => submit("import")}>Import content</button>
         <p role="status">{message}</p>
       </div>}

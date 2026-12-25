@@ -24,6 +24,17 @@ export const alternates = (path = "/") => ({
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 const PRESENT: Record<Lang, string> = { en: "Present", fr: "Aujourd’hui", ar: "حتى الآن" };
 
+/** Months since year 0 for "Nov 2026", or today for "Present". Null when it can't be read. */
+export function monthIndex(value: string): number | null {
+  if (/^present$/i.test(value)) {
+    const now = new Date();
+    return now.getUTCFullYear() * 12 + now.getUTCMonth() + now.getUTCDate() / 31;
+  }
+  const [, name, year] = value.match(/^([A-Za-z]{3})[a-z]*\.? (\d{4})$/) ?? [];
+  const month = MONTHS.indexOf(name?.toLowerCase() ?? "");
+  return month < 0 ? null : Number(year) * 12 + month;
+}
+
 /** "Nov 2026" or "Present", in the page's language. Anything else is returned as written. */
 export function formatMonth(value: string, lang: Lang): string {
   if (lang === "en") return value;

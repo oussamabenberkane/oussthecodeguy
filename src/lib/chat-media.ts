@@ -19,7 +19,7 @@ export const MEDIA_REF = /^\s*!\[([^\]]*)\]\(\s*<?([^)\s>]+)>?[^)]*\)/;
 /** "project:wedey", "/projects/wedey" and "wedey" all mean the same entry. */
 export const mediaKey = (address: string) => address.replace(/^.*[/:]/, "").toLowerCase();
 
-export function chatMedia({ profile, projects }: SiteContent): MediaMap {
+export function chatMedia({ profile, projects }: Pick<SiteContent, "profile" | "projects">): MediaMap {
   const all: MediaMap = { portrait: { title: profile.name, image: "/ouss-room.webp" } };
   for (const p of projects) {
     if (!p.poster) continue;

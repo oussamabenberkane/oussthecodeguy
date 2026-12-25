@@ -23,6 +23,8 @@ export type Experience = JobText & {
   company: string;
   start: string;
   end: string;
+  href: string; // the company's site, or empty
+  projects: string[]; // slugs of the projects shown beside the job
   stack: string[];
   translations: Translations<JobText>;
 };
@@ -42,6 +44,8 @@ export const experience: Experience[] = [
       "EimaraCo (eimaraco.com) — an installable PWA for residence management: charges, interventions, general assemblies, messaging and service providers.",
       "Integrating AI (Claude, Codex) into products and automating internal workflows with Python.",
     ],
+    href: "",
+    projects: ["sila", "eimaraco"],
     stack: ["Next.js", "PostgreSQL", "Redis", "Claude / Codex", "WebGL / Three.js", "Python"],
     translations: {
       fr: {
@@ -83,6 +87,8 @@ export const experience: Experience[] = [
       "Designed relational data models and the API layer for job management, skill matching, and multi-role organization dashboards.",
       "Built AI-driven candidate screening features and end-to-end flows including waitlist and interactive demo onboarding.",
     ],
+    href: "https://wedey.ai",
+    projects: ["wedey"],
     stack: ["Next.js", "TypeScript", "Supabase", "PostgreSQL", "AI"],
     translations: {
       fr: {
@@ -122,6 +128,8 @@ export const experience: Experience[] = [
       "Designed backend architecture for the after-sales service module of FAST (invoicing app), including offline PWA functionality.",
       "Mentored a backend intern on Spring Boot, API design, and integration testing.",
     ],
+    href: "",
+    projects: ["voteer-platform"],
     stack: ["Spring Boot", "Java", "AWS", "Hazelcast", "PWA"],
     translations: {
       fr: {
@@ -159,6 +167,8 @@ export const experience: Experience[] = [
     summary:
       "Taught Object-Oriented Programming workshops to second-year Computer Engineering students.",
     highlights: [],
+    href: "",
+    projects: [],
     stack: ["Java", "OOP"],
     translations: {
       fr: {
@@ -188,6 +198,8 @@ export const experience: Experience[] = [
       "Built and deployed barreaubejaia.com for 1,000+ regional lawyers with multilingual support (Arabic, French, English).",
       "Django + SQLite backend with Bootstrap frontend; real-time announcements, council updates, and document access system.",
     ],
+    href: "",
+    projects: ["barreau-de-bejaia"],
     stack: ["Django", "Python", "SQLite", "Bootstrap"],
     translations: {
       fr: {
@@ -223,6 +235,8 @@ export const experience: Experience[] = [
       "Trained CNN models on 1,700 MRI images (+ augmentation) with TensorFlow, achieving 93% accuracy for neurosurgical decision prediction.",
       "Integrated the model into a Django web app as a decision-support tool for medical students.",
     ],
+    href: "",
+    projects: [],
     stack: ["TensorFlow", "Python", "Django", "CNN"],
     translations: {
       fr: {
@@ -255,6 +269,8 @@ export const experience: Experience[] = [
     location: "Béjaïa · Part Time",
     summary: "Taught Python fundamentals and problem-solving techniques to students.",
     highlights: [],
+    href: "",
+    projects: [],
     stack: ["Python"],
     translations: {
       fr: {

@@ -1,7 +1,7 @@
 // Public, intentionally minimal knowledge boundary for the portfolio assistant.
 // The assistant may describe only approved-to-share, public-facing information.
 // Never embed private phone numbers, internal client details or unverified metrics.
-import { stack, education } from "@/lib/portfolio";
+import { stack } from "@/lib/portfolio";
 import { chatMedia } from "@/lib/chat-media";
 import type { SiteContent } from "@/lib/site-content";
 
@@ -22,11 +22,13 @@ const publicExperience = (experience: SiteContent["experience"]) => experience.m
   to: job.end,
   summary: job.summary,
   highlights: job.highlights,
-  technologies: job.stack.join(", ")
+  technologies: job.stack.join(", "),
+  url: job.href || null,
+  projects: job.projects
 }));
 
-export function buildSystemPrompt({ profile, projects, experience }: SiteContent, today?: string): string {
-  const mediaKeys = Object.keys(chatMedia({ profile, projects, experience })).join(", ");
+export function buildSystemPrompt({ profile, projects, experience, education }: SiteContent, today?: string): string {
+  const mediaKeys = Object.keys(chatMedia({ profile, projects })).join(", ");
   const knowledge = JSON.stringify({
     identity: {
       name: profile.name,
@@ -41,7 +43,7 @@ export function buildSystemPrompt({ profile, projects, experience }: SiteContent
     education: education.map(item => ({
       institution: item.institution,
       degree: item.degree,
-      thesis: item.thesis ?? null
+      thesis: item.thesis || null
     })),
     projects: publicProjects(projects),
     perspective: "Projects span voting software, AI-assisted recruitment, real-estate workflows, enterprise operations and other digital products.",

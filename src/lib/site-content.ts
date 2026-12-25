@@ -6,12 +6,15 @@ import "server-only";
 import { cache } from "react";
 import { caseStudy, projectSlug } from "./case-studies";
 import { database } from "./database";
+import { monthIndex } from "./i18n";
 import { overlay, safeFile, safeLink } from "./overlay";
 import {
+  education,
   experience,
   headline,
   profile,
   projects,
+  type Education,
   type Experience,
   type Profile,
   type Project,
@@ -24,10 +27,26 @@ export interface SiteContent {
   profile: Profile;
   projects: SiteProject[];
   experience: Experience[];
+  education: Education[];
 }
 
 const projectKey = (p: Project) => `project:${p.title}`;
 const jobKey = (x: Experience) => `experience:${x.company}:${x.role}`;
+const degreeKey = (x: Education) => `education:${x.degree}`;
+const withThesis = (x: Education) => ({ ...x, thesis: x.thesis ?? "" });
+
+/** The career map can only place dates it can read, in the right order. */
+function datesProblem(start: string, end: string): string | null {
+  const from = monthIndex(start);
+  const to = monthIndex(end);
+  if (from === null || /^present$/i.test(start)) return "Write the start as a month and year, such as Nov 2026.";
+  if (to === null) return "Write the end as a month and year, such as Nov 2026, or Present.";
+  return to < from ? "The end is before the start." : null;
+}
+
+/** Edited dates when they can be shown, else the built-in ones. */
+const safeDates = <T extends { start: string; end: string }>(next: T, base: T) =>
+  datesProblem(next.start, next.end) ? { start: base.start, end: base.end } : { start: next.start, end: next.end };
 
 /** The fields of a project the editor offers: only ones the site shows, including empty ones. */
 function editable(p: Project) {
@@ -64,6 +83,13 @@ export const builtinEntries = [
     sort_order: i,
     data: x,
   })),
+  ...education.map((x, i) => ({
+    kind: "education",
+    source_key: degreeKey(x),
+    slug: x.degree.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+    sort_order: i,
+    data: withThesis(x),
+  })),
 ];
 
 /** Why this edit can't be published, in words for the editor, or null when it's fine. */
@@ -71,13 +97,17 @@ export function publishProblem(kind: string, data: Record<string, unknown>): str
   const value = (key: string) => (typeof data[key] === "string" ? (data[key] as string).trim() : "");
   const badLink = (v: string) => !!v && safeLink(v, undefined) !== v;
   const badFile = (v: string) => !!v && safeFile(v, undefined) !== v;
-  const required = { project: ["title", "summary"], experience: ["company", "role"], page: ["name"] }[kind] ?? [];
+  const required = { project: ["title", "summary"], experience: ["company", "role"], education: ["degree", "institution"], page: ["name"] }[kind] ?? [];
   const missing = required.find((key) => !value(key));
   if (missing) return `Fill in the ${missing} first.`;
   if (kind === "project") {
     if (badLink(value("href"))) return "The link must start with https:// or http://.";
     if (badFile(value("poster"))) return "The image must be a file on this site, such as /projects/example.jpg.";
     if (badFile(value("video"))) return "The video must be a file on this site, such as /projects/example.mp4.";
+  }
+  if (kind === "experience" || kind === "education") {
+    if (badLink(value("href"))) return "The link must start with https:// or http://.";
+    return datesProblem(value("start"), value("end"));
   }
   if (kind === "page") {
     if (!/^\S+@\S+\.\S+$/.test(value("email"))) return "Enter a valid email address.";
@@ -115,7 +145,23 @@ export function mergeContent(published: Map<string, unknown>): SiteContent {
     }),
     experience: experience.map((x) => {
       const next = overlay(x, published.get(jobKey(x)));
-      return { ...next, company: next.company || x.company, role: next.role || x.role };
+      return {
+        ...next,
+        ...safeDates(next, x),
+        company: next.company || x.company,
+        role: next.role || x.role,
+        href: safeLink(next.href, x.href) ?? "",
+        projects: next.projects.filter((slug) => projects.some((p) => projectSlug(p.title) === slug)),
+      };
+    }),
+    education: education.map((x) => {
+      const next = overlay(withThesis(x), published.get(degreeKey(x)));
+      return {
+        ...next,
+        ...safeDates(next, x),
+        degree: next.degree || x.degree,
+        institution: next.institution || x.institution,
+      };
     }),
   };
 }

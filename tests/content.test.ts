@@ -1,9 +1,9 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { caseStudies, projectSlug } from "@/lib/case-studies";
-import { LANGS, formatMonth, pathFor } from "@/lib/i18n";
+import { LANGS, formatMonth, monthIndex, pathFor } from "@/lib/i18n";
 import { overlay, safeFile, safeLink } from "@/lib/overlay";
-import { experience, headline, localize, projects } from "@/lib/portfolio";
+import { education, experience, headline, localize, projects } from "@/lib/portfolio";
 import { builtinContent, builtinEntries, mergeContent, publishProblem } from "@/lib/site-content";
 import { translations } from "@/lib/translations";
 
@@ -48,6 +48,22 @@ describe("translations", () => {
     expect(formatMonth("Sept 2023", "fr")).toBe("sept. 2023");
     expect(formatMonth("Present", "ar")).toBe("حتى الآن");
     expect(formatMonth("Summer 2020", "fr")).toBe("Summer 2020");
+  });
+});
+
+describe("the career map", () => {
+  it("can place every job and degree", () => {
+    for (const { start, end } of [...experience, ...education]) {
+      expect(monthIndex(start), start).not.toBeNull();
+      expect(monthIndex(end)!, end).toBeGreaterThanOrEqual(monthIndex(start)!);
+    }
+    expect(monthIndex("Sept 2023")).toBe(2023 * 12 + 8);
+    expect(monthIndex("Summer 2020")).toBeNull();
+  });
+
+  it("only links projects that have a page", () => {
+    const slugs = projects.map((p) => projectSlug(p.title));
+    for (const job of experience) for (const slug of job.projects) expect(slugs, job.company).toContain(slug);
   });
 });
 
@@ -114,6 +130,27 @@ describe("published edits", () => {
     expect(publishProblem("project", { ...entry, title: " " })).toMatch(/title/);
     expect(publishProblem("project", { ...entry, href: "wedey.ai" })).toMatch(/https/);
     expect(publishProblem("project", { ...entry, poster: "//evil.test/x.png" })).toMatch(/image/);
+  });
+
+  it("change a job's link, projects and dates, and ignore ones that can't be shown", () => {
+    const wedey = experience.findIndex((x) => x.company === "Wedey");
+    const jobKey = "experience:Wedey:Full Stack Developer";
+    const edit = (data: unknown) => mergeContent(new Map([[jobKey, data]])).experience[wedey];
+    expect(edit({ href: "https://a.test", projects: ["sila", "nope"], end: "Dec 2026" })).toMatchObject({
+      href: "https://a.test", projects: ["sila"], start: "Jan 2026", end: "Dec 2026",
+    });
+    expect(edit({ href: "javascript:alert(1)", start: "soon" })).toMatchObject({ href: "https://wedey.ai", start: "Jan 2026" });
+    expect(edit({ href: "", projects: [] })).toMatchObject({ href: "", projects: [] });
+
+    const entry = builtinEntries.find((e) => e.source_key === jobKey)!.data as Record<string, unknown>;
+    expect(publishProblem("experience", { ...entry, start: "soon" })).toMatch(/start/);
+    expect(publishProblem("experience", { ...entry, end: "Jan 2020" })).toMatch(/before/);
+    expect(publishProblem("experience", { ...entry, href: "wedey.ai" })).toMatch(/https/);
+  });
+
+  it("change a degree", () => {
+    const [master] = mergeContent(new Map([["education:Master of Artificial Intelligence", { institution: "Elsewhere" }]])).education;
+    expect(master).toMatchObject({ institution: "Elsewhere", degree: "Master of Artificial Intelligence" });
   });
 
   it("every built-in entry can be published as it is", () => {

@@ -3,15 +3,16 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
+import CareerMap from "@/components/home/career-map";
 import ContactButton from "@/components/contact-button";
 import LoopVideo from "@/components/loop-video";
 import PassionsStage from "@/components/passions-stage";
 import ServicesStage from "@/components/services-stage";
 import SkillsTabs from "@/components/home/skills-tabs";
 import { caseStudy } from "@/lib/case-studies";
-import { formatMonth, pathFor, type Lang } from "@/lib/i18n";
-import { education, headline, localize, skillLayers, type Experience, type Profile } from "@/lib/portfolio";
-import type { SiteProject } from "@/lib/site-content";
+import { formatMonth, monthIndex, pathFor, type Lang } from "@/lib/i18n";
+import { headline, localize, skillLayers, type Profile } from "@/lib/portfolio";
+import type { SiteContent, SiteProject } from "@/lib/site-content";
 import type { Translation } from "@/lib/translations";
 
 const idx = (i: number) => ({ "--i": i }) as CSSProperties;
@@ -161,41 +162,77 @@ export function Skills({ lang, t }: Props) {
   );
 }
 
-export function Journey({ lang, t, experience }: Props & { experience: Experience[] }) {
-  const period = (start: string, end: string) =>
-    `${formatMonth(start, lang)} — ${formatMonth(end, lang)}`;
+type Dated = { start: string; end: string };
+
+export function Journey({
+  lang,
+  t,
+  projects,
+  experience,
+  education,
+}: Props & Pick<SiteContent, "projects" | "experience" | "education">) {
+  const month = (value: string) => monthIndex(value) ?? 0;
+  const period = (x: Dated) => `${formatMonth(x.start, lang)} – ${formatMonth(x.end, lang)}`;
+  const jobs = experience.map((x) => localize(x, lang)).sort((a, b) => month(b.start) - month(a.start));
+  const degrees = education.map((x) => localize(x, lang)).sort((a, b) => month(b.start) - month(a.start));
+
+  // Everything on the map is a percentage of the time from the first start to today.
+  const all = [...jobs, ...degrees];
+  const from = Math.min(...all.map((x) => month(x.start)));
+  const span = Math.max(month("Present"), ...all.map((x) => month(x.end))) - from;
+  const at = (value: number) => Math.round(((value - from) / span) * 1000) / 10;
+  const place = (x: Dated) => ({ start: at(month(x.start)), end: at(month(x.end)) });
+  const firstJob = Math.min(...jobs.map((x) => month(x.start)));
+  const years = [];
+  // The last few percent belong to the word "Present".
+  for (let year = Math.floor(from / 12) + 1; at(year * 12) < 93; year++)
+    years.push({ year, at: at(year * 12), short: year * 12 < firstJob });
+
   return (
     <section className="p2-journey band" id="journey">
       <div className="band-in">
-        <header className="sec-head" data-reveal>
-          <p className="caption">{t.journeyLabel}</p>
-          <h2>{t.journeyTitle}</h2>
-        </header>
-        <ol className="p2-timeline">
-          {experience
-            .map((x) => localize(x, lang))
-            .map((job, i) => (
-              <li key={job.company + job.start} data-reveal style={idx(i % 4)}>
-                <span className="p2-job-period">
-                  {period(job.start, job.end)}
-                  <small>{job.location}</small>
-                </span>
+        <CareerMap
+          header={
+            <header className="sec-head">
+              <p className="caption">{t.journeyLabel}</p>
+              <h2>{t.journeyTitle}</h2>
+            </header>
+          }
+          jobs={jobs.map((job) => ({ company: job.company, period: period(job), ...place(job) }))}
+          education={t.education}
+          degrees={degrees.map((e) => ({
+            degree: e.degree,
+            institution: e.institution,
+            period: period(e),
+            ...place(e),
+          }))}
+          years={years}
+          today={formatMonth("Present", lang)}
+        >
+          {jobs.map((job) => {
+            const made = job.projects.flatMap((slug) => projects.find((p) => p.slug === slug && p.poster) ?? []);
+            return (
+              <div className="xp-detail" key={job.company + job.start}>
                 <div>
-                  <h3>
-                    <bdi>{job.company}</bdi>
-                  </h3>
-                  <p className="p2-job-role">{job.role}</p>
-                  <p>{job.summary}</p>
+                  <p className="xp-role">{job.role}</p>
+                  <p className="xp-meta">
+                    <span className="xp-where">
+                      <bdi>{job.company}</bdi>, {period(job)}
+                    </span>
+                    <span>{job.location}</span>
+                    {job.href && (
+                      <a href={job.href} target="_blank" rel="noreferrer">
+                        <bdi>{job.href.replace(/^https?:\/\/(www\.)?|\/$/g, "")}</bdi> ↗
+                      </a>
+                    )}
+                  </p>
+                  <p className="xp-summary">{job.summary}</p>
                   {job.highlights.length > 0 && (
-                    // The three latest jobs are open: that is what most people come to read.
-                    <details className="p2-job-details" open={i < 3}>
-                      <summary>{t.exploreRole}</summary>
-                      <ul>
-                        {job.highlights.map((point) => (
-                          <li key={point}>{point}</li>
-                        ))}
-                      </ul>
-                    </details>
+                    <ul className="xp-points">
+                      {job.highlights.map((point) => (
+                        <li key={point}>{point}</li>
+                      ))}
+                    </ul>
                   )}
                   <div className="p2-layer-tags" dir="ltr">
                     {job.stack.map((tech) => (
@@ -203,21 +240,25 @@ export function Journey({ lang, t, experience }: Props & { experience: Experienc
                     ))}
                   </div>
                 </div>
-              </li>
-            ))}
-        </ol>
-        <h3 className="p2-edu-heading">{t.education}</h3>
-        <div className="p2-education">
-          {education
-            .map((e) => localize(e, lang))
-            .map((e) => (
-              <div key={e.degree} data-reveal>
-                <span>{period(e.start, e.end)}</span>
-                <strong>{e.degree}</strong>
-                <span>{e.institution}</span>
+                {made.length > 0 && (
+                  <div className="xp-made" data-many={made.length > 1 || undefined}>
+                    {made.map((p) => (
+                      <Link key={p.slug} href={pathFor(lang, `/projects/${p.slug}`)}>
+                        <div className="xp-shot">
+                          <Media project={p} sizes="(max-width:800px) 90vw, 40vw" hover={made.length > 1} />
+                        </div>
+                        <strong>{p.title}</strong>
+                        <span>
+                          {caseStudy(p.slug) ? t.viewCase : t.viewProject} <i aria-hidden="true">↗</i>
+                        </span>
+                      </Link>
+                    ))}
+                  </div>
+                )}
               </div>
-            ))}
-        </div>
+            );
+          })}
+        </CareerMap>
       </div>
     </section>
   );

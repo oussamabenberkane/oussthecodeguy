@@ -55,7 +55,7 @@ export default async function HomePage({ lang }: { lang: Lang }) {
         </div>
         <Work lang={lang} t={t} projects={content.projects} />
         <Skills lang={lang} t={t} />
-        <Journey lang={lang} t={t} experience={content.experience} />
+        <Journey lang={lang} t={t} {...content} />
         <About lang={lang} t={t} />
         <Contact lang={lang} t={t} profile={content.profile} />
       </main>
