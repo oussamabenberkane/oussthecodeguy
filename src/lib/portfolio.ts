@@ -493,8 +493,8 @@ export const projects: Project[] = [
     stack: ["Next.js", "TypeScript", "Supabase", "PostgreSQL", "AI"],
     metric: { label: "tenants", value: "80+" },
     href: "https://wedey.ai",
-    video: "/projects/wedey-blocks.mp4",
-    poster: "/projects/wedey-blocks-poster.jpg",
+    video: "/projects/wedey-window.mp4",
+    poster: "/projects/wedey-window-poster.jpg",
     translations: {
       fr: { summary: "Le recrutement assisté par l’IA, au service des candidats et des équipes." },
       ar: { summary: "توظيف مدعوم بالذكاء الاصطناعي يربط المرشحين وفرق العمل." },

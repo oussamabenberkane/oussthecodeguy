@@ -1,261 +1,264 @@
 <!doctype html>
 <meta charset="utf-8">
-<!-- The Wedey video: a redesign of the app, drawn as a function of time.
-     render.mjs calls render(t) for every frame. -->
+<!-- The Wedey video: the app redrawn in a floating window, as a function of time.
+     render.mjs calls render(t) for every frame. The flow (chat with ARIA, job post,
+     matching globe, ranked candidates, profile) is the real app's; the look and the
+     candidates are made up. -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;600;700&display=block">
 <style>
-:root{--violet:#6650b4;--lilac:#cbbdf6;--mint:#84dcbd;--peach:#ffb284;--coral:#ff8a5f;--ink:#1c1238;--paper:#fff;--mist:#f1edfc}
+:root{--violet:#6650b4;--lilac:#cbbdf6;--mint:#84dcbd;--peach:#ffb284;--ink:#1c1238;--mist:#f4f1fc;--line:#e6e0f6;--soft:#6d6488}
 *{box-sizing:border-box}
-html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:var(--paper)}
-body{font:500 30px/1.25 Gabarito;color:var(--ink);font-variant-numeric:tabular-nums}
-#cam,.full{position:absolute;inset:0;width:1920px;height:1080px}
-#cam{transform-origin:0 0;overflow:hidden}
-.b{position:absolute;overflow:hidden}
-.a{position:absolute;white-space:nowrap}
-.w{white-space:normal}
-.logo{position:absolute;height:44px}
-.logo svg{height:100%;width:auto;display:block}
-.big{font-weight:700;letter-spacing:-.03em;line-height:.86}
-.h{font-weight:700;letter-spacing:-.025em;line-height:1}
-.btn{position:absolute;height:84px;padding:0 38px;display:flex;align-items:center;font-size:34px;font-weight:600;border-radius:42px;white-space:nowrap}
-.row{display:flex;justify-content:space-between;font-size:30px;line-height:46px}
-.row b{font-weight:700}
-.day{display:inline-block;width:42px;height:42px;margin-right:6px}
-.feed{position:absolute;left:36px;right:30px;height:92px;font-size:28px;line-height:1.15}
-.feed i{position:absolute;left:0;top:4px;width:26px;height:26px}
-.feed span{position:absolute;left:46px;right:0;top:0}
-.cand .in{position:absolute;inset:0}
-.port{position:absolute}
-.port svg{width:100%;height:100%;display:block}
-.stage{position:absolute;top:222px;height:858px}
-.skill{position:absolute;left:0;height:76px;display:flex;align-items:center;padding:0 26px;font-size:32px;font-weight:600;white-space:nowrap}
-.msg{position:absolute;font-size:38px;line-height:1.22}
-.phone{position:absolute;top:0;left:0;width:452px;height:940px;border-radius:70px;background:var(--ink);padding:14px}
-.phone>div{position:relative;width:424px;height:912px;border-radius:57px;overflow:hidden;background:var(--paper)}
-.isl{position:absolute;left:152px;top:14px;width:120px;height:32px;border-radius:16px;background:var(--ink);z-index:4}
-#cur{position:absolute;left:0;top:0;width:46px;transform-origin:4px 3px}
-#ring{position:absolute;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;border:6px solid var(--ink)}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden}
+body{font:500 17px/1.35 Gabarito;color:var(--ink);font-variant-numeric:tabular-nums}
+.full{position:absolute;inset:0}
+.a{position:absolute}
+.nw{white-space:nowrap}
+b,.b{font-weight:700}
+.head{position:absolute;font-weight:700;letter-spacing:-.035em;line-height:.98;white-space:nowrap}
+.head span{display:block;overflow:hidden;padding:0 0 .18em .1em;margin:0 0 -.18em -.1em}
+.head i{display:block;font-style:normal}
+#win{position:absolute;left:0;top:0;width:1440px;height:860px;transform-origin:0 0;border-radius:22px;overflow:hidden;background:var(--mist)}
+#shade{position:absolute;left:0;top:0;width:1440px;height:860px;transform-origin:0 0;border-radius:22px;box-shadow:0 40px 90px rgba(28,18,56,.42)}
+#side{position:absolute;left:0;top:0;width:200px;height:860px;background:var(--ink);color:#fff}
+.nav{position:absolute;left:14px;width:172px;height:44px;border-radius:11px;padding-left:46px;line-height:44px;color:#b9aedb}
+.nav svg{position:absolute;left:14px;top:12px}
+.nav.on{background:var(--violet);color:#fff}
+svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#main{position:absolute;z-index:0;left:200px;top:0;width:1240px;height:860px;overflow:hidden}
+.scr{position:absolute;left:0;top:0;width:1240px;height:860px;background:var(--mist);overflow:hidden}
+.btn{position:absolute;height:46px;border-radius:12px;padding:0 18px;display:flex;align-items:center;gap:9px;font-weight:600;white-space:nowrap}
+.card{position:absolute;background:#fff;border-radius:16px;overflow:hidden}
+.chip{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 13px;border-radius:9px;margin-right:8px;font-weight:600;font-size:16px;white-space:nowrap}
+.bub{position:absolute;border-radius:16px;padding:14px 18px;font-size:19px;line-height:1.36}
+.av{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.row{position:absolute;left:0;width:1184px;height:80px;background:#fff;border-bottom:1px solid var(--line)}
+.sc{position:absolute;left:14px;top:11px;width:62px;height:58px;border-radius:12px;font-weight:700;font-size:31px;letter-spacing:-.03em;display:flex;align-items:center;justify-content:center}
+.pill{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 13px;border-radius:16px;font-weight:600;font-size:15px;white-space:nowrap}
+.pill:before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.bar{position:absolute;height:9px;border-radius:5px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:5px}
+.tl{position:absolute;top:92px;height:104px;border-radius:16px;padding:17px 22px}
+.tl .n{position:absolute;right:22px;top:17px;font-weight:700;font-size:58px;line-height:70px;letter-spacing:-.03em}
+#cur{position:absolute;z-index:9;left:0;top:0;width:30px;transform-origin:3px 2px}
+#ring{position:absolute;z-index:8;width:74px;height:74px;margin:-37px 0 0 -37px;border-radius:50%;border:4px solid var(--violet)}
 </style>
-<div id="cam">
- <div id="dash" class="full">
-  <div class="b" id="V" style="background:var(--violet);color:#fff">
-   <div class="logo" style="left:60px;top:54px" data-logo="#fff"></div>
-   <div class="a h w" id="vt" style="left:60px;top:160px;width:700px;font-size:96px">Senior Full-Stack Developer</div>
-   <div id="vrest" class="full">
-    <div class="a" style="left:60px;top:510px;font-size:34px">Day 3 of 14</div>
-    <div class="a" id="days" style="left:60px;top:562px"></div>
-    <div class="a big" style="left:48px;top:712px;font-size:380px;color:var(--mint)">78</div>
-    <div class="a w" style="left:500px;top:886px;width:260px;font-size:38px;line-height:1.15">Good campaign health</div>
+<div id="gA" class="full"></div><div id="gB" class="full"></div>
+<div id="heads" class="full"></div>
+<div id="shade"></div>
+<div id="win">
+ <div id="side">
+  <div class="a" style="left:22px;top:22px;width:104px" id="logo"></div>
+  <div id="nav"></div>
+  <div class="a av" style="left:16px;top:800px;width:38px;height:38px;background:var(--peach);color:var(--ink);font-size:15px">NS</div>
+  <div class="a nw" style="left:64px;top:808px;font-size:16px">Northgate Studio</div>
+ </div>
+ <div id="main">
+  <div class="scr" id="C">
+   <div class="a h b nw" style="left:28px;top:24px;font-size:32px;letter-spacing:-.02em">Senior Full-Stack Developer</div>
+   <div class="pill a" style="left:444px;top:31px;background:#d8f5ea;color:#17694f">Hiring</div>
+   <div class="btn" style="right:28px;top:22px;background:var(--violet);color:#fff" data-i="plus">New campaign</div>
+   <div class="btn" style="right:204px;top:22px;background:#fff" data-i="share">Share</div>
+   <div class="tl" style="left:28px;width:384px;background:var(--lilac)"><b style="font-size:21px">Sourced</b><div style="font-size:16px;margin-top:5px">336 with high potential</div><div class="n" id="n0"></div></div>
+   <div class="tl" style="left:428px;width:384px;background:var(--mint)"><b style="font-size:21px">Contacted</b><div style="font-size:16px;margin-top:5px">247 in conversation</div><div class="n" id="n1"></div></div>
+   <div class="tl" style="left:828px;width:384px;background:var(--peach)"><b style="font-size:21px">In interviews</b><div style="font-size:16px;margin-top:5px">9 at the final stage</div><div class="n" id="n2"></div></div>
+   <div class="card" style="left:28px;top:216px;width:1184px;height:700px">
+    <div class="a" style="left:18px;top:14px;display:flex" id="tabs"></div>
+    <div class="a" style="right:16px;top:13px;width:300px;height:42px;border-radius:11px;background:var(--mist);color:var(--soft);display:flex;align-items:center;gap:10px;padding-left:14px" data-i="search">Search name or skill</div>
+    <div id="rows" class="a" style="left:0;top:68px;width:1184px;height:600px;border-top:1px solid var(--line)"></div>
    </div>
+   <div class="full" id="dim" style="background:var(--ink)"></div>
+   <div class="a" id="D" style="top:0;width:600px;height:860px;background:#fff"></div>
   </div>
-  <div class="b fun" id="T0" style="background:var(--lilac)"></div>
-  <div class="b fun" id="T1" style="background:var(--mint)"></div>
-  <div class="b fun" id="T2" style="background:var(--peach)"></div>
-  <div class="b" id="I" style="background:var(--ink);color:#fff">
-   <div class="a h w" style="left:50px;top:52px;width:590px;font-size:72px">2 strong matches are waiting</div>
-   <div class="a w" style="left:50px;top:228px;width:560px;font-size:34px">Amelia and Rahul scored above 90 and aren’t on the shortlist yet.</div>
-   <div class="btn" id="see" style="left:50px;top:478px;background:var(--mint);color:var(--ink)">See candidates</div>
-   <div class="port" id="ip0" style="left:392px;top:362px;width:228px;height:250px"></div>
-   <div class="port" id="ip1" style="left:512px;top:392px;width:200px;height:220px"></div>
-  </div>
-  <div class="b" id="L" style="background:var(--paper)">
-   <div class="a h" style="left:36px;top:52px;font-size:44px">Live</div>
-   <div class="b" id="feed" style="left:0;top:124px;width:430px;height:486px"></div>
-  </div>
- </div>
- <div id="list" class="full">
-  <div class="full" id="listbg" style="background:var(--paper)"></div>
-  <div id="stages" class="full"></div>
-  <div id="cands" class="full"></div>
-  <div id="lhead" class="full">
-   <div class="a h" style="left:60px;top:58px;font-size:84px">6 candidates</div>
-   <div class="b" style="left:1330px;top:56px;width:530px;height:88px;border-radius:44px;background:var(--mist)"></div>
-   <div class="b" id="tab" style="top:56px;height:88px;border-radius:44px;background:var(--ink)"></div>
-   <div class="a" id="tb0" style="left:1330px;top:56px;width:265px;text-align:center;line-height:88px;font-size:34px;font-weight:600">By match</div>
-   <div class="a" id="tb1" style="left:1595px;top:56px;width:265px;text-align:center;line-height:88px;font-size:34px;font-weight:600">By stage</div>
-  </div>
-  <div class="b" id="prof" style="background:var(--paper);top:0;width:1060px;height:1080px">
-   <div id="pscroll" class="b" style="left:0;top:0;width:1060px;height:1800px">
-    <div class="a h" style="left:64px;top:64px;font-size:60px">Skills</div>
-    <div class="b" id="skills" style="left:64px;top:156px;width:930px;height:420px"></div>
-    <div class="a h" style="left:64px;top:640px;font-size:60px">Experience</div>
-    <div id="exp"></div>
+  <div class="scr" id="A">
+   <div class="a b nw" style="left:28px;top:24px;font-size:32px;letter-spacing:-.02em">New campaign</div>
+   <div class="a" id="steps" style="left:476px;top:26px;display:flex;gap:6px"></div>
+   <div class="btn" id="pub" style="right:28px;top:22px"></div>
+   <div class="card" style="left:28px;top:92px;width:448px;height:740px">
+    <div class="a av" style="left:20px;top:16px;width:48px;height:48px;background:var(--violet);color:#fff" data-i="spark"></div>
+    <div class="a" style="left:82px;top:16px"><b style="font-size:20px">ARIA</b><div style="font-size:16px;color:var(--soft);margin-top:-1px">AI recruiting assistant</div></div>
+    <div class="a" style="left:0;top:80px;width:448px;height:1px;background:var(--line)"></div>
+    <div id="msgs" class="a" style="left:0;top:81px;width:448px;height:508px;overflow:hidden">
+     <div class="bub" style="left:20px;top:22px;width:300px;background:var(--mist)">Hi, I’m ARIA. Who are you looking for?</div>
+     <div class="bub" id="ub" style="right:20px;width:356px;background:var(--violet);color:#fff"></div>
+     <div class="bub" id="ab" style="left:20px;width:356px;background:var(--mist)"></div>
+    </div>
+    <div class="a" id="inp" style="left:20px;top:606px;width:408px;height:114px;border-radius:16px;border:2px solid var(--line);background:#fff"></div>
+    <div class="a" id="typed" style="left:38px;top:620px;width:320px;font-size:19px;line-height:1.36"></div>
+    <div class="a av" id="send" style="left:372px;top:664px;width:44px;height:44px;border-radius:13px;background:var(--violet);color:#fff" data-i="up"></div>
    </div>
-   <div class="b" style="left:0;top:940px;width:1060px;height:140px;background:var(--paper)"></div>
-   <div class="btn" id="short" style="left:64px;top:962px;width:330px;justify-content:center;background:var(--ink);color:#fff"></div>
-   <div class="btn" style="left:420px;top:962px;background:var(--mist)">Schedule interview</div>
+   <div class="card" id="post" style="left:496px;top:92px;width:716px;height:740px"></div>
   </div>
- </div>
- <div id="phones" class="full">
-  <div class="b" id="s0" style="background:var(--lilac)"></div><div class="b" id="s1" style="background:var(--peach)"></div><div class="b" id="s2" style="background:var(--mint)"></div>
-  <div class="phone" id="p0"><div><div class="isl"></div><div id="pl"></div></div></div>
-  <div class="phone" id="p1"><div style="background:var(--violet)"><div class="isl" style="background:var(--ink)"></div><div id="pp"></div></div></div>
-  <div class="phone" id="p2"><div style="background:var(--lilac)"><div class="isl"></div><div id="pc"></div></div></div>
- </div>
- <div id="aria" class="full">
-  <div class="b" id="post" style="background:var(--mist)">
-   <div id="tiles"></div>
-  </div>
-  <div class="b" id="chat" style="background:var(--lilac)">
-   <div class="logo" style="left:60px;top:54px" data-logo="#1c1238"></div>
-   <div class="a h w" style="left:60px;top:160px;width:760px;font-size:62px" id="q">Who are you looking for?</div>
-   <div class="b" id="bub" style="left:60px;width:690px;background:var(--ink);color:#fff;border-radius:36px;padding:34px 40px;font-size:38px;line-height:1.24"></div>
-   <div class="msg" id="rep" style="left:60px;top:604px;width:660px;font-size:44px;font-weight:600"></div>
-   <div class="b" id="box" style="left:60px;top:836px;width:690px;height:184px;border-radius:36px;background:#fff"></div>
-   <div class="a w" id="typed" style="left:96px;top:862px;width:520px;font-size:36px;line-height:1.24"></div>
-   <div class="b" id="send" style="left:646px;top:916px;width:84px;height:84px;border-radius:42px;background:var(--violet)"><svg viewBox="0 0 84 84"><path d="M42 60V26M27 40l15-15 15 15" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="scr" id="B" style="background:#241848;color:#fff">
+   <canvas id="globe" class="a" style="left:0;top:0;width:760px;height:860px" width="1520" height="1720"></canvas>
+   <div class="a b nw" style="left:770px;top:150px;font-size:42px;letter-spacing:-.025em;line-height:1.05">Matching people<br>to your job</div>
+   <div id="todo"></div>
   </div>
  </div>
  <div id="ring"></div>
  <svg id="cur" viewBox="0 0 24 28"><path d="M3 2 L3 22 L8.5 17 L12 25 L16 23.2 L12.6 15.6 L20 15 Z" fill="#1c1238" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>
 </div>
+<div id="end" class="full"><div id="elogo" class="a" style="left:560px;top:404px;width:800px"></div></div>
 <script>
-const DUR=28,$=id=>document.getElementById(id);
+const DUR=22.4,$=id=>document.getElementById(id);
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),lerp=(a,b,k)=>a+(b-a)*k;
-const io=t=>t<.5?8*t**4:1-(-2*t+2)**4/2, out=t=>1-(1-t)**4;
-const seg=(t,a,b)=>io(clamp((t-a)/(b-a))), so=(t,a,b)=>out(clamp((t-a)/(b-a)));
-const rect=(e,x,y,w,h)=>{e.style.left=x+'px';e.style.top=y+'px';e.style.width=w+'px';e.style.height=h+'px'};
+const io=t=>t<.5?8*t**4:1-(-2*t+2)**4/2,out=t=>1-(1-t)**4;
+const seg=(t,a,b)=>io(clamp((t-a)/(b-a))),so=(t,a,b)=>out(clamp((t-a)/(b-a)));
 const show=(e,v)=>{e.style.visibility=v?'inherit':'hidden'};
 const fmt=n=>Math.round(n).toLocaleString('en-GB');
-const C={violet:'#6650b4',lilac:'#cbbdf6',mint:'#84dcbd',peach:'#ffb284',coral:'#ff8a5f',ink:'#1c1238'};
+const C={violet:'#6650b4',lilac:'#cbbdf6',mint:'#84dcbd',peach:'#ffb284',ink:'#1c1238',mist:'#f4f1fc'};
+const I={plus:'M12 5v14M5 12h14',share:'M12 15V4M8 8l4-4 4 4M5 13v6h14v-6',search:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M16.5 16.5 21 21',up:'M12 19V6M6 11l6-6 6 6',
+ spark:'M12 3l2.2 6.8L21 12l-6.800 2.200L12 21l-2.200-6.800L3 12l6.800-2.200Z',brief:'M4 8h16v11H4ZM9 8V5h6v3M4 13h16',people:'M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7M3 20c0-4 2.500-6 6-6s6 2 6 6M16 4.500a3.500 3.500 0 0 1 0 6.500M18 14.500c2 .8 3 2.700 3 5.500',mic:'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3M5 11a7 7 0 0 0 14 0M12 18v3',
+ chat:'M4 5h16v11H10l-4 4v-4H4Z',chart:'M5 20V11M12 20V4M19 20v-6',pin:'M12 21c4-4.500 6.500-7.500 6.500-11a6.500 6.500 0 0 0-13 0c0 3.500 2.500 6.500 6.500 11M12 8v4',check:'M5 12.500l4.500 4.500L19 7.500',star:'M12 4l2.500 5.200 5.700.8-4.100 4 1 5.700L12 17l-5.100 2.700 1-5.700-4.100-4 5.700-.8Z',x:'M6 6l12 12M18 6 6 18',cal:'M4 6h16v14H4ZM4 11h16M8 3v4M16 3v4',home:'M4 11l8-7 8 7v9H4Z',clock:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16M12 8v4l3 2'};
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24"><path d="${I[n]}"/></svg>`;
 
-// flat portraits: skin, hair, top, hair shape
-const HAIR={
- bob:['<path d="M48 92C44 38 72 20 101 20s58 18 53 74l-4 46H52Z"/>','<path d="M64 84c6-30 24-40 44-40 18 0 28 14 30 38-20-2-32-10-38-22-6 12-18 22-36 24Z"/>'],
- short:['','<path d="M60 84c-8-42 14-60 42-60s48 20 38 60c-4-14-8-20-14-26-18 6-38 4-50-2-8 6-12 14-16 28Z"/>'],
- long:['<path d="M46 96C40 40 70 18 100 18s62 20 55 80l8 88H38Z"/>','<path d="M62 88c2-32 18-46 38-46s36 14 38 46c-10-8-30-14-38-32-8 18-28 24-38 32Z"/>'],
- bun:['<circle cx="100" cy="18" r="22"/>','<path d="M60 86c-6-38 12-56 40-56s46 18 40 56c-8-22-22-30-40-30s-32 8-40 30Z"/>'],
- beard:['','<path d="M60 82c-8-40 14-58 40-58s48 18 40 58c-6-14-8-18-14-24-16-4-36-4-52 0-6 6-8 10-14 24Z"/><path d="M61 96c2 40 20 50 39 50s37-10 39-50c-8 14-18 18-39 18s-31-4-39-18Z"/>'],
- curl:['<path d="M100 8c16-4 28 4 34 12 14 2 24 14 22 28 10 12 8 28 0 36 2 16-8 26-20 28H64c-12-2-22-12-20-28-8-8-10-24 0-36-2-14 8-26 22-28 6-8 18-16 34-12Z"/>','<path d="M62 84c2-22 16-34 38-34s36 12 38 34c-10-10-22-16-38-16s-28 6-38 16Z"/>']};
-const port=(skin,hair,top,k)=>`<svg viewBox="0 0 200 220" preserveAspectRatio="xMidYMax meet"><g fill="${hair}">${HAIR[k][0]}</g><path d="M6 220c0-46 36-62 94-62s94 16 94 62Z" fill="${top}"/><path d="M82 120h36v42c0 22-36 22-36 0Z" fill="${skin}"/><path d="M82 136c10 12 26 12 36 0v14c-10 8-26 8-36 0Z" fill="#1c1238" opacity=".16"/><path d="M61 80c0-34 18-46 39-46s39 12 39 46c0 40-20 60-39 60S61 120 61 80Z" fill="${skin}"/><g fill="${hair}">${HAIR[k][1]}</g></svg>`;
+// Scenes: when each begins, its ground, its headline [x, y, size, colour, lines], where the ground comes from
+const S=[
+ {t:0,g:C.violet,h:[118,74,112,'#fff',['From one sentence to a shortlist']]},
+ {t:2.1,g:C.lilac,from:'r',h:[90,392,136,C.ink,['Describe','the role']]},
+ {t:6.5,g:C.peach,from:'b',h:[1258,392,136,C.ink,['Get the','job post']]},
+ {t:9.3,g:C.violet,from:'l',h:[118,74,112,'#fff',['ARIA finds the people']]},
+ {t:12.3,g:C.lilac,from:'t',h:[118,74,112,C.ink,['The best matches come first']]},
+ {t:15.4,g:C.mint,from:'r',h:[1254,392,136,C.ink,['Shortlist','in a click']]},
+ {t:19,g:C.violet,from:'b'},
+ {t:20.8,g:C.violet,h:[118,74,112,'#fff',['From one sentence to a shortlist']]}];
+// Window: [time, x, y, scale], eased between
+const WIDE=[118,232,1.17];
+const CAM=[[0,...WIDE],[2.0,...WIDE],[2.9,740,-196,1.44],[5.05,740,-216,1.44],[5.9,790,24,1.2],[6.45,790,24,1.2],[7.35,-528,24,1.2],[9.2,-528,24,1.2],[10.1,...WIDE],[14.95,...WIDE],[15.3,...WIDE],[16.2,-528,24,1.2],[18.9,-528,24,1.2],[19.6,-528,1180,1.2],[19.61,118,1180,1.17],[20.7,118,1180,1.17],[21.5,...WIDE],[30,...WIDE]];
+const CUR=[[[.35,860,470],[1.55,1318,50],[2.3,1318,50]],
+           [[2.4,900,300],[3.1,560,770],[4.85,560,770],[5.15,622,778],[5.7,640,740],[6.6,900,560],[8.3,1100,420],[8.75,1356,48],[9.4,1356,52]],
+           [[13.9,1180,640],[14.85,520,340],[15.2,520,340],[16.6,980,560],[17.35,980,800],[18.9,990,770]]];
+const CLICKS=[1.8,5.2,8.85,15.05,17.5];
+const track=(K,t)=>{let i=K.findIndex(k=>k[0]>=t);if(i<0)return K.at(-1).slice(1);if(i===0)return K[0].slice(1);const a=K[i-1],b=K[i],k=seg(t,a[0],b[0]);return a.slice(1).map((v,j)=>lerp(v,b[j+1],k))};
+
+const JOB='Senior Full-Stack Developer in London, hybrid. React, Next.js, PostgreSQL. £70k to £90k a year.';
+const REPLY='That’s a clear brief. Your job post is ready. Publish it and I’ll start looking.';
+const DESC='You will build and own features end to end, from the database to the interface, with a team of eight in London. You have shipped web products for five years or more and enjoy working close to your users.';
 const P=[
- {n:'Amelia Hartley',r:'Senior Full-Stack Developer',s:96,bg:C.violet,fg:'#fff',p:['#f3c6a5','#5a2a1c',C.mint,'bob']},
- {n:'Rahul Mehta',r:'Full-Stack Engineer',s:92,bg:C.peach,fg:C.ink,p:['#b9794f','#63392a',C.violet,'beard']},
- {n:'Sofia Lindqvist',r:'Senior Software Engineer',s:89,bg:C.mint,fg:C.ink,p:['#f8d5bd','#e8b04b',C.ink,'long']},
- {n:'Priya Ramanathan',r:'Senior Full-Stack Developer',s:84,bg:C.lilac,fg:C.ink,p:['#a9693f','#1c1238',C.coral,'bun']},
- {n:'Tomasz Wiśniewski',r:'Full-Stack Engineer',s:78,bg:C.ink,fg:'#fff',p:['#f1c3a0','#b5622f',C.lilac,'short']},
- {n:'Amara Okonkwo',r:'Frontend Engineer',s:73,bg:C.coral,fg:C.ink,p:['#7a4529','#1c1238','#fff','curl']}];
-P.forEach(o=>o.svg=port(...o.p));
-const PW=[292,292,292,280,250,232], TOP=[240,290,335,390,440,480]; // y of each block: the better the match, the taller
+ ['Amelia Hartley','Senior Full-Stack Developer','London','10 years',['React','Next.js','PostgreSQL'],96,C.violet,'#fff','Interviewed'],
+ ['Rahul Mehta','Full-Stack Engineer','Manchester','6 years',['React','Next.js','TypeScript'],92,C.violet,'#fff','Applied'],
+ ['Sofia Lindqvist','Senior Software Engineer','Reading','9 years',['React','PostgreSQL','AWS'],89,C.mint,C.ink,'Interviewed'],
+ ['Priya Ramanathan','Senior Full-Stack Developer','London','8 years',['Next.js','Node.js','React'],84,C.mint,C.ink,'Applied'],
+ ['Tomasz Wiśniewski','Full-Stack Engineer','Bristol','5 years',['TypeScript','Node.js','React'],78,C.peach,C.ink,'Contacted'],
+ ['Amara Okonkwo','Frontend Engineer','London','4 years',['React','TypeScript','CSS'],73,C.peach,C.ink,'Contacted']];
+const MIX=[4,1,3,5,0,2]; // where each row starts before the list sorts itself
+const PILL={Interviewed:['#e4dcfb','#4b3798'],Applied:['#d8f5ea','#17694f'],Contacted:['#ffe6d6','#94431a'],Shortlisted:[C.mint,C.ink]};
+const ini=n=>n.split(' ').map(w=>w[0]).join('');
+const SK=[['React',.96,'7 years'],['Next.js',.88,'5 years'],['PostgreSQL',.84,'5 years'],['TypeScript',.8,'6 years']];
+const TODO=[['Reading the job post',10.0],['Searching 1,041 profiles',10.5],['Comparing skills and experience',11.05],['Ranking the best matches',11.65]];
+const PINS=[[51.5,-.1,96],[53.5,-2.2,92],[59.3,18,89],[48.8,2.3,84],[40.4,-3.7,81],[52.2,21,78],[36.7,3,86],[6.500,3.400,73],[30,31.200,79],[45.400,9.200,88]];
 
-const JOB='Senior Full-Stack Developer in London. Hybrid, permanent. React, Next.js, PostgreSQL. £70,000 to £90,000 a year.';
-const REPLY='Here’s your job post. Publish it and I’ll start finding people.';
-const FUN=[['Sourced',1624,[['High potential',550],['Mid potential',1074]]],['Contacted',941,[['In progress',435],['Applied',90]]],['Qualified',100,[['Technical test',27],['Final interview',15]]]];
-const FEED=[['Ibrahim’s interview score is ready','violet'],['David finished the technical test','peach'],['Marie joined the shortlist','mint'],['Nadia passed her first interview','violet'],['Esther opened your message','lilac'],['Grace applied for the role','mint'],['Kwame replied to your message','peach'],['Lucas finished the technical test','peach']];
-
-const EXP=[['Senior Full-Stack Developer','Brightwell Digital, since 2021','Cut page load times by 40%',C.mint],['Full-Stack Developer','Cedarline Software, 2018 to 2021','Built a component library for three products',C.peach],['Junior Developer','Northwind Web Studio, 2016 to 2017','Delivered ten client sites on time',C.lilac]];
-const SK=[['React','7 years',930,C.violet,'#fff'],['TypeScript','6 years',830,C.lilac,C.ink],['Next.js','5 years',720,C.mint,C.ink],['PostgreSQL','5 years',720,C.peach,C.ink],['Node.js','6 years',640,C.coral,C.ink]];
+const MASK=Uint8Array.from(atob('AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOAfAP8HAAAAAAAAAAAAAAAAAAAAAADo//z//wcAAAAAAAACAAAAAAAAAAAAhvvw//8PAPABAAAAwAMAAAAAAAAAwADkw////wEABAAAAABgAAAAAAAAAADAUT8A/v8PAAAAAAwA/j8AuAEAAAAAcBHtDcD/fwAAAAAwAPz/fwMAABCAAQD5w/wD8P8FAAAcAIL7//9//xOAAP/ff0668QD/HwAA+A8At///////v3/w/////x8++B8AAOD/1//7////////jP////+/+AE/gAcAn9f//////////w/w/////wEs4AEAAHz+////////////gL////8HeAAcAADg5///////////9ADgAf7/f4AnAAAAAH78////////H0QAAAiA//8f8AcAAIBB4////////38ADwAQAOD//5//AQAAHAT/////////A3AAAAAA/v//+T8AAGDz//////////8DAQAAAMD/////AwAAsP//////////LwAAAAAA6P///2IAAAD+//////////8CAAAAAAD///8/CAAA4P//////////JwAAAAAA8P///wYAAAD+/unz/////z8AAAAAAAD///8HAAAA/pgPPP//////MQAAAAAA8P//PwAAAMBD9v7n/////wcBAAAAAAD///8AAAAAPkD7f/7///8hEAAAAAAA4P//DwAAAIDhAv/n////f8YAAAAAAAD8//8AAAAA+AdE//////8jDwAAAAAAgP//AwAAAMD/APD/////PxgAAAAAAADw/x8AAAAA/n/v//////8HAAAAAAAAAPwDAgAAAOD////7////fwAAAAAAAACgHyAAAACA//9/f/7///8DAAAAAAAAAPQBAAAAAPj//+cv+P//PwAAAAAAAAAAHjAAAADA/////g/+//8EAAAAAAAAAOBhCAAAAP7//99/4D//AAAAAAAAAAAAPAMEAADA////+Qf84BcAAAAAAAAAAAA/AAAAAPz//58fgAf+QAAAAAAAAAAAAA8AAADg////ewA4gA8EAAAAAAAAAADAAAAAAPz//38BgAP4QQAAAAAAAAAAAAgPAADA////zwAwgAwQAAAAAAAAAAAA9Q8AAPj///8HAAVIAAAAAAAAAAAAAID/AQAA////fwBAAAAQAAAAAAAAAAAA+P8AAGDh//8DAAA0GAAAAAAAAAAAAID/HwAAAPj/HwAAgMIBAAAAAAAAAAAA/P8BAACA//8AAAAYXgAAAAAAAAAAAMD/fwAAAPz/BwAAAOOBAQAAAAAAAAAA/P8/AACA/z8AAABgbtQBAAAAAAAAAOD//w8AAPD/AwAAAAQIeAAAAAAAAAAA/P//AQAA/z8AAACAA4APAQAAAAAAAID//w8AAPD/AwAAAAARsEAAAAAAAAAA+P9/AAAA/j8AAAAAAAAAAAAAAAAAAAD//wcAAPD/QwAAAACAIwAAAAAAAAAA8P9/AAAA/z8EAAAAAD8GIAAAAAAAAAD8/wMAAPD/cQAAAAD4ZwAAAAAAAAAAgP8/AAAA/w8HAAAAgP8HAAAAAAAAAAD4/wMAAOD/MAAAAAD//wEBAAAAAAAAgP8PAAAA/g8DAAAA+P8fAAAAAAAAAAD4PwAAAOB/EAAAAID//wMAAAAAAAAAgP8DAAAA/AMAAAAA+P9/AAAAAAAAAAD8HwAAAMA/AAAAAID//wcAAAAAAAAAwP8BAAAA+AEAAAAA8P9/AAAAAAAAAAD8DwAAAIAPAAAAAAAP/gMAAAAAAAAAwB8AAAAAAAAAAAAAEIAfAAEAAAAAAAD+AwAAAAAAAAAAAAAA8AEgAAAAAAAA4AcAAAAAAAAAAAAAAAAAAAYAAAAAAABeAAAAAAAAAAAAAAAAwAAwAAAAAAAAwAMAAAAAAAAAAAAAAAAIgAEAAAAAAAAeAAAAAAAAAAAAAAAAAAAMAAAAAAAA4AEAAAAAAAAAAAAAAAAAAAAAAAAAAAAPAAAAAAAAAAABAAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAB4AEDwn/8HAAAAAAAAAAAwAAAAAACA/P/h/////w8AAAAAAAAAwAcAAAD4////z///////PwAAAAAAHALwAACA//////////////8HAADw/y///wMAAP7/////////////HwAA+P///38AAID///////////////8AAPL/////BwAO////////////////DwAA8P////8HEPD//////////////z8AAOD/////////////////////////H/AfwP//////////////////////////////////////////////////////////////////////////////////////'),c=>c.charCodeAt(0));
+const land=(la,lo)=>{const r=clamp(Math.floor((90-la)/2),0,89),c=clamp(Math.floor((lo+180)/2),0,179),i=r*180+c;return MASK[i>>3]>>(i&7)&1};
+const DOTS=[];for(let i=0,n=9000;i<n;i++){const y=1-2*(i+.5)/n,la=Math.asin(y)*57.29578,lo=((i*137.50776)%360)-180;if(land(la,lo))DOTS.push([la/57.29578,lo/57.29578])}
 
 window.init=async logo=>{
- for(const e of document.querySelectorAll('[data-logo]')){e.innerHTML=logo;e.querySelectorAll('svg *').forEach(n=>{if(n.getAttribute('fill')!=='none')n.style.fill=e.dataset.logo})}
- $('days').innerHTML=Array.from({length:14},(_,i)=>`<span class="day" style="background:${i<3?C.mint:'rgba(255,255,255,.22)'}"></span>`).join('');
- FUN.forEach((f,i)=>$('T'+i).innerHTML=`<div class="a" style="left:36px;top:46px;font-size:38px;font-weight:600">${f[0]}</div><div class="a big n" style="left:32px;top:116px;font-size:124px"></div><div style="position:absolute;left:36px;right:36px;top:320px">${f[2].map(r=>`<div class="row"><span>${r[0]}</span><b>${fmt(r[1])}</b></div>`).join('')}</div>`);
- $('ip0').innerHTML=P[0].svg;$('ip1').innerHTML=P[1].svg;
- $('cands').innerHTML=P.map((o,i)=>`<div class="b cand" id="c${i}" style="background:${o.bg};color:${o.fg}"><div class="a big sc" style="left:28px;top:34px">${o.s}</div><div class="nm" style="position:absolute;left:32px;width:270px"><div class="h nn">${o.n.replace(' ',' <br>')}</div><div class="rr" style="margin-top:14px;font-size:27px;line-height:1.15">${o.r}</div></div><div class="port">${o.svg}</div></div>`).join('');
- $('c0').insertAdjacentHTML('beforeend',`<div class="full" id="cx"><div class="a" style="left:64px;top:366px;font-size:38px">match with the role</div><div class="a big" style="left:500px;top:64px;font-size:168px;color:${C.mint}">94</div><div class="a w" style="left:500px;top:226px;font-size:38px;width:300px;line-height:1.15">in the AI interview</div><div class="a" style="left:64px;top:560px;font-size:36px">Senior Full-Stack Developer</div><div class="a" style="left:64px;top:608px;font-size:36px">London, 10 years’ experience</div></div>`);
- $('stages').innerHTML=[['Applied',0,640],['Assessment',640,100],['Interview',740,100],['Shortlisted',840,1080]].map(([n,x,w],i)=>`<div class="stage" style="left:${x}px;width:${w}px;background:${w<200?(i%2?'#f1edfc':'#e6dffa'):'transparent'}">${w<200?`<div class="a" style="left:50px;bottom:34px;transform-origin:0 50%;transform:rotate(-90deg);line-height:0;font-size:34px;font-weight:600">${n}</div><div class="a" style="left:0;width:100%;text-align:center;top:26px;font-size:40px;font-weight:700">0</div>`:`<div class="a" style="left:32px;top:-48px;font-size:34px;font-weight:600">${n}</div>`}</div>`).join('');
- $('skills').innerHTML=SK.map((s,i)=>`<div class="skill" style="top:${i*84}px;height:84px;background:${s[3]};color:${s[4]};overflow:hidden"><span>${s[0]}</span><span style="position:absolute;right:26px;font-weight:500">${s[1]}</span></div>`).join('');
- $('exp').innerHTML=EXP.map((e,i)=>`<div class="b" style="left:64px;top:${738+i*200}px;width:930px;height:176px"><div class="b" style="left:0;top:0;width:26px;height:176px;background:${e[3]}"></div><div class="a" style="left:58px;top:8px;font-size:42px;font-weight:700">${e[0]}</div><div class="a" style="left:58px;top:64px;font-size:32px">${e[1]}</div><div class="a" style="left:58px;top:114px;font-size:32px">${e[2]}</div></div>`).join('');
- $('pl').innerHTML=`<div class="a h" style="left:30px;top:78px;font-size:46px">6 candidates</div>`+P.map((o,i)=>`<div class="b" style="left:0;top:${152+i*128}px;width:${424*[1,.94,.89,.82,.74,.67][i]}px;height:128px;background:${o.bg};color:${o.fg}"><div class="a big" style="left:26px;top:36px;font-size:66px">${o.s}</div><div class="a" style="left:122px;top:24px;font-size:28px;font-weight:700;line-height:1.1">${o.n.replace(' ','<br>')}</div></div>`).join('');
- $('pp').innerHTML=`<div style="color:#fff"><div class="a big" style="left:26px;top:84px;font-size:196px;color:${C.mint}">96</div><div class="a" style="left:32px;top:268px;font-size:28px">role match</div><div class="port" style="left:210px;top:190px;width:236px;height:260px">${P[0].svg}</div></div><div class="b" style="left:0;top:450px;width:424px;height:462px;background:#fff"><div class="a h" style="left:30px;top:32px;font-size:50px">Amelia Hartley</div><div class="a" style="left:30px;top:92px;font-size:27px">Senior Full-Stack Developer</div>${SK.slice(0,3).map((s,i)=>`<div class="b" style="left:0;top:${150+i*64}px;width:${[424,372,318][i]}px;height:64px;background:${s[3]};color:${s[4]};font-size:28px;font-weight:600;line-height:64px;padding-left:30px">${s[0]}</div>`).join('')}<div class="btn" style="left:30px;top:364px;width:364px;height:70px;justify-content:center;background:${C.ink};color:#fff;font-size:29px">Shortlist</div></div>`;
- $('pc').innerHTML=`<div class="a h w" style="left:30px;top:84px;width:360px;font-size:52px">Who are you looking for?</div><div class="b" style="left:30px;top:222px;width:364px;border-radius:28px;background:${C.ink};color:#fff;padding:22px 26px;font-size:26px;line-height:1.24">${JOB}</div><div class="a w h" style="left:30px;top:478px;width:360px;font-size:32px;line-height:1.12">Here’s your job post.</div><div class="b" style="left:30px;top:540px;width:364px;height:222px;background:${C.violet};color:#fff"><div class="a h w" style="left:24px;top:26px;width:310px;font-size:40px">Senior Full-Stack Developer</div></div><div class="b" style="left:30px;top:680px;width:182px;height:82px;background:${C.mint};font-size:27px;font-weight:600;line-height:82px;text-align:center">London</div><div class="b" style="left:212px;top:680px;width:182px;height:82px;background:${C.peach};font-size:27px;font-weight:600;line-height:82px;text-align:center">Hybrid</div><div class="btn" style="left:30px;top:796px;width:364px;height:74px;justify-content:center;background:${C.ink};color:#fff;font-size:30px">Publish</div>`;
- // job post tiles: x y w h (inside #post), colour, html, start time
- window.TL=[
-  [0,430,530,230,C.mint,'<div class="a" style="left:40px;top:34px;font-size:32px">Where</div><div class="a h" style="left:40px;top:92px;font-size:64px">London, hybrid</div>',.25],
-  [530,430,530,230,C.peach,'<div class="a" style="left:40px;top:34px;font-size:32px">Salary</div><div class="a h" style="left:40px;top:92px;font-size:64px">£70k to £90k</div>',.4],
-  [0,660,1060,250,C.ink,'<div style="color:#fff"><div class="a" style="left:40px;top:34px;font-size:32px">Must know</div><div class="a h" style="left:40px;top:96px;font-size:72px">React, Next.js, PostgreSQL</div></div>',.55],
-  [0,910,1060,170,'#fff','<div class="a" style="left:40px;top:60px;font-size:38px">Permanent, 5+ years</div><div class="btn" id="pub" style="left:772px;top:43px;background:#6650b4;color:#fff">Publish</div>',.7]];
- $('tiles').innerHTML=TL.map((x,i)=>`<div class="b" id="tl${i}" style="background:${x[4]}"><div class="b" style="left:0;top:0;width:${x[2]}px;height:${x[3]}px">${x[5]}</div></div>`).join('');
- await document.fonts.load('700 40px Gabarito');await document.fonts.load('500 40px Gabarito');await document.fonts.load('600 40px Gabarito');await document.fonts.ready;
- return document.fonts.check('700 40px Gabarito');
+ const put=(e,c)=>{e.innerHTML=logo;e.querySelectorAll('svg *').forEach(n=>{if(n.getAttribute('fill')!=='none')n.style.fill=c});const s=e.querySelector('svg');s.style.width='100%';s.style.display='block'};
+ put($('logo'),'#fff');put($('elogo'),'#fff');
+ document.querySelectorAll('[data-i]').forEach(e=>e.insertAdjacentHTML('afterbegin',ic(e.dataset.i)));
+ $('nav').innerHTML=[['home','Home'],['brief','Campaigns'],['people','Candidates'],['mic','Interviews'],['chat','Messages'],['chart','Reports']].map(([i,n],j)=>`<div class="nav" id="nv${j}" style="top:${92+j*50}px">${ic(i)}${n}</div>`).join('');
+ $('heads').innerHTML=S.map((s,i)=>s.h?`<div class="head" id="h${i}" style="left:${s.h[0]}px;top:${s.h[1]}px;font-size:${s.h[2]}px;color:${s.h[3]}">${s.h[4].map(l=>`<span><i>${l}</i></span>`).join('')}</div>`:'').join('');
+ $('steps').innerHTML=['Chat','Job post','Sourcing','Interview','Publish'].map((n,i)=>`<div class="chip" id="st${i}" style="height:38px;margin:0">${n}</div>`).join('');
+ $('tabs').innerHTML=[['All',6],['Applied',2],['Interviewed',2],['Shortlisted',0]].map(([n,c],i)=>`<div class="chip" style="height:40px;${i?'background:var(--mist)':'background:var(--ink);color:#fff'}">${n} <span ${i===3?'id="sl"':''} style="opacity:.65">${c}</span></div>`).join('');
+ $('rows').innerHTML=P.map((p,i)=>`<div class="row" id="r${i}"><div class="sc" style="background:${p[6]};color:${p[7]}"></div>
+  <div class="a av" style="left:96px;top:17px;width:46px;height:46px;background:#e4dcfb;color:#4b3798;font-size:17px">${ini(p[0])}</div>
+  <div class="a nw" style="left:158px;top:14px"><b style="font-size:20px">${p[0]}</b><div style="font-size:16px;color:var(--soft)">${p[1]}</div></div>
+  <div class="a nw" style="left:430px;top:16px;font-size:17px">${p[2]}<div style="font-size:16px;color:var(--soft)">${p[3]}</div></div>
+  <div class="a" style="left:580px;top:24px">${p[4].map(s=>`<span class="chip" style="background:var(--mist)">${s}</span>`).join('')}</div>
+  <div class="a" style="right:18px;top:24px" id="pl${i}"></div></div>`).join('');
+ $('post').innerHTML=`<div class="a" id="ph" style="left:0;top:0;width:716px;height:176px;background:var(--violet);color:#fff"><div class="a b nw" id="pt" style="left:30px;top:32px;font-size:42px;letter-spacing:-.025em;line-height:1.1"></div><div class="a" style="left:30px;top:108px;display:flex">${['London','Hybrid','Full-time','Permanent'].map((x,i)=>`<span class="chip pc" style="height:36px;font-size:17px;background:rgba(255,255,255,.18)">${i?'':ic('pin')}${x}</span>`).join('')}</div></div>
+  <div class="a" id="pd" style="left:30px;top:204px;width:650px;font-size:20px;line-height:1.5"></div>
+  <div class="a pk" style="left:30px;top:388px"><b style="font-size:20px">Must have</b><div style="margin-top:10px">${['React','Next.js','PostgreSQL','5+ years'].map(x=>`<span class="chip" style="height:40px;font-size:18px;background:#e4dcfb;color:#4b3798">${x}</span>`).join('')}</div></div>
+  <div class="a pk" style="left:30px;top:496px;width:320px;height:112px;border-radius:14px;background:var(--mint);padding:16px 20px"><div style="font-size:17px">Salary</div><b style="font-size:32px;letter-spacing:-.02em">£70k to £90k</b></div>
+  <div class="a pk" style="left:366px;top:496px;width:320px;height:112px;border-radius:14px;background:var(--peach);padding:16px 20px"><div style="font-size:17px">First interview</div><b style="font-size:32px;letter-spacing:-.02em">With ARIA</b></div>
+  <div class="a pk" style="left:30px;top:636px;font-size:18px;color:var(--soft);line-height:1.5"><b style="color:var(--ink)">ARIA will ask</b><br>Tell me about a feature you built from start to finish.</div>
+  <div id="sk">${[[30,36,420,40],[30,104,250,34],[30,206,640,18],[30,240,640,18],[30,274,560,18],[30,308,600,18],[30,424,460,40],[30,496,320,112],[366,496,320,112]].map(r=>`<div class="a" style="left:${r[0]}px;top:${r[1]}px;width:${r[2]}px;height:${r[3]}px;border-radius:10px;background:var(--mist)"></div>`).join('')}</div>`;
+ $('todo').innerHTML=TODO.map((x,i)=>`<div class="a nw" id="td${i}" style="left:770px;top:${284+i*68}px;font-size:23px;display:flex;align-items:center;gap:16px"><span class="av" style="width:40px;height:40px"></span>${x[0]}</div>`).join('');
+ const ring=(id,x,c,l)=>`<div class="a" style="left:${x}px;top:132px;width:264px;height:104px;border-radius:16px;background:var(--mist)"><svg class="a" style="left:14px;top:14px;width:76px;height:76px;transform:rotate(-90deg)" viewBox="0 0 76 76"><circle cx="38" cy="38" r="32" fill="none" stroke="#e0d9f5" stroke-width="10"/><circle id="${id}" cx="38" cy="38" r="32" fill="none" stroke="${c}" stroke-width="10" stroke-linecap="round" stroke-dasharray="0 300"/></svg><div class="a" style="left:106px;top:16px"><b style="font-size:38px;line-height:44px;letter-spacing:-.03em" id="${id}n"></b><div style="font-size:16px;color:var(--soft)">${l}</div></div></div>`;
+ $('D').innerHTML=`<div class="a av" style="left:28px;top:28px;width:80px;height:80px;border-radius:20px;background:#e4dcfb;color:#4b3798;font-size:30px">AH</div><div class="a nw" style="left:126px;top:30px"><b style="font-size:33px;letter-spacing:-.02em;line-height:1.1">Amelia Hartley</b><div style="font-size:18px;color:var(--soft);margin-top:3px">Senior Full-Stack Developer, London</div></div><div class="a" style="right:28px;top:32px;color:var(--soft)">${ic('x')}</div>
+  ${ring('q0',28,C.violet,'match')}${ring('q1',308,'#2fae86','ARIA interview')}
+  <b class="a" style="left:28px;top:262px;font-size:21px">Skills</b>${SK.map((s,i)=>`<div class="a" style="left:28px;top:${300+i*40}px;width:544px;font-size:17px"><span class="a nw">${s[0]}</span><span class="bar" style="left:120px;top:8px;width:340px"><i class="skb" style="background:${[C.violet,'#2fae86','#ff8a5f',C.lilac][i]}"></i></span><span class="a nw" style="right:0;color:var(--soft)">${s[2]}</span></div>`).join('')}
+  <div class="a" style="left:28px;top:476px;width:544px;height:104px;border-radius:16px;background:var(--lilac);padding:15px 20px;font-size:18px;line-height:1.38"><b>ARIA’s note</b><br>Explains trade-offs clearly. Led a move to Next.js that cut page load times by 40%.</div>
+  <b class="a" style="left:28px;top:602px;font-size:21px">Experience</b>
+  ${[['Senior Full-Stack Developer','Brightwell Digital','Since 2021',C.violet],['Full-Stack Developer','Cedarline Software','2018 to 2021',C.lilac]].map((e,i)=>`<div class="a nw" style="left:28px;top:${640+i*58}px;width:544px;padding-left:22px;line-height:1.3"><span class="a" style="left:0;top:4px;width:6px;height:42px;border-radius:3px;background:${e[3]}"></span><b style="font-size:18px">${e[0]}</b><div style="font-size:16px;color:var(--soft)">${e[1]}</div><span class="a" style="right:0;top:0;color:var(--soft);font-size:16px">${e[2]}</span></div>`).join('')}
+  <div class="a" style="left:0;top:764px;width:600px;height:96px;background:#fff;border-top:1px solid var(--line)"></div><div class="btn" id="short" style="left:28px;top:784px;width:250px;height:54px;justify-content:center;font-size:20px"></div><div class="btn" style="left:294px;top:784px;width:278px;height:54px;justify-content:center;font-size:19px;background:var(--mist)">${ic('cal')}Schedule interview</div>`;
+ await document.fonts.load('700 40px Gabarito');await document.fonts.load('500 40px Gabarito');await document.fonts.load('600 40px Gabarito');
+ return document.fonts.check('700 40px Gabarito')&&[...document.fonts].some(f=>f.status==='loaded');
 };
 
-// ---- timeline (seconds)
-const T={see:4.7,stage:8.9,open:11.2,short:15,phone:16.6,aria:20.2,send:22.9,pub:25.6};
-const CAM=[[0,1,960,540],[1.9,1,960,540],[3.2,1.42,1244,780],[4.8,1.42,1244,780],[5.6,1,960,540],[20.9,1,960,540],[21.7,1.4,480,760],[22.8,1.4,480,760],[23.7,1,960,540],[DUR,1,960,540]];
-const CUR=[
- [[1.5,1500,960],[3.2,1330,900],[4.5,1000,1002],[5.0,1000,1002],[5.4,1080,940]],
- [[7.3,1240,520],[8.7,1728,104],[9.2,1728,104],[11.0,190,560],[11.5,190,560],[12.6,700,820],[13.2,1240,800],[14.8,1212,1028],[15.4,1212,1028],[16.2,1300,900]],
- [[21.0,620,700],[21.5,560,800],[22.7,690,964],[23.2,690,964],[24.2,1180,860],[25.4,1712,1000],[25.9,1712,1000],[26.7,1560,860]]];
-const CLICKS=[T.see,T.stage,T.open,T.short,T.send,T.pub];
-const track=(K,t)=>{let i=0;while(i<K.length-2&&t>=K[i+1][0])i++;const a=K[i],b=K[i+1],k=seg(t,a[0],b[0]);return a.slice(1).map((v,j)=>lerp(v,b[j+1],k))};
+const word=(s,k)=>{const w=s.split(' ');return w.slice(0,Math.round(w.length*k)).join(' ')};
+const wipe=(e,from,k)=>{const r=100*(1-k);e.style.clipPath=`inset(${from==='b'?r:0}% ${from==='l'?r:0}% ${from==='t'?r:0}% ${from==='r'?r:0}%)`};
+
+function globe(t){
+ const c=$('globe').getContext('2d'),R=296,cx=390,cy=366;c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,760,860);
+ c.fillStyle='#2f2160';c.beginPath();c.arc(cx,cy,R+14,0,7);c.fill();
+ const k=so(t,9.4,12.2),lo0=lerp(-1.900,.10,k),la0=.72;
+ const pr=(la,lo)=>{const d=lo-lo0,x=Math.cos(la)*Math.sin(d),y=Math.sin(la)*Math.cos(la0)-Math.cos(la)*Math.cos(d)*Math.sin(la0),z=Math.sin(la)*Math.sin(la0)+Math.cos(la)*Math.cos(d)*Math.cos(la0);return[cx+x*R,cy-y*R,z]};
+ c.fillStyle=C.lilac;
+ for(const[a,b]of DOTS){const[x,y,z]=pr(a,b);if(z<.04)continue;c.globalAlpha=.25+.75*z;c.beginPath();c.arc(x,y,1.1+1.7*z,0,7);c.fill()}
+ c.globalAlpha=1;
+ // rings spread from London, and each person found lights up
+ const[lx,ly]=pr(51.5/57.3,-.1/57.3);
+ for(let i=0;i<3;i++){const q=((t-10.2)/1.500+i/3)%1;if(t<10.2)break;c.globalAlpha=(1-q)*.7*clamp((t-10.2)/.4);c.strokeStyle=C.mint;c.lineWidth=3;c.beginPath();c.arc(lx,ly,20+q*230,0,7);c.stroke()}
+ c.globalAlpha=1;
+ PINS.map((p,i)=>[...p,i]).reverse().forEach(([la,lo,s,i])=>{const q=so(t,10.6+i*.11,11.05+i*.11);if(q<=0)return;const[x,y,z]=pr(la/57.3,lo/57.3);if(z<.1)return;
+  const r=(i<3?31:22)*q,[ox,oy]=[[0,-48],[-74,-34],[58,-52],[-58,46],[-84,34],[78,8],[-8,40],[0,0],[34,14],[48,46]][i];
+  c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=2;c.beginPath();c.moveTo(x,y);c.lineTo(x+ox*q,y+oy*q);c.stroke();
+  c.fillStyle=s>=90?C.mint:s>=80?C.peach:C.lilac;c.beginPath();c.arc(x+ox*q,y+oy*q,r,0,7);c.fill();
+  c.fillStyle=C.ink;c.font=`700 ${(i<3?29:20)*q}px Gabarito`;c.textAlign='center';c.textBaseline='middle';c.fillText(s,x+ox*q,y+oy*q+1)});
+}
 
 window.render=t=>{
- const live=t<8?t:0; // numbers and feed restart hidden, so the last frame equals the first
- // ---- dashboard. Coming back from the job post, its title tile becomes the violet block.
- const back=t>T.pub, k=back?seg(t,T.pub+.1,T.pub+.95):1;
- const dashOn=t<6.4||back; show($('dash'),dashOn);
- if(dashOn){
-  rect($('V'),lerp(860,0,k),0,lerp(1060,800,k),lerp(430,1080,k));
-  $('vt').style.top=lerp(96,160,k)+'px'; $('vt').style.width='760px';
-  $('V').querySelector('.logo').style.opacity=seg(k,.6,1); $('vrest').style.opacity=seg(k,.55,1);
-  const inn=i=>back?so(t,T.pub+.6+i*.08,T.pub+1.4+i*.08):1;
-  const w=1120/3;
-  for(let i=0;i<3;i++){rect($('T'+i),800+w*i,-470*(1-inn(i)),w+1,470);const n=FUN[i][1]-[34,18,3][i]+[34,18,3][i]*clamp(live/4.6);$('T'+i).querySelector('.n').textContent=fmt(n);}
-  rect($('I'),800,1080-610*inn(1),690,610); rect($('L'),1490,1080-610*inn(2),430,610);
-  const step=1.35,m=Math.floor(live/step),fr=seg(live/step-m,0,.45);
-  $('feed').innerHTML=Array.from({length:6},(_,j)=>{const f=FEED[((j-m)%8+8)%8];const y=(j-1+(m>0||live>0?fr:0))*98+(m===0&&live===0?0:0);return `<div class="feed" style="top:${y}px;opacity:${j===0?fr:1}"><i style="background:${C[f[1]]}"></i><span>${f[0]}</span></div>`}).join('');
+ // ---- ground and headline
+ let n=S.findLastIndex(s=>t>=s.t);const s=S[n],gk=n&&s.from?seg(t,s.t,s.t+.8):1;
+ $('gA').style.background=n?S[n-1].g:s.g;$('gB').style.background=s.g;wipe($('gB'),s.from,gk);
+ S.forEach((x,i)=>{if(!x.h)return;const next=S[i+1]?.t??99,on=t>=x.t-.01&&t<next+.45;show($('h'+i),on);if(!on)return;
+  [...$('h'+i).querySelectorAll('i')].forEach((l,j)=>{const a=i?so(t,x.t+.35+j*.09,x.t+1.05+j*.09):1,b=seg(t,next-.1,next+.35);l.style.transform=`translateY(${(1-a)*118-b*118}%)`})});
+ // ---- window
+ const[x,y,z]=track(CAM,t),m=`translate(${x}px,${y}px) scale(${z})`;$('win').style.transform=m;$('shade').style.transform=m;
+ const e=so(t,19.4,20.05),e2=seg(t,20.65,21.15);show($("end"),t>19.3&&t<21.2);$('end').style.clipPath='inset(0)';$('elogo').style.transform=`translateY(${(1-e)*760-e2*760}px)`;
+ // ---- which screen
+ const last=t>19.605,T=last?0:t; // from here on everything is the first frame again
+ const toA=seg(T,2.3,3.0),toB=seg(T,9.05,9.7),toC=seg(T,12.2,12.9);
+ show($('A'),T>2.3&&T<9.75);show($('B'),T>9.05&&T<12.95);show($('C'),T<3.05||T>12.2);
+ $('A').style.transform=`translateX(${1240*(1-toA)}px)`;$('B').style.transform=`translateX(${1240*(1-toB)}px)`;
+ $('C').style.transform=`translateX(${T>12.2?1240*(1-toC):0}px)`;$('C').style.zIndex=T>12?3:0;$('A').style.zIndex=1;$('B').style.zIndex=2;
+ const act=T>=2.6&&T<12.5?1:2;for(let i=0;i<6;i++)$('nv'+i).className='nav'+(i===act?' on':'');
+ // ---- chat and job post
+ if(T>2.3&&T<9.8){
+  const sent=T>=5.25,ty=clamp((T-3.15)/1.65);$('typed').innerHTML=sent?'<span style="color:#8e86a8">Reply to ARIA</span>':T<3.1?'<span style="color:#8e86a8">Describe the job in your own words</span>':JOB.slice(0,Math.round(JOB.length*ty))+`<span style="display:inline-block;width:2px;height:22px;margin:0 -2px -4px 1px;background:${C.violet}"></span>`;
+  $('inp').style.borderColor=T>3&&!sent?C.violet:'#e6e0f6';
+  const u=so(T,5.25,5.75);$('ub').textContent=JOB;$('ub').style.top=lerp(420,118,u)+'px';$('ub').style.opacity=sent?1:0;
+  const r=clamp((T-6.0)/.9);$('ab').style.top='262px';$('ab').style.opacity=so(T,5.6,5.8);
+  $('ab').innerHTML=r>0?`<span style="position:absolute;left:18px;right:18px;top:14px">${word(REPLY,r)}</span><span style="visibility:hidden">${REPLY}</span>`:`<span style="display:flex;gap:7px;height:26px;align-items:center;width:44px">${[0,1,2].map(i=>`<i style="width:9px;height:9px;border-radius:50%;background:${C.violet};transform:translateY(${-5*Math.max(0,Math.sin(T*11-i*.9))}px)"></i>`).join('')}</span>`;
+  $('ab').style.width=r>0?'356px':'84px';
+  $('pt').textContent='Senior Full-Stack Developer'.slice(0,Math.round(27*clamp((T-6.1)/.55)));
+  $('ph').style.clipPath=`inset(0 0 ${100*(1-so(T,5.9,6.5))}% 0)`;
+  document.querySelectorAll('.pc').forEach((c,i)=>{const k=so(T,6.55+i*.09,7.0+i*.09);c.style.opacity=k;c.style.transform=`translateY(${14*(1-k)}px)`});
+  $('pd').textContent=word(DESC,clamp((T-6.9)/.8));
+  document.querySelectorAll('.pk').forEach((c,i)=>{const k=so(T,7.3+i*.12,7.85+i*.12);c.style.opacity=k;c.style.transform=`translateY(${22*(1-k)}px)`});
+  [...$('sk').children].forEach((c,i)=>c.style.opacity=1-clamp((T-[5.9,5.9,6.8,6.8,6.85,6.9,7.25,7.35,7.45][i])/.2));
+  const rdy=T>=7.9;$('pub').innerHTML=(T>=8.87?ic('check')+'Published':ic('up')+'Publish');$('pub').style.background=T>=8.87?C.mint:rdy?C.ink:'#e0d9f5';$('pub').style.color=T>=8.87?C.ink:rdy?'#fff':'#8e86a8';
+  const cs=T>=8.87?4:rdy?4:T>=6?1:0;for(let i=0;i<5;i++){$('st'+i).style.background=i===cs?C.violet:'transparent';$('st'+i).style.color=i===cs?'#fff':i<cs?'#4b3798':'#8e86a8'}
  }
+ // ---- matching
+ if(T>9&&T<13){globe(T);TODO.forEach((d,i)=>{const on=clamp((T-d[1]+.35)/.3),ok=T>=d[1]+.15,k=so(T,d[1]+.15,d[1]+.5),el=$('td'+i),q=el.firstChild;el.style.opacity=.38+.62*on;q.innerHTML=ok?ic('check'):'';q.style.background=ok?C.mint:'transparent';q.style.color=C.ink;q.style.border=ok?'0':'3px solid #7f6bc4';q.style.transform=`scale(${ok?lerp(.6,1,k):1})`})}
  // ---- candidates
- const listOn=t>=T.see+.1&&t<T.aria-2.4; show($('list'),listOn);
- if(listOn){
-  const st=seg(t,T.stage+.1,T.stage+1), op=seg(t,T.open+.1,T.open+1.1), cover=t>5.85;
-  show($('listbg'),cover); $('lhead').style.opacity=cover?seg(t,6.45,6.95)*(1-seg(t,T.open+.1,T.open+.5)):0;
-  $('stages').style.opacity=st*(1-op); show($('stages'),cover&&st>0);
-  $('tab').style.left=lerp(1330,1595,st)+'px'; $('tab').style.width='265px';
-  $('tb0').style.color=st<.5?'#fff':C.ink; $('tb1').style.color=st<.5?C.ink:'#fff';
-  P.forEach((o,i)=>{
-   const e=$('c'+i), rise=seg(t,T.see+.1+i*.05,T.see+.8+i*.05), settle=seg(t,5.95+i*.05,6.85+i*.05);
-   let y=lerp(lerp(1080,0,rise),TOP[i],settle), x=i*320, w=320;
-   const sx=i<2?i*320:840+(i-2)*270, sw=i<2?320:270; x=lerp(x,sx,st); w=lerp(w,sw,st); y=lerp(y,222,st);
-   let pw=lerp(PW[i],250,st), ss=lerp(150,132,st), px=(w-pw)/2, big=0;
-   if(i===0){big=op; x=lerp(x,0,op); y=lerp(y,0,op); w=lerp(w,860,op); ss=lerp(ss,340,op); pw=lerp(pw,440,op); px=lerp(px,424,op); e.style.zIndex=op>0?5:0;}
-   rect(e,x,y,w+(big?0:1),1080-y);
-   const sc=e.querySelector('.sc'); sc.style.fontSize=ss+'px'; sc.style.left=lerp(28,50,big)+'px'; sc.style.top=lerp(34,64,big)+'px';
-   const nm=e.querySelector('.nm'); nm.style.top=lerp(lerp(186,168,st),452,big)+'px'; nm.style.left=lerp(32,62,big)+'px'; nm.style.width=lerp(w-44,760,big)+'px';
-   e.querySelector('.nn').style.fontSize=lerp(lerp(46,42,st),88,big)+'px';
-   if(i===0){e.querySelector('.rr').style.opacity=1-seg(op,0,.3); $('cx').style.opacity=seg(op,.6,1); e.querySelector('.nn br').style.display=big>.5?'none':''; }
-   const pt=e.querySelector('.port'); pt.style.width=pw+'px'; pt.style.height=pw*1.1+'px'; pt.style.left=px+'px'; pt.style.top=(1080-y-pw*1.1+ (big?0:lerp(0,0,st)))+'px';
-   pt.style.transform=`translateY(${(1-so(t,6.3+i*.05,7.1+i*.05))*110}%)`;
-  });
-  $('prof').style.left=lerp(1920,860,op)+'px'; $('prof').style.zIndex=6;
-  [...$('skills').children].forEach((e,i)=>{const g=so(t,T.open+.75+i*.08,T.open+1.6+i*.08);e.style.width=SK[i][2]*g+'px';e.lastChild.style.opacity=clamp((g-.7)/.3)});
-  $('pscroll').style.top=-lerp(0,404,seg(t,13.4,14.4))+'px';
-  const done=t>T.short+.05, pop=done?1+.06*Math.sin(Math.PI*clamp((t-T.short)/.3)):1;
-  const s=$('short'); s.textContent=done?'Shortlisted':'Shortlist'; s.style.background=done?C.mint:C.ink; s.style.color=done?C.ink:'#fff'; s.style.transform=`scale(${pop})`;
+ if(T<3.1||T>12.1){
+  const live=T>12,cnt=live?so(T,12.6,13.8):1;[1041,685,65].forEach((v,i)=>$('n'+i).textContent=fmt(v*cnt));
+  const sort=live?seg(T,13.55,14.35):1,up=live?so(T,12.7,13.5):1,short=T>=17.52;
+  $('sl').textContent=short?1:0;
+  P.forEach((p,i)=>{const r=$('r'+i),f=live?MIX[i]:i,en=live?so(T,12.55+f*.07,13.1+f*.07):1,k=clamp(sort*1.25-i*.05);
+   r.style.top=lerp(f,i,k)*80+60*(1-en)+'px';r.style.opacity=en;r.style.zIndex=k>0&&k<1?10-i:0;r.style.boxShadow=k>0&&k<1?`0 10px 26px rgba(28,18,56,${.16*Math.sin(Math.PI*k)})`:'none';
+   r.style.background=i===0&&T>14.6&&T<19.6?'#f0ebfd':'#fff';r.querySelector('.sc').textContent=Math.round(p[5]*up);
+   const st=i===0&&short?'Shortlisted':p[8];$('pl'+i).innerHTML=`<span class="pill" style="background:${PILL[st][0]};color:${PILL[st][1]}">${st}</span>`});
+  const d=so(T,15.1,15.8);show($('D'),d>0);show($('dim'),d>0);$('dim').style.opacity=.45*d;$('D').style.left=1240-600*d+'px';
+  if(d>0){const q=so(T,15.7,16.8);[96,94].forEach((v,i)=>{$('q'+i).setAttribute('stroke-dasharray',`${201*v/100*q} 300`);$('q'+i+'n').textContent=Math.round(v*q)+'%'});
+   document.querySelectorAll('.skb').forEach((b,i)=>b.style.width=100*SK[i][1]*so(T,15.9+i*.1,16.8+i*.1)+'%');
+   const pop=short?1+.07*Math.sin(Math.PI*clamp((T-17.52)/.35)):1;$('short').innerHTML=short?ic('check')+'Shortlisted':ic('star')+'Shortlist';$('short').style.background=short?C.mint:C.violet;$('short').style.color=short?C.ink:'#fff';$('short').style.transform=`scale(${pop})`}
  }
- // ---- phones
- const phOn=t>=T.phone&&t<T.aria+1; show($('phones'),phOn);
- if(phOn) for(let i=0;i<3;i++){
-  const r=seg(t,T.phone+i*.09,T.phone+.75+i*.09); rect($('s'+i),i*640,1080*(1-r),641,1080);
-  const u=so(t,T.phone+.45+i*.12,T.phone+1.5+i*.12), dr=(t-T.phone-1.5)*[-9,7,-9][i];
-  $('p'+i).style.transform=`translate(${i*640+94}px,${lerp(1140,[118,44,118][i],u)+(t>T.phone+.4?dr*u:0)}px)`;
- }
- // ---- job post with ARIA
- const arOn=t>=T.aria&&t<T.pub+1.6; show($('aria'),arOn);
- if(arOn){
-  const a=seg(t,T.aria,T.aria+.7), b=seg(t,T.aria+.12,T.aria+.82);
-  rect($('chat'),0,1080*(1-a),860,1080); rect($('post'),860,1080*(1-b),1060,1080);
-  const ty=clamp((t-T.aria-1.25)/1.25), sent=t>=T.send+.05;
-  $('typed').textContent=sent?'':JOB.slice(0,Math.round(JOB.length*ty)); 
-  const over=$('typed').scrollHeight-140; $('typed').style.height='140px';$('typed').style.overflow='hidden';$('typed').scrollTop=Math.max(0,over);
-  const bu=so(t,T.send+.05,T.send+.6); $('bub').textContent=JOB; $('bub').style.top=lerp(840,290,bu)+'px'; $('bub').style.opacity=sent?1:0;
-  const rp=clamp((t-T.send-.55)/.7); $('rep').textContent=sent?REPLY.split(' ').slice(0,Math.round(REPLY.split(' ').length*rp)).join(' '):'';
-  const q=T.send+.5;
-  TL.forEach((x,i)=>{const g=so(t,q+x[6],q+x[6]+.6); rect($('tl'+i),x[0],x[1],x[2]*g,x[3]);});
-  // the title tile is the dashboard's violet block, shown early
-  const g=so(t,q+.1,q+.7);
-  if(!back&&t>=q+.1){show($('dash'),1);['T0','T1','T2','I','L'].forEach(i=>show($(i),0));rect($('V'),860,0,1060*g,430);$('vt').style.top='96px';$('vt').style.width='760px';$('vrest').style.opacity=0;$('V').querySelector('.logo').style.opacity=0;}
- }
- if(dashOn)['T0','T1','T2','I','L'].forEach(i=>show($(i),1));
- $('dash').style.zIndex=t>10?3:0; $('aria').style.zIndex=2; $('phones').style.zIndex=1; $('list').style.zIndex=0;
- // ---- pointer and camera
- const K=CUR.find(k=>t>=k[0][0]&&t<=k[k.length-1][0]), cu=$('cur'), ri=$('ring'); cu.style.zIndex=9; ri.style.zIndex=8;
- let z=track(CAM,t); const c=CLICKS.find(x=>t>=x-.1&&t<x+.45);
- if(K){const[x,y]=track(K,t);const o=clamp((t-K[0][0])/.25)*clamp((K[K.length-1][0]-t)/.25);cu.style.opacity=o;cu.style.transform=`translate(${x-6}px,${y-4}px) scale(${c&&Math.abs(t-c)<.1?.84:1})`;
-  if(c&&t>=c){const r=(t-c)/.45;ri.style.left=x+'px';ri.style.top=y+'px';ri.style.opacity=1-r;ri.style.transform=`scale(${.3+r*.9})`}else ri.style.opacity=0;}
- else{cu.style.opacity=0;ri.style.opacity=0}
- const s=z[0],hw=960/s,hh=540/s,cx=clamp(z[1],hw,1920-hw),cy=clamp(z[2],hh,1080-hh);
- $('cam').style.transform=`scale(${s}) translate(${hw-cx}px,${hh-cy}px)`;
+ // ---- pointer
+ const K=CUR.find(k=>t>=k[0][0]&&t<=k.at(-1)[0]),cu=$('cur'),ri=$('ring'),c=CLICKS.find(q=>t>=q-.12&&t<q+.45);ri.style.opacity=0;cu.style.opacity=0;
+ if(K){const[a,b]=track(K,t);cu.style.opacity=clamp((t-K[0][0])/.25)*clamp((K.at(-1)[0]-t)/.25);cu.style.transform=`translate(${a-4}px,${b-3}px) scale(${c&&Math.abs(t-c)<.1?.84:1})`;
+  if(c&&t>=c){const r=(t-c)/.45;ri.style.left=a+'px';ri.style.top=b+'px';ri.style.opacity=1-r;ri.style.transform=`scale(${.3+r*.9})`}}
 };
 </script>

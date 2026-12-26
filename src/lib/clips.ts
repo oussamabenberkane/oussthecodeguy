@@ -13,7 +13,7 @@ export const AV1_CLIPS = new Set([
   "/projects/orkestra-cockpit.mp4",
   "/projects/sila.mp4",
   "/projects/voteer.mp4",
-  "/projects/wedey-blocks.mp4",
+  "/projects/wedey-window.mp4",
 ]);
 
 export const av1Copy = (src: string) => src.replace(/\.mp4$/, ".av1.mp4");

@@ -1,4 +1,4 @@
-// Renders the Wedey project video from scene.html, a redesign that exists only
+// Renders the Wedey project video from scene.html, a redesigned app that exists only
 // in this video. Needs ffmpeg, and Playwright from any project that has it:
 //   PLAYWRIGHT=/path/to/node_modules/playwright node scripts/wedey-video/render.mjs out.mp4
 //   ... render.mjs stills 0,6,12   writes still_<seconds>.png to the current folder
