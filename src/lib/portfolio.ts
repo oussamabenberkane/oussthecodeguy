@@ -375,18 +375,29 @@ export const projects: Project[] = [
     },
   },
   {
-    title: "Orkestra",
-    summary: "An operational cockpit unifying broker workflows and business systems.",
-    year: "2025",
-    tags: ["Product", "AI", "B2B"],
-    stack: ["Next.js", "TypeScript", "Mistral", "Odoo", "BrokerStar", "Infomaniak"],
-    metric: { label: "data sync", value: "every 3 min" },
-    href: "https://orkestra-cockpit.vercel.app",
-    video: "/projects/orkestra-cockpit.mp4",
-    poster: "/projects/orkestra-cockpit-poster.jpg",
+    title: "Original Gym",
+    summary: "A gym's website in Akbou, with an AI coach that answers visitors, and the admin behind it: members, check-ins and revenue.",
+    intro:
+      "Website and member management for a gym in Akbou. Visitors find the prices, the weekly schedule and an AI coach that answers their questions. Behind it, the owner signs members up, checks them in by name, code or phone, sees which memberships are about to run out, and follows revenue and attendance. Prices, classes, coaches, photos and announcements are all edited from the same admin.",
+    year: "2026",
+    tags: ["Product", "Web", "AI"],
+    stack: ["Next.js", "TypeScript", "PostgreSQL", "Prisma", "Tailwind", "Mistral"],
+    href: "https://original-gym-akbou.vercel.app",
+    // Made by scripts/gym-video from the real app, with fictional members.
+    video: "/projects/original-gym.mp4",
+    poster: "/projects/original-gym-poster.jpg",
     translations: {
-      fr: { summary: "Un cockpit métier réunissant les outils et processus des courtiers." },
-      ar: { summary: "لوحة موحدة لعمليات الوسطاء وأنظمة الأعمال." },
+      fr: {
+        summary:
+          "Le site d’une salle de sport à Akbou, avec un coach IA qui répond aux visiteurs, et son administration : membres, pointages et revenus.",
+        intro:
+          "Site web et gestion des membres pour une salle de sport à Akbou. Les visiteurs y trouvent les tarifs, le planning de la semaine et un coach IA qui répond à leurs questions. Côté gérant : inscrire un membre, le pointer par nom, code ou téléphone, voir les abonnements qui arrivent à échéance, et suivre les revenus et la fréquentation. Tarifs, cours, coachs, photos et annonces se modifient depuis la même administration.",
+      },
+      ar: {
+        summary: "موقع قاعة رياضية في أقبو، مع مدرب بالذكاء الاصطناعي يجيب الزوار، ولوحة إدارة للأعضاء والحضور والمداخيل.",
+        intro:
+          "موقع وإدارة أعضاء لقاعة رياضية في أقبو. يجد الزوار الأسعار وبرنامج الأسبوع ومدربًا بالذكاء الاصطناعي يجيب عن أسئلتهم. أما صاحب القاعة فيسجّل الأعضاء، ويثبت حضورهم بالاسم أو الرمز أو الهاتف، ويرى الاشتراكات التي توشك على الانتهاء، ويتابع المداخيل والحضور. وتُعدَّل الأسعار والحصص والمدربون والصور والإعلانات من لوحة الإدارة نفسها.",
+      },
     },
   },
   {
@@ -456,6 +467,21 @@ export const projects: Project[] = [
         intro:
           "متجر كتب مصمم للهاتف أولًا لبائع جزائري: فهرس كامل وبحث وتصفية ودفع آمن ولوحة لإدارة الكتب والطلبات والإحصاءات. متاح بالفرنسية والإنجليزية.",
       },
+    },
+  },
+  {
+    title: "Orkestra",
+    summary: "An operational cockpit unifying broker workflows and business systems.",
+    year: "2025",
+    tags: ["Product", "AI", "B2B"],
+    stack: ["Next.js", "TypeScript", "Mistral", "Odoo", "BrokerStar", "Infomaniak"],
+    metric: { label: "data sync", value: "every 3 min" },
+    href: "https://orkestra-cockpit.vercel.app",
+    video: "/projects/orkestra-cockpit.mp4",
+    poster: "/projects/orkestra-cockpit-poster.jpg",
+    translations: {
+      fr: { summary: "Un cockpit métier réunissant les outils et processus des courtiers." },
+      ar: { summary: "لوحة موحدة لعمليات الوسطاء وأنظمة الأعمال." },
     },
   },
   {
