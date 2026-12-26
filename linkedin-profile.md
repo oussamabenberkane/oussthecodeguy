@@ -104,3 +104,13 @@ The French job descriptions were already written. Only Wedey's title wording cha
 Added from `public/projects/` to the projects FlowZone, Sila, EimaraCo and MyStay, and to these jobs: Global Immo (Sila), Freelance (Orkestra), Wedey, Tech Instinct (Voteer), MSolution (Barreau de Béjaïa) and the CHU internship (brain MRI).
 
 Still without a picture: the Gym website project, Adjunct Professor and Coding Instructor.
+
+## 10. Not added yet
+
+A new project, approved but not on the profile yet: **Original Gym**, Aug 2026, https://original-gym-akbou.vercel.app/, with a capture of its home page. The 2021 "Gym website" entry is a different project and stays as it is.
+
+```
+Website and management dashboard for Original Gym in Akbou: prices, weekly schedule, coaches and gallery for visitors; members, subscriptions, check-ins and site content for the staff. Next.js and PostgreSQL.
+
+Site et tableau de bord de gestion pour la salle Original Gym à Akbou : tarifs, planning, coachs et galerie pour les visiteurs ; adhérents, abonnements, pointage et contenu du site pour l'équipe. Next.js et PostgreSQL.
+```
