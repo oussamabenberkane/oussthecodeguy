@@ -121,13 +121,14 @@ export default function LoopVideo({
 
     // Warm nearby clips, but only decode and animate clips in the viewport.
     const preload = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) warm();
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) warm();
       },
       { rootMargin: "200px 0px" },
     );
-    const io = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
+    // A busy page can report several changes at once: the last one is current.
+    const io = new IntersectionObserver((entries) => {
+      visible = entries[entries.length - 1].isIntersecting;
       if (visible) warm();
       run();
     });
@@ -136,8 +137,15 @@ export default function LoopVideo({
     const leave = hover
       ? joinHoverPlay(el.closest(".card, .md-shot") ?? el, (next) => {
           setMine(next);
-          if (turn === next) return;
+          if (!next && !turn) return;
           turn = next;
+          // Look again rather than trust the last report, and start again even if
+          // it already had the turn: pointing at a stopped card must play it.
+          if (next) {
+            const r = el.getBoundingClientRect();
+            visible = r.bottom > 0 && r.top < window.innerHeight;
+            if (visible) warm();
+          }
           run();
         })
       : undefined;
