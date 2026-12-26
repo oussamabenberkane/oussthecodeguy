@@ -9,7 +9,7 @@ export const AV1_CLIPS = new Set([
   "/projects/flowzone.mp4",
   "/projects/ids-delivery.mp4",
   "/projects/mystay.mp4",
-  "/projects/original-gym.mp4",
+  "/projects/original-gym-full.mp4",
   "/projects/orkestra-cockpit.mp4",
   "/projects/sila.mp4",
   "/projects/voteer.mp4",

@@ -107,6 +107,7 @@ const site={},ph={},ad={};
  const q=$('db'),ar=A.areas[1];crop(q,'dash-empty',[0,0,1280,A.dash]);
  ad.bars=A.bars.map(r=>{const e=box(q,r,'#c0272d');e.style.borderRadius='4px 4px 0 0';return e});
  ad.area=crop(q,'dash',[ar[0]+31,ar[1],ar[2]-31,226]);
+ ad.side=crop(q,'dash',[0,0,240,720]);
  ad.st=A.stats.map((s,i)=>{const e=document.createElement('div');e.className='st';e.style.left=s.r[0]+'px';e.style.top=s.r[1]+'px';e.style.color=i===2?'#d97706':'#101828';q.append(e);return{e,v:Number(s.t.replace(/\D/g,'')),u:/DA/.test(s.t)?' DA':''}});}
 
 // ---- the barbell, seen from the front. `bend` lowers its middle, `hop` lifts it.
@@ -135,9 +136,10 @@ function wipe(el,t,a,c1,c2){
 }
 
 const track=(K,t)=>{let i=0;while(i<K.length-2&&t>=K[i+1][0])i++;const a=K[i],b=K[i+1],k=seg(t,a[0],b[0]);return a.slice(1).map((v,j)=>lerp(v,b[j+1],k))};
-// camera: time, zoom, centre x, centre y, page scroll (in the app's own pixels)
-const SC=[[0,1,640,360,0],[T.tarifs+.1,1,640,360,0],[T.tarifs+1.15,1,640,360,1320],[T.zoom,1,640,360,1320],[T.zoom+.9,1.3,500,392,1320],[T.week,1.3,500,392,1320],[T.week+1.1,1.12,640,321,2050],[11,1.12,640,321,2050]];
-const AC=[[T.w3,1,640,360,0],[T.w3+.75,1,640,360,0],[T.w3+1.6,1.27,758,300,0],[T.point+1,1.27,758,300,0],[T.point+1.75,1,640,360,0],[T.dash+1.1,1,640,360,0],[T.dash+1.8,1.27,758,400,30],[T.dash+2.2,1.27,758,400,30],[T.dash+2.9,1.27,758,400,455],[DUR,1.27,758,400,455]];
+// camera: time, zoom, centre x, centre y, page scroll (in the app's own pixels).
+// The zoom stays at 1, the whole width of the app: the owner found closer shots too much.
+const SC=[[0,1,640,360,0],[T.tarifs+.1,1,640,360,0],[T.tarifs+1.15,1,640,360,1265],[T.week,1,640,360,1265],[T.week+1.1,1,640,360,2050],[11,1,640,360,2050]];
+const AC=[[T.w3,1,640,360,0],[T.dash+1.9,1,640,360,0],[T.dash+2.7,1,640,360,560],[DUR,1,640,360,560]];
 /** Points the camera and returns where a point of the app lands on the frame. */
 const cam=(e,[z,cx,cy])=>{const s=z*S,hw=960/s,hh=540/s;cx=clamp(cx,hw,1280-hw);cy=clamp(cy,hh,720-hh);e.style.transform=`scale(${s}) translate(${hw-cx}px,${hh-cy}px)`;return(x,y)=>[(x+hw-cx)*s,(y+hh-cy)*s]};
 /** The pointer along its track: x, y, opacity. */
@@ -159,7 +161,7 @@ window.render=t=>{
  const phOn=t>=T.w1&&t<T.w2+.75;show($('phone'),phOn);
  if(phOn){
   wipe($('phone'),t,T.w1,'#0b0b0c','#c0272d');
-  const z=seg(t,T.fab+.25,T.fab+1.25),s=lerp(1.17,1.66,z),X=lerp(1180,1120,z),Y=lerp(30,-262,z)+1150*(1-so(t,T.w1+.3,T.w1+1.25))-(t-T.w1)*3;
+  const s=1.17,X=1240,Y=36+1150*(1-so(t,T.w1+.3,T.w1+1.25))-(t-T.w1)*2;
   at($('ph'),X,Y,s);
   at($('w1'),-1100*(1-so(t,T.w1+.25,T.w1+1)),0);at($('w2'),-1100*(1-so(t,T.w1+.37,T.w1+1.12)),0);
   const on=t>T.fab+.08;show(ph.panel,on);show(ph.close,on);ph.panel.style.opacity=clamp((t-T.fab-.08)/.15);at(ph.panel,0,0,lerp(.7,1,back(t,T.fab+.08,T.fab+.55)));
@@ -189,7 +191,7 @@ window.render=t=>{
    ad.low.style.top=(done?lerp(ad.y1,ad.y2,seg(t,T.point+.12,T.point+.5)):lerp(ad.y0,ad.y1,seg(t,T.find,T.find+.4)))+'px';show(ad.l0,!done);show(ad.l1,done);
    const g=seg(t,T.point+.4,T.point+.8);ad.row.style.height=ad.rowH*g+'px';ad.rest.style.top=ad.restY+ad.rowH*g+'px';ad.glow.style.opacity=.2*g*(1-seg(t,T.point+1.1,T.point+1.7));
   }else{
-   $('db').style.transform=`translateY(${-c[3]}px)`;
+   $('db').style.transform=`translateY(${-c[3]}px)`;ad.side.style.transform=`translateY(${c[3]}px)`;
    const k=1-(1-clamp((t-T.dash-.15)/1.1))**3;ad.st.forEach(s=>s.e.textContent=group(Math.round(s.v*k))+s.u);
    ad.bars.forEach((e,i)=>{const a=i<12?T.dash+.4+i*.05:T.dash+2.3+(i-12)*.03,g=back(t,a,a+.6),[,y,,h]=M.admin.bars[i];e.style.height=h*g+'px';e.style.top=y+h*(1-g)+'px';show(e,t>a)});
    ad.area.style.clipPath=`inset(0 ${100*(1-seg(t,T.dash+2.25,T.dash+3))}% 0 0)`;
