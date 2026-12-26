@@ -21,6 +21,7 @@ type JobText = { role: string; location: string; summary: string; highlights: st
 
 export type Experience = JobText & {
   company: string;
+  keyRole?: string; // the role `/admin/content` first stored the job under, if renamed since
   start: string;
   end: string;
   href: string; // the company's site, or empty
@@ -76,7 +77,8 @@ export const experience: Experience[] = [
   },
   {
     company: "Wedey",
-    role: "Full Stack Developer",
+    role: "Full Stack Engineer",
+    keyRole: "Full Stack Developer",
     start: "Jan 2026",
     end: "Nov 2026",
     location: "Remote · Full Time",
@@ -92,7 +94,7 @@ export const experience: Experience[] = [
     stack: ["Next.js", "TypeScript", "Supabase", "PostgreSQL", "AI"],
     translations: {
       fr: {
-        role: "Développeur Full-Stack",
+        role: "Ingénieur Full-Stack",
         location: "À distance · Temps plein",
         summary:
           "Ingénieur full-stack : j’ai conçu et livré de bout en bout une plateforme SaaS de recrutement assisté par IA.",
@@ -103,7 +105,7 @@ export const experience: Experience[] = [
         ],
       },
       ar: {
-        role: "مطوّر تطبيقات متكاملة",
+        role: "مهندس تطوير متكامل",
         location: "عن بُعد · دوام كامل",
         summary: "مهندس تطوير متكامل صمّم وأطلق بالكامل منصة توظيف مدعومة بالذكاء الاصطناعي.",
         highlights: [
@@ -195,7 +197,7 @@ export const experience: Experience[] = [
     summary:
       "Built and deployed a multilingual web platform serving 1,000+ regional lawyers, end-to-end.",
     highlights: [
-      "Built and deployed barreaubejaia.com for 1,000+ regional lawyers with multilingual support (Arabic, French, English).",
+      "Built and deployed the regional bar’s web portal for 1,000+ lawyers with multilingual support (Arabic, French, English).",
       "Django + SQLite backend with Bootstrap frontend; real-time announcements, council updates, and document access system.",
     ],
     href: "",
@@ -208,7 +210,7 @@ export const experience: Experience[] = [
         summary:
           "Conception et mise en ligne, de bout en bout, d’une plateforme multilingue pour plus de 1 000 avocats de la région.",
         highlights: [
-          "J’ai développé et déployé barreaubejaia.com pour plus de 1 000 avocats de la région, en arabe, français et anglais.",
+          "J’ai développé et déployé le portail du barreau pour plus de 1 000 avocats de la région, en arabe, français et anglais.",
           "Backend Django et SQLite, interface Bootstrap : annonces en temps réel, actualités du conseil et accès aux documents.",
         ],
       },
@@ -217,7 +219,7 @@ export const experience: Experience[] = [
         location: "بجاية · دوام جزئي",
         summary: "بناء وإطلاق منصة متعددة اللغات تخدم أكثر من 1000 محامٍ في المنطقة.",
         highlights: [
-          "بنيت وأطلقت barreaubejaia.com لأكثر من 1000 محامٍ في المنطقة بالعربية والفرنسية والإنجليزية.",
+          "بنيت وأطلقت بوابة منظمة المحامين لأكثر من 1000 محامٍ في المنطقة بالعربية والفرنسية والإنجليزية.",
           "نظام خلفي بـ Django وSQLite وواجهة Bootstrap: إعلانات فورية وأخبار المجلس والوصول إلى الوثائق.",
         ],
       },
@@ -536,7 +538,6 @@ export const projects: Project[] = [
     tags: ["Product", "Web"],
     stack: ["Django", "Python", "SQLite", "Bootstrap"],
     metric: { label: "lawyers served", value: "1k+" },
-    href: "https://barreaubejaia.com",
     video: "/projects/barreau-app.mp4",
     poster: "/projects/barreau-app-poster.jpg",
     translations: {

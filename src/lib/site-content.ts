@@ -31,7 +31,7 @@ export interface SiteContent {
 }
 
 const projectKey = (p: Project) => `project:${p.title}`;
-const jobKey = (x: Experience) => `experience:${x.company}:${x.role}`;
+const jobKey = (x: Experience) => `experience:${x.company}:${x.keyRole ?? x.role}`;
 const degreeKey = (x: Education) => `education:${x.degree}`;
 const withThesis = (x: Education) => ({ ...x, thesis: x.thesis ?? "" });
 
