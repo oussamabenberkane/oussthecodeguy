@@ -1,4 +1,4 @@
-/** WebGL and point-cloud helpers shared by the two reels (services and passions), the footer's bay and the ledge. */
+/** WebGL and point-cloud helpers shared by the two reels (services and passions), the footer's bay, the ledge and the journey's rock. */
 
 export type Vec3 = [number, number, number];
 export type Frame = {
@@ -110,13 +110,13 @@ export function build(gl: WebGLRenderingContext, vertex: string, fragment: strin
 export const ease = (t: number) => t * t * (3 - 2 * t);
 export const blend = (a: number, b: number, t: number) => a + (b - a) * t;
 
-/** Keeps the canvas at the right size, and gives up resolution before smoothness. */
-export function surface(gl: WebGLRenderingContext, canvas: HTMLCanvasElement, small: boolean, limit = small ? 1.75 : 2) {
+/** Keeps the canvas at the right size, neither side over `side` pixels, and gives up resolution before smoothness. */
+export function surface(gl: WebGLRenderingContext, canvas: HTMLCanvasElement, small: boolean, limit = small ? 1.75 : 2, side = Infinity) {
   const size = { width: 1, height: 1, dpr: 1 };
   const resize = () => {
     size.width = Math.max(1, canvas.clientWidth);
     size.height = Math.max(1, canvas.clientHeight);
-    size.dpr = Math.min(window.devicePixelRatio || 1, limit);
+    size.dpr = Math.min(window.devicePixelRatio || 1, limit, side / size.width, side / size.height);
     canvas.width = Math.round(size.width * size.dpr);
     canvas.height = Math.round(size.height * size.dpr);
     gl.viewport(0, 0, canvas.width, canvas.height);

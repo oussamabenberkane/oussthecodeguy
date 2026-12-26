@@ -3,12 +3,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import CareerMap from "@/components/home/career-map";
 import ContactButton from "@/components/contact-button";
 import LoopVideo from "@/components/loop-video";
 import PassionsStage from "@/components/passions-stage";
 import ServicesStage from "@/components/services-stage";
 import SkillsTabs from "@/components/home/skills-tabs";
+import Strata from "@/components/home/strata";
 import { caseStudy } from "@/lib/case-studies";
 import { formatMonth, monthIndex, pathFor, type Lang } from "@/lib/i18n";
 import { headline, localize, skillLayers, type Profile } from "@/lib/portfolio";
@@ -162,24 +162,13 @@ export function Skills({ lang, t }: Props) {
 
 type Dated = { start: string; end: string };
 
-// The map's scale. The years before the first job take less room than the
-// working ones, and the room after today belongs to whatever still goes on.
-const STUDY_YEARS = 0.6;
-const TODAY = 86; // percent
-const BIG = 3; // the newest jobs are blocks, the ones before them thin bars
-
-/** Puts each bar on the first line that is free when it starts, from line `first` down. */
-function lanes<T extends { start: number; end: number }>(bars: T[], first: number) {
-  const ends: number[] = [];
-  const placed = new Map<T, number>();
-  for (const bar of [...bars].sort((a, b) => a.start - b.start)) {
-    const free = ends.findIndex((end) => end <= bar.start);
-    const lane = free < 0 ? ends.length : free;
-    ends[lane] = bar.end;
-    placed.set(bar, first + lane);
-  }
-  return { of: (bar: T) => placed.get(bar)!, next: first + ends.length };
-}
+// The rock of each layer, from the soil down. They take turns by position, and the
+// degrees' own two are the darkest, on their way to the oxblood of About. All are
+// dark enough for light text: strata-scene.ts never lights them past that.
+const ROCKS = ["#46521f", "#585430", "#6a4f2c", "#3a4a35", "#565247", "#5e3a26", "#3c4340"];
+const BEDROCK = ["#4a2f2b", "#3a1f24"];
+const MAIN = 3; // the newest jobs have the larger names
+const THESIS = "surgical-approach-ai"; // the project a degree with a thesis opens on
 
 export function Journey({
   lang,
@@ -189,113 +178,106 @@ export function Journey({
   education,
 }: Props & Pick<SiteContent, "projects" | "experience" | "education">) {
   const month = (value: string) => monthIndex(value) ?? 0;
-  const period = (x: Dated) => `${formatMonth(x.start, lang)} – ${formatMonth(x.end, lang)}`;
   const newest = (a: Dated, b: Dated) => month(b.start) - month(a.start);
+  const dates = (x: Dated) => ({
+    period: `${formatMonth(x.start, lang)} – ${formatMonth(x.end, lang)}`,
+    months: Math.max(1, month(x.end) - month(x.start)),
+  });
   const jobs = experience.map((x) => localize(x, lang)).sort(newest);
   const degrees = education.map((x) => localize(x, lang)).sort(newest);
-
-  const now = month("Present");
-  const from = Math.min(...[...jobs, ...degrees].map((x) => month(x.start)));
-  const work = Math.min(now, ...jobs.map((x) => month(x.start)));
-  const room = (value: number) => (Math.min(value, work) - from) * STUDY_YEARS + Math.max(0, value - work);
-  const at = (value: number) => Math.min(100, Math.round((room(value) / room(now)) * TODAY * 10) / 10);
-  const goesOn = (x: Dated) => /^present$/i.test(x.end);
-  const bar = (x: Dated) => ({ start: at(month(x.start)), end: goesOn(x) ? 100 : at(month(x.end)) });
-
-  // A thin bar's name stands beside it, so each has a line to itself. Under them,
-  // the studies and the main jobs follow each other on one line.
-  const jobBars = jobs.map((job, i) => ({ ...bar(job), now: goesOn(job), minor: i >= BIG }));
-  const minorLanes = Math.max(0, jobs.length - BIG);
-  const degreeBars = degrees.map(bar);
-  const main = lanes([...jobBars.filter((x) => !x.minor), ...degreeBars], minorLanes);
-
-  const years = [];
-  for (let year = Math.floor(from / 12) + 1; at(year * 12) < TODAY - 5; year++)
-    years.push({ year, at: at(year * 12) });
+  const longest = Math.max(...jobs.map((job) => dates(job).months));
+  const shown = (slugs: string[]) =>
+    slugs.flatMap((slug) => projects.find((p) => p.slug === slug && p.poster) ?? []).map((p) => localize(p, lang));
 
   return (
     <section className="p2-journey band" id="journey">
-      <div className="band-in">
-        <CareerMap
-          title={t.journeyTitle}
-          jobs={jobs.map((job, i) => ({
-            ...jobBars[i],
-            lane: jobBars[i].minor ? i - BIG : main.of(jobBars[i]),
-            company: job.company,
-            role: job.role,
-            period: period(job),
-          }))}
-          education={t.education}
-          degrees={degrees.map((e, i) => ({
-            ...degreeBars[i],
-            lane: main.of(degreeBars[i]),
-            degree: e.degree,
-            institution: e.institution,
-            period: period(e),
-          }))}
-          years={years}
-          today={{ label: formatMonth("Present", lang), at: TODAY }}
-          lanes={main.next}
-          minorLanes={minorLanes}
-          rtl={lang === "ar"}
-        >
-          {jobs.map((job) => {
-            const made = job.projects.flatMap((slug) => projects.find((p) => p.slug === slug && p.poster) ?? []);
-            return (
-              <div className="xp-detail" key={job.company + job.start}>
-                <div>
-                  <p className="xp-role">{job.role}</p>
-                  <p className="xp-meta">
-                    <bdi className="xp-where">{job.company}</bdi>
-                    <span className="xp-where">{period(job)}</span>
-                    <span>{job.location}</span>
-                    {job.href && (
-                      <a href={job.href} target="_blank" rel="noreferrer">
-                        <bdi>{job.href.replace(/^https?:\/\/(www\.)?|\/$/g, "")}</bdi> ↗
-                      </a>
-                    )}
-                  </p>
-                  <p className="xp-summary">{job.summary}</p>
-                </div>
-                {made.length > 0 && (
-                  <div className="xp-made">
-                    {made.map((p, i) => (
-                      <Link key={p.slug} href={pathFor(lang, `/projects/${p.slug}`)}>
-                        <div className="xp-shot">
-                          <Media
-                            project={p}
-                            sizes={i ? "(max-width:900px) 90vw, 15rem" : "(max-width:900px) 90vw, (max-width:1100px) 50vw, 24rem"}
-                            hover={i > 0}
-                          />
-                        </div>
-                        <strong>{p.title}</strong>
-                        <span>
-                          {caseStudy(p.slug) ? t.viewCase : t.viewProject} <i aria-hidden="true">↗</i>
-                        </span>
-                      </Link>
+      <Strata
+        title={t.journeyTitle}
+        education={t.education}
+        jobs={jobs.map((job, i) => ({
+          ...dates(job),
+          name: job.company,
+          role: job.role,
+          rock: ROCKS[i % ROCKS.length],
+          minor: i >= MAIN,
+          fossil: dates(job).months === longest,
+          open: i === 0,
+          detail: (
+            <div className="st-detail">
+              <div>
+                <p className="st-summary">{job.summary}</p>
+                {job.highlights.length > 0 && (
+                  <ul className="st-points">
+                    {job.highlights.map((point) => (
+                      <li key={point}>{point}</li>
                     ))}
-                  </div>
+                  </ul>
                 )}
-                <div className="xp-did">
-                  {job.highlights.length > 0 && (
-                    <ul className="xp-points">
-                      {job.highlights.map((point) => (
-                        <li key={point}>{point}</li>
-                      ))}
-                    </ul>
+                <p className="st-facts">
+                  <span>{job.location}</span>
+                  {job.href && (
+                    <a href={job.href} target="_blank" rel="noreferrer">
+                      <bdi>{job.href.replace(/^https?:\/\/(www\.)?|\/$/g, "")}</bdi> ↗
+                    </a>
                   )}
-                  <div className="xp-stack" dir="ltr">
-                    {job.stack.map((tech) => (
-                      <span key={tech}>{tech}</span>
-                    ))}
-                  </div>
-                </div>
+                </p>
+                <ul className="st-stack" dir="ltr">
+                  {job.stack.map((tech) => (
+                    <li key={tech}>{tech}</li>
+                  ))}
+                </ul>
               </div>
-            );
-          })}
-        </CareerMap>
-      </div>
+              <Made lang={lang} t={t} projects={shown(job.projects)} />
+            </div>
+          ),
+        }))}
+        degrees={degrees.map((degree, i) => {
+          const [thesis] = degree.thesis ? shown([THESIS]) : [];
+          return {
+            ...dates(degree),
+            name: degree.degree,
+            role: degree.institution,
+            rock: BEDROCK[Math.min(i, BEDROCK.length - 1)],
+            fossil: i === degrees.length - 1,
+            detail: degree.thesis && (
+              <div className="st-detail">
+                <div>
+                  <p className="st-summary">
+                    <bdi lang="en">{degree.thesis}</bdi>
+                  </p>
+                  {thesis && <p className="st-more">{thesis.summary}</p>}
+                </div>
+                <Made lang={lang} t={t} projects={thesis ? [thesis] : []} />
+              </div>
+            ),
+          };
+        })}
+      />
     </section>
+  );
+}
+
+/** The projects of a layer. The first plays by itself, another when pointed at. */
+function Made({ lang, t, projects }: Props & { projects: SiteProject[] }) {
+  if (!projects.length) return null;
+  return (
+    <div className="st-made">
+      {projects.map((p, i) => (
+        <Link key={p.slug} href={pathFor(lang, `/projects/${p.slug}`)}>
+          <div className="st-shot">
+            <Media
+              project={p}
+              sizes={projects.length > 1 ? "(max-width:600px) 90vw, 22rem" : "(max-width:900px) 90vw, 38rem"}
+              hover={i > 0}
+            />
+          </div>
+          <strong>{p.title}</strong>
+          <span>
+            {caseStudy(p.slug) ? t.viewCase : t.viewProject} <i aria-hidden="true">↗</i>
+          </span>
+        </Link>
+      ))}
+    </div>
   );
 }
 

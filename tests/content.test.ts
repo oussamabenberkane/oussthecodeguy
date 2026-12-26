@@ -4,6 +4,7 @@ import { caseStudies, projectSlug } from "@/lib/case-studies";
 import { AV1_CLIPS, av1Copy } from "@/lib/clips";
 import { LANGS, formatMonth, monthIndex, pathFor } from "@/lib/i18n";
 import { overlay, safeFile, safeLink } from "@/lib/overlay";
+import { BEDS } from "@/components/home/strata-shape";
 import { education, experience, headline, localize, projects } from "@/lib/portfolio";
 import { builtinContent, builtinEntries, mergeContent, publishProblem } from "@/lib/site-content";
 import { translations } from "@/lib/translations";
@@ -52,14 +53,18 @@ describe("translations", () => {
   });
 });
 
-describe("the career map", () => {
-  it("can place every job and degree", () => {
+describe("the career layers", () => {
+  it("can date every job and degree", () => {
     for (const { start, end } of [...experience, ...education]) {
       expect(monthIndex(start), start).not.toBeNull();
       expect(monthIndex(end)!, end).toBeGreaterThanOrEqual(monthIndex(start)!);
     }
     expect(monthIndex("Sept 2023")).toBe(2023 * 12 + 8);
     expect(monthIndex("Summer 2020")).toBeNull();
+  });
+
+  it("all fit in the rock", () => {
+    expect(experience.length + education.length).toBeLessThanOrEqual(BEDS);
   });
 
   it("only links projects that have a page", () => {

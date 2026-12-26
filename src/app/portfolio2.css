@@ -2,8 +2,8 @@
    Portfolio — dark only.
    Proportions: the hero is one screen tall minus --peek, so the first project
    shows beneath the fold. Every section after it is as tall as its content,
-   with the same --space above and below. Skills, Journey and About are a little
-   shorter than the screen, so the next one shows.
+   with the same --space above and below. Skills and About are a little shorter
+   than the screen, so the next one shows.
 ------------------------------------------------------------------- */
 .p2,
 .study-page {
@@ -428,7 +428,8 @@
 }
 /* Warm earth, after the lamp and desk in the hero and the rock of Béjaïa:
    terracotta for the project cards, bronze for the services' points of light,
-   olive for the journey and oxblood for the lamp-lit ledge. Each ground drifts
+   olive for the journey's evening air (its rocks are in sections.tsx) and
+   oxblood for the lamp-lit ledge. Each ground drifts
    from top to bottom towards the hue of the next section, and the melt does the
    rest. --shade is the flat colour behind the reels' captions. */
 .gallery {
@@ -441,7 +442,8 @@
     linear-gradient(#3e2a0e, #332e11);
 }
 .p2-journey {
-  --ground: radial-gradient(ellipse at 75% 35%, #4b5a21, transparent 68%),
+  /* the last light, low over the surface; the rock covers the rest */
+  --ground: radial-gradient(60rem 20rem at 72% 19rem, #5b6a28, transparent 72%),
     linear-gradient(#2b3115, #2d2116);
 }
 .p2-about {
@@ -771,12 +773,11 @@
   color: var(--link);
 }
 
-/* ---- skills, journey and about: a little under a screen each ------------ */
+/* ---- skills and about: a little under a screen each --------------------- */
 /* What is under each heading takes the height that is left, and the next section
    shows below. Nothing is cut off: on a screen too low for its content the
    section grows. */
 .p2-skills,
-.p2-journey,
 .p2-about {
   --tall: min(90svh, 66rem);
 }
@@ -790,11 +791,6 @@
   .p2-skills-panel:not([hidden]),
   .p2-about .svc {
     flex: 1 0 auto;
-  }
-}
-@media (min-width: 901px) {
-  .p2-journey {
-    min-height: var(--tall);
   }
 }
 
@@ -970,582 +966,265 @@
   transition-delay: 0.87s;
 }
 
-/* ---- journey: the career map -------------------------------------------
-   Jobs and studies on one time axis. --s and --e are where one starts and ends,
-   in percent of the map's width (1cqi each). On a wide screen the list items
-   dissolve into one grid: the earlier jobs are thin bars beside the heading,
-   then the studies and the main jobs share one line of blocks, then the years.
-   A job opens in the deck under them. On a phone each job is a row that opens in
-   place, and its bar lies on the line under it. */
-.xp {
-  position: relative;
-  container-type: inline-size;
-  overflow-anchor: none; /* career-map.tsx keeps the tapped row in place itself */
+/* ---- journey: the layers ------------------------------------------------
+   A cut through the ground. The heading stands in the open air, the first layer's
+   top is today's surface, and every layer (.st-bed) lies on the one before it.
+   --thick is the square root of its months. strata-stage.tsx draws the rock behind
+   the whole section and follows the layers' boxes, so any size set here is right
+   there too. Until it is ready, and without WebGL, each layer paints its own --rock
+   with a wavy edge. The section must not be a stacking context: About's ground
+   melts over the bedrock. */
+.st-title {
+  margin-bottom: 3.75rem; /* the grass grows into it */
 }
-.xp .xp-title {
+.p2 .st-title {
   font-size: clamp(2.3rem, 3.9vw, 3.1rem);
-  line-height: 1.05;
-  margin-bottom: 2rem;
 }
-.xp h3 {
+.st-rock {
+  position: absolute;
+  inset: 0 0 calc(var(--melt) * -1);
+  z-index: -1;
+  overflow: clip;
+  pointer-events: none;
+}
+.st-rock canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+}
+.st-rock canvas[data-ready] {
+  visibility: visible;
+}
+.st-bed {
+  position: relative;
+}
+.st-bed::before {
+  content: "";
+  position: absolute;
+  inset: -7px calc(var(--pad) * -1) -8px;
+  z-index: -1;
+  background: color-mix(in srgb, var(--rock) 82%, #000);
+  --edge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 14' preserveAspectRatio='none'%3E%3Cpath d='M0 8C70 2 130 3 210 7S340 13 430 8 560 1 650 5s120 8 210 5 130-9 210-6 90 7 130 5V14H0Z'/%3E%3C/svg%3E");
+  mask:
+    var(--edge) top / 100% 14px no-repeat,
+    linear-gradient(#000 0 0) 0 13.5px / 100% 100% no-repeat;
+  transition: opacity 1s;
+}
+.st-bed:nth-child(even)::before {
+  transform: scaleX(-1);
+}
+.st-bedrock .st-bed:last-child::before {
+  bottom: calc((var(--space) + var(--melt)) * -1);
+}
+.st-rock:has([data-ready]) ~ .band-in .st-bed::before {
+  opacity: 0;
+}
+.st-education {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.st-bed :is(h3, h4) {
   font: inherit;
   letter-spacing: normal;
 }
-.xp-bar {
-  background: #b7bd74;
-  transform-origin: left;
-  transition:
-    background 0.25s,
-    transform 0.8s var(--ease) calc(var(--i, 0) * 70ms);
-}
-[dir="rtl"] .xp-bar {
-  transform-origin: right;
-}
-.p2.armed .xp[data-reveal]:not([data-in]) {
-  opacity: 1;
-  transform: none;
-}
-.p2.armed .xp:not([data-in]) .xp-bar {
-  transform: scaleX(0);
-}
-.xp-job button {
+.st-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) 11.5rem 14px;
+  align-items: center;
+  column-gap: 1.5rem;
+  width: 100%;
+  min-height: calc(3.1rem + var(--thick) * 0.62rem);
+  padding-block: 0.7rem;
   color: var(--ink2);
   text-align: start;
+}
+/* As wide as their words, so the fossil finds the free part of the row. */
+.st-row > * {
+  justify-self: start;
+}
+button.st-row {
   cursor: pointer;
 }
-.xp-job[data-at] .xp-bar {
-  background: var(--lime);
+.st-name {
+  font-family: Georgia, serif;
+  font-size: clamp(1.5rem, 2.2vw, 1.95rem);
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  transition: color 0.2s;
 }
-.xp-name {
-  font-weight: 600;
-  line-height: 1.25;
+.st-bed[data-minor] .st-name,
+.st-bedrock .st-name {
+  font-size: clamp(1.2rem, 1.6vw, 1.4rem);
+  letter-spacing: -0.025em;
 }
-.xp-post {
-  font-size: 0.82rem;
+[dir="rtl"] .st-bed .st-name {
+  line-height: 1.4;
+  letter-spacing: normal;
+}
+button.st-row:hover .st-name {
+  color: var(--lime);
+}
+.st-role {
   line-height: 1.35;
-  color: #e6e6cf;
 }
-.xp-sign {
+.st-when {
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  color: #ece7d6;
+}
+.st-sign {
   position: relative;
-  flex: none;
   width: 14px;
   height: 14px;
 }
-.xp-sign::before,
-.xp-sign::after {
+.st-sign::before,
+.st-sign::after {
   content: "";
   position: absolute;
   inset: 6px 0;
   background: var(--link);
   transition: transform 0.25s var(--ease);
 }
-.xp-sign::after {
+.st-sign::after {
   transform: rotate(90deg);
 }
-button[aria-expanded="true"] .xp-sign::after {
+button[aria-expanded="true"] .st-sign::after {
   transform: none;
 }
-.xp-study p {
-  font-size: 0.82rem;
-  line-height: 1.35;
-  color: #cbcdad;
-}
-.xp-study strong {
-  font-weight: 500;
-  color: var(--ink2);
-}
-.xp-panel {
+
+/* The rock parts: the row's height goes from nothing to that of what it holds. */
+.st-panel {
   display: none;
+  grid-template: 0fr / minmax(0, 1fr);
 }
-.xp-job[data-at] .xp-panel {
-  display: block;
+.st-panel > div {
+  min-height: 0;
+  overflow: hidden;
 }
-.xp-job[data-at] .xp-panel {
-  animation: rise 0.4s var(--ease) both;
-}
-.xp-role {
-  font-family: Georgia, serif;
-  font-size: clamp(1.6rem, 2.5vw, 2.3rem);
-  line-height: 1.1;
-  letter-spacing: -0.035em;
-  text-wrap: balance;
-}
-[dir="rtl"] .xp-role {
-  line-height: 1.35;
-  letter-spacing: normal;
-}
-.xp-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.15rem 1.2rem;
-  font-size: 0.85rem;
-  color: #cbcdad;
-}
-.xp-meta bdi.xp-where {
-  font-weight: 600;
-  color: var(--ink2);
-}
-.xp-meta a {
-  color: var(--link);
-}
-.xp-meta a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.xp-summary {
-  max-width: 52ch;
-  margin-top: 1.1rem;
-  font-size: 1rem;
-}
-.xp-points {
+.st-bed[data-open] > .st-panel {
   display: grid;
-  gap: 0.7rem;
+  grid-template-rows: 1fr;
+}
+.st-bed[data-pressed] > .st-panel {
+  transition:
+    grid-template-rows 0.32s var(--ease),
+    display 0.32s allow-discrete;
+}
+.st-bed[data-pressed][data-open] > .st-panel {
+  transition-duration: 0.5s;
+}
+@starting-style {
+  .st-bed[data-pressed][data-open] > .st-panel {
+    grid-template-rows: 0fr;
+  }
+}
+.st-detail {
+  display: grid;
+  gap: 2rem clamp(2rem, 4.5vw, 4rem);
+  padding: 0.6rem 4px 2.4rem; /* the sides leave room for focus rings */
+}
+.st-detail > :first-child {
   max-width: 62ch;
-  margin-bottom: 1.4rem;
+}
+.st-summary {
+  font-size: 1.1rem;
+  line-height: 1.5;
+}
+.st-more {
+  margin-top: 0.9rem;
+}
+.st-points {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 1.1rem;
   padding-inline-start: 1.1rem;
   list-style: disc;
-  font-size: 0.9rem;
-  color: #e8e8d4;
+  font-size: 0.92rem;
 }
-.xp-points li::marker {
+.st-points li::marker {
   color: var(--lime);
 }
-.xp-stack {
+.st-facts,
+.st-stack {
   display: flex;
   flex-wrap: wrap;
   gap: 0.2rem 1.2rem;
-  font-size: 0.82rem;
-  color: #cbcdad;
+  font-size: 0.85rem;
+  color: #ece7d6;
 }
-[dir="rtl"] .xp-stack {
+.st-facts {
+  margin-top: 1.3rem;
+}
+.st-stack {
+  margin-top: 0.35rem;
+}
+[dir="rtl"] .st-stack {
   justify-content: flex-end;
 }
-.xp-made {
+.st-facts a,
+.st-made a > span {
+  color: var(--link);
+}
+.st-facts a:hover,
+.st-made a:hover > span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.st-made {
   display: grid;
-  gap: 1.2rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  gap: 1.4rem;
   align-content: start;
 }
-.xp-made a {
+.st-made a {
   display: grid;
   grid-template-columns: 1fr auto;
+  align-content: start;
   align-items: baseline;
   gap: 0.2rem 1rem;
   font-size: 0.85rem;
 }
-.xp-made strong {
+.st-made strong {
   font-size: 0.95rem;
   font-weight: 600;
 }
-.xp-made a > span {
-  color: var(--link);
-}
-.xp-made a:hover > span {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.xp-shot {
+.st-shot {
   position: relative;
   grid-column: 1 / -1;
   aspect-ratio: 16 / 9;
   margin-bottom: 0.4rem;
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: 10px;
   background: var(--sea);
-  outline: 1px solid #ffffff24;
 }
-.xp-shot img {
+.st-shot img {
   object-fit: cover;
 }
-
 @media (min-width: 901px) {
-  .xp {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 4px;
-    /* Closed, the blocks take the height the rest of the map leaves: the heading's
-       own line, the thin bars (48px each), the margins and the years. */
-    --head: 5.5rem;
-    --block: clamp(
-      156px,
-      (var(--tall) - var(--space) * 2 - var(--head) - var(--minor-lanes) * 48px - 6.9rem) /
-        (var(--axis) - 2 - var(--minor-lanes)),
-      22rem
-    );
-  }
-  /* A job is open: the map draws in, to leave the screen to the deck. */
-  .xp[data-open] {
-    --block: 7.5rem;
-  }
-  .xp ol,
-  .xp-job {
-    display: contents;
-  }
-  .xp > .xp-title {
-    grid-area: 1 / 1;
-  }
-  .xp-job h3,
-  .xp-study {
-    grid-column: 1;
-    grid-row: var(--row);
-    z-index: 1;
-    width: calc((var(--e) - var(--s)) * 1cqi - 4px);
-    margin-inline-start: calc(var(--s) * 1cqi);
-  }
-  /* The dates are in the deck, and the years below say the rest. */
-  .xp-job .xp-period {
-    display: none;
-  }
-
-  /* A main job is a block with its name inside. */
-  .xp-job:not([data-minor]) h3 {
-    container-type: inline-size;
-  }
-  .xp-job:not([data-minor]) button {
-    position: relative;
-    isolation: isolate;
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-    width: 100%;
-    height: 100%;
-    min-height: var(--block);
-    padding: 1.1rem 1.1rem 2.6rem;
-    overflow: hidden;
-    border-radius: 14px;
-    transition: color 0.25s;
-  }
-  .xp-job:not([data-minor]) .xp-bar {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: #5c6a27;
-  }
-  .xp-job:not([data-minor]) button:hover .xp-bar {
-    background: #6c7c2f;
-  }
-  .xp-job[data-at]:not([data-minor]) button .xp-bar {
-    background: var(--lime);
-  }
-  .xp-job[data-at]:not([data-minor]) button,
-  .xp-job[data-at]:not([data-minor]) .xp-post {
-    color: var(--deep);
-  }
-  .xp-job:not([data-minor]) .xp-name {
-    font-size: 1.05rem;
-  }
-  .xp-job:not([data-minor]) .xp-sign {
-    position: absolute;
-    bottom: 1.1rem;
-    inset-inline-start: 1.1rem;
-  }
-  .xp-job[data-at]:not([data-minor]) .xp-sign::before {
-    background: var(--deep);
-  }
-  .xp-job:not([data-minor]) h3,
-  .xp-study {
-    margin-top: 2.6rem;
-  }
-  .xp[data-open] :is(.xp-job:not([data-minor]) h3, .xp-study) {
-    margin-top: 1.25rem;
-  }
-  @media (pointer: fine) {
-    .xp[data-open] .xp-job[data-minor] button {
-      min-height: 34px;
-    }
-  }
-  /* One that still goes on points into the time after today. */
-  .xp-job[data-now] button {
-    padding-inline-end: 1.9rem;
-  }
-  .xp-job[data-now] .xp-bar {
-    clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 50%, calc(100% - 20px) 100%, 0 100%);
-  }
-  [dir="rtl"] .xp-job[data-now] .xp-bar {
-    clip-path: polygon(20px 0, 100% 0, 100% 100%, 20px 100%, 0 50%);
-  }
-  @container (max-width: 109px) {
-    .xp-post {
-      display: none;
-    }
-  }
-
-  /* An earlier one is a thin bar with its name after it, or before it late on. */
-  .xp-job[data-minor] h3 {
-    width: auto;
-    min-width: 0;
-  }
-  .xp-job[data-minor] button {
-    display: flex;
-    align-items: center;
-    gap: 0.9rem;
-    max-width: 100%;
-    min-height: 44px;
-    white-space: nowrap;
-  }
-  .xp-job[data-minor] .xp-bar {
-    order: -1;
-    flex: none;
-    width: calc((var(--e) - var(--s)) * 1cqi - 4px);
-    min-width: 12px;
-    height: 10px;
-    border-radius: 5px;
-  }
-  .xp-job[data-minor] .xp-name {
-    font-size: 0.9rem;
-    font-weight: 500;
-  }
-  .xp-job[data-minor] .xp-post {
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .xp-job[data-minor]:is([data-at], :hover) .xp-name {
-    color: var(--lime);
-  }
-  .xp-job[data-minor][data-late] h3 {
-    margin-inline: 0 calc((100 - var(--e)) * 1cqi);
-  }
-  .xp-job[data-minor][data-late] button {
-    flex-direction: row-reverse;
-    margin-inline-start: auto;
-  }
-
-  /* Studies are outlined: they are there to read, not to open. */
-  .xp-study {
-    position: relative;
-    padding: 1.1rem;
-  }
-  .xp-study .xp-bar {
-    position: absolute;
-    inset: 0;
-    border: 1px solid #b7bd74;
-    border-radius: 14px;
-    background: none;
-    pointer-events: none;
-  }
-  .xp-school {
-    display: block;
-    margin-top: 0.35rem;
-    font-size: 0.76rem;
-  }
-  .xp-study .xp-period,
-  .xp-edu {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-
-  .xp-axis {
-    position: relative;
-    grid-column: 1;
-    grid-row: var(--axis);
-    height: 2.4rem;
-    margin-top: 1.1rem;
-    border-top: 1px solid #ffffff40;
-    font-size: 0.78rem;
-    font-variant-numeric: tabular-nums;
-    color: #cbcdad;
-  }
-  .xp-axis span {
-    position: absolute;
-    top: 0;
-    inset-inline-start: calc(var(--s) * 1%);
-    padding: 0.4rem 0.45rem 0;
-    border-inline-start: 1px solid #ffffff40;
-    white-space: nowrap;
-  }
-  .xp-axis .xp-today {
-    border-color: var(--lime);
-    color: var(--lime);
-  }
-  /* The chosen job's time, which slides along the axis to the next one. */
-  .xp-axis i {
-    position: absolute;
-    top: -2px;
-    inset-inline-start: calc(var(--s) * 1%);
-    width: calc((var(--e) - var(--s)) * 1% - 4px);
-    min-width: 12px;
-    height: 3px;
-    border-radius: 2px;
-    background: var(--lime);
-    transition:
-      inset-inline-start 0.5s var(--ease),
-      width 0.5s var(--ease);
-  }
-
-  .xp-panel {
-    grid-column: 1;
-    grid-row: calc(var(--axis) + 1);
-    margin-top: 1rem;
-    padding: clamp(1.8rem, 3vw, 2.75rem);
-    border-radius: 18px;
-    background: #1d200f;
-  }
-  .xp-meta {
-    margin-top: 0.7rem;
-  }
-  .xp-detail {
-    display: grid;
+  .st-detail:has(.st-made) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-    grid-template-rows: auto 1fr;
-    gap: 1.5rem clamp(2rem, 4.5vw, 4rem);
-  }
-  .xp-detail > :first-child,
-  .xp-did {
-    grid-column: 1;
-  }
-  .xp-made {
-    grid-area: 1 / 2 / span 2;
-  }
-  /* The first project is the picture; any other is a smaller one under it. */
-  .xp-made a:not(:first-child) {
-    grid-template: auto auto / 13rem 1fr;
-    align-content: center;
-    column-gap: 1.2rem;
-  }
-  .xp-made a:not(:first-child) .xp-shot {
-    grid-area: 1 / 1 / span 2;
-    margin: 0;
-  }
-  .xp-made a:not(:first-child) strong {
-    align-self: end;
-  }
-  .xp-made a:not(:first-child) > span {
-    align-self: start;
-  }
-}
-/* The thin bars start with the first job, so the heading stands before them. */
-@media (min-width: 1101px) {
-  .xp {
-    --head: 0rem;
-  }
-  /* The deck is wide and low: the job, what was done, and the projects. */
-  .xp-panel {
-    padding: clamp(1.5rem, 2.2vw, 2.1rem);
-  }
-  .xp-detail {
-    grid-template: auto / minmax(0, 1fr) minmax(0, 1.2fr);
-    gap: clamp(1.75rem, 3vw, 2.75rem);
-  }
-  .xp-detail:has(.xp-made) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr);
-  }
-  .xp-did {
-    grid-area: 1 / 2;
-  }
-  .xp-made {
-    grid-area: 1 / 3;
-  }
-  .xp-made a:not(:first-child) {
-    grid-template-columns: 9rem 1fr;
-  }
-  .xp-role {
-    font-size: clamp(1.5rem, 2vw, 1.9rem);
-  }
-  .xp-summary {
-    font-size: 0.95rem;
-  }
-  .xp-points {
-    gap: 0.5rem;
-    margin-bottom: 1.1rem;
-    font-size: 0.86rem;
-  }
-  .xp > .xp-title {
-    grid-area: 2 / 1 / span var(--minor-lanes);
-    max-width: calc(32 * 1cqi);
-    margin: 0;
   }
 }
 @media (max-width: 900px) {
-  .xp-axis,
-  .xp-role,
-  .xp-where {
-    display: none;
+  .st-row {
+    grid-template-columns: minmax(0, 1fr) 14px;
+    row-gap: 0.15rem;
+    align-content: center;
+    min-height: calc(5.2rem + var(--thick) * 0.62rem);
+    padding-block: 1.1rem;
   }
-  .xp-job,
-  .xp-study {
-    border-bottom: 1px solid var(--line);
-  }
-  /* The open job stands on a lighter ground, a little wider than its text. */
-  .xp-job {
-    position: relative;
-    isolation: isolate;
-  }
-  .xp-job::before {
-    content: "";
-    position: absolute;
-    inset: 0 calc(var(--pad) * -0.6);
-    z-index: -1;
-    border-radius: 14px;
-    background: #414a1c;
-    opacity: 0;
-    transition: opacity 0.25s var(--ease);
-  }
-  .xp-job:has(button[aria-expanded="true"])::before {
-    opacity: 1;
-  }
-  .xp-job button {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    width: 100%;
-    padding-top: 1.25rem;
-  }
-  .xp-job :is(.xp-name, .xp-post, .xp-period) {
+  .st-row > :not(.st-sign) {
     grid-column: 1;
   }
-  .xp-name {
-    font-size: 1.15rem;
-  }
-  .xp-post {
-    font-size: 0.9rem;
-  }
-  .xp-job[data-minor] .xp-name {
-    font-size: 0.95rem;
-    font-weight: 500;
-  }
-  .xp-job[data-minor] .xp-post {
-    font-size: 0.82rem;
-  }
-  .xp-period {
-    font-size: 0.8rem;
-    color: #cbcdad;
-  }
-  .xp-sign {
+  .st-sign {
     grid-area: 1 / 2 / span 3;
-    margin-inline-end: 4px;
   }
-  .xp-bar {
-    display: block;
-    grid-column: 1 / -1;
-    width: calc((var(--e) - var(--s)) * 1cqi);
-    min-width: 14px;
-    height: 4px;
-    margin-top: 1.1rem;
-    margin-inline-start: min(calc(var(--s) * 1cqi), calc(100cqi - 14px));
-    border-radius: 2px;
-  }
-  .xp-panel {
-    padding: 1.1rem 0 1.8rem;
-  }
-  .xp-made,
-  .xp-did {
-    margin-top: 1.5rem;
-  }
-  .xp-edu {
-    margin-top: 3rem;
-  }
-  .xp .xp-edu {
-    font-family: Georgia, serif;
-    font-size: 1.35rem;
-    letter-spacing: -0.03em;
-  }
-  .xp-study {
-    padding-top: 1.25rem;
-  }
-  .xp-study :is(strong, .xp-school, .xp-period) {
-    display: block;
+  .st-made {
+    max-width: 38rem;
   }
 }
 
@@ -2685,8 +2364,8 @@ button[aria-expanded="true"] .xp-sign::after {
   .p2-ask button,
   .quick a,
   .card-meta a,
-  .xp-meta a,
-  .xp-made a,
+  .st-facts a,
+  .st-made a,
   .p2-chat :is(button, input),
   .p2-ai-launch,
   .study-next a,
@@ -2701,7 +2380,7 @@ button[aria-expanded="true"] .xp-sign::after {
   .p2-mast .mark,
   .quick a,
   .card-meta a,
-  .xp-meta a,
+  .st-facts a,
   .p2-ai-launch,
   .site-foot a {
     display: inline-flex;
