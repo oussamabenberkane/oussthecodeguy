@@ -389,10 +389,10 @@
     #000000e6 calc(var(--melt) * 1.6), #000 calc(var(--melt) * 2);
   isolation: isolate;
 }
-.melt :is(.hero-scene, .project-scene, .band, .p2-skills) {
+.melt :is(.hero-scene, .pair, .band, .p2-skills) {
   position: relative;
 }
-.melt :is(.hero-scene, .project-scene, .band, .p2-skills)::before {
+.melt :is(.hero-scene, .pair, .band, .p2-skills)::before {
   content: "";
   position: absolute;
   inset: calc(var(--melt) * -1) 0;
@@ -417,7 +417,7 @@
 /* ---- sections: the same space above and below each one --------------- */
 .band,
 .p2-skills,
-.main-card {
+.pair {
   padding: var(--space) var(--pad);
 }
 .band-in {
@@ -468,44 +468,58 @@
   transform: translateY(24px);
 }
 
-/* ---- headline projects ---------------------------------------------- */
+/* ---- headline projects ----------------------------------------------
+   Side by side on one ground: each half keeps its project's colour. --a and
+   --b are where the first and second stand, so the colours follow them in
+   Arabic, and on a narrow screen, where they stack. */
 .p2 .pair {
   color: var(--ink2);
 }
-.main-card {
+.pair {
+  --a: 22% 45%;
+  --b: 78% 55%;
+  --turn: 90deg;
+  --ground: radial-gradient(ellipse at var(--a), #633277, transparent 55%),
+    radial-gradient(ellipse at var(--b), #1f5c38, transparent 55%),
+    linear-gradient(var(--turn), #2a1939, #0d2b29);
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  align-items: center;
-  gap: 5vw;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(2rem, 4vw, 3.5rem);
 }
-.project-scene {
-  --ground: radial-gradient(ellipse at 80% 50%, #633277, transparent 68%),
-    linear-gradient(#2b1436, #1d2340);
+[dir="rtl"] .pair {
+  --a: 78% 45%;
+  --b: 22% 55%;
+  --turn: 270deg;
 }
-.project-scene:nth-child(even) {
-  --ground: radial-gradient(ellipse at 20% 50%, #1f5c38, transparent 68%),
-    linear-gradient(#0e2c20, #0a2d33);
+.main-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
 }
-.project-scene:nth-child(even) .main-card {
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-}
-.main-card:focus-visible { outline-offset: -5px; }
 .main-media {
   position: relative;
   isolation: isolate;
   aspect-ratio: 16 / 9;
-  border-radius: clamp(12px, 1.5vw, 24px);
+  border-radius: clamp(12px, 1.3vw, 20px);
   overflow: hidden;
   background: var(--sea);
   box-shadow: 0 24px 60px #0004;
   outline: 1px solid #ffffff24;
 }
-.project-scene:nth-child(odd) .main-media { order: 1; }
-.main-copy h2 { font-size: clamp(4rem, 7.5vw, 7rem); }
+/* Fills the column, so the two metrics, tags and buttons stay level. */
+.main-copy {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.main-copy .caption { margin-bottom: 0.5rem; }
+.main-copy h2 { font-size: clamp(2.4rem, 3.8vw, 3.5rem); }
 .main-text {
-  margin: 1rem 0 1.4rem;
-  font-size: clamp(1rem, 1.25vw, 1.2rem);
-  max-width: 36ch;
+  margin: 0.6rem 0 auto;
+  padding-bottom: 0.8rem;
+  font-size: clamp(0.95rem, 1.1vw, 1.05rem);
+  max-width: 48ch;
 }
 .main-copy .metric { color: var(--lime); font-size: 1rem; }
 .main-copy .metric b { font-size: 1.4em; }
@@ -513,7 +527,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: .4rem 1rem;
-  margin: .65rem 0 2rem;
+  margin: .5rem 0 1.1rem;
   font-size: .85rem;
   color: var(--soft);
 }
@@ -532,15 +546,14 @@
 .main-card:is(:hover, :focus-visible) .cta { background: var(--lime); }
 .main-card:is(:hover, :focus-visible) .cta i { transform: translate(2px, -2px); }
 
-@media (max-width: 900px) {
-  .main-card, .project-scene:nth-child(even) .main-card {
-    grid-template-columns: 1fr;
-    align-content: center;
-    gap: 2.5rem;
+@media (max-width: 800px) {
+  .pair {
+    --a: 50% 25%;
+    --b: 50% 75%;
+    --turn: 180deg;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3.5rem;
   }
-  .project-scene:nth-child(odd) .main-media { order: 0; }
-  .main-copy h2 { font-size: clamp(3.5rem, 10vw, 5rem); }
-  .main-text { max-width: 48ch; }
 }
 
 /* ---- more projects --------------------------------------------------- */
@@ -2556,7 +2569,6 @@ button[aria-expanded="true"] .xp-sign::after {
     padding: 0.5rem 0.8rem;
     min-height: 38px;
   }
-  .pair,
   .study-editorial {
     grid-template-columns: 1fr;
   }

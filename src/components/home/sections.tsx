@@ -32,34 +32,32 @@ export function Work({ lang, t, projects }: Props & { projects: SiteProject[] })
   return (
     <section id="work" aria-label={t.nav[0]}>
       <div className="pair">
-        {main.map((p, i) => (
-          <div className="project-scene" data-project={p.slug} key={p.slug} style={idx(i)}>
-            <Link href={link(p)} className="main-card" style={idx(i)}>
-              <div className="main-media">
-                <Media project={p} sizes="(max-width:900px) 95vw, 60vw" />
-              </div>
-              <div className="main-copy">
-                <p className="caption">
-                  {t.mainLabel} / {p.year}
+        {main.map((p) => (
+          <Link href={link(p)} className="main-card" key={p.slug}>
+            <div className="main-media">
+              <Media project={p} sizes="(max-width:800px) 95vw, 45vw" />
+            </div>
+            <div className="main-copy">
+              <p className="caption">
+                {t.mainLabel} / {p.year}
+              </p>
+              <h2>{p.title.replace(" Platform", "")}</h2>
+              <p className="main-text">{p.summary}</p>
+              {p.metric?.value && (
+                <p className="metric">
+                  <b>{p.metric.value}</b> {t.metrics[p.metric.label] ?? p.metric.label}
                 </p>
-                <h2>{p.title.replace(" Platform", "")}</h2>
-                <p className="main-text">{p.summary}</p>
-                {p.metric?.value && (
-                  <p className="metric">
-                    <b>{p.metric.value}</b> {t.metrics[p.metric.label] ?? p.metric.label}
-                  </p>
-                )}
-                <ul className="chips">
-                  {p.stack.slice(0, 4).map((s) => (
-                    <li key={s}>{s}</li>
-                  ))}
-                </ul>
-                <span className="cta">
-                  {read(p)} <i aria-hidden="true">↗</i>
-                </span>
-              </div>
-            </Link>
-          </div>
+              )}
+              <ul className="chips">
+                {p.stack.slice(0, 4).map((s) => (
+                  <li key={s}>{s}</li>
+                ))}
+              </ul>
+              <span className="cta">
+                {read(p)} <i aria-hidden="true">↗</i>
+              </span>
+            </div>
+          </Link>
         ))}
       </div>
 
