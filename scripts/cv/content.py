@@ -10,7 +10,7 @@ PROJECTS = [
     ("IDS Delivery Management", "idslivraisonexpress.com", "Delivery tracking with photo proof, geolocation and reports.", "Suivi des livraisons avec preuve photo, géolocalisation et rapports.", "تتبّع الشحنات مع إثبات التسليم بالصور وتحديد الموقع والتقارير."),
     ("MyStay", "mystay.website", "Multilingual hotel operations and guest services platform.", "Plateforme multilingue de gestion hôtelière et de services aux clients.", "منصة متعددة اللغات لإدارة الفنادق وخدمات النزلاء."),
     ("Esprit Livre", "espritlivre.com", "Multilingual bookstore with catalog search, checkout and inventory management.", "Librairie multilingue avec recherche, commande en ligne et gestion du stock.", "متجر كتب متعدد اللغات للبحث في الفهرس وإتمام الطلبات وإدارة المخزون."),
-    ("Barreau de Béjaïa", "barreaubejaia.com", "Multilingual professional portal for announcements, council news and documents.", "Portail multilingue pour les annonces, les actualités du conseil et les documents professionnels.", "بوابة مهنية متعددة اللغات للإعلانات وأخبار المجلس والوثائق."),
+    ("Barreau de Béjaïa", "", "Multilingual professional portal for announcements, council news and documents.", "Portail multilingue pour les annonces, les actualités du conseil et les documents professionnels.", "بوابة مهنية متعددة اللغات للإعلانات وأخبار المجلس والوثائق."),
 ]
 
 
@@ -25,7 +25,7 @@ def populate(en, fr, ar):
             dict(role="Full-Stack Engineer", org="Freelance · Remote", date="Dec 2025 — Present",
                  b=["Built Orkestra with Yani Ferhaten to help Swiss insurance teams manage renewals and follow up on overdue payments with AI.",
                     "Started FlowZone for a client and continued it as a personal project after the engagement ended."]),
-            dict(role="Full-Stack Developer", org="Wedey · Remote", date="Jan 2026 — Nov 2026",
+            dict(role="Full-Stack Engineer", org="Wedey · Remote", date="Jan 2026 — Nov 2026",
                  b=["As a full-stack engineer, built a public AI recruitment SaaS with Next.js, TypeScript, Supabase and PostgreSQL.",
                     "Developed job management, skill matching, recruiter dashboards, candidate screening and onboarding."]),
             dict(role="Backend Engineer", org="Tech-Instinct", date="Nov 2023 — Jan 2026",
@@ -43,7 +43,7 @@ def populate(en, fr, ar):
             dict(role="Ingénieur Full-Stack", org="Freelance · À distance", date="Déc. 2025 — Aujourd’hui",
                  b=["Avec Yani Ferhaten, j’ai développé Orkestra pour aider les courtiers suisses à préparer les renouvellements et à suivre les impayés grâce à l’IA.",
                     "J’ai lancé FlowZone pour un client et poursuivi son développement à titre personnel après la mission."]),
-            dict(role="Développeur Full-Stack", org="Wedey · À distance", date="Janv. 2026 — Nov. 2026",
+            dict(role="Ingénieur Full-Stack", org="Wedey · À distance", date="Janv. 2026 — Nov. 2026",
                  b=["Ingénieur full-stack, j’ai développé une plateforme SaaS publique de recrutement assisté par IA avec Next.js, TypeScript, Supabase et PostgreSQL.",
                     "J’ai conçu la gestion des offres, la correspondance des compétences, les tableaux de bord, la présélection et le parcours d’accueil."]),
             dict(role="Ingénieur Backend", org="Tech-Instinct", date="Nov. 2023 — Janv. 2026",
@@ -53,7 +53,7 @@ def populate(en, fr, ar):
     ar.update(
         lang="ar", title="مهندس تطوير متكامل · الذكاء الاصطناعي التطبيقي والأتمتة",
         contact=[en["contact"][0], "بجاية، الجزائر", *en["contact"][2:]],
-        details=[("الجنسية","جزائرية"), ("اللغات","القبائلية لغة أم، العربية والإنجليزية بطلاقة، الفرنسية بمستوى مهني"), ("نمط العمل","دوام كامل عن بُعد"), ("التوقيت","توقيت الجزائر، غرينتش +١")],
+        details=[("الجنسية","جزائرية"), ("اللغات","القبائلية لغة أم، العربية والإنجليزية بطلاقة، الفرنسية بمستوى مهني"), ("نمط العمل","عن بُعد · عقد أو دوام كامل"), ("التوقيت","توقيت الجزائر، غرينتش +١")],
         sec=["نبذة عني","المهارات التقنية","الخبرة المهنية","مشاريع مختارة","التعليم","المشاركة المجتمعية"],
         skills=[(label, items, highlight) for label, (_, items, highlight) in zip(
             ["الأنظمة الخلفية","واجهات المستخدم","البيانات والسحابة","مهارات أخرى"], en["skills"])],
@@ -65,7 +65,7 @@ def populate(en, fr, ar):
             dict(role="مهندس تطوير متكامل", org="عمل حر · عن بُعد", date="ديسمبر 2025 — حتى الآن",
                  b=["طوّرت Orkestra مع Yani Ferhaten لمساعدة وسطاء التأمين في سويسرا على تجديد العقود ومتابعة المتأخرات بالذكاء الاصطناعي.",
                     "بدأت تطوير FlowZone لعميل ثم واصلته كمشروع شخصي بعد انتهاء التعاقد."]),
-            dict(role="مطوّر تطبيقات متكاملة", org="Wedey · عن بُعد", date="يناير 2026 — نوفمبر 2026",
+            dict(role="مهندس تطوير متكامل", org="Wedey · عن بُعد", date="يناير 2026 — نوفمبر 2026",
                  b=["بصفتي مهندس تطوير متكامل، بنيت منصة توظيف متاحة للجمهور تعتمد على الذكاء الاصطناعي باستخدام Next.js وTypeScript وSupabase وPostgreSQL.",
                     "طوّرت إدارة عروض العمل ومطابقة المهارات ولوحات المتابعة وفرز الطلبات وتهيئة المستخدمين الجدد."]),
             dict(role="مهندس أنظمة خلفية", org="Tech-Instinct", date="نوفمبر 2023 — يناير 2026",

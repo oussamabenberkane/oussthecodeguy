@@ -81,8 +81,8 @@ EN = dict(
     details=[
         ("Nationality", "Algerian"),
         ("Languages", "Arabic & English — fluent · French — professional · Kabyle — native"),
-        ("Availability", "Immediate · full-time · fully remote"),
-        ("Time zone", "GMT+1 · flexible hours, full overlap with GMT+3 business hours"),
+        ("Availability", "Fully remote · contract or full-time"),
+        ("Time zone", "GMT+1 · flexible hours for Europe, Gulf and North American teams"),
     ],
     sec=["Profile", "Core Skills", "Professional Experience", "Selected Projects", "Education", "Community & Volunteering"],
     skills=[
@@ -110,8 +110,8 @@ FR = dict(
     details=[
         ("Nationalité", "Algérienne"),
         ("Langues", "Arabe & anglais — courant · Français — professionnel · Kabyle — natif"),
-        ("Disponibilité", "Immédiate · temps plein · 100 % télétravail"),
-        ("Fuseau horaire", "GMT+1 · horaires flexibles, chevauchement total avec les heures de bureau GMT+3"),
+        ("Disponibilité", "100 % télétravail · mission ou temps plein"),
+        ("Fuseau horaire", "GMT+1 · horaires flexibles pour l'Europe, le Golfe et l'Amérique du Nord"),
     ],
     sec=["Profil", "Compétences clés", "Expérience professionnelle", "Projets sélectionnés", "Formation", "Engagement associatif"],
     skills=[
@@ -155,7 +155,7 @@ def render(c):
     out.append('<div class="page2"></div>' + sec(4, s[3]) + '<div class="projects">')
     for p in c["projects"]:
         out.append(f'<div class="proj"><div class="t">{e(p["t"])}</div>'
-                   f'<div class="d">{e(p["d"])}</div><a href="https://{p["l"]}">{p["l"]}</a></div>')
+                   f'<div class="d">{e(p["d"])}</div>' + (f'<a href="https://{p["l"]}">{p["l"]}</a>' if p["l"] else "") + "</div>")
     out.append("</div>")
     out.append('<div class="two"><div>' + sec(5, s[4]))
     for d in c["edu"]:
