@@ -68,6 +68,7 @@ a { color: inherit; text-decoration: none; }
 .proj-page .page-tag { position: absolute; top: 8mm; right: 16mm; font-size: 6.5pt; color: #1FBF54; letter-spacing: 3px; text-transform: uppercase; font-weight: 700; }
 .proj-hero { width: 100%; height: 82mm; border-radius: 3mm; overflow: hidden; margin-bottom: 5mm; border: 0.4mm solid #E2E0D6; }
 .proj-hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.proj-hero img[alt="Wedey"] { object-position: top; }  /* keeps the headline in the picture whole */
 .proj-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 2mm; }
 .proj-header h2 { font-size: 22pt; font-weight: 800; letter-spacing: 1px; }
 .proj-header .year { font-size: 10pt; font-weight: 700; color: #1FBF54; }
