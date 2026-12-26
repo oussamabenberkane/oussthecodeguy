@@ -2,7 +2,6 @@
 
 import type { Metadata } from "next";
 import { SITE, alternates, pathFor, type Lang } from "./i18n";
-import { translations } from "./translations";
 
 const HOME: Record<Lang, { title: string; description: string; locale: string }> = {
   en: {
@@ -59,37 +58,6 @@ export function pageMetadata(
       images: [image.url],
     },
   };
-}
-
-const SECTIONS = {
-  skills: {
-    at: 1, // its place in the navbar
-    en: "What I build: full-stack platforms, AI features and cloud systems, and the tools I use for them.",
-    fr: "Ce que je construis : plateformes full-stack, fonctions d’IA et systèmes cloud, et les outils que j’utilise.",
-    ar: "ما أبنيه: منصات متكاملة وميزات ذكاء اصطناعي وأنظمة سحابية، والأدوات التي أستعملها.",
-  },
-  journey: {
-    at: 2,
-    en: "The jobs I have held and what I studied, on one timeline.",
-    fr: "Les postes que j’ai occupés et mes études, sur une même frise.",
-    ar: "الوظائف التي شغلتها ودراستي، على خط زمني واحد.",
-  },
-  about: {
-    at: 3,
-    en: "Off the clock in Béjaïa: music, basketball, games, code and books.",
-    fr: "En dehors du travail à Béjaïa : musique, basket, jeux, code et livres.",
-    ar: "خارج العمل في بجاية: الموسيقى وكرة السلة والألعاب والبرمجة والكتب.",
-  },
-};
-
-/** Metadata for the page of one section. */
-export function sectionMetadata(lang: Lang, section: keyof typeof SECTIONS): Metadata {
-  const page = SECTIONS[section];
-  const name = lang === "ar" ? "أسامة بن بركان" : "Oussama Benberkane";
-  return pageMetadata(lang, `/${section}`, {
-    title: `${translations[lang].nav[page.at]} — ${name}`,
-    description: page[lang],
-  });
 }
 
 /** Defaults for every page of a language, and the home page's own metadata. */

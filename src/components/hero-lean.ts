@@ -7,7 +7,7 @@ import { type RefObject, useEffect } from "react";
  * the screen, and portfolio2.css moves each layer by them. Eased, and at rest
  * once it arrives. Nothing here follows the scroll.
  */
-export function useHeroLean(root: RefObject<HTMLDivElement | null>, page: string) {
+export function useHeroLean(root: RefObject<HTMLDivElement | null>) {
   useEffect(() => {
     const hero = root.current?.querySelector<HTMLElement>(".hero");
     if (!hero) return;
@@ -64,5 +64,5 @@ export function useHeroLean(root: RefObject<HTMLDivElement | null>, page: string
       page.removeEventListener("pointerleave", leave);
       reduce.removeEventListener("change", still);
     };
-  }, [root, page]); // the hero is a new element after coming back to the home page
+  }, [root]);
 }

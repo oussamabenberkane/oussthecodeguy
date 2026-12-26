@@ -7,6 +7,10 @@
   --accent: #bdf345;
   --accent-ink: #c3ef72;
 }
+/* The public site is warm; the admin, which shares this file, stays navy. */
+html.site {
+  --bg: #17110e;
+}
 
 html {
   -webkit-font-smoothing: antialiased;

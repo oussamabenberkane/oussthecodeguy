@@ -25,7 +25,7 @@ export default function SkillsTabs({ label, title, text, names, children }: {
     <>
       <div className="page-head" data-reveal>
         <div>
-          <h1>{title}</h1>
+          <h2>{title}</h2>
           <p>{text}</p>
         </div>
         <div className="p2-tabs" role="tablist" aria-label={label} onKeyDown={move}>

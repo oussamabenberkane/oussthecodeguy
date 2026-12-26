@@ -2,23 +2,23 @@
    Portfolio — dark only.
    Proportions: the hero is one screen tall minus --peek, so the first project
    shows beneath the fold. Every section after it is as tall as its content,
-   with the same --space above and below. Skills, Journey and About, which have
-   their own pages, fill one screen.
+   with the same --space above and below. Skills, Journey and About are a little
+   shorter than the screen, so the next one shows.
 ------------------------------------------------------------------- */
 .p2,
 .study-page {
-  --sea: #09253a;
-  --deep: #061c2d;
+  --sea: #17110e;
+  --deep: #100b09;
   --lime: #bdf345;
   --pad: max(6vw, (100vw - 1200px) / 2);
   --peek: 56px;
   --space: clamp(4rem, 9svh, 5.5rem);
   --nav: 60px;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --bg2: #0b293e;
-  --panel: #10344c;
+  --bg2: #1e1612;
+  --panel: #2c211b;
   --ink2: #f8f6ee;
-  --soft: #b6c6d1;
+  --soft: #cfc2b4;
   --line: #ffffff26;
   --link: #c3ef72;
   color: var(--ink2);
@@ -66,7 +66,6 @@
   text-wrap: balance;
 }
 .p2 h2,
-.p2 :where(.sec-head) h1,
 .study-page h2 {
   font-size: clamp(1.9rem, 3.2vw, 3rem);
   line-height: 1.05;
@@ -123,7 +122,7 @@
   justify-content: space-between;
   height: var(--nav);
   color: white;
-  background: linear-gradient(#061928e3, #06192880 65%, transparent);
+  background: linear-gradient(#17110ee3, #17110e80 65%, transparent);
   padding-inline: var(--pad);
   font-size: 0.85rem;
   font-weight: 500;
@@ -135,7 +134,7 @@
 }
 .p2-mast[data-solid="true"],
 .study-nav {
-  background: #09253af0;
+  background: #17110ef0;
   backdrop-filter: blur(14px);
   box-shadow: 0 1px 0 #ffffff14;
 }
@@ -301,8 +300,8 @@
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(90deg, #061626e6, #061626aa 39%, transparent 72%),
-    linear-gradient(0deg, #071f33ed, transparent 55%);
+    linear-gradient(90deg, #15100de6, #15100daa 39%, transparent 72%),
+    linear-gradient(0deg, #17110eed, transparent 55%);
 }
 [dir="rtl"] .photo-frame,
 [dir="rtl"] .hero:before {
@@ -327,7 +326,7 @@
   background: #fffdf8;
   border-radius: 12px;
   color: var(--sea);
-  box-shadow: 0 12px 40px #00132738;
+  box-shadow: 0 12px 40px #0d070438;
 }
 .p2-ask input {
   flex: 1;
@@ -402,18 +401,13 @@
   pointer-events: none;
 }
 .melt .hero-scene {
-  --ground: #0a2031;
+  --ground: #17110e;
 }
 /* nothing above the first section of a page */
 .melt > :first-child::before {
   top: 0;
   mask-image: none;
 }
-/* A section that opens its own page starts below the navbar. */
-.p2 .melt > :is(.p2-skills, .band):first-child {
-  padding-top: calc(var(--nav) + 2rem);
-}
-
 /* ---- sections: the same space above and below each one --------------- */
 .band,
 .p2-skills,
@@ -432,29 +426,28 @@
   color: var(--soft);
   max-width: 34em;
 }
-/* Each section takes its colour from what it shows: FlowZone's plum dusk,
-   Voteer's green, the blue of the project cards, indigo for the services' points
-   of light, petrol for the journey, and the lamp-lit amber of the photo at home.
-   The ground drifts from top to bottom towards the hue of the next section, and
-   the melt does the rest; the last one cools down for the night footer. --shade is
-   the flat colour behind the reels' captions. */
+/* Warm earth, after the lamp and desk in the hero and the rock of Béjaïa:
+   terracotta for the project cards, bronze for the services' points of light,
+   olive for the journey and oxblood for the lamp-lit ledge. Each ground drifts
+   from top to bottom towards the hue of the next section, and the melt does the
+   rest. --shade is the flat colour behind the reels' captions. */
 .gallery {
-  --ground: radial-gradient(ellipse at 75% 40%, #17507f, transparent 68%),
-    linear-gradient(#0a2c40, #10264c);
+  --ground: radial-gradient(ellipse at 75% 40%, #7a3822, transparent 68%),
+    linear-gradient(#451f15, #42260f);
 }
 .p2-skills {
-  --shade: #1f1d49;
-  --ground: radial-gradient(ellipse at 70% 50%, #383a8a, transparent 68%),
-    linear-gradient(#171f4a, #261b48);
+  --shade: #3b2a0f;
+  --ground: radial-gradient(ellipse at 70% 50%, #6d4f16, transparent 68%),
+    linear-gradient(#3e2a0e, #332e11);
 }
 .p2-journey {
-  --ground: radial-gradient(ellipse at 75% 35%, #135763, transparent 68%),
-    linear-gradient(#0a3741, #0b2a3a);
+  --ground: radial-gradient(ellipse at 75% 35%, #4b5a21, transparent 68%),
+    linear-gradient(#2b3115, #2d2116);
 }
 .p2-about {
-  --shade: #321a1d;
-  --ground: radial-gradient(ellipse at 75% 50%, #6b3820, transparent 68%),
-    linear-gradient(#3a1a1a, #261b24);
+  --shade: #421723;
+  --ground: radial-gradient(ellipse at 75% 50%, #752339, transparent 68%),
+    linear-gradient(#431723, #2a131a);
 }
 
 /* scroll reveal (only armed once JS is running) */
@@ -572,7 +565,7 @@
   transition: opacity 0.7s linear;
 }
 /* Lift the baked-in #141414 backdrop to black, then composite both the
-   poster and the crossfading videos over their local navy surface. */
+   poster and the crossfading videos over their local surface. */
 .loopvideo[data-blend-backdrop] {
   background-color: transparent;
   filter: contrast(1.18);
@@ -587,7 +580,7 @@
   width: 1.9rem;
   height: 1.9rem;
   border-radius: 50%;
-  background: #04131fb8;
+  background: #120c09b8;
   border: 1px solid #ffffff40;
   transition: opacity 0.3s;
   pointer-events: none;
@@ -663,7 +656,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(transparent 40%, #061c2dc4);
+  background: linear-gradient(transparent 40%, #100b09c4);
   pointer-events: none;
 }
 /* Keep the map and 3D controls inside the wider 16:9 recording. */
@@ -686,7 +679,7 @@
 .card:hover .preview {
   transform: translateY(-4px);
   border-color: #bdf34580;
-  box-shadow: 0 18px 40px #00101f66;
+  box-shadow: 0 18px 40px #0d070466;
 }
 .card:hover .preview img,
 .card:hover .preview .loopvideo {
@@ -724,7 +717,7 @@
 }
 .card > p {
   max-width: 34em;
-  color: #dbe5ea;
+  color: #e9e0d6;
 }
 .card .card-meta {
   display: flex;
@@ -778,20 +771,21 @@
   color: var(--link);
 }
 
-/* ---- skills, journey and about: one screen each -------------------------- */
-/* Each fills the screen, and what is under its heading takes the height that is
-   left. Nothing is cut off: on a screen too low for its content the page grows. */
+/* ---- skills, journey and about: a little under a screen each ------------ */
+/* What is under each heading takes the height that is left, and the next section
+   shows below. Nothing is cut off: on a screen too low for its content the
+   section grows. */
 .p2-skills,
 .p2-journey,
 .p2-about {
-  --top: clamp(1.25rem, 5svh, 4rem); /* the air under the navbar */
+  --tall: min(90svh, 66rem);
 }
 @media (min-width: 760px) {
   .p2-skills,
   .p2-about {
     display: flex;
     flex-direction: column;
-    min-height: min(100svh, 72rem);
+    min-height: var(--tall);
   }
   .p2-skills-panel:not([hidden]),
   .p2-about .svc {
@@ -800,19 +794,12 @@
 }
 @media (min-width: 901px) {
   .p2-journey {
-    min-height: min(100svh, 72rem);
-  }
-}
-@media (max-width: 759px) {
-  .p2-skills,
-  .p2-journey,
-  .p2-about {
-    --top: clamp(2.5rem, 10svh, 7rem);
+    min-height: var(--tall);
   }
 }
 
 /* ---- skills -------------------------------------------------------- */
-/* ---- the heading of the Skills and About pages ------------------------- */
+/* ---- the heading of the Skills and About sections ------------------------- */
 /* Above the reel's canvas, which reaches up behind it. */
 .page-head {
   position: relative;
@@ -824,11 +811,11 @@
   gap: 1.75rem 3rem;
   margin-bottom: clamp(1.25rem, 4svh, 3rem);
 }
-.p2 .page-head h1 {
+.p2 .page-head h2 {
   font-size: clamp(2.5rem, min(5.4vw, 8.5svh), 4.75rem);
   line-height: 1.02;
 }
-.p2[dir="rtl"] .page-head h1 {
+.p2[dir="rtl"] .page-head h2 {
   line-height: 1.3;
 }
 .page-head p {
@@ -851,9 +838,6 @@
   .p2-about .page-head p {
     margin-top: 0;
   }
-}
-.p2 .melt > :is(.p2-skills, .p2-journey, .p2-about):first-child {
-  padding-top: calc(var(--nav) + var(--top));
 }
 .p2-tabs {
   display: flex;
@@ -998,17 +982,17 @@
   container-type: inline-size;
   overflow-anchor: none; /* career-map.tsx keeps the tapped row in place itself */
 }
-.xp h1 {
+.xp .xp-title {
   font-size: clamp(2.3rem, 3.9vw, 3.1rem);
   line-height: 1.05;
   margin-bottom: 2rem;
 }
-.xp h2 {
+.xp h3 {
   font: inherit;
   letter-spacing: normal;
 }
 .xp-bar {
-  background: #6fb0b8;
+  background: #b7bd74;
   transform-origin: left;
   transition:
     background 0.25s,
@@ -1039,7 +1023,7 @@
 .xp-post {
   font-size: 0.82rem;
   line-height: 1.35;
-  color: #d3e6e9;
+  color: #e6e6cf;
 }
 .xp-sign {
   position: relative;
@@ -1064,7 +1048,7 @@ button[aria-expanded="true"] .xp-sign::after {
 .xp-study p {
   font-size: 0.82rem;
   line-height: 1.35;
-  color: #b9d0d6;
+  color: #cbcdad;
 }
 .xp-study strong {
   font-weight: 500;
@@ -1095,7 +1079,7 @@ button[aria-expanded="true"] .xp-sign::after {
   flex-wrap: wrap;
   gap: 0.15rem 1.2rem;
   font-size: 0.85rem;
-  color: #b9d0d6;
+  color: #cbcdad;
 }
 .xp-meta bdi.xp-where {
   font-weight: 600;
@@ -1121,7 +1105,7 @@ button[aria-expanded="true"] .xp-sign::after {
   padding-inline-start: 1.1rem;
   list-style: disc;
   font-size: 0.9rem;
-  color: #dbe8eb;
+  color: #e8e8d4;
 }
 .xp-points li::marker {
   color: var(--lime);
@@ -1131,7 +1115,7 @@ button[aria-expanded="true"] .xp-sign::after {
   flex-wrap: wrap;
   gap: 0.2rem 1.2rem;
   font-size: 0.82rem;
-  color: #b9d0d6;
+  color: #cbcdad;
 }
 [dir="rtl"] .xp-stack {
   justify-content: flex-end;
@@ -1183,7 +1167,7 @@ button[aria-expanded="true"] .xp-sign::after {
     --head: 5.5rem;
     --block: clamp(
       156px,
-      (100svh - var(--nav) - var(--top) - var(--space) - var(--head) - var(--minor-lanes) * 48px - 6.9rem) /
+      (var(--tall) - var(--space) * 2 - var(--head) - var(--minor-lanes) * 48px - 6.9rem) /
         (var(--axis) - 2 - var(--minor-lanes)),
       22rem
     );
@@ -1196,10 +1180,10 @@ button[aria-expanded="true"] .xp-sign::after {
   .xp-job {
     display: contents;
   }
-  .xp > h1 {
+  .xp > .xp-title {
     grid-area: 1 / 1;
   }
-  .xp-job h2,
+  .xp-job h3,
   .xp-study {
     grid-column: 1;
     grid-row: var(--row);
@@ -1213,7 +1197,7 @@ button[aria-expanded="true"] .xp-sign::after {
   }
 
   /* A main job is a block with its name inside. */
-  .xp-job:not([data-minor]) h2 {
+  .xp-job:not([data-minor]) h3 {
     container-type: inline-size;
   }
   .xp-job:not([data-minor]) button {
@@ -1234,10 +1218,10 @@ button[aria-expanded="true"] .xp-sign::after {
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: #1d6f7b;
+    background: #5c6a27;
   }
   .xp-job:not([data-minor]) button:hover .xp-bar {
-    background: #267f8c;
+    background: #6c7c2f;
   }
   .xp-job[data-at]:not([data-minor]) button .xp-bar {
     background: var(--lime);
@@ -1257,11 +1241,11 @@ button[aria-expanded="true"] .xp-sign::after {
   .xp-job[data-at]:not([data-minor]) .xp-sign::before {
     background: var(--deep);
   }
-  .xp-job:not([data-minor]) h2,
+  .xp-job:not([data-minor]) h3,
   .xp-study {
     margin-top: 2.6rem;
   }
-  .xp[data-open] :is(.xp-job:not([data-minor]) h2, .xp-study) {
+  .xp[data-open] :is(.xp-job:not([data-minor]) h3, .xp-study) {
     margin-top: 1.25rem;
   }
   @media (pointer: fine) {
@@ -1286,7 +1270,7 @@ button[aria-expanded="true"] .xp-sign::after {
   }
 
   /* An earlier one is a thin bar with its name after it, or before it late on. */
-  .xp-job[data-minor] h2 {
+  .xp-job[data-minor] h3 {
     width: auto;
     min-width: 0;
   }
@@ -1317,7 +1301,7 @@ button[aria-expanded="true"] .xp-sign::after {
   .xp-job[data-minor]:is([data-at], :hover) .xp-name {
     color: var(--lime);
   }
-  .xp-job[data-minor][data-late] h2 {
+  .xp-job[data-minor][data-late] h3 {
     margin-inline: 0 calc((100 - var(--e)) * 1cqi);
   }
   .xp-job[data-minor][data-late] button {
@@ -1333,7 +1317,7 @@ button[aria-expanded="true"] .xp-sign::after {
   .xp-study .xp-bar {
     position: absolute;
     inset: 0;
-    border: 1px solid #6fb0b8;
+    border: 1px solid #b7bd74;
     border-radius: 14px;
     background: none;
     pointer-events: none;
@@ -1361,7 +1345,7 @@ button[aria-expanded="true"] .xp-sign::after {
     border-top: 1px solid #ffffff40;
     font-size: 0.78rem;
     font-variant-numeric: tabular-nums;
-    color: #b9d0d6;
+    color: #cbcdad;
   }
   .xp-axis span {
     position: absolute;
@@ -1396,7 +1380,7 @@ button[aria-expanded="true"] .xp-sign::after {
     margin-top: 1rem;
     padding: clamp(1.8rem, 3vw, 2.75rem);
     border-radius: 18px;
-    background: #082a35;
+    background: #1d200f;
   }
   .xp-meta {
     margin-top: 0.7rem;
@@ -1467,7 +1451,7 @@ button[aria-expanded="true"] .xp-sign::after {
     margin-bottom: 1.1rem;
     font-size: 0.86rem;
   }
-  .xp > h1 {
+  .xp > .xp-title {
     grid-area: 2 / 1 / span var(--minor-lanes);
     max-width: calc(32 * 1cqi);
     margin: 0;
@@ -1494,7 +1478,7 @@ button[aria-expanded="true"] .xp-sign::after {
     inset: 0 calc(var(--pad) * -0.6);
     z-index: -1;
     border-radius: 14px;
-    background: #14505b;
+    background: #414a1c;
     opacity: 0;
     transition: opacity 0.25s var(--ease);
   }
@@ -1526,7 +1510,7 @@ button[aria-expanded="true"] .xp-sign::after {
   }
   .xp-period {
     font-size: 0.8rem;
-    color: #b9d0d6;
+    color: #cbcdad;
   }
   .xp-sign {
     grid-area: 1 / 2 / span 3;
@@ -1653,6 +1637,7 @@ button[aria-expanded="true"] .xp-sign::after {
 /* On the home page and the section pages the footer is the last section: one
    screen tall, and it melts into the one above by reaching over its empty end. */
 .p2 .site-foot {
+  --sky: #2a131a; /* where About ends */
   min-height: calc(100svh + var(--melt));
   margin-top: calc(var(--melt) * -1);
 }
@@ -1797,7 +1782,7 @@ button[aria-expanded="true"] .xp-sign::after {
   white-space: normal;
 }
 .p2-dialog::backdrop {
-  background: #03111dcc;
+  background: #0e0906cc;
 }
 .p2-dialog[open] {
   animation: rise 0.3s var(--ease);
@@ -1971,12 +1956,12 @@ button[aria-expanded="true"] .xp-sign::after {
   flex-direction: column;
   overflow: hidden;
   border-radius: 20px;
-  background: linear-gradient(#10344ef2, #08243af7);
+  background: linear-gradient(#33251ef2, #1c1410f7);
   backdrop-filter: blur(20px) saturate(1.4);
   border: 1px solid #ffffff26;
   color: white;
   box-shadow:
-    0 30px 80px #00101fa6,
+    0 30px 80px #0d0704a6,
     0 0 0 1px #bdf3451f,
     inset 0 1px 0 #ffffff1f;
   transform-origin: bottom right;
@@ -2241,7 +2226,7 @@ button[aria-expanded="true"] .xp-sign::after {
   overflow-x: auto;
   border: 1px solid #ffffff1a;
   border-radius: 10px;
-  background: #04141f;
+  background: #120c09;
   font-size: 0.8rem;
   line-height: 1.55;
   scrollbar-width: thin;
@@ -2249,7 +2234,7 @@ button[aria-expanded="true"] .xp-sign::after {
 .p2-md pre code {
   padding: 0;
   background: none;
-  color: #e6eef3;
+  color: #f1ebe4;
   font-size: inherit;
 }
 .p2-md :is(ul, ol) {
@@ -2407,7 +2392,7 @@ button[aria-expanded="true"] .xp-sign::after {
   gap: 0.5rem;
   padding: 0.7rem;
   border-top: 1px solid #ffffff1a;
-  background: #06192a80;
+  background: #17100c80;
 }
 .p2-chat-form input {
   flex: 1;
@@ -2423,7 +2408,7 @@ button[aria-expanded="true"] .xp-sign::after {
     background 0.2s;
 }
 .p2-chat-form input::placeholder {
-  color: #9fb2bf;
+  color: #bcada0;
 }
 .p2-chat-form input:focus {
   outline: none;
@@ -2539,8 +2524,8 @@ button[aria-expanded="true"] .xp-sign::after {
   .hero:before {
     background: linear-gradient(
       transparent 18%,
-      #0a203155 42%,
-      #0a2031 min(118vw, 84%)
+      #17110e55 42%,
+      #17110e min(118vw, 84%)
     );
   }
   .lead {
@@ -2579,7 +2564,7 @@ button[aria-expanded="true"] .xp-sign::after {
     height: var(--view-h, 100dvh);
     border: 0;
     border-radius: 0;
-    background: linear-gradient(#10344e, #08243a);
+    background: linear-gradient(#33251e, #1c1410);
     transition: none;
   }
   html:has(.p2-chat[data-state="open"]) {

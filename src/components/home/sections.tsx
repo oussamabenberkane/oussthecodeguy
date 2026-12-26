@@ -1,4 +1,4 @@
-// The home page's projects, and the sections of the other pages. Server components only.
+// The home page's sections. Server components only.
 
 import Image from "next/image";
 import Link from "next/link";
@@ -304,7 +304,7 @@ export function About({ lang, t }: Props) {
     <section className="p2-about band" id="about" aria-label={t.aboutTitle}>
       <header className="page-head" data-reveal>
         <div>
-          <h1>{t.aboutTitle}</h1>
+          <h2>{t.aboutTitle}</h2>
           <p>{t.aboutText}</p>
         </div>
       </header>

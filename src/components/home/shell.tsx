@@ -1,29 +1,19 @@
 "use client";
 
-// The interactive frame around the home page and the section pages: navbar,
-// reveals, visit tracking and the chat. The pages are server-rendered children.
-// It stays mounted from page to page, so effects that read the page run again
-// when the address changes.
+// The interactive frame around the home page: navbar, reveals, visit tracking
+// and the chat. The page itself is server-rendered children.
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import LanguageSelect from "@/components/language-select";
 import { useHeroLean } from "@/components/hero-lean";
 import { SoundButton } from "@/components/sound";
-import { dirOf, pathFor, type Lang } from "@/lib/i18n";
+import { dirOf, type Lang } from "@/lib/i18n";
 import { initTracking, trackSection } from "@/lib/track";
 import type { Ui } from "@/lib/translations";
 import { ChatContext, useCompanion } from "./chat";
 
 const sectionIds = ["work", "skills", "journey", "about", "contact"];
-// In the order of `nav`. Work is part of the home page; the rest have their own.
-const links = ["work", "skills", "journey", "about"];
-
-const onScroll = (notify: () => void) => {
-  window.addEventListener("scroll", notify, { passive: true });
-  return () => window.removeEventListener("scroll", notify);
-};
+const links = ["work", "skills", "journey", "about"]; // in the order of `nav`
 
 export default function SiteShell({
   lang,
@@ -41,17 +31,12 @@ export default function SiteShell({
   children: ReactNode;
 }) {
   const root = useRef<HTMLDivElement>(null);
-  const pathname = usePathname();
-  const path = pathname.replace(/^\/(fr|ar)(?=\/|$)/, "") || "/";
-  const onHome = path === "/";
-  useHeroLean(root, pathname);
+  useHeroLean(root);
   const [menu, setMenu] = useState(false);
   const [armed, setArmed] = useState(false);
   const [activeSection, setActiveSection] = useState("top");
   const { panel, busy, open: chatOpen, openChat, ask } = useCompanion({ lang, ui, privacy });
-  const scrolled = useSyncExternalStore(onScroll, () => window.scrollY > 24, () => false);
-  // The home page has its hero to get past; the other pages start on their section.
-  const past = onHome ? activeSection !== "top" : scrolled;
+  const past = activeSection !== "top"; // the hero is behind
 
   useEffect(() => {
     const sections = ["top", ...sectionIds]
@@ -66,7 +51,7 @@ export default function SiteShell({
     );
     sections.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, [pathname]);
+  }, []);
 
   // Scroll-reveal for anything marked data-reveal (below the fold only).
   useEffect(() => {
@@ -87,7 +72,7 @@ export default function SiteShell({
       cancelAnimationFrame(frame);
       observer.disconnect();
     };
-  }, [pathname]);
+  }, []);
 
   useEffect(() => {
     initTracking("portfolio2");
@@ -104,7 +89,7 @@ export default function SiteShell({
     );
     ids.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, [pathname]);
+  }, []);
 
   useEffect(() => {
     if (!menu) return;
@@ -125,32 +110,24 @@ export default function SiteShell({
         data-compact={past && !menu}
         data-solid={past || menu}
       >
-        <Link
-          href={onHome ? "#top" : pathFor(lang)}
-          className="mark"
-          dir="ltr"
-          onClick={() => setMenu(false)}
-          aria-label={home}
-        >
+        <a href="#top" className="mark" dir="ltr" onClick={() => setMenu(false)} aria-label={home}>
           Ouss<span>.</span>
-        </Link>
+        </a>
         <nav id="navigation" data-open={menu}>
-          {links.map((id, i) => {
-            const work = id === "work";
-            const href = !work ? pathFor(lang, `/${id}`) : onHome ? "#work" : `${pathFor(lang)}#work`;
-            const current = work
-              ? onHome && activeSection === "work" && "location"
-              : path === `/${id}` && "page";
-            return (
-              <Link href={href} key={id} aria-current={current || undefined} onClick={() => setMenu(false)}>
-                {nav[i]}
-              </Link>
-            );
-          })}
+          {links.map((id, i) => (
+            <a
+              href={`#${id}`}
+              key={id}
+              aria-current={activeSection === id ? "location" : undefined}
+              onClick={() => setMenu(false)}
+            >
+              {nav[i]}
+            </a>
+          ))}
         </nav>
         <div className="tools">
           <SoundButton onLabel={ui.soundOn} offLabel={ui.soundOff} title={ui.sound} />
-          <LanguageSelect lang={lang} label={ui.language} path={path} />
+          <LanguageSelect lang={lang} label={ui.language} />
           <a className="action" href="#contact" onClick={() => setMenu(false)}>
             {ui.talk} <span aria-hidden="true">↗</span>
           </a>
@@ -166,7 +143,7 @@ export default function SiteShell({
         </div>
       </header>
       <ChatContext.Provider value={{ ask, busy }}>{children}</ChatContext.Provider>
-      {(!onHome || activeSection !== "top") && !chatOpen && (
+      {past && !chatOpen && (
         <button className="p2-ai-launch" onClick={openChat}>
           <span className="p2-spark" aria-hidden="true">
             ✦

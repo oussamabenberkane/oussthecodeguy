@@ -14,7 +14,7 @@
   padding: 0.6rem 0.7rem;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: #061c2db3;
+  background: #17110eb3;
   transition:
     border-color 0.2s var(--ease),
     transform 0.2s var(--ease);

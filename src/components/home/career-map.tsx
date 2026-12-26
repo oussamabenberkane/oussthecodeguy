@@ -96,7 +96,7 @@ export default function CareerMap({
       data-reveal
       style={vars({ "--axis": lanes + 2, "--minor-lanes": minorLanes })}
     >
-      <h1>{title}</h1>
+      <h2 className="xp-title">{title}</h2>
       <ol>
         {jobs.map((job, i) => (
           <li
@@ -108,7 +108,7 @@ export default function CareerMap({
             data-late={job.start > 60 || undefined}
             style={place(job, i)}
           >
-            <h2>
+            <h3>
               <button
                 ref={(el) => {
                   buttons.current[i] = el;
@@ -125,14 +125,14 @@ export default function CareerMap({
                 <span className="xp-sign" aria-hidden="true" />
                 <span className="xp-bar" aria-hidden="true" />
               </button>
-            </h2>
+            </h3>
             <div className="xp-panel" id={`${id}-panel-${i}`} role="group" aria-labelledby={`${id}-job-${i}`}>
               {children[i]}
             </div>
           </li>
         ))}
       </ol>
-      <h2 className="xp-edu">{education}</h2>
+      <h3 className="xp-edu">{education}</h3>
       {degrees.map((d, i) => (
         <div className="xp-study" key={d.degree} style={place(d, jobs.length + i)}>
           <p>

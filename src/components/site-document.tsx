@@ -15,7 +15,7 @@ export const siteViewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
-  themeColor: "#09253a",
+  themeColor: "#17110e",
   colorScheme: "dark",
 };
 
@@ -31,7 +31,7 @@ const person = JSON.stringify({
 
 export default function SiteDocument({ lang, children }: { lang: Lang; children: ReactNode }) {
   return (
-    <html lang={lang} dir={dirOf(lang)} data-scroll-behavior="smooth" className={`${sans.variable} h-full antialiased`}>
+    <html lang={lang} dir={dirOf(lang)} data-scroll-behavior="smooth" className={`site ${sans.variable} h-full antialiased`}>
       <body className="min-h-full">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: person }} />
         <SoundProvider>{children}</SoundProvider>

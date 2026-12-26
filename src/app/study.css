@@ -1,5 +1,5 @@
 .study-page {
-  --bg2: #0b293e;
+  --bg2: #1e1612;
 }
 .study-nav {
   justify-content: flex-start;
@@ -46,7 +46,7 @@
   max-height: 85svh;
   object-fit: contain;
   border-radius: 8px;
-  box-shadow: 0 15px 45px #00101f66;
+  box-shadow: 0 15px 45px #0d070466;
 }
 .study-media .loopvideo {
   isolation: isolate;
@@ -57,7 +57,7 @@
   max-height: 80svh;
   margin-inline: auto;
   border-radius: 10px;
-  box-shadow: 0 15px 45px #00101f66;
+  box-shadow: 0 15px 45px #0d070466;
 }
 .study-media .loopvideo video {
   object-fit: contain;

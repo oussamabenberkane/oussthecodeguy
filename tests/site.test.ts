@@ -53,6 +53,14 @@ describe.skipIf(!hasDatabase || !process.env.TEST_BUILD)("the built site", () =>
 
   it("serves every page in its own language", readAll, 30_000);
 
+  it("sends the old section pages to their section", async () => {
+    for (const [path, to] of [["/skills", "/#skills"], ["/fr/journey", "/fr#journey"], ["/ar/about", "/ar#about"]]) {
+      const res = await fetch(origin + path, { redirect: "manual" });
+      expect(res.status, path).toBe(308);
+      expect(res.headers.get("location"), path).toBe(to);
+    }
+  });
+
   it("still does after the admin refreshes the site", async () => {
     // Publishing content and changing the deletion setting both purge every page.
     const res = await fetch(`${origin}/api/admin/retention`, {
