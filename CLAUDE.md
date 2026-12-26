@@ -15,7 +15,7 @@ This version (Next.js 16.2, React 19.2) has breaking changes — APIs, conventio
 
 ## Commands
 
-- `npm run dev` — start dev server (http://localhost:3000)
+- `npm run dev` — start dev server (http://localhost:3003)
 - `npm run build` — production build
 - `npm run start` — serve production build
 - `npm run lint` — ESLint (flat config in [eslint.config.mjs](eslint.config.mjs), extends `eslint-config-next/core-web-vitals` + `/typescript`)
