@@ -386,8 +386,8 @@ export const projects: Project[] = [
     stack: ["Next.js", "TypeScript", "PostgreSQL", "Prisma", "Tailwind", "Mistral"],
     href: "https://original-gym-akbou.vercel.app",
     // Made by scripts/gym-video from the real app, with fictional members.
-    video: "/projects/original-gym-full.mp4",
-    poster: "/projects/original-gym-poster.jpg",
+    video: "/projects/original-gym-window.mp4",
+    poster: "/projects/original-gym-window-poster.jpg",
     translations: {
       fr: {
         summary:

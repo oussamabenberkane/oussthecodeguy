@@ -18,27 +18,32 @@ html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:var(--i
 .roll{position:absolute;overflow:hidden}
 #ph{position:absolute;left:0;top:0;width:418px;height:872px;border-radius:66px;background:#1b1b1e;box-shadow:0 0 0 2px #3a3a3f,0 50px 110px #4a0b0eaa;transform-origin:0 0}
 #scr{position:absolute;left:14px;top:14px;width:390px;height:844px;border-radius:53px;overflow:hidden;background:var(--ink)}
-#cur{position:absolute;left:0;top:0;width:50px;transform-origin:4px 3px;z-index:20}
-#ring{position:absolute;left:0;top:0;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:7px solid var(--red);z-index:19}
+/* the app floats in a window, with room around it: a card crops the sides of the video */
+.win{position:absolute;left:256px;top:144px;width:1408px;height:792px;border-radius:20px;overflow:hidden}
+.shade{position:absolute;left:256px;top:144px;width:1408px;height:792px;border-radius:20px}
+#cur{position:absolute;left:0;top:0;width:42px;transform-origin:4px 3px;z-index:20}
+#ring{position:absolute;left:0;top:0;width:100px;height:100px;margin:-50px 0 0 -50px;border-radius:50%;border:6px solid var(--red);z-index:19}
 .st{position:absolute;white-space:nowrap;font:600 30px/36px Inter;font-variant-numeric:tabular-nums}
 </style>
-<div class="full" id="site"><div class="cam" id="scam"><div class="a" id="page"></div><div class="a" id="nav"></div></div></div>
+<div class="full" id="site" style="background:var(--ink)"><div class="win"><div class="cam" id="scam"><div class="a" id="page"></div><div class="a" id="nav"></div></div></div></div>
 <div class="full" id="phone" style="background:var(--red)">
- <div class="big" id="w1" style="left:96px;top:116px;font-size:404px;color:var(--ink)">Coach</div>
- <div class="big" id="w2" style="left:96px;top:520px;font-size:404px;color:var(--paper)">OG</div>
+ <div class="big" id="w1" style="left:250px;top:206px;font-size:320px;color:var(--ink)">Coach</div>
+ <div class="big" id="w2" style="left:250px;top:530px;font-size:320px;color:var(--paper)">OG</div>
  <div id="ph"><div id="scr"></div></div>
 </div>
 <div class="full" id="open" style="background:var(--ink)">
- <div class="roll" style="left:90px;top:0;width:1800px;height:540px"><div class="big" id="o1" style="left:0;top:0;font-size:500px;line-height:540px;color:var(--paper)"></div></div>
- <div class="roll" style="left:90px;top:530px;width:1800px;height:540px"><div class="big" id="o2" style="left:0;top:0;font-size:500px;line-height:540px;color:var(--red)"></div></div>
+ <div class="roll" style="left:250px;top:140px;width:1600px;height:400px"><div class="big" id="o1" style="left:0;top:0;font-size:370px;line-height:400px;color:var(--paper)"></div></div>
+ <div class="roll" style="left:250px;top:540px;width:1600px;height:400px"><div class="big" id="o2" style="left:0;top:0;font-size:370px;line-height:400px;color:var(--red)"></div></div>
 </div>
-<div class="full" id="admin" style="background:#f3f4f6"><div class="cam" id="acam"><div class="a" id="pt"></div><div class="a" id="db"></div></div></div>
+<div class="full" id="admin" style="background:#ddd6ca"><div class="shade" style="box-shadow:0 40px 90px #4a3f2e66"></div><div class="win" style="background:#f3f4f6"><div class="cam" id="acam"><div class="a" id="pt"></div><div class="a" id="db"></div></div></div></div>
 <svg class="full" id="slash" viewBox="0 0 1920 1080"><path id="s1"/><path id="s2"/></svg>
 <div class="full" id="lift" style="overflow:visible">
  <div class="a" style="left:0;top:-1080px;width:1920px;height:2160px;background:var(--red)"></div>
+ <div class="full" style="overflow:visible;transform:scale(.8);transform-origin:50% 56%">
  <div class="big" id="t1" style="left:84px;top:96px;font-size:310px;color:var(--ink);transform-origin:0 100%">Dépassez</div>
  <div class="big" id="t2" style="left:84px;top:400px;font-size:310px;color:var(--paper);transform-origin:0 100%">vos limites</div>
  <svg class="full" id="bar" viewBox="0 0 1920 1080" style="overflow:visible"></svg>
+ </div>
 </div>
 <svg id="cur" viewBox="0 0 24 24"><path d="M4 3l6 17 2.6-7.2L20 10z" fill="#0b0b0c" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
 <div id="ring"></div>
@@ -52,7 +57,7 @@ const show=(e,on)=>{e.style.display=on?'':'none'};
 const at=(e,x,y,s=1)=>{e.style.transform=`translate(${x}px,${y}px) scale(${s})`};
 const mid=r=>[r[0]+r[2]/2,r[1]+r[3]/2];
 const group=n=>String(n).replace(/\B(?=(\d{3})+$)/g,'\u202f');
-const M=META,S=1.5; // the desktop captures are 1280 px wide
+const M=META,S=1.1,WIN=[256,144,1408,792]; // the desktop captures are 1280 px wide; WIN is .win
 const SIZE={site:[1280,2770],'site-empty':[1280,2770],'nav-top':[1280,64],'nav-solid':[1280,65],dash:[1280,M.admin.dash],'dash-empty':[1280,M.admin.dash]};
 const IMGS=new Set();
 /** A piece of a capture, standing where it stands in the capture. */
@@ -137,11 +142,12 @@ function wipe(el,t,a,c1,c2){
 
 const track=(K,t)=>{let i=0;while(i<K.length-2&&t>=K[i+1][0])i++;const a=K[i],b=K[i+1],k=seg(t,a[0],b[0]);return a.slice(1).map((v,j)=>lerp(v,b[j+1],k))};
 // camera: time, zoom, centre x, centre y, page scroll (in the app's own pixels).
-// The zoom stays at 1, the whole width of the app: the owner found closer shots too much.
+// The zoom stays at 1, the whole app in its window: the owner found closer shots, and
+// then the app filling the frame, too much.
 const SC=[[0,1,640,360,0],[T.tarifs+.1,1,640,360,0],[T.tarifs+1.15,1,640,360,1265],[T.week,1,640,360,1265],[T.week+1.1,1,640,360,2050],[11,1,640,360,2050]];
 const AC=[[T.w3,1,640,360,0],[T.dash+1.9,1,640,360,0],[T.dash+2.7,1,640,360,560],[DUR,1,640,360,560]];
 /** Points the camera and returns where a point of the app lands on the frame. */
-const cam=(e,[z,cx,cy])=>{const s=z*S,hw=960/s,hh=540/s;cx=clamp(cx,hw,1280-hw);cy=clamp(cy,hh,720-hh);e.style.transform=`scale(${s}) translate(${hw-cx}px,${hh-cy}px)`;return(x,y)=>[(x+hw-cx)*s,(y+hh-cy)*s]};
+const cam=(e,[z,cx,cy])=>{const s=z*S,[ox,oy,w,h]=WIN,hw=w/2/s,hh=h/2/s;cx=clamp(cx,hw,1280-hw);cy=clamp(cy,hh,720-hh);e.style.transform=`scale(${s}) translate(${hw-cx}px,${hh-cy}px)`;return(x,y)=>[ox+(x+hw-cx)*s,oy+(y+hh-cy)*s]};
 /** The pointer along its track: x, y, opacity. */
 const point=(K,t,to=(x,y)=>[x,y])=>{const a=K[0][0],b=K[K.length-1][0];return t>=a&&t<b?[...to(...track(K,t)),clamp((t-a)/.25)*clamp((b-t)/.3)]:null};
 
@@ -160,8 +166,8 @@ window.render=t=>{
  // ---- the coach, on a phone
  const phOn=t>=T.w1&&t<T.w2+.75;show($('phone'),phOn);
  if(phOn){
-  wipe($('phone'),t,T.w1,'#0b0b0c','#c0272d');
-  const s=1.17,X=1240,Y=36+1150*(1-so(t,T.w1+.3,T.w1+1.25))-(t-T.w1)*2;
+  wipe($('phone'),t,T.w1,'#f7f6f3','#c0272d');
+  const s=.96,X=1230,Y=126+1150*(1-so(t,T.w1+.3,T.w1+1.25))-(t-T.w1)*2;
   at($('ph'),X,Y,s);
   at($('w1'),-1100*(1-so(t,T.w1+.25,T.w1+1)),0);at($('w2'),-1100*(1-so(t,T.w1+.37,T.w1+1.12)),0);
   const on=t>T.fab+.08;show(ph.panel,on);show(ph.close,on);ph.panel.style.opacity=clamp((t-T.fab-.08)/.15);at(ph.panel,0,0,lerp(.7,1,back(t,T.fab+.08,T.fab+.55)));
@@ -212,7 +218,7 @@ window.render=t=>{
  }
  // ---- pointer
  const cu=$('cur'),ri=$('ring');cu.style.opacity=cursor?cursor[2]:0;ri.style.opacity=0;
- if(cursor){at(cu,cursor[0]-8,cursor[1]-6,Math.abs(click)<.09?.82:1);
+ if(cursor){at(cu,cursor[0]-7,cursor[1]-5,Math.abs(click)<.09?.82:1);
   if(click>=0&&click<.45){const r=click/.45;at(ri,cursor[0],cursor[1],.3+r*.9);ri.style.opacity=(1-r)*cursor[2]}}
 };
 window.init=async()=>{
