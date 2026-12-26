@@ -201,7 +201,6 @@ export function Journey({
           rock: ROCKS[i % ROCKS.length],
           minor: i >= MAIN,
           fossil: dates(job).months === longest,
-          open: i === 0,
           detail: (
             <div className="st-detail">
               <div>

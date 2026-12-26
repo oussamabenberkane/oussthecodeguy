@@ -2,8 +2,8 @@
 
 // Experience and education as layers of rock (see "journey: the layers" in
 // portfolio2.css). Today is the surface: under it each job is a layer, thicker
-// the longer it lasted, and the degrees are the bedrock. A press opens a layer in
-// place and leaves the others as they are. strata-stage.tsx draws the rock.
+// the longer it lasted, and the degrees are the bedrock. All start closed; a press
+// opens a layer in place and leaves the others as they are. strata-stage.tsx draws the rock.
 
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import StrataStage from "./strata-stage";
@@ -19,7 +19,6 @@ export type Layer = {
   rock: string; // "#rrggbb"
   minor?: boolean; // an earlier job: smaller type
   fossil?: boolean; // an ammonite in the free part of its row
-  open?: boolean; // from the start
   detail?: ReactNode; // without it the layer is only there to read
 };
 
@@ -59,18 +58,17 @@ function Bed({ layer, heading: Heading }: { layer: Layer; heading: "h3" | "h4" }
   const id = useId();
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
-  const [open, setOpen] = useState(!!layer.open);
-  const [pressed, setPressed] = useState(false); // only a press moves the rock, never the first render
+  const [open, setOpen] = useState(false);
 
   // Bring what just opened into view, but never push its name off the screen.
   useLayoutEffect(() => {
-    if (!pressed || !open || !button.current || !panel.current) return;
+    if (!open || !button.current || !panel.current) return;
     if (window.matchMedia(PHONE).matches) return;
     const row = button.current.getBoundingClientRect();
     const below = row.bottom + panel.current.firstElementChild!.scrollHeight + 24 - window.innerHeight;
     const by = Math.min(below, row.top - NAV);
     if (by > 0) window.scrollBy({ top: by });
-  }, [open, pressed]);
+  }, [open]);
 
   const row = (
     <>
@@ -83,7 +81,6 @@ function Bed({ layer, heading: Heading }: { layer: Layer; heading: "h3" | "h4" }
       className="st-bed"
       data-rock={layer.rock}
       data-open={open || undefined}
-      data-pressed={pressed || undefined}
       data-minor={layer.minor || undefined}
       data-fossil={layer.fossil || undefined}
       style={{ "--rock": layer.rock, "--thick": Math.sqrt(layer.months).toFixed(2) } as CSSProperties}
@@ -97,10 +94,7 @@ function Bed({ layer, heading: Heading }: { layer: Layer; heading: "h3" | "h4" }
             id={`${id}-row`}
             aria-expanded={open}
             aria-controls={`${id}-panel`}
-            onClick={() => {
-              setPressed(true);
-              setOpen(!open);
-            }}
+            onClick={() => setOpen(!open)}
           >
             {row}
             <span className="st-sign" aria-hidden="true" />

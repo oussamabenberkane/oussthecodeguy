@@ -1100,6 +1100,9 @@ button[aria-expanded="true"] .st-sign::after {
 .st-panel {
   display: none;
   grid-template: 0fr / minmax(0, 1fr);
+  transition:
+    grid-template-rows 0.32s var(--ease),
+    display 0.32s allow-discrete;
 }
 .st-panel > div {
   min-height: 0;
@@ -1108,17 +1111,10 @@ button[aria-expanded="true"] .st-sign::after {
 .st-bed[data-open] > .st-panel {
   display: grid;
   grid-template-rows: 1fr;
-}
-.st-bed[data-pressed] > .st-panel {
-  transition:
-    grid-template-rows 0.32s var(--ease),
-    display 0.32s allow-discrete;
-}
-.st-bed[data-pressed][data-open] > .st-panel {
   transition-duration: 0.5s;
 }
 @starting-style {
-  .st-bed[data-pressed][data-open] > .st-panel {
+  .st-bed[data-open] > .st-panel {
     grid-template-rows: 0fr;
   }
 }
