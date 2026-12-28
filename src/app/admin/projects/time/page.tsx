@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import { addDays, asDay, dayLabel, daysBetween, hours } from "@/lib/work";
-import { secondsPerDay, secondsPerProject, sessions, today, weekStart } from "@/lib/work-data";
+import { deskPerDay, secondsPerDay, secondsPerProject, sessions, today, weekStart } from "@/lib/work-data";
 import { SheetHead, Views } from "../../phone";
 import AdminShell from "../../shell";
 import { DateField, Select } from "../../fields";
@@ -47,14 +47,22 @@ export default async function TimePage({
   const project = chosen?.id ?? null;
   const range = { from, to, project };
 
-  const [days, split, list] = await Promise.all([
+  const [days, split, list, desk] = await Promise.all([
     secondsPerDay(db, range),
     secondsPerProject(db, range),
     sessions(db, range, SHOWN),
+    deskPerDay(db, range),
   ]);
   const projects = bar.all;
   const total = days.reduce((n, d) => n + d.seconds, 0);
   const worked = days.filter((d) => d.seconds > 0).length;
+  // Less than the total when timers ran side by side: that time is counted once.
+  const atDesk = [...desk.values()].reduce((n, s) => n + s, 0);
+  const together = total - atDesk >= 60;
+  const said = (day: string, seconds: number) => {
+    const real = desk.get(day) ?? 0;
+    return seconds - real >= 60 ? `${hours(seconds)}, ${hours(real)} at the desk` : hours(seconds);
+  };
   const most = Math.max(1, ...split.map((s) => s.seconds));
   const name = chosen?.name;
   const link = (f: string, t: string) => `?${new URLSearchParams({ from: f, to: t, ...(chosen ? { project: chosen.slug } : {}) })}`;
@@ -149,9 +157,10 @@ export default async function TimePage({
                           <strong>{hours(total)}</strong>
                           <span>
                             over {worked} {worked === 1 ? "day" : "days"}, {hours(total / worked)} a day
+                            {together && `. ${hours(atDesk)} at the desk: timers that ran together count once there`}
                           </span>
                         </p>
-                        <HoursChart days={days.map((d) => ({ ...d, label: dayLabel(d.day, day), text: hours(d.seconds) }))} />
+                        <HoursChart days={days.map((d) => ({ ...d, label: dayLabel(d.day, day), text: said(d.day, d.seconds) }))} />
                       </Panel>
                       <Panel title="By project">
                         <ul className="adm-meters">

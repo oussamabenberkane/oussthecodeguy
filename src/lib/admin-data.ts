@@ -7,7 +7,7 @@ import { projectSlug } from "./case-studies";
 import { notOwner } from "./owner";
 import { projects } from "./portfolio";
 import type { ActiveTimer } from "./work";
-import { activeTimer, dueItems, today } from "./work-data";
+import { activeTimers, dueItems, today } from "./work-data";
 
 type Db = NonNullable<ReturnType<typeof database>>;
 
@@ -84,10 +84,10 @@ export async function openCounts(): Promise<{ alerts: number; messages: number; 
   return { alerts, messages, projects };
 }
 
-/** The project timer that is on, for the sidebar. */
-export async function runningTimer(): Promise<ActiveTimer | null> {
+/** The project timers that are on, for the sidebar. */
+export async function runningTimers(): Promise<ActiveTimer[]> {
   const db = database();
-  return db && activeTimer(db).catch(() => null);
+  return db ? activeTimers(db).catch(() => []) : [];
 }
 
 const TITLES = new Map(projects.map((p) => [projectSlug(p.title), p.title]));

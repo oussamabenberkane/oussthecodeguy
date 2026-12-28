@@ -8,13 +8,17 @@ import { asUuid } from "./request";
 import { dayKey, TZ } from "./timezone";
 import {
   addDays,
+  deskSeconds,
+  streakBefore,
   type ActiveTimer,
   type Milestone,
   type Project,
   type ProjectKind,
   type ProjectStatus,
   type Session,
+  type Span,
   type Task,
+  type TodayTask,
 } from "./work";
 
 export type Db = NonNullable<ReturnType<typeof database>>;
@@ -31,14 +35,54 @@ const midnight = (db: Db, day: string) => db`(${day}::date::timestamp at time zo
 export const notMigrated = (err: unknown) =>
   ["42P01", "42703", "42883"].includes((err as { code?: string }).code ?? "");
 
-export async function activeTimer(db: Db): Promise<ActiveTimer | null> {
-  const [row] = await db<ActiveTimer[]>`
+/** Every timer that is on, the oldest first. */
+export async function activeTimers(db: Db): Promise<ActiveTimer[]> {
+  return db<ActiveTimer[]>`
     select e.id, e.project_id, p.name as project, p.slug as project_slug, e.task_id, t.title as task,
            work_seconds(e) as seconds, e.paused_at is not null as paused, e.target_seconds as target
     from work_entries e join work_projects p on p.id = e.project_id
     left join work_tasks t on t.id = e.task_id
-    where e.ended_at is null`;
-  return row ?? null;
+    where e.ended_at is null order by e.started_at, e.id`;
+}
+
+/**
+ * Real seconds at the desk on each day that has any. With `running`, timers that
+ * are on count too. A session belongs to the day it started.
+ */
+export async function deskPerDay(db: Db, range: Range, running = false): Promise<Map<string, number>> {
+  const rows = await db<(Span & { day: string })[]>`
+    select to_char(e.started_at at time zone ${TZ}, 'YYYY-MM-DD') as day,
+           extract(epoch from e.started_at)::float8 as start,
+           extract(epoch from coalesce(e.ended_at, e.paused_at, now()))::float8 as end,
+           work_seconds(e) as seconds, e.pauses
+    from work_entries e
+    where ${inRange(db, range)} and ${running ? db`true` : db`e.ended_at is not null`}`;
+  const days = Map.groupBy(rows, (r) => r.day);
+  return new Map([...days].map(([day, spans]) => [day, deskSeconds(spans)]));
+}
+
+const GOAL_DAYS = 180;
+
+/** The daily goal and how it is going. Seconds throughout; a goal of 0 is none. */
+export async function dayGoal(db: Db) {
+  const day = today();
+  const [[row], perDay] = await Promise.all([
+    db<{ value: unknown }[]>`select value from admin_settings where key = 'work_goal'`,
+    deskPerDay(db, { from: addDays(day, -GOAL_DAYS), to: day }, true),
+  ]);
+  const goal = (Number(row?.value) || 0) * 60;
+  return { goal, worked: perDay.get(day) ?? 0, streak: streakBefore(perDay, day, goal) };
+}
+
+/** Today's list: what is pinned and still open, and what was finished today. */
+export async function todayTasks(db: Db): Promise<TodayTask[]> {
+  return db<TodayTask[]>`
+    select t.id, t.title, p.id as project_id, p.name as project, p.slug as project_slug, t.estimate_minutes,
+           t.done_at is not null as done,
+           coalesce((select sum(work_seconds(e)) from work_entries e where e.task_id = t.id), 0)::int as seconds
+    from work_tasks t join work_projects p on p.id = t.project_id
+    where t.pinned_at is not null and (t.done_at is null or t.done_at >= ${midnight(db, today())})
+    order by t.done_at is not null, t.pinned_at, t.position`;
 }
 
 export interface ProjectSummary {
@@ -95,6 +139,7 @@ export async function findProject(db: Db, ref: string): Promise<Project | null> 
 export async function projectTasks(db: Db, id: string): Promise<Task[]> {
   return db<Task[]>`
     select t.id, t.title, t.milestone_id, t.estimate_minutes, t.due_on::text as due_on, t.done_at is not null as done,
+           t.pinned_at is not null as pinned,
            coalesce((select sum(work_seconds(e)) from work_entries e where e.task_id = t.id), 0)::int as seconds
     from work_tasks t where t.project_id = ${id}
     order by t.done_at desc nulls first, t.position, t.created_at`;

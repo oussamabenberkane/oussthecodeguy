@@ -9,7 +9,7 @@ import { raiseAlert } from "./alerts";
 import { database } from "./database";
 import { TZ } from "./timezone";
 import { addDays, dueLabel, FORGOTTEN_SECONDS, hours } from "./work";
-import { activeTimer, dueItems, notMigrated, today } from "./work-data";
+import { activeTimers, dueItems, notMigrated, today } from "./work-data";
 
 const MORNING = 8;
 
@@ -18,8 +18,8 @@ export async function runReminders(now = new Date()): Promise<void> {
   if (!db) return;
 
   try {
-    const timer = await activeTimer(db);
-    if (timer && !timer.paused && !timer.target && timer.seconds >= FORGOTTEN_SECONDS) {
+    for (const timer of await activeTimers(db)) {
+      if (timer.paused || timer.target || timer.seconds < FORGOTTEN_SECONDS) continue;
       await raiseAlert({
         kind: "work",
         ref: `timer:${timer.id}`,

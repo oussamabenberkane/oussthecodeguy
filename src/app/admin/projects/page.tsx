@@ -3,7 +3,7 @@
 // form to create the first one.
 
 import { redirect } from "next/navigation";
-import { activeTimer } from "@/lib/work-data";
+import { activeTimers } from "@/lib/work-data";
 import AdminShell from "../shell";
 import { Panel } from "../ui";
 import { barData, TopBar } from "./bar";
@@ -17,7 +17,8 @@ export default async function ProjectsPage() {
   const { db, notice } = await ready();
   if (!db) return notice;
 
-  const timer = await activeTimer(db);
+  // The one started last is what you are working on.
+  const timer = (await activeTimers(db)).at(-1);
   if (timer) redirect(`/admin/projects/${timer.project_slug}`);
   // Active ones first, then whichever had time or a change most recently.
   const [last] = await db<{ slug: string }[]>`

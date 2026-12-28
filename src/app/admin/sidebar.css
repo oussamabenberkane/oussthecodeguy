@@ -155,6 +155,36 @@
 
 /* ---- the running timer, kept small in the row and in the rail ---------
    The classes are doubled to win over the Projects page's two styles.    */
+.adm-side .wk-chips {
+  display: grid;
+  gap: 0.4rem;
+  min-height: 0;
+}
+/* Several at once take less room each, and scroll before they push the menu out. */
+.adm-side .wk-chips[data-many] {
+  max-height: 42dvh;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.adm .adm-side .wk-chips[data-many] .wk-chip.wk-chip {
+  gap: 0.35rem;
+  padding-block: 0.45rem;
+}
+.adm .adm-side .wk-chips[data-many] .wk-chip.wk-chip strong {
+  font-size: 1.1rem;
+}
+.adm-side .wk-stop-all {
+  min-height: 32px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.adm-side .wk-chips > p {
+  color: var(--bad);
+  font-size: 0.8rem;
+}
 .adm-side .wk-chip a > span {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -216,6 +246,22 @@
     display: none;
   }
 
+  /* The bar is slim: several show as clocks only, and a tap opens the project,
+     where its buttons are. */
+  .adm-side .wk-chips {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .adm-side .wk-chips[data-many] {
+    max-height: none;
+    overflow-x: auto;
+  }
+  .adm-side .wk-chips[data-many] .wk-chip:not([data-rest]) > div,
+  .adm-side .wk-stop-all {
+    display: none;
+  }
   .adm .adm-shell .adm-side .wk-chip.wk-chip {
     display: flex;
     flex: none;
@@ -277,7 +323,7 @@
   .adm-menu {
     display: contents;
   }
-  .adm-side .wk-chip {
+  .adm-side .wk-chips {
     order: 1;
   }
   .adm-side-foot {
@@ -360,6 +406,10 @@
   }
   .adm-side[data-mini] .wk-chip div {
     flex-direction: column;
+  }
+  .adm-side[data-mini] .wk-stop-all {
+    font-size: 0.7rem;
+    line-height: 1.15;
   }
   .adm .adm-side[data-mini] .wk-chip.wk-chip button {
     padding: 0.2rem 0;

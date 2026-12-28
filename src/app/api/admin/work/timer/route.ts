@@ -1,5 +1,7 @@
-// POST /api/admin/work/timer   the one timer that can be on. Admin-cookie gated.
-//   {action: "start", project, task?, focus?}   focus: minutes of a focus round
+// POST /api/admin/work/timer   the timers, one per project at most. Admin-cookie gated.
+//   {action: "start", project, task?, focus?}   focus: minutes of a focus round.
+//     Other projects' timers carry on; this project's own one is ended first.
+//   {action: "stopAll"}
 //   {action: "pause" | "resume" | "finish" | "discard", id}
 //   {action: "task", id, task}                  what the running timer is about
 //
@@ -33,7 +35,8 @@ export async function POST(req: NextRequest) {
     const round = ROUNDS.find((r) => r.work === body.focus);
     try {
       const row = await db.begin(async (tx) => {
-        await tx`update work_entries set ended_at = ${end}, paused_at = null where ended_at is null`;
+        await tx`update work_entries set ended_at = ${end}, paused_at = null
+          where ended_at is null and project_id = ${project}`;
         const [started] = await tx`
           insert into work_entries (project_id, task_id, target_seconds)
           select p.id, (select id from work_tasks where id = ${task} and project_id = p.id), ${round ? round.work * 60 : null}::int
@@ -48,6 +51,11 @@ export async function POST(req: NextRequest) {
     }
   }
 
+  if (body.action === "stopAll") {
+    await db`update work_entries set ended_at = ${end}, paused_at = null where ended_at is null`;
+    return Response.json({ ok: true });
+  }
+
   if (!id) return bad("Unknown timer.");
   const on = db`id = ${id} and ended_at is null`;
   switch (body.action) {
@@ -56,7 +64,9 @@ export async function POST(req: NextRequest) {
       break;
     case "resume":
       await db`update work_entries set paused_at = null,
-        paused_seconds = paused_seconds + round(extract(epoch from now() - paused_at))::int
+        paused_seconds = paused_seconds + round(extract(epoch from now() - paused_at))::int,
+        pauses = pauses || jsonb_build_array(jsonb_build_array(
+          extract(epoch from paused_at)::float8, extract(epoch from now())::float8))
         where ${on} and paused_at is not null`;
       break;
     case "finish":

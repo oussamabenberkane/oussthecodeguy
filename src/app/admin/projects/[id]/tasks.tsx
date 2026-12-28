@@ -120,9 +120,22 @@ function EditTask({ task, milestones, close }: { task: Task; milestones: Milesto
 }
 
 /** A small icon button; its words are read aloud and shown on hover. In a phone's "⋯" menu, `word` stands beside it. */
-function Act({ label, word, d, ...rest }: { label: string; word?: string; d: string; disabled?: boolean; onClick: () => void }) {
+function Act({
+  label,
+  word,
+  d,
+  pressed,
+  ...rest
+}: {
+  label: string;
+  word?: string;
+  d: string;
+  pressed?: boolean;
+  disabled?: boolean;
+  onClick: () => void;
+}) {
   return (
-    <button type="button" className="adm-btn wk-act" data-quiet="" aria-label={label} title={label} {...rest}>
+    <button type="button" className="adm-btn wk-act" data-quiet="" aria-label={label} aria-pressed={pressed} title={label} {...rest}>
       <svg viewBox="0 0 16 16" aria-hidden="true">
         <path d={d} />
       </svg>
@@ -198,6 +211,7 @@ function TaskRow({
             <span data-over={task.due_on <= today || undefined}>{dueLabel(task.due_on, today)}</span>
           )}
           {milestone && <span>{milestone.title}</span>}
+          {task.pinned && !done && <span>Today</span>}
           {on && <span className="wk-on-text">Timer on</span>}
         </small>
         <Problem>{error}</Problem>
@@ -207,6 +221,15 @@ function TaskRow({
           <Act label={`Start the timer on ${task.title}`} disabled={busy} onClick={() => void start(project, task.id)} d="M5 3.5 13 8l-8 4.5z" />
         )}
         <More label={`More for ${task.title}`} title={task.title}>
+          {!done && (
+            <Act
+              word={task.pinned ? "Off today" : "For today"}
+              label={task.pinned ? `Take ${task.title} off today` : `Put ${task.title} on today`}
+              pressed={task.pinned}
+              onClick={() => void patch({ pinned: !task.pinned })}
+              d="M8 1.8 9.9 5.8 14.2 6.3 11 9.3 11.9 13.6 8 11.4 4.1 13.6 5 9.3 1.8 6.3 6.1 5.8z"
+            />
+          )}
           {!done && !first && (
             <Act word="Do it next" label={`Do ${task.title} next`} onClick={() => void patch({ next: true })} d="M8 13V3.5M3.5 8 8 3.5 12.500 8" />
           )}

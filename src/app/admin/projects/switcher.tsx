@@ -32,8 +32,8 @@ export function Switcher({
   others: { id: string; slug: string; name: string; status: string }[];
   /** The id of the project on screen, or another page of the workspace. */
   current: string;
-  /** The project the timer is on. */
-  running: string | null;
+  /** The projects whose timer is on. */
+  running: string[];
   portfolio: { slug: string; title: string }[];
 }) {
   const router = useRouter();
@@ -63,13 +63,13 @@ export function Switcher({
       <nav aria-label="Projects">
         <ul ref={row}>
           {projects.map((p, i) => (
-            <li key={p.id} data-current={p.id === current || undefined} data-on={p.id === running || undefined}>
+            <li key={p.id} data-current={p.id === current || undefined} data-on={running.includes(p.id) || undefined}>
               <Link href={`/admin/projects/${p.slug}`} aria-current={p.id === current ? "page" : undefined}>
                 {i < 9 && <kbd aria-hidden="true">{i + 1}</kbd>}
                 <span>{p.name}</span>
                 <Pending />
               </Link>
-              {p.id === running ? (
+              {running.includes(p.id) ? (
                 <span className="wk-dot" title="Timer on">
                   <span className="adm-sr">Timer on</span>
                 </span>

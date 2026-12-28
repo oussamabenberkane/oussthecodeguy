@@ -58,7 +58,7 @@ export async function PATCH(req: NextRequest) {
     // The length is stated now, so earlier pauses and the round's limit no longer apply.
     const [row] = await g.db`
       update work_entries set started_at = ${start}, ended_at = ${start} + make_interval(mins => ${times.minutes}),
-             paused_seconds = 0, target_seconds = null
+             paused_seconds = 0, pauses = '[]'::jsonb, target_seconds = null
       where id = ${id} and ended_at is not null
         and ${start} + make_interval(mins => ${times.minutes}) <= now() + interval '1 minute'
       returning id`;

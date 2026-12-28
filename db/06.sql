@@ -100,7 +100,17 @@ create table if not exists work_entries (
 );
 create index if not exists work_entries_project_idx on work_entries(project_id, started_at desc);
 create index if not exists work_entries_started_idx on work_entries(started_at desc);
-create unique index if not exists work_entries_one_timer on work_entries((true)) where ended_at is null;
+-- Each project can have a timer of its own on, never two. There used to be one for
+-- everything.
+drop index if exists work_entries_one_timer;
+create unique index if not exists work_entries_one_per_project on work_entries(project_id) where ended_at is null;
+
+-- Finished pauses as [[from, to], …] in epoch seconds, so hours worked on two
+-- projects at once can be counted once.
+alter table work_entries add column if not exists pauses jsonb not null default '[]'::jsonb;
+
+-- A task picked for today's list.
+alter table work_tasks add column if not exists pinned_at timestamptz;
 
 -- Seconds worked in a session, pauses left out.
 create or replace function work_seconds(e work_entries) returns integer language sql stable as $$

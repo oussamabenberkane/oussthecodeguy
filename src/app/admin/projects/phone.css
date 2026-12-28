@@ -140,7 +140,7 @@
     display: none;
   }
   /* The desk is the timer, so the bar on top needn't show it too. */
-  .adm.adm:has(.wk-desk:is([data-on], [data-paused])) .adm-shell .adm-side .wk-chip.wk-chip:not(:has([role="alert"])) {
+  .adm.adm:has(.wk-desk:is([data-on], [data-paused])) .adm-shell .adm-side .wk-chip.wk-chip[data-here]:not(:has([role="alert"])) {
     display: none;
   }
   .adm .wk-hall .wk-left-off > span .adm-btn {

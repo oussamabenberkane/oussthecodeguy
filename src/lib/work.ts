@@ -45,6 +45,8 @@ export interface Task {
   done: boolean;
   /** Seconds tracked on it so far. */
   seconds: number;
+  /** On today's list. */
+  pinned: boolean;
 }
 
 export interface Milestone {
@@ -54,7 +56,7 @@ export interface Milestone {
   done: boolean;
 }
 
-/** The timer that is on now. `seconds` was right when the server sent it. */
+/** A timer that is on now. `seconds` was right when the server sent it. */
 export interface ActiveTimer {
   id: string;
   project_id: string;
@@ -82,6 +84,56 @@ export interface Session {
   end_minute: number;
   seconds: number;
   note: string | null;
+}
+
+/** A task on today's list, from any project. */
+export interface TodayTask {
+  id: string;
+  title: string;
+  project_id: string;
+  project: string;
+  project_slug: string;
+  estimate_minutes: number | null;
+  done: boolean;
+  seconds: number;
+}
+
+/** When a session was on: epoch seconds, the time worked, and its pauses. */
+export interface Span {
+  start: number;
+  end: number;
+  seconds: number;
+  pauses: [number, number][];
+}
+
+/** Real time at the desk: what sessions that ran side by side share is counted once. */
+export function deskSeconds(spans: Span[]): number {
+  const parts: [number, number][] = [];
+  for (const { start, end, seconds, pauses } of spans) {
+    let from = start;
+    let left = seconds;
+    // Never more than was worked, which also covers pauses made before they were kept.
+    for (const [a, b] of [...pauses].sort((x, y) => x[0] - y[0]).concat([[end, end]])) {
+      const take = Math.min(left, Math.max(0, Math.min(a, end) - from));
+      if (take > 0) parts.push([from, from + take]);
+      left -= take;
+      from = Math.max(from, b);
+    }
+  }
+  let total = 0;
+  let reached = -Infinity;
+  for (const [a, b] of parts.sort((x, y) => x[0] - y[0])) {
+    total += Math.max(0, b - Math.max(a, reached));
+    reached = Math.max(reached, b);
+  }
+  return Math.round(total);
+}
+
+/** Days in a row up to yesterday on which the daily goal was reached. */
+export function streakBefore(perDay: Map<string, number>, today: string, goal: number): number {
+  let days = 0;
+  while (goal > 0 && (perDay.get(addDays(today, -days - 1)) ?? 0) >= goal) days++;
+  return days;
 }
 
 /** Focus rounds: minutes of work, then minutes of break. */

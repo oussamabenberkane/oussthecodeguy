@@ -848,3 +848,77 @@
     break-inside: avoid;
   }
 }
+
+/* ---- today and quick add ------------------------------------------------- */
+.wk-today-btn svg {
+  width: 16px;
+  height: 16px;
+  transform: rotate(-90deg);
+}
+.wk-today-btn circle {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 3;
+}
+.wk-today-btn circle + circle {
+  stroke: var(--lime);
+}
+.wk-today > section,
+.wk-goal {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+.wk-goal label {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.wk-goal .wk-meter {
+  width: 100%;
+}
+.wk-day {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wk-day li {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.55rem 0;
+  border-top: 1px solid var(--line);
+}
+.wk-day p {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.wk-day small {
+  color: var(--mute);
+  font-size: 0.8rem;
+}
+.wk-day li[data-done] p {
+  color: var(--mute);
+  text-decoration: line-through;
+}
+.wk-day .wk-check input {
+  margin: 0;
+}
+.wk-quick {
+  display: grid;
+  gap: 0.8rem;
+  margin-top: 0.8rem;
+}
+.wk-quick > label:not(.wk-check) {
+  display: grid;
+  gap: 0.3rem;
+}
+.wk-act[aria-pressed="true"] {
+  color: var(--lime);
+}
+.wk-act[aria-pressed="true"] path {
+  fill: currentColor;
+}

@@ -5,7 +5,7 @@
 // rounds, and keeps the break between two rounds, which is never logged.
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { clock, ROUNDS, type ActiveTimer } from "@/lib/work";
 import { send } from "../client";
@@ -80,7 +80,7 @@ export function useTimer() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, begin] = useTransition();
-  const [, setBreak] = useBreak();
+  const [rest, setBreak] = useBreak();
 
   /** `quiet` when the end of the session was already announced, or shouldn't be. */
   const run = async (body: Record<string, unknown>, quiet = false) => {
@@ -100,7 +100,8 @@ export function useTimer() {
     run,
     start: (project: string, task: string | null, focus?: number) => {
       if (focus) allowNotices();
-      setBreak(null);
+      // Starting that project again ends its break; another project's start doesn't.
+      if (rest?.project === project) setBreak(null);
       return run({ action: "start", project, task, focus });
     },
   };
@@ -179,14 +180,77 @@ const endOfBreak = () => {
   notify("Break is over", "Start the next round when you’re ready.");
 };
 
-/** In the sidebar of every admin page while a timer is on or a break is running. */
-export function TimerChip({ active }: { active: ActiveTimer | null }) {
-  const router = useRouter();
-  const { busy, error, run, start } = useTimer();
-  const [rest, setRest] = useBreak();
+/** Ends a focus round when its time is up, and starts the break after it. */
+function useRoundEnd(timer: ActiveTimer, run: ReturnType<typeof useTimer>["run"]) {
+  const [, setRest] = useBreak();
+  return (late: number) => {
+    const round = ROUNDS.find((r) => r.work * 60 === timer.target);
+    // Found long after it ended: just log it. Nobody is waiting for a break.
+    if (round && late < 120) {
+      setRest({
+        until: Date.now() + (round.rest * 60 - late) * 1000,
+        project: timer.project_id,
+        slug: timer.project_slug,
+        name: timer.project,
+        task: timer.task_id,
+        focus: round.work,
+      });
+      roundOver(timer.id);
+      notify("Round finished", `${round.work} minutes on ${timer.project}. Take ${round.rest}.`);
+    }
+    void run({ action: "finish", id: timer.id }, true);
+  };
+}
 
-  const [id, paused] = [active?.id, !!active?.paused];
-  useEffect(() => timerIs(id ? { id, paused } : null), [id, paused]);
+function Chip({ timer, here, inTitle }: { timer: ActiveTimer; here: boolean; inTitle: boolean }) {
+  const { busy, error, run } = useTimer();
+  const roundEnd = useRoundEnd(timer, run);
+  return (
+    <div className="wk-chip" data-paused={timer.paused || undefined} data-here={here || undefined}>
+      <Link href={`/admin/projects/${timer.project_slug}`}>
+        <strong className="num">
+          <Clock key={timerKey(timer)} timer={timer} onRoundEnd={roundEnd} inTitle={inTitle}>
+            {(seconds) => face(timer, seconds)}
+          </Clock>
+        </strong>
+        <span>{timer.project}</span>
+      </Link>
+      <div>
+        <button
+          type="button"
+          disabled={busy}
+          aria-label={`${timer.paused ? "Resume" : "Pause"} ${timer.project}`}
+          onClick={() => void run({ action: timer.paused ? "resume" : "pause", id: timer.id })}
+        >
+          {timer.paused ? "Resume" : "Pause"}
+        </button>
+        <button
+          type="button"
+          disabled={busy}
+          aria-label={`Stop ${timer.project}`}
+          onClick={() => void run({ action: "finish", id: timer.id })}
+        >
+          Stop
+        </button>
+      </div>
+      {error && <p role="alert">{error}</p>}
+    </div>
+  );
+}
+
+/** In the sidebar of every admin page while timers are on or a break is running. */
+export function TimerChips({ active }: { active: ActiveTimer[] }) {
+  const router = useRouter();
+  const path = usePathname();
+  const { busy, error, run, start } = useTimer();
+  const [stored, setRest] = useBreak();
+  // A project whose timer is on again has no break to show.
+  const rest = stored && !active.some((t) => t.project_id === stored.project) ? stored : null;
+
+  const said = active.map((t) => `${t.id}:${t.paused}`).join(" ");
+  useEffect(() => {
+    timerIs(said ? said.split(" ").map((s) => ({ id: s.split(":")[0], paused: s.endsWith("true") })) : []);
+  }, [said]);
 
   // After a while away (a closed laptop, another device), ask the server again.
   useEffect(() => {
@@ -199,68 +263,39 @@ export function TimerChip({ active }: { active: ActiveTimer | null }) {
     return () => document.removeEventListener("visibilitychange", check);
   }, [router]);
 
-  if (!active) {
-    if (!rest) return null;
-    return (
-      <div className="wk-chip" data-rest="">
-        <Link href={`/admin/projects/${rest.slug ?? rest.project}`}>
-          <strong className="num" role="status">
-            <Countdown key={rest.until} until={rest.until} onEnd={endOfBreak} />
-          </strong>
-          <span>{rest.name}</span>
-        </Link>
-        <div>
-          <button type="button" disabled={busy} onClick={() => void start(rest.project, rest.task, rest.focus)}>
-            Next round
-          </button>
-          <button type="button" onClick={() => setRest(null)}>
-            Done
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  const roundEnd = (late: number) => {
-    const round = ROUNDS.find((r) => r.work * 60 === active.target);
-    // Found long after it ended: just log it. Nobody is waiting for a break.
-    if (round && late < 120) {
-      setRest({
-        until: Date.now() + (round.rest * 60 - late) * 1000,
-        project: active.project_id,
-        slug: active.project_slug,
-        name: active.project,
-        task: active.task_id,
-        focus: round.work,
-      });
-      roundOver(active.id);
-      notify("Round finished", `${round.work} minutes on ${active.project}. Take ${round.rest}.`);
-    }
-    void run({ action: "finish", id: active.id }, true);
-  };
+  if (!active.length && !rest) return null;
+  const isHere = (slug: string) => path === `/admin/projects/${slug}`;
+  // The tab's title follows one clock: this page's, or the first that runs.
+  const titled = active.find((t) => isHere(t.project_slug) && !t.paused) ?? active.find((t) => !t.paused);
 
   return (
-    <div className="wk-chip" data-paused={active.paused || undefined}>
-      <Link href={`/admin/projects/${active.project_slug}`}>
-        <strong className="num">
-          <Clock key={timerKey(active)} timer={active} onRoundEnd={roundEnd} inTitle>
-            {(seconds) => face(active, seconds)}
-          </Clock>
-        </strong>
-        <span>{active.project}</span>
-      </Link>
-      <div>
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => void run({ action: active.paused ? "resume" : "pause", id: active.id })}
-        >
-          {active.paused ? "Resume" : "Pause"}
+    <div className="wk-chips" data-many={active.length + (rest ? 1 : 0) > 1 || undefined}>
+      {active.map((t) => (
+        <Chip key={t.id} timer={t} here={isHere(t.project_slug)} inTitle={t.id === titled?.id} />
+      ))}
+      {rest && (
+        <div className="wk-chip" data-rest="" data-here={isHere(rest.slug ?? rest.project) || undefined}>
+          <Link href={`/admin/projects/${rest.slug ?? rest.project}`}>
+            <strong className="num" role="status">
+              <Countdown key={rest.until} until={rest.until} onEnd={endOfBreak} />
+            </strong>
+            <span>{rest.name}</span>
+          </Link>
+          <div>
+            <button type="button" disabled={busy} onClick={() => void start(rest.project, rest.task, rest.focus)}>
+              Next round
+            </button>
+            <button type="button" onClick={() => setRest(null)}>
+              Done
+            </button>
+          </div>
+        </div>
+      )}
+      {active.length > 1 && (
+        <button type="button" className="wk-stop-all" disabled={busy} onClick={() => void run({ action: "stopAll" })}>
+          Stop all
         </button>
-        <button type="button" disabled={busy} onClick={() => void run({ action: "finish", id: active.id })}>
-          Stop
-        </button>
-      </div>
+      )}
       {error && <p role="alert">{error}</p>}
     </div>
   );

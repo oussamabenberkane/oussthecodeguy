@@ -82,7 +82,8 @@ export function Desk({
   justEnded,
 }: {
   project: string;
-  active: ActiveTimer | null;
+  /** Every timer that is on. */
+  active: ActiveTimer[];
   tasks: Task[];
   milestones: Milestone[];
   today: string;
@@ -97,7 +98,8 @@ export function Desk({
   const [skipped] = useStored("work-note-skipped");
   const [chosen, setChosen] = useState<string | null>(null);
   const busy = timing || finishing;
-  const here = active?.project_id === project ? active : null;
+  const here = active.find((t) => t.project_id === project) ?? null;
+  const others = active.filter((t) => t !== here);
   const open = tasks.filter((t) => !t.done || t.id === here?.task_id);
   const round = ROUNDS.find((r) => String(r.work) === mode);
   const id = here ? here.task_id : open.some((t) => t.id === chosen) ? chosen : chosen === "" ? null : (open[0]?.id ?? null);
@@ -158,8 +160,8 @@ export function Desk({
               : here.target
                 ? `left in this ${here.target / 60}-minute round`
                 : "on this session"
-            : active
-              ? `The timer is on ${active.project}. Starting here stops it.`
+            : others.length
+              ? `${others.map((t) => t.project).join(" and ")} ${others.length > 1 ? "are" : "is"} on. This one runs alongside.`
               : round
                 ? `then a ${round.rest}-minute break`
                 : "Ready when you are"}

@@ -117,7 +117,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   const { active } = bar;
   const folded = (await cookies()).get(SIDE_COOKIE)?.value === "folded";
 
-  const here = active?.project_id === project.id ? active : null;
+  const here = active.find((t) => t.project_id === project.id) ?? null;
   const thisWeek = days.filter((d) => d.day >= week).reduce((n, d) => n + d.seconds, 0) + (here?.seconds ?? 0);
   const goal = project.weekly_minutes ? project.weekly_minutes * 60 : null;
   const progress: Record<string, [number, number]> = {};
@@ -134,18 +134,16 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
     here: s.project_id === project.id,
     label: `${s.project}, ${s.from} to ${s.to}`,
   }));
-  if (active) {
+  for (const timer of active) {
     parts.push({
-      id: active.id,
-      from: Math.max(0, sum.now - active.seconds / 60),
+      id: timer.id,
+      from: Math.max(0, sum.now - timer.seconds / 60),
       to: sum.now,
-      here: !!here,
-      label: `${active.project}, on now`,
+      here: timer.project_id === project.id,
+      label: `${timer.project}, on now`,
     });
   }
-  const worked = (mine: boolean) =>
-    todays.reduce((n, s) => n + (!mine || s.project_id === project.id ? s.seconds : 0), 0) +
-    (active && (!mine || here) ? active.seconds : 0);
+  const workedHere = todays.reduce((n, s) => n + (s.project_id === project.id ? s.seconds : 0), here?.seconds ?? 0);
 
   return (
     <AdminShell active="projects">
@@ -220,7 +218,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
                   label: "Time",
                   content: (
                     <>
-                      <Tape parts={parts} now={sum.now} here={worked(true)} all={worked(false)} />
+                      <Tape parts={parts} now={sum.now} here={workedHere} all={Math.max(workedHere, bar.goal.worked)} />
                       <dl className="adm-figures">
                         <div>
                           <dt>

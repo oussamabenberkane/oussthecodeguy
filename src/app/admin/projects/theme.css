@@ -891,7 +891,7 @@
       resize: none;
     }
     /* The bar on the desk already is the timer. */
-    .adm:has(.wk-desk:is([data-on], [data-paused])) .wk-chip:not(:has([role="alert"])) {
+    .adm:has(.wk-desk:is([data-on], [data-paused])) .wk-chip[data-here]:not(:has([role="alert"])) {
       display: none;
     }
     /* A short window's sidebar, with the timer in it, must not add a scroll. */

@@ -28,8 +28,8 @@ export async function POST(req: NextRequest) {
   if (!tasks.length) return bad("Write what needs doing.");
   // New tasks go to the end of the list, in the order they were sent.
   const rows = await g.db`
-    insert into work_tasks (project_id, title, estimate_minutes, position)
-    select p.id, t.title, t.estimate_minutes,
+    insert into work_tasks (project_id, title, estimate_minutes, pinned_at, position)
+    select p.id, t.title, t.estimate_minutes, case when ${body?.pinned === true} then now() end,
            coalesce((select max(position) from work_tasks where project_id = p.id), 0) + t.n
     from work_projects p,
          jsonb_to_recordset(${JSON.stringify(tasks.map((t: object, n: number) => ({ ...t, n: n + 1 })))}::text::jsonb)
@@ -51,6 +51,7 @@ export async function PATCH(req: NextRequest) {
     if (!title) return bad("A task needs a title.");
     patch.title = title;
   }
+  if ("pinned" in body) patch.pinned_at = body.pinned === true ? new Date() : null;
   if ("minutes" in body) {
     if (body.minutes !== null && !isMinutes(body.minutes)) return bad("Write the estimate as 2h, 1h30 or 45m.");
     patch.estimate_minutes = body.minutes as number | null;

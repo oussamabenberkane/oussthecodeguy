@@ -4,12 +4,12 @@
 import { cookies } from "next/headers";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { openCounts, runningTimer } from "@/lib/admin-data";
+import { openCounts, runningTimers } from "@/lib/admin-data";
 import type { ActiveTimer } from "@/lib/work";
 import { LogoutButton } from "./controls";
 import { OwnerMark } from "./owner-mark";
 import { Pending } from "./pending";
-import { TimerChip } from "./projects/timer";
+import { TimerChips } from "./projects/timer";
 import { isMini, SIDE_COOKIE } from "./side-cookie";
 import { Sidebar } from "./sidebar";
 
@@ -35,13 +35,13 @@ export default async function AdminShell({
   active?: AdminSection;
   children: ReactNode;
 }) {
-  const [counts, timer, jar]: [
+  const [counts, timers, jar]: [
     Partial<Record<AdminSection, number>>,
-    ActiveTimer | null,
+    ActiveTimer[],
     Awaited<ReturnType<typeof cookies>>,
   ] = await Promise.all([
     openCounts(),
-    runningTimer(),
+    runningTimers(),
     cookies(),
   ]);
 
@@ -52,7 +52,7 @@ export default async function AdminShell({
         saved={isMini(jar.get(SIDE_COOKIE)?.value)}
         title={NAV.find((item) => item.id === active)?.label ?? "Admin"}
         unseen={Object.values(counts).reduce((sum, n) => sum + n, 0)}
-        timer={<TimerChip active={timer} />}
+        timer={<TimerChips active={timers} />}
       >
         <nav className="adm-nav" aria-label="Admin sections">
           {NAV.map((item) => {

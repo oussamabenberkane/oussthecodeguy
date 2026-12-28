@@ -3,6 +3,7 @@ import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it } from "vitest";
 import { PATCH as fixEntry, POST as addEntry } from "@/app/api/admin/work/entries/route";
 import { GET as exportCsv } from "@/app/api/admin/work/export/route";
+import { POST as setGoal } from "@/app/api/admin/work/goal/route";
 import { DELETE as dropProject, PATCH as editProject, POST as addProject } from "@/app/api/admin/work/projects/route";
 import { GET as pdf } from "@/app/api/admin/work/quotes/[id]/pdf/route";
 import { POST as addQuote, PUT as saveQuote } from "@/app/api/admin/work/quotes/route";
@@ -12,7 +13,7 @@ import { ADMIN_COOKIE, sessionToken } from "@/lib/admin-auth";
 import { findQuote } from "@/lib/quote-data";
 import { runReminders } from "@/lib/reminders";
 import { addDays } from "@/lib/work";
-import { activeTimer, dueItems, findProject, projectSummaries, projectTasks, secondsPerDay, sessions, today } from "@/lib/work-data";
+import { activeTimers, dayGoal, deskPerDay, dueItems, findProject, projectSummaries, projectTasks, secondsPerDay, sessions, today, todayTasks } from "@/lib/work-data";
 import { db, hasDatabase, request } from "./helpers";
 import { jar } from "./setup";
 
@@ -21,6 +22,8 @@ const post = (route: (r: NextRequest) => Promise<Response>, body: unknown, metho
 const get = (path: string) => new NextRequest(`https://example.test${path}`);
 const id = async (res: Response) => ((await res.json()) as { id: string }).id;
 const timer = (body: unknown) => post(timerRoute, body);
+/** The timer started last. */
+const activeTimer = async (database: Parameters<typeof activeTimers>[0]) => (await activeTimers(database)).at(-1) ?? null;
 
 describe.skipIf(!hasDatabase)("projects workspace", () => {
   let project: string;
@@ -119,18 +122,53 @@ describe.skipIf(!hasDatabase)("projects workspace", () => {
     expect(rows.find((r) => r.id === b)).toMatchObject({ seconds: 1500, span: 1500 });
   });
 
-  it("has one timer at a time, and late clicks don't touch a newer one", async () => {
+  it("runs one timer per project, side by side, and late clicks don't touch a newer one", async () => {
     const other = await id(await post(addProject, { name: "Thesis", kind: "study" }));
     const first = await id(await timer({ action: "start", project }));
     await timer({ action: "start", project: other });
+    expect((await activeTimers(db())).map((t) => t.project)).toEqual(["Voteer", "Thesis"]);
+    // Starting a project again ends only its own session.
+    await timer({ action: "start", project });
+    expect((await activeTimers(db())).map((t) => t.project)).toEqual(["Thesis", "Voteer"]);
     await timer({ action: "finish", id: first });
     await timer({ action: "discard", id: first });
-    expect((await activeTimer(db()))!.project).toBe("Thesis");
     const [{ n }] = await db()`select count(*)::int as n from work_entries`;
-    expect(n).toBe(2);
+    expect(n).toBe(3);
     const both = await Promise.all([timer({ action: "start", project }), timer({ action: "start", project })]);
     expect(both.map((r) => r.status).every((s) => s === 200 || s === 409)).toBe(true);
-    expect((await db()`select 1 from work_entries where ended_at is null`).length).toBe(1);
+    expect((await db()`select 1 from work_entries where ended_at is null`).length).toBe(2);
+    await timer({ action: "stopAll" });
+    expect(await activeTimers(db())).toEqual([]);
+  });
+
+  it("counts time worked on two projects at once a single time at the desk", async () => {
+    const other = await id(await post(addProject, { name: "Thesis" }));
+    const day = addDays(today(), -1);
+    await post(addEntry, { project, day, from: "09:00", minutes: 60 });
+    await post(addEntry, { project: other, day, from: "09:30", minutes: 60 });
+    const range = { from: day, to: day };
+    expect((await secondsPerDay(db(), range))[0].seconds).toBe(7200);
+    expect((await deskPerDay(db(), range)).get(day)).toBe(5400);
+  });
+
+  it("keeps pauses, today's list and the daily goal", async () => {
+    const entry = await id(await timer({ action: "start", project }));
+    await timer({ action: "pause", id: entry });
+    await timer({ action: "resume", id: entry });
+    const [{ pauses }] = await db()`select pauses from work_entries where id = ${entry}`;
+    expect(pauses).toHaveLength(1);
+
+    await post(addTask, { project, tasks: [{ title: "Pinned" }], pinned: true });
+    await task("Not pinned");
+    expect((await todayTasks(db())).map((t) => t.title)).toEqual(["Pinned"]);
+    const [pinned] = await todayTasks(db());
+    await post(editTask, { id: pinned.id, pinned: false }, "PATCH");
+    expect(await todayTasks(db())).toEqual([]);
+
+    expect((await post(setGoal, { minutes: -1 })).status).toBe(400);
+    expect((await post(setGoal, { minutes: 240 })).status).toBe(200);
+    expect(await dayGoal(db())).toMatchObject({ goal: 14400, streak: 0 });
+    await db()`delete from admin_settings where key = 'work_goal'`;
   });
 
   it("only puts the timer on this project's own tasks", async () => {

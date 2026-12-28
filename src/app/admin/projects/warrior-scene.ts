@@ -343,8 +343,10 @@ function figure(costume: Costume) {
 /** How the work stands, read off the page. */
 function moodNow(hall: HTMLElement): Mood {
   const page = hall.closest(".adm") ?? hall;
-  if (page.querySelector(".wk-chip[data-paused], .wk-chip[data-rest], .wk-desk[data-paused]")) return "rest";
-  return page.querySelector(".wk-chip, .wk-desk[data-on], .wk-project[data-on]") ? "fight" : "watch";
+  // This page's own timer first; else any that runs keeps the fight going.
+  if (page.querySelector(".wk-desk[data-paused]")) return "rest";
+  if (page.querySelector(".wk-chip:not([data-paused], [data-rest]), .wk-desk[data-on], .wk-project[data-on]")) return "fight";
+  return page.querySelector(".wk-chip") ? "rest" : "watch";
 }
 
 export interface Warrior {

@@ -45,8 +45,8 @@ export function MusicPlayer() {
   useEffect(() => joinTabs(() => router.refresh()), [router]);
   useEffect(applyLoudness, [storedVolume, storedMute]);
 
-  const { wanted, player, timer, busy } = music;
-  const running = !!timer && !timer.paused && !busy;
+  const { wanted, player, timers, busy } = music;
+  const running = timers.some((t) => !t.paused) && !busy;
   const sounding = wanted === "playing" && (player === "playing" || player === "loading");
   const offer = running && !sounding;
   const open = wanted !== "off";

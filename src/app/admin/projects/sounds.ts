@@ -15,15 +15,15 @@ export interface Music {
   wanted: "off" | "playing" | "paused";
   /** What the YouTube player is doing about it. */
   player: "idle" | "loading" | "playing" | "stopped" | "blocked" | "failed";
-  /** The timer, as the server last described it. */
-  timer: { id: string; paused: boolean } | null;
+  /** The timers that are on, as the server last described them. */
+  timers: { id: string; paused: boolean }[];
   /** A timer button was just pressed and the server hasn't answered. */
   busy: boolean;
   /** Another tab is playing. */
   elsewhere: boolean;
 }
 
-export const QUIET: Music = { wanted: "off", player: "idle", timer: null, busy: false, elsewhere: false };
+export const QUIET: Music = { wanted: "off", player: "idle", timers: [], busy: false, elsewhere: false };
 
 let music = QUIET;
 const listeners = new Set<() => void>();
@@ -254,7 +254,7 @@ export function joinTabs(refresh: () => void) {
     else if (data === "who" && music.wanted === "playing") tell("play");
     else if (data === "changed") refresh();
     else if (typeof data === "object" && music.wanted !== "off") {
-      silence();
+      if (!otherRuns(data.over)) silence();
       void announce(data.over, false);
     }
   };
@@ -392,15 +392,17 @@ async function announce(session: string, leaveToOther: boolean) {
   }
 }
 
-// ── following the timer ──────────────────────────────────────────────────────
+// ── following the timers ─────────────────────────────────────────────────────
+// The song plays while any timer runs.
+
+/** Whether a timer other than this one is running. */
+const otherRuns = (session: string) => music.timers.some((t) => t.id !== session && !t.paused);
 
 /** A focus round reached its end by itself. */
 export function roundOver(session: string) {
   const { elsewhere } = music;
-  if (elsewhere) {
-    tell({ over: session });
-    set({ elsewhere: false });
-  } else stop();
+  if (elsewhere) tell({ over: session });
+  else if (!otherRuns(session)) stop();
   // The other tab goes first; this one steps in if it has gone.
   void announce(session, elsewhere);
 }
@@ -410,15 +412,17 @@ export function roundOver(session: string) {
  * how the server took it: a refused action puts the sound back as it was.
  */
 export function follow(action: unknown, session: unknown, quiet: boolean): (ok: boolean) => void {
-  if (!["start", "resume", "pause", "finish", "discard"].includes(String(action))) return () => {};
+  if (!["start", "resume", "pause", "finish", "discard", "stopAll"].includes(String(action))) return () => {};
   const id = String(session);
-  const ends = action === "finish" || action === "discard";
+  const all = action === "stopAll";
+  const ends = all || action === "finish" || action === "discard";
+  const carriesOn = !all && otherRuns(id);
   const before = music.wanted;
   try {
     set({ busy: true });
     if (!quiet) prepare();
     if (action === "start" || action === "resume") play();
-    else pause();
+    else if (!carriesOn) pause();
   } catch {
     // Carry on in silence.
   }
@@ -434,11 +438,14 @@ export function follow(action: unknown, session: unknown, quiet: boolean): (ok: 
       // Only what quietens is noted ahead of the server, so that a page fetched
       // before the click can't silence a timer that was just started.
       if (ends) {
-        stop();
-        set({ timer: null });
-        if (action === "finish" && !quiet) void announce(id, false);
+        const ended = all ? (music.timers[0]?.id ?? "") : id;
+        if (!carriesOn) stop();
+        set({ timers: all ? [] : music.timers.filter((t) => t.id !== id) });
+        if (action !== "discard" && !quiet) void announce(ended, false);
         else if (action === "discard") void first(id);
-      } else if (action === "pause" && music.timer) set({ timer: { ...music.timer, paused: true } });
+      } else if (action === "pause") {
+        set({ timers: music.timers.map((t) => (t.id === id ? { ...t, paused: true } : t)) });
+      }
       tell("changed");
     } catch {
       // Carry on in silence.
@@ -446,14 +453,15 @@ export function follow(action: unknown, session: unknown, quiet: boolean): (ok: 
   };
 }
 
-/** What each page says about the timer. It may have been changed on another device. */
-export function timerIs(next: Music["timer"]) {
-  const was = music.timer;
-  if (was?.id === next?.id && was?.paused === next?.paused) return;
-  set({ timer: next });
+/** What each page says about the timers. They may have been changed on another device. */
+export function timerIs(next: Music["timers"]) {
+  const was = music.timers;
+  const same = was.length === next.length && was.every((t, i) => t.id === next[i].id && t.paused === next[i].paused);
+  if (same) return;
+  set({ timers: next });
   if (music.busy) return;
-  if (was && !next) silence();
-  else if (was && !was.paused && next?.paused && music.wanted === "playing") {
+  if (was.length && !next.length) silence();
+  else if (was.some((t) => !t.paused) && next.every((t) => t.paused) && music.wanted === "playing") {
     set({ wanted: "paused" });
     drive();
   }

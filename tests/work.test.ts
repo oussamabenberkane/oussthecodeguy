@@ -13,7 +13,7 @@ import {
   type Quote,
 } from "@/lib/quote";
 import { quotePdf, wrap } from "@/lib/quote-pdf";
-import { asDay, clock, dueLabel, hours, parseClock, parseMinutes, parseRepo, parseTask } from "@/lib/work";
+import { asDay, clock, deskSeconds, dueLabel, hours, parseClock, parseMinutes, parseRepo, parseTask, streakBefore } from "@/lib/work";
 import { applyTranslation, MAX_TASKS, parseQuote, parseTasks, textsToTranslate } from "@/lib/work-ai";
 
 describe("time", () => {
@@ -160,5 +160,32 @@ describe("answers from the model", () => {
     const draft = parseQuote('{"title":{"fr":"Site","en":"Site"},"lines":[{"hours":8,"fr":{"title":"Accueil"},"en":{"title":"Home"}}]}')!;
     expect(draft.lines[0]).toEqual({ hours: 8, fr: { title: "Accueil", detail: "" }, en: { title: "Home", detail: "" } });
     expect(cleanTexts(draft.texts).fr.title).toBe("Site");
+  });
+});
+
+describe("desk time", () => {
+  const span = (start: number, seconds: number, pauses: [number, number][] = []) => ({
+    start,
+    seconds,
+    pauses,
+    end: start + seconds + pauses.reduce((n, [a, b]) => n + b - a, 0),
+  });
+
+  it("counts what two sessions share once", () => {
+    expect(deskSeconds([span(0, 3600), span(1800, 3600)])).toBe(5400);
+    expect(deskSeconds([span(0, 3600), span(7200, 600)])).toBe(4200);
+  });
+
+  it("leaves pauses out, unless another session fills them", () => {
+    expect(deskSeconds([span(0, 200, [[100, 500]])])).toBe(200);
+    expect(deskSeconds([span(0, 200, [[100, 500]]), span(100, 400)])).toBe(600);
+    // A session paused before pauses were kept is not counted longer than it was.
+    expect(deskSeconds([{ start: 0, end: 900, seconds: 300, pauses: [] }])).toBe(300);
+  });
+
+  it("counts the days in a row before today that reached the goal", () => {
+    const days = new Map([["2026-12-26", 100], ["2026-12-27", 100], ["2026-12-28", 5]]);
+    expect(streakBefore(days, "2026-12-28", 100)).toBe(2);
+    expect(streakBefore(days, "2026-12-28", 0)).toBe(0);
   });
 });
