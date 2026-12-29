@@ -25,7 +25,7 @@ import { parseQuote, QUOTE_PROMPT } from "@/lib/work-ai";
 import { findProject, projectTasks, today } from "@/lib/work-data";
 
 export const runtime = "nodejs";
-export const maxDuration = 300;
+export const maxDuration = 60;
 
 const bad = (error: string, status = 400) => Response.json({ error }, { status });
 const wait = rateLimiter(30, 60 * 60_000);

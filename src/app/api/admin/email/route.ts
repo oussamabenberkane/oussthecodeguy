@@ -14,7 +14,7 @@ import { rateLimiter } from "@/lib/request";
 import { findMessage, type ContactMessage } from "./message";
 
 export const runtime = "nodejs";
-export const maxDuration = 300;
+export const maxDuration = 60;
 
 const ADDRESS_RE = /^[^\s@<>(),;:"\\]+@[^\s@<>(),;:"\\]+\.[^\s@<>(),;:"\\]+$/;
 const wait = rateLimiter(30, 60 * 60_000);
