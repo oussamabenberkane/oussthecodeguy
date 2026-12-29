@@ -525,6 +525,15 @@ textarea.adm-input {
 .adm-flag-note strong {
   color: var(--warn);
 }
+.adm-learned {
+  margin-top: 0.9rem;
+  color: var(--soft);
+  font-size: 0.85rem;
+}
+.adm-learned form {
+  display: grid;
+  gap: 0.7rem;
+}
 .adm-pager {
   display: flex;
   justify-content: space-between;

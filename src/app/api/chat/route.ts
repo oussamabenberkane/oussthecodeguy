@@ -21,7 +21,7 @@ import { after } from "next/server";
 import { ADMIN_COOKIE, verifyAdminCookie } from "@/lib/admin-auth";
 import { askModel, gatewayToken, modelId } from "@/lib/ai";
 import { checkHot } from "@/lib/alerts";
-import { buildSystemPrompt } from "@/lib/chat-context";
+import { buildSystemPrompt, withNotes } from "@/lib/chat-context";
 import { chatFacts } from "@/lib/chat-lessons";
 import { lastModel, modelInUse, saveModel } from "@/lib/chat-status";
 import { chatMedia, dropCutMedia, mediaIn, type MediaMap } from "@/lib/chat-media";
@@ -51,10 +51,10 @@ async function generateReply(
   messages: ChatMessage[],
   token: string,
 ): Promise<{ reply: string; media: MediaMap; model: string }> {
-  const [content, facts] = await Promise.all([siteContent().catch(() => builtinContent), chatFacts()]);
+  const [content, { born, notes }] = await Promise.all([siteContent().catch(() => builtinContent), chatFacts()]);
   const { text, model } = await askModel(token, {
-    instructions: buildSystemPrompt(content, new Date().toISOString().slice(0, 10), facts),
-    input: messages,
+    instructions: buildSystemPrompt(content, new Date().toISOString().slice(0, 10), born),
+    input: withNotes(messages, notes),
     maxTokens: MAX_OUTPUT_TOK,
     freeBackup: true,
   });

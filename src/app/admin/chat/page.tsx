@@ -12,7 +12,8 @@ import { Empty, Notice, Panel, Section, fmtWhen } from "../ui";
 import { Markdown } from "@/components/markdown";
 import { chatMedia } from "@/lib/chat-media";
 import { builtinContent, siteContent } from "@/lib/site-content";
-import { FlagControl } from "./controls";
+import type { NoteKind } from "@/lib/chat-notes";
+import { FlagControl, NoteControl, type Learned } from "./controls";
 
 export const dynamic = "force-dynamic";
 
@@ -50,6 +51,10 @@ interface ChatRow {
   flagged: boolean;
   flag_note: string | null;
   mine: boolean;
+  note_id: number | null;
+  note: string | null;
+  words: string[] | null;
+  kind: NoteKind | null;
 }
 
 function topics(questions: string[]) {
@@ -108,15 +113,18 @@ export default async function ChatPage({
   let rows: ChatRow[];
   let stats: { total: number; failed: number; flagged: number; askers: number }[];
   let recent: { question: string }[];
+  let orphans: Learned[];
   try {
-    [rows, stats, recent] = await Promise.all([
+    [rows, stats, recent, orphans] = await Promise.all([
       db<ChatRow[]>`
         select c.id::float8 as id, c.question, c.reply, c.status, c.created_at, c.visitor_id,
                v.label, v.company, v.visit_count::int as visit_count, v.last_country, v.last_city,
-               (f.chat_id is not null) as flagged, f.note as flag_note, ${mine} as mine
+               (f.chat_id is not null) as flagged, f.note as flag_note, ${mine} as mine,
+               n.id::float8 as note_id, n.note, n.words, n.kind
         from chat_logs c
         left join visitors v on v.id = c.visitor_id
         left join chat_flags f on f.chat_id = c.id
+        left join chat_notes n on n.chat_id = c.id
         where ${where}
         order by c.created_at desc limit ${PAGE + 1} offset ${(page - 1) * PAGE}`,
       db<{ total: number; failed: number; flagged: number; askers: number }[]>`
@@ -129,11 +137,15 @@ export default async function ChatPage({
         select question from chat_logs where created_at >= now() - interval '90 days' and status is distinct from 'error'
           and not owner and ${notOwner(db, "chat_logs.visitor_id")}
         order by created_at desc limit 400`,
+      // Notes whose chat was deleted since: still used, so they must stay within reach.
+      filter === "flagged" && page === 1
+        ? db<Learned[]>`select id::float8 as id, note, words, kind from chat_notes where chat_id is null order by id desc`
+        : [],
     ]);
   } catch {
     return (
       <Notice title="Ask Ouss needs a database update">
-        <p>The flags table doesn&apos;t exist yet. Run this once, then reload:</p>
+        <p>A table for flags or notes doesn&apos;t exist yet. Run this once, then reload:</p>
         <ul>
           <li>
             <code>node --env-file=.env.local scripts/apply-admin-migration.mjs</code>
@@ -328,7 +340,14 @@ export default async function ChatPage({
                             </>
                           )}
                         </p>
-                        <FlagControl chatId={c.id} flagged={c.flagged} note={c.flag_note} />
+                        <div>
+                          <FlagControl chatId={c.id} flagged={c.flagged} note={c.flag_note} />
+                          {c.note_id !== null && (
+                            <NoteControl
+                              learned={{ id: c.note_id, note: c.note ?? "", words: c.words ?? [], kind: c.kind ?? "answer" }}
+                            />
+                          )}
+                        </div>
                       </div>
                     </details>
                   );
@@ -352,6 +371,14 @@ export default async function ChatPage({
               </nav>
             )}
           </Panel>
+
+          {orphans.length > 0 && (
+            <Panel title="Notes from deleted chats" note="Ask Ouss still uses these">
+              {orphans.map((n) => (
+                <NoteControl key={n.id} learned={n} removable />
+              ))}
+            </Panel>
+          )}
         </Section>
       </main>
     </AdminShell>

@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { POST as contact } from "@/app/api/contact/route";
 import { POST as login } from "@/app/api/admin/login/route";
 import { DELETE as deleteVisitor } from "@/app/api/admin/visitors/route";
+import { POST as flag } from "@/app/api/admin/chat-flag/route";
+import { DELETE as deleteNote, POST as saveNote } from "@/app/api/admin/chat-note/route";
 import { POST as cms } from "@/app/api/admin/cms/route";
 import { POST as importCms } from "@/app/api/admin/cms/import/route";
 import { POST as track } from "@/app/api/track/route";
@@ -254,5 +256,68 @@ describe.skipIf(!hasDatabase)("stored data", () => {
     }
     const { now, before } = await figures(db(), 7);
     expect([now.visits, before?.visits]).toEqual([1, 1]);
+  });
+});
+
+describe.skipIf(!hasDatabase)("what Ask Ouss learns from a flag", () => {
+  const chat = async (question: string) => {
+    const [row] = await db()`insert into chat_logs (question, reply, status) values (${question}, 'No.', 'ok') returning id::int as id`;
+    return row.id as number;
+  };
+  const learned = async (chatId: number) =>
+    (await db()`select id::int as id, note, words, kind from chat_notes where chat_id = ${chatId}`)[0];
+  const save = (body: unknown) => flag(request("/api/admin/chat-flag", body));
+
+  beforeEach(() => {
+    signIn();
+    vi.stubEnv("AI_GATEWAY_API_KEY", "gateway");
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    return () => {
+      vi.unstubAllEnvs();
+      vi.restoreAllMocks();
+    };
+  });
+
+  it("is prepared by the model, and stays as corrected by hand", async () => {
+    const text = JSON.stringify({ note: "I have a parrot.", words: ["pets", "oiseau"], kind: "answer" });
+    const model = vi
+      .spyOn(globalThis, "fetch")
+      .mockImplementation(async () => Response.json({ output: [{ type: "message", content: [{ type: "output_text", text }] }] }));
+    const chatId = await chat("any pets?");
+    await save({ chatId, note: "parot" });
+    const row = await learned(chatId);
+    expect(row).toMatchObject({ note: "I have a parrot.", words: ["pets", "oiseau"], kind: "answer" });
+
+    const edit = (body: object) => saveNote(request("/api/admin/chat-note", { id: row.id, ...body }));
+    expect((await edit({ note: "Two parrots.", words: ["Pets"], kind: "answer" })).status).toBe(200);
+    expect((await edit({ note: "Two parrots.", words: [], kind: "answer" })).status).toBe(400);
+    expect((await edit({ note: "Two parrots.", words: ["pets"], kind: "other" })).status).toBe(400);
+    await save({ chatId, note: "parot" });
+    expect(model).toHaveBeenCalledOnce();
+    expect(await learned(chatId)).toMatchObject({ note: "Two parrots.", words: ["pets"] });
+
+    await save({ chatId, flagged: false });
+    expect(await learned(chatId)).toBeUndefined();
+  });
+
+  it("works in my own words when no model answers, and outlives its chat", async () => {
+    vi.spyOn(globalThis, "fetch").mockImplementation(async () => new Response(null, { status: 503 }));
+    const chatId = await chat("any pets?");
+    await save({ chatId, note: "a parrot" });
+    const row = await learned(chatId);
+    expect(row).toMatchObject({ note: "a parrot", words: ["pets", "parrot"] });
+
+    await db()`delete from chat_logs where id = ${chatId}`;
+    const left = () => db()`select chat_id from chat_notes where id = ${row.id}`;
+    expect(await left()).toEqual([{ chat_id: null }]);
+    await deleteNote(request("/api/admin/chat-note", { id: row.id }, { method: "DELETE" }));
+    expect(await left()).toHaveLength(0);
+  });
+
+  it("is only for me", async () => {
+    jar.clear();
+    expect((await save({ chatId: 1, note: "x" })).status).toBe(401);
+    expect((await saveNote(request("/api/admin/chat-note", { id: 1 }))).status).toBe(401);
+    expect((await deleteNote(request("/api/admin/chat-note", { id: 1 }, { method: "DELETE" }))).status).toBe(401);
   });
 });
