@@ -183,6 +183,7 @@ const en = {
     send: "Send",
     loading: "Thinking",
     errors: "Couldn't get an answer. Please try again.",
+    tooMany: "That's a lot of questions at once. Please try again in a few minutes.",
     contact: {
       open: "Send a message",
       title: "Send me a message",
@@ -392,6 +393,7 @@ const fr: Translation = {
     send: "Envoyer",
     loading: "Réflexion",
     errors: "Impossible de répondre. Veuillez réessayer.",
+    tooMany: "Beaucoup de questions d'un coup. Réessayez dans quelques minutes.",
     contact: {
       open: "Envoyer un message",
       title: "Envoyez-moi un message",
@@ -599,6 +601,7 @@ const ar: Translation = {
     send: "إرسال",
     loading: "يفكر",
     errors: "تعذّر الحصول على إجابة. حاول مجددًا.",
+    tooMany: "أسئلة كثيرة دفعة واحدة. حاول مجددًا بعد بضع دقائق.",
     contact: {
       open: "أرسل رسالة",
       title: "أرسل لي رسالة",

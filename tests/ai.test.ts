@@ -20,6 +20,13 @@ describe("asking the model", () => {
     expect(modelChain(true)[2]).toMatch(/-free$/);
   });
 
+  it("switches when a model says nothing", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const fetch = vi.fn().mockResolvedValueOnce(Response.json({ output: [] })).mockResolvedValueOnce(answer());
+    vi.stubGlobal("fetch", fetch);
+    await expect(ask()).resolves.toMatchObject({ text: "Hi", model: modelChain()[1] });
+  });
+
   it("never sends private work to the free model", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     const fetch = vi.fn().mockResolvedValue(new Response(null, { status: 503 }));

@@ -205,6 +205,10 @@ export function useCompanion({ lang, ui, privacy }: { lang: Lang; ui: Ui; privac
           ...getTrackIds(),
         }),
       });
+      if (response.status === 429) {
+        if (asked === round.current) setError(ui.tooMany);
+        return;
+      }
       if (!response.ok) throw new Error("Chat unavailable");
       const result = (await response.json()) as { reply?: string; media?: MediaMap; inUse?: ModelInUse };
       if (!result.reply) throw new Error("Empty reply");

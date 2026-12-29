@@ -18,6 +18,7 @@
 
 import type { NextRequest } from "next/server";
 import { after } from "next/server";
+import { ADMIN_COOKIE, verifyAdminCookie } from "@/lib/admin-auth";
 import { askModel, gatewayToken, modelId } from "@/lib/ai";
 import { checkHot } from "@/lib/alerts";
 import { buildSystemPrompt } from "@/lib/chat-context";
@@ -126,8 +127,10 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  // 3. Rate limit (per IP, sliding window).
-  const retryAfterMs = wait(clientIp(req));
+  // 3. Rate limit (per IP, sliding window). Not for the owner while signed in:
+  //    only the signed cookie counts here, as anyone can set the other one.
+  const signedIn = verifyAdminCookie(req.cookies.get(ADMIN_COOKIE)?.value);
+  const retryAfterMs = signedIn ? 0 : wait(clientIp(req));
   if (retryAfterMs) {
     return Response.json(
       { error: "Too many messages — please wait a moment." },

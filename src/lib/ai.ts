@@ -77,6 +77,7 @@ export async function askModel(
         .map((part) => part.text ?? "")
         .join("\n")
         .trim();
+      if (!text) throw new Error("No answer");
       return { text, cut: result.status === "incomplete", model };
     } catch (err) {
       failure = err;
