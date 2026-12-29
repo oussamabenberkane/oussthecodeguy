@@ -164,7 +164,7 @@ export function Desk({
               ? `${others.map((t) => t.project).join(" and ")} ${others.length > 1 ? "are" : "is"} on. This one runs alongside.`
               : round
                 ? `then a ${round.rest}-minute break`
-                : "Ready when you are"}
+                : "No time limit"}
         </p>
       </div>
 
@@ -214,32 +214,35 @@ export function Desk({
           {here ? (here.paused ? "Resume" : "Pause") : timing ? "Starting…" : round ? "Start round" : "Start timer"}
         </button>
         {here ? (
-          <More label="More for this session" title={task?.title ?? "This session"}>
-            {task && !task.done && (
-              <button type="button" className="adm-btn" disabled={busy} onClick={() => void finishTask()}>
-                {finishing ? "Finishing…" : next ? "Done, start next" : "Done, stop"}
-              </button>
-            )}
+          <>
             <button
               type="button"
               className="adm-btn"
               disabled={busy}
+              aria-label="Stop and save"
               onClick={() => void run({ action: "finish", id: here.id })}
             >
-              Stop and save
+              Stop
             </button>
-            <button
-              type="button"
-              className="adm-btn"
-              data-quiet=""
-              disabled={busy}
-              onClick={() => {
-                if (confirm("Discard this session? Its time won't be saved.")) void run({ action: "discard", id: here.id });
-              }}
-            >
-              Discard
-            </button>
-          </More>
+            <More label="More for this session" title={task?.title ?? "This session"}>
+              {task && !task.done && (
+                <button type="button" className="adm-btn" disabled={busy} onClick={() => void finishTask()}>
+                  {finishing ? "Finishing…" : next ? "Done, start next" : "Done, stop"}
+                </button>
+              )}
+              <button
+                type="button"
+                className="adm-btn"
+                data-quiet=""
+                disabled={busy}
+                onClick={() => {
+                  if (confirm("Discard this session? Its time won't be saved.")) void run({ action: "discard", id: here.id });
+                }}
+              >
+                Discard
+              </button>
+            </More>
+          </>
         ) : (
           <More label="Length of the session" title="How long to work">
             <fieldset className="wk-modes">

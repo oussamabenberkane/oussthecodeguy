@@ -167,23 +167,15 @@ export function Milestones({
   );
 }
 
-export function IssueToTask({ project, title }: { project: string; title: string }) {
-  const [state, setState] = useState<"idle" | "busy" | "added" | "failed">("idle");
-  const { refresh } = useRefresh();
+export function IssueToTask({ title }: { title: string }) {
   return (
     <button
       type="button"
       className="adm-btn"
       data-quiet=""
-      disabled={state === "busy" || state === "added"}
-      onClick={async () => {
-        setState("busy");
-        const res = await send("/api/admin/work/tasks", "POST", { project, tasks: [{ title }] });
-        setState(res.ok ? "added" : "failed");
-        if (res.ok) refresh();
-      }}
+      onClick={() => window.dispatchEvent(new CustomEvent("work:issue", { detail: title }))}
     >
-      {{ idle: "Add as task", busy: "Adding…", added: "Added", failed: "Try again" }[state]}
+      Suggest with AI
     </button>
   );
 }

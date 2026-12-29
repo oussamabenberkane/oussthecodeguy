@@ -9,7 +9,7 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { repoActivity } from "@/lib/github";
 import { TZ } from "@/lib/timezone";
-import { addDays, dayLabel, dueLabel, hours, KINDS, STATUSES } from "@/lib/work";
+import { addDays, dayLabel, dueLabel, firstDeadline, hours, KINDS, STATUSES } from "@/lib/work";
 import {
   clipFile,
   findProject,
@@ -27,6 +27,7 @@ import { ClipForm } from "../clip";
 import { SessionList } from "../controls";
 import { HoursChart, ready } from "../ready";
 import { SideTabs } from "../side-tabs";
+import { Today } from "../today";
 import { Desk } from "./desk";
 import { Details, IssueToTask, Milestones, Notes, ProgressUpdate } from "./side";
 import { Tape, type TapePart } from "./tape";
@@ -37,7 +38,7 @@ import { SIDE_COOKIE } from "../styles";
 const CHART_DAYS = 14;
 const ASK_FOR_NOTE_MINUTES = 30;
 
-async function GitHub({ project, repo }: { project: string; repo: string }) {
+async function GitHub({ repo }: { repo: string }) {
   const activity = await repoActivity(repo);
   if (!activity.ok) return <Empty>{activity.error}</Empty>;
   const { commits, issues } = activity;
@@ -72,7 +73,7 @@ async function GitHub({ project, repo }: { project: string; repo: string }) {
               <small>
                 {i.pull ? "Pull request" : "Issue"} #{i.number}
               </small>
-              {!i.pull && <IssueToTask project={project} title={`${i.title} (#${i.number})`.slice(0, 200)} />}
+              {!i.pull && <IssueToTask title={`${i.title} (#${i.number})`.slice(0, 200)} />}
             </li>
           ))}
         </ul>
@@ -115,6 +116,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
     clipFile(db),
   ]);
   const { active } = bar;
+  const deadline = firstDeadline(project, [...tasks, ...milestones]);
   const folded = (await cookies()).get(SIDE_COOKIE)?.value === "folded";
 
   const here = active.find((t) => t.project_id === project.id) ?? null;
@@ -150,28 +152,45 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
       <Hall>
         <main className="adm-page wk-page wk-one">
           <TopBar data={bar} current={project.id} />
-          <header className="wk-title">
-            <h1>{project.name}</h1>
-            {project.goal && <p title={project.goal}>{project.goal}</p>}
-            <div className="wk-pills">
-              <span className="adm-pill">{KINDS[project.kind]}</span>
-              {project.status !== "active" && <span className="adm-pill">{STATUSES[project.status]}</span>}
-              {project.client && <span className="adm-pill">{project.client}</span>}
-              {project.due_on && project.status !== "done" && (
-                <span className="adm-pill" data-warn={project.due_on <= day ? "" : undefined}>
-                  {dueLabel(project.due_on, day)}
-                </span>
-              )}
-              {project.links.map((l) => (
-                <a key={l.href} className="adm-text-link" href={l.href} target="_blank" rel="noreferrer">
-                  {l.label}
-                </a>
-              ))}
-              {project.repo && (
-                <a className="adm-text-link" href={`https://github.com/${project.repo}`} target="_blank" rel="noreferrer">
-                  {project.repo}
-                </a>
-              )}
+          <header className="wk-overview">
+            <h1>
+              <button type="button" popoverTarget="wk-info" title="Project details and links">
+                {project.name} <span aria-hidden="true">ⓘ</span>
+              </button>
+            </h1>
+            {deadline && (
+              <div className="wk-deadline" data-over={deadline.day <= day || undefined}>
+                <time dateTime={deadline.day} title={deadline.day}>{dueLabel(deadline.day, day)}</time>
+                <span title={deadline.title}>{deadline.title}</span>
+              </div>
+            )}
+            <Today desk active={active} tasks={bar.tasks} goal={bar.goal} />
+            <div className="wk-pop adm-panel wk-info" id="wk-info" popover="auto">
+              <header>
+                <h3>{project.name}</h3>
+                <button className="adm-btn" type="button" popoverTarget="wk-info">Close</button>
+              </header>
+              {project.goal && <p title={project.goal}>{project.goal}</p>}
+              <div className="wk-pills">
+                <span className="adm-pill">{KINDS[project.kind]}</span>
+                {project.status !== "active" && <span className="adm-pill">{STATUSES[project.status]}</span>}
+                {project.client && <span className="adm-pill">{project.client}</span>}
+                {project.due_on && project.status !== "done" && (
+                  <span className="adm-pill" data-warn={project.due_on <= day ? "" : undefined}>
+                    {dueLabel(project.due_on, day)}
+                  </span>
+                )}
+                {project.links.map((l) => (
+                  <a key={l.href} className="adm-text-link" href={l.href} target="_blank" rel="noreferrer">
+                    {l.label}
+                  </a>
+                ))}
+                {project.repo && (
+                  <a className="adm-text-link" href={`https://github.com/${project.repo}`} target="_blank" rel="noreferrer">
+                    {project.repo}
+                  </a>
+                )}
+              </div>
             </div>
           </header>
 
@@ -256,7 +275,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
                         label: "GitHub",
                         content: (
                           <Suspense fallback={<Empty>Asking GitHub…</Empty>}>
-                            <GitHub project={project.id} repo={project.repo} />
+                            <GitHub repo={project.repo} />
                           </Suspense>
                         ),
                       },

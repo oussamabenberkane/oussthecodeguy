@@ -13,8 +13,23 @@ import {
   type Quote,
 } from "@/lib/quote";
 import { quotePdf, wrap } from "@/lib/quote-pdf";
-import { asDay, clock, deskSeconds, dueLabel, hours, parseClock, parseMinutes, parseRepo, parseTask, streakBefore } from "@/lib/work";
+import { asDay, clock, deskSeconds, dueLabel, firstDeadline, hours, parseClock, parseMinutes, parseRepo, parseTask, streakBefore } from "@/lib/work";
 import { applyTranslation, MAX_TASKS, parseQuote, parseTasks, textsToTranslate } from "@/lib/work-ai";
+
+describe("project deadline", () => {
+  it("compares open work with the project date and ignores completed items", () => {
+    const project = { due_on: "2026-01-05", status: "active" } as const;
+    const items = [
+      { title: "Done", done: true, due_on: "2026-01-01" },
+      { title: "Later", done: false, due_on: "2026-01-10" },
+      { title: "First", done: false, due_on: "2026-01-03" },
+    ];
+    expect(firstDeadline(project, items)).toEqual({ day: "2026-01-03", title: "First" });
+    expect(firstDeadline(project, items.slice(0, 2))?.title).toBe("Project");
+    expect(firstDeadline({ ...project, status: "done" }, items.slice(0, 1))).toBeNull();
+    expect(firstDeadline({ ...project, due_on: null }, [])).toBeNull();
+  });
+});
 
 describe("time", () => {
   it("is written and read the same way", () => {

@@ -6,7 +6,6 @@ import { siteContent } from "@/lib/site-content";
 import { STATUSES } from "@/lib/work";
 import { activeTimers, dayGoal, projectSummaries, todayTasks, type Db } from "@/lib/work-data";
 import { Pending } from "../pending";
-import { QuickAdd } from "./quick-add";
 import { Switcher } from "./switcher";
 import { Today } from "./today";
 
@@ -52,8 +51,7 @@ export function TopBar({
         portfolio={portfolio}
       />
       <nav className="wk-sections" aria-label="All projects">
-        <Today active={active} tasks={tasks} goal={goal} />
-        <QuickAdd projects={all.filter((p) => p.status !== "done").map(({ id, name }) => ({ id, name }))} current={current} />
+        {!shown.some((p) => p.id === current) && <Today active={active} tasks={tasks} goal={goal} />}
         {SECTIONS.map((s) => (
           <Link key={s.id} href={s.href} aria-current={s.id === current ? "page" : undefined}>
             {s.label}

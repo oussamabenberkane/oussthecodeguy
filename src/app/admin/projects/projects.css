@@ -849,7 +849,7 @@
   }
 }
 
-/* ---- today and quick add ------------------------------------------------- */
+/* ---- today ------------------------------------------------- */
 .wk-today-btn svg {
   width: 16px;
   height: 16px;
@@ -906,15 +906,6 @@
 }
 .wk-day .wk-check input {
   margin: 0;
-}
-.wk-quick {
-  display: grid;
-  gap: 0.8rem;
-  margin-top: 0.8rem;
-}
-.wk-quick > label:not(.wk-check) {
-  display: grid;
-  gap: 0.3rem;
 }
 .wk-act[aria-pressed="true"] {
   color: var(--lime);

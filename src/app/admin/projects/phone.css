@@ -445,7 +445,7 @@
     border-image: none;
     background: var(--bg);
   }
-  .adm .wk-hall .wk-pop > header {
+  .adm .wk-hall .wk-pop:not(.wk-info) > header {
     display: none;
   }
   .adm .wk-hall .wk-pop .wk-repo li {

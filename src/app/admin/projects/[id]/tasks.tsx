@@ -2,65 +2,17 @@
 
 // The project's tasks: add, tick off, reorder, edit, and plan a batch with AI.
 
-import { useRef, useState } from "react";
-import { dueLabel, hours, parseMinutes, parseTask, type Milestone, type Task } from "@/lib/work";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { dueLabel, hours, parseMinutes, type Milestone, type Task } from "@/lib/work";
 import { send } from "../../client";
 import { DateField, Select } from "../../fields";
 import { RemoveButton, useRefresh } from "../../outreach/controls";
-import { More, usePhone } from "../../phone";
+import { More } from "../../phone";
 import { Problem } from "../controls";
 import { useShortcuts } from "../keys";
 import { useTimer } from "../timer";
 
 const URL = "/api/admin/work/tasks";
-
-function AddTask({ project }: { project: string }) {
-  const [value, setValue] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const { refresh } = useRefresh();
-  const field = useRef<HTMLInputElement>(null);
-  const phone = usePhone();
-  useShortcuts((e) => {
-    if (e.key.toLowerCase() !== "n" || e.shiftKey) return false;
-    field.current?.focus();
-    return true;
-  });
-  return (
-    <form
-      className="wk-add"
-      onSubmit={async (e) => {
-        e.preventDefault();
-        const { title, estimate } = parseTask(value);
-        if (!title || busy) return;
-        setBusy(true);
-        const res = await send(URL, "POST", { project, tasks: [{ title, minutes: estimate }] });
-        setBusy(false);
-        setError(res.ok ? null : res.error);
-        if (!res.ok) return;
-        setValue("");
-        refresh();
-      }}
-    >
-      <label>
-        <span className="adm-sr">New task</span>
-        <input
-          ref={field}
-          className="adm-input"
-          value={value}
-          aria-keyshortcuts="N"
-          onChange={(e) => setValue(e.target.value)}
-          maxLength={210}
-          placeholder={phone ? "Add a task ~2h" : "Add a task (N). ~2h estimates it"}
-        />
-      </label>
-      <button type="submit" className="adm-btn" disabled={busy || !value.trim()}>
-        {busy ? "Adding…" : "Add"}
-      </button>
-      <Problem>{error}</Problem>
-    </form>
-  );
-}
 
 function EditTask({ task, milestones, close }: { task: Task; milestones: Milestone[]; close: () => void }) {
   const [title, setTitle] = useState(task.title);
@@ -87,7 +39,7 @@ function EditTask({ task, milestones, close }: { task: Task; milestones: Milesto
     >
       <label className="wk-wide">
         <span>Task</span>
-        <input className="adm-input" value={title} maxLength={200} required onChange={(e) => setTitle(e.target.value)} />
+        <input autoFocus className="adm-input" value={title} maxLength={200} required onChange={(e) => setTitle(e.target.value)} />
       </label>
       <label>
         <span>Estimate</span>
@@ -163,7 +115,7 @@ function TaskRow({
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { refresh } = useRefresh();
-  const { busy, start } = useTimer();
+  const { busy, start, error: timerError } = useTimer();
   const patch = async (body: Record<string, unknown>) => {
     const res = await send(URL, "PATCH", { id: task.id, ...body });
     setError(res.ok ? null : res.error);
@@ -196,7 +148,7 @@ function TaskRow({
         <span className="adm-sr">{task.title} is done</span>
       </label>
       <div>
-        <p>{task.title}</p>
+        <p><button type="button" className="wk-rename" onClick={() => setEditing(true)} title="Edit task">{task.title}</button></p>
         <small>
           {(estimate || task.seconds > 0) && (
             <span className="num" data-over={over || undefined}>
@@ -214,22 +166,21 @@ function TaskRow({
           {task.pinned && !done && <span>Today</span>}
           {on && <span className="wk-on-text">Timer on</span>}
         </small>
-        <Problem>{error}</Problem>
+        <Problem>{error || timerError}</Problem>
       </div>
       <span className="wk-row-actions">
         {!done && !on && (
           <Act label={`Start the timer on ${task.title}`} disabled={busy} onClick={() => void start(project, task.id)} d="M5 3.5 13 8l-8 4.5z" />
         )}
+        {!done && (
+          <Act
+            label={task.pinned ? `Take ${task.title} off today` : `Put ${task.title} on today`}
+            pressed={task.pinned}
+            onClick={() => void patch({ pinned: !task.pinned })}
+            d="M8 1.8 9.9 5.8 14.2 6.3 11 9.3 11.9 13.6 8 11.4 4.1 13.6 5 9.3 1.8 6.3 6.1 5.8z"
+          />
+        )}
         <More label={`More for ${task.title}`} title={task.title}>
-          {!done && (
-            <Act
-              word={task.pinned ? "Off today" : "For today"}
-              label={task.pinned ? `Take ${task.title} off today` : `Put ${task.title} on today`}
-              pressed={task.pinned}
-              onClick={() => void patch({ pinned: !task.pinned })}
-              d="M8 1.8 9.9 5.8 14.2 6.3 11 9.3 11.9 13.6 8 11.4 4.1 13.6 5 9.3 1.8 6.3 6.1 5.8z"
-            />
-          )}
           {!done && !first && (
             <Act word="Do it next" label={`Do ${task.title} next`} onClick={() => void patch({ next: true })} d="M8 13V3.5M3.5 8 8 3.5 12.500 8" />
           )}
@@ -240,96 +191,139 @@ function TaskRow({
   );
 }
 
-/** A brief goes in, tasks to choose from come out. Nothing is added before you say so. */
+type Suggestion = { title: string; estimate: string; keep: boolean };
+
 function PlanWithAi({ project }: { project: string }) {
+  const planner = useRef<HTMLFormElement>(null);
+  const field = useRef<HTMLTextAreaElement>(null);
   const [brief, setBrief] = useState("");
-  const [found, setFound] = useState<{ title: string; minutes: number | null; keep: boolean }[]>([]);
-  const [covered, setCovered] = useState(false);
+  const [found, setFound] = useState<Suggestion[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [message, setMessage] = useState("");
   const { refresh } = useRefresh();
-  const chosen = found.filter((t) => t.keep);
 
-  const call = async (url: string, body: unknown) => {
+  const suggest = async (input: string) => {
+    if (busy) return;
     setBusy(true);
     setError(null);
-    setCovered(false);
-    const res = await send(url, "POST", body);
+    setMessage("");
+    const res = await send("/api/admin/work/ai", "POST", {
+      action: "tasks",
+      project,
+      brief: input.trim() || "Suggest the next 1–3 concrete outcomes needed for the project goal. If the goal is unclear or covered, return no tasks.",
+    });
     setBusy(false);
-    if (!res.ok) setError(res.error);
-    return res.ok ? res.data : null;
+    if (!res.ok) return setError(res.error);
+    const { tasks } = res.data as { tasks: { title: string; minutes: number | null }[] };
+    setFound(tasks.map(({ title, minutes }) => ({ title, estimate: minutes ? hours(minutes * 60) : "", keep: true })));
+    if (!tasks.length) setMessage("No new tasks suggested. Try a more specific brief.");
+  };
+
+  const focus = () => {
+    document.getElementById("wk-tab-main")?.click();
+    requestAnimationFrame(() => (field.current ?? planner.current?.querySelector("textarea:enabled"))?.focus());
+  };
+  useShortcuts((e) => {
+    if (e.key.toLowerCase() !== "n" || e.shiftKey) return false;
+    focus();
+    return true;
+  });
+
+  const fromIssue = useEffectEvent((title: string) => {
+    if (busy) return;
+    if ((brief || found.length) && !confirm("Replace the current brief and suggestions?")) return;
+    setFound([]);
+    setBrief(title);
+    document.getElementById("wk-tab-main")?.click();
+    requestAnimationFrame(() => planner.current?.scrollIntoView({ block: "center" }));
+    void suggest(title);
+  });
+  useEffect(() => {
+    const issue = (event: Event) => fromIssue((event as CustomEvent<string>).detail);
+    window.addEventListener("work:issue", issue);
+    return () => window.removeEventListener("work:issue", issue);
+  }, []);
+
+  const chosen = found.filter((t) => t.keep);
+  const update = (index: number, patch: Partial<Suggestion>) =>
+    setFound(found.map((t, i) => i === index ? { ...t, ...patch } : t));
+
+  const accept = async () => {
+    if (!chosen.length || busy) return;
+    const tasks = chosen.map((t) => ({ title: t.title.trim(), minutes: parseMinutes(t.estimate) }));
+    if (tasks.some((t) => !t.title)) return setError("Give each selected task a title.");
+    if (tasks.some((t, i) => chosen[i].estimate.trim() && (!t.minutes || t.minutes > 60000))) {
+      return setError("Use an estimate like 45m or 2h, or leave it blank.");
+    }
+    setBusy(true);
+    setError(null);
+    const res = await send(URL, "POST", { project, tasks });
+    setBusy(false);
+    if (!res.ok) return setError(res.error);
+    setFound([]);
+    setBrief("");
+    setMessage(tasks.length === 1 ? "Task saved." : `${tasks.length} tasks saved.`);
+    requestAnimationFrame(() => planner.current?.scrollIntoView({ block: "nearest" }));
+    refresh();
   };
 
   return (
-    <details className="wk-more">
-      <summary>Plan tasks from a brief with AI</summary>
-      <form
-        className="wk-stack"
-        onSubmit={async (e) => {
-          e.preventDefault();
-          const data = (await call("/api/admin/work/ai", { action: "tasks", project, brief })) as {
-            tasks: { title: string; minutes: number | null }[];
-          } | null;
-          if (!data) return;
-          setFound(data.tasks.map((t) => ({ ...t, keep: true })));
-          setCovered(data.tasks.length === 0);
-        }}
-      >
-        <label>
-          <span>What needs to be built or done</span>
+    <form ref={planner} className="wk-planner" onSubmit={(e) => {
+      e.preventDefault();
+      if (!busy) void (found.length ? accept() : suggest(brief));
+    }}>
+      {!found.length ? (
+        <div className="wk-prompt">
           <textarea
+            ref={field}
             className="adm-input"
-            rows={4}
+            aria-label="Optional brief for AI task suggestions"
+            aria-keyshortcuts="N"
+            rows={1}
             maxLength={8000}
+            placeholder="Brief (optional)"
             value={brief}
-            onChange={(e) => setBrief(e.target.value)}
-            placeholder="Paste a message, a spec or rough notes"
+            disabled={busy}
+            onChange={(e) => { setBrief(e.target.value); setMessage(""); }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                e.preventDefault();
+                e.currentTarget.form?.requestSubmit();
+              }
+            }}
           />
-        </label>
-        <button type="submit" className="adm-btn" disabled={busy || !brief.trim()}>
-          {busy && !found.length ? "Planning…" : found.length ? "Plan again" : "Suggest tasks"}
-        </button>
-      </form>
-      {found.length > 0 && (
-        <div className="wk-stack">
+          <button className="adm-btn" type="submit" disabled={busy}>{busy ? "Thinking…" : "Suggest with AI"}</button>
+        </div>
+      ) : (
+        <>
           <ul className="wk-found">
             {found.map((t, i) => (
               <li key={i}>
                 <label className="wk-check">
-                  <input
-                    type="checkbox"
-                    checked={t.keep}
-                    onChange={() => setFound(found.map((o, n) => (n === i ? { ...o, keep: !o.keep } : o)))}
-                  />
-                  <span>{t.title}</span>
+                  <input type="checkbox" checked={t.keep} disabled={busy} aria-label={`Include ${t.title}`}
+                    onChange={() => update(i, { keep: !t.keep })} />
                 </label>
-                {t.minutes && <small className="num">{hours(t.minutes * 60)}</small>}
+                <textarea rows={2} className="adm-input" aria-label={`Suggestion ${i + 1}`} value={t.title}
+                  maxLength={200} disabled={busy || !t.keep} onChange={(e) => update(i, { title: e.target.value })} />
+                <input className="adm-input" aria-label={`Estimate for suggestion ${i + 1}`} placeholder="45m"
+                  value={t.estimate} disabled={busy || !t.keep} onChange={(e) => update(i, { estimate: e.target.value })} />
               </li>
             ))}
           </ul>
-          <button
-            type="button"
-            className="adm-btn"
-            data-primary=""
-            disabled={busy || !chosen.length}
-            onClick={async () => {
-              if (!(await call(URL, { project, tasks: chosen }))) return;
-              setFound([]);
-              setBrief("");
-              refresh();
-            }}
-          >
-            Add {chosen.length} {chosen.length === 1 ? "task" : "tasks"}
-          </button>
-        </div>
+          <div className="wk-row-actions">
+            <button type="submit" className="adm-btn" data-primary="" disabled={busy || !chosen.length}>
+              {busy ? "Saving…" : `Accept ${chosen.length}`}
+            </button>
+            <button type="button" className="adm-btn" disabled={busy} onClick={() => { setFound([]); setError(null); }}>
+              Back to brief
+            </button>
+          </div>
+        </>
       )}
-      {covered && (
-        <p className="adm-msg" role="status">
-          Your tasks already cover this.
-        </p>
-      )}
+      {message && <p className="adm-msg" role="status">{message}</p>}
       <Problem>{error}</Problem>
-    </details>
+    </form>
   );
 }
 
@@ -362,16 +356,15 @@ export function Tasks({
   );
   return (
     <>
-      <AddTask project={project} />
       <div className="wk-scroll">
+        <PlanWithAi project={project} />
         {open.length > 0 ? (
           <ul className="wk-tasks">{open.map(row)}</ul>
         ) : (
           <p className="adm-empty">
-            {done.length ? "Every task is done." : "No tasks yet. Add the first thing to do above."}
+            {done.length ? "Every task is done." : "No open tasks."}
           </p>
         )}
-        <PlanWithAi project={project} />
         {done.length > 0 && (
           <details className="wk-more">
             <summary>Done ({done.length})</summary>

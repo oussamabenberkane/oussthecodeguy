@@ -49,6 +49,17 @@ export interface Task {
   pinned: boolean;
 }
 
+/** Keep task order intact. Surface the closest outstanding date, including overdue work. */
+export function firstDeadline(project: Pick<Project, "due_on" | "status">, items: Pick<Task, "done" | "title" | "due_on">[]) {
+  let first = project.status !== "done" && project.due_on ? { day: project.due_on, title: "Project" } : null;
+  for (const item of items) {
+    if (!item.done && item.due_on && (!first || item.due_on < first.day)) {
+      first = { day: item.due_on, title: item.title };
+    }
+  }
+  return first;
+}
+
 export interface Milestone {
   id: string;
   title: string;

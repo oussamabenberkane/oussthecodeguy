@@ -230,6 +230,155 @@
     color: var(--soft);
     font-size: 0.85rem;
   }
+
+  /* A single glance at the project, its nearest deadline and desk time. */
+  .wk-hall .wk-overview {
+    display: grid;
+    grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0 1rem;
+    margin-bottom: .5rem;
+  }
+  .adm .wk-hall .wk-overview h1 {
+    min-width: 0;
+    max-width: 30vw;
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+  }
+  .wk-hall .wk-overview h1 button,
+  .wk-hall .wk-rename {
+    display: block;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+  }
+  .wk-hall .wk-overview h1 button {
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .wk-hall .wk-overview h1 span {
+    color: var(--soft);
+    font: 1rem system-ui;
+  }
+  .wk-hall .wk-overview .wk-today-btn {
+    grid-column: 3;
+    grid-row: 1;
+    padding-inline: 0;
+  }
+  .wk-hall .wk-overview .num {
+    color: var(--link);
+    font-variant-numeric: tabular-nums;
+  }
+  .wk-hall .wk-deadline {
+    display: flex;
+    align-items: baseline;
+    gap: .65rem;
+    font-size: .9rem;
+    min-width: 0;
+  }
+  .wk-hall .wk-deadline time {
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .wk-hall .wk-deadline span {
+    color: var(--soft);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .adm .wk-hall .wk-info :is(p, .wk-pills) {
+    margin-top: .8rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    flex-wrap: wrap;
+  }
+  .wk-hall .wk-rename:hover,
+  .wk-hall .wk-overview h1 button:hover {
+    color: var(--link);
+    text-decoration: underline;
+  }
+  .wk-hall .wk-planner {
+    margin-bottom: .6rem;
+  }
+  .wk-hall .wk-prompt,
+  .wk-hall .wk-found li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .45rem;
+  }
+  .wk-hall .wk-found li {
+    grid-template-columns: auto minmax(0, 1fr) 5.4rem;
+  }
+  .wk-hall .wk-planner .adm-input {
+    min-width: 0;
+    width: 100%;
+    resize: vertical;
+  }
+  .wk-hall .wk-prompt textarea:not(:placeholder-shown) {
+    min-height: 4.5rem;
+  }
+  .wk-hall .wk-planner .wk-row-actions {
+    margin-top: .6rem;
+  }
+  .wk-hall .wk-task[data-on] {
+    background: color-mix(in srgb, var(--lime) 8%, transparent);
+    box-shadow: inset 3px 0 var(--lime);
+    padding-inline-start: .65rem;
+  }
+  @media (max-width: 980px) {
+    .wk-hall .wk-overview {
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: .5rem;
+    }
+    .adm .wk-hall .wk-overview h1 {
+      max-width: none;
+      font-size: 1.2rem;
+    }
+    .wk-hall .wk-overview .wk-today-btn {
+      grid-column: 2;
+    }
+    .wk-hall .wk-deadline {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+  }
+  @media (max-width: 780px) {
+    .adm .wk-hall .wk-desk .wk-desk-actions {
+      gap: .2rem;
+    }
+    .adm .wk-hall .wk-desk .wk-desk-actions > .adm-btn {
+      padding-inline: .45rem;
+    }
+    .adm .wk-hall[data-style] .wk-desk.wk-desk:is([data-on], [data-paused]) {
+      --clock: clamp(1.55rem, 7vw, 2.5rem);
+    }
+    .wk-hall .wk-face {
+      min-width: 0;
+    }
+    .wk-hall .wk-rename {
+      min-height: 44px;
+    }
+    .adm .wk-hall .wk-task .wk-row-actions {
+      gap: 0;
+    }
+  }
+  @media (max-width: 380px) {
+    .adm .wk-hall[data-style] .wk-desk.wk-desk:is([data-on], [data-paused]) {
+      grid-template-areas: "face face" "now now" "acts acts" "aside aside";
+    }
+    .wk-hall .wk-prompt {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
   /* The project's name and facts, on one line where there is room. */
   .wk-hall .wk-one > .wk-title {
     display: flex;

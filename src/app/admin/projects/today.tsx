@@ -123,7 +123,7 @@ function Running({ timer }: { timer: ActiveTimer }) {
   );
 }
 
-export function Today({ active, tasks, goal }: { active: ActiveTimer[]; tasks: TodayTask[]; goal: Goal }) {
+export function Today({ active, tasks, goal, desk }: { desk?: boolean; active: ActiveTimer[]; tasks: TodayTask[]; goal: Goal }) {
   const { busy, error, run } = useTimer();
   const [problem, setProblem] = useState<string | null>(null);
   const { refresh } = useRefresh();
@@ -149,7 +149,11 @@ export function Today({ active, tasks, goal }: { active: ActiveTimer[]; tasks: T
           </Live>
         )}
         Today
-        {tasks.length > 0 && (
+        {desk ? (
+          <Live active={active} worked={goal.worked}>
+            {(worked) => <span className="num">{hours(worked)}{target > 0 && ` / ${hours(target)}`}</span>}
+          </Live>
+        ) : tasks.length > 0 && (
           <span className="num">
             {done}/{tasks.length}
           </span>
@@ -225,7 +229,7 @@ export function Today({ active, tasks, goal }: { active: ActiveTimer[]; tasks: T
           <p className="adm-sub">Tasks for today</p>
           {tasks.length === 0 ? (
             <p className="adm-empty">
-              Nothing picked yet. Use the star on a task, or “+ Task” with “For today” ticked.
+              Star a task to see it here.
             </p>
           ) : (
             <ul className="wk-day">
