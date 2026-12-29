@@ -92,6 +92,9 @@ export function useCompanion({ lang, ui, privacy }: { lang: Lang; ui: Ui; privac
   const [error, setError] = useState("");
   const scroll = useRef<HTMLDivElement>(null);
   const closing = useRef<number>(0);
+  const field = useRef<HTMLInputElement>(null);
+  // Goes up on a reset, so a reply still on its way is dropped.
+  const round = useRef(0);
 
   // Follows the newest message down, but stops once its first line is at the
   // top, so a long answer is read from its start.
@@ -157,6 +160,15 @@ export function useCompanion({ lang, ui, privacy }: { lang: Lang; ui: Ui; privac
     return () => window.removeEventListener("keydown", handle);
   }, [open, close]);
 
+  const reset = () => {
+    round.current += 1;
+    setMessages([]);
+    setBusy(false);
+    setError("");
+    setWide(savedSize() === "1");
+    field.current?.focus(); // the button goes away with the messages
+  };
+
   const sendMessage = async (value: string) => {
     if (!value.trim() || busy) return;
     const message = value.trim();
@@ -165,6 +177,7 @@ export function useCompanion({ lang, ui, privacy }: { lang: Lang; ui: Ui; privac
     setInput("");
     setBusy(true);
     setError("");
+    const asked = round.current;
     try {
       const response = await fetch("/api/chat", {
         method: "POST",
@@ -177,13 +190,14 @@ export function useCompanion({ lang, ui, privacy }: { lang: Lang; ui: Ui; privac
       if (!response.ok) throw new Error("Chat unavailable");
       const result = (await response.json()) as { reply?: string; media?: MediaMap };
       if (!result.reply) throw new Error("Empty reply");
+      if (asked !== round.current) return;
       // Someone who shrank the chat keeps it small.
       if (needsRoom(result.reply, result.media) && savedSize() !== "0") setWide(true);
       setMessages([...next, { role: "assistant", content: result.reply, media: result.media, fresh: true }]);
     } catch {
-      setError(ui.errors);
+      if (asked === round.current) setError(ui.errors);
     } finally {
-      setBusy(false);
+      if (asked === round.current) setBusy(false);
     }
   };
 
@@ -207,6 +221,26 @@ export function useCompanion({ lang, ui, privacy }: { lang: Lang; ui: Ui; privac
             <i className="p2-online" /> {ui.assistantStatus}
           </span>
         </div>
+        {messages.length > 0 && (
+          <button
+            type="button"
+            className="p2-chat-reset"
+            onClick={reset}
+            aria-label={ui.resetChat}
+            title={ui.resetChat}
+          >
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+              <path
+                d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </button>
+        )}
         <button
           type="button"
           className="p2-chat-size"
@@ -312,6 +346,7 @@ export function useCompanion({ lang, ui, privacy }: { lang: Lang; ui: Ui; privac
         }}
       >
         <input
+          ref={field}
           autoFocus
           aria-label={ui.assistantPlaceholder}
           placeholder={ui.assistantPlaceholder}
