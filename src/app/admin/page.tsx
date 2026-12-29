@@ -52,7 +52,7 @@ async function loadAttention(db: Db) {
       from chat_logs c left join chat_flags f on f.chat_id = c.id
       where (f.chat_id is not null
           or (c.status = 'error' and c.created_at >= now() - make_interval(days => ${FAILED_DAYS})))
-        and ${notOwner(db, "c.visitor_id")}
+        and not c.owner and ${notOwner(db, "c.visitor_id")}
       order by c.created_at desc limit ${SHOWN}`,
   ]);
   const at = (d: Date) => fmtWhen(new Date(d).toISOString());

@@ -49,6 +49,7 @@ interface ChatRow {
   last_city: string | null;
   flagged: boolean;
   flag_note: string | null;
+  mine: boolean;
 }
 
 function topics(questions: string[]) {
@@ -95,7 +96,9 @@ export default async function ChatPage({
   const page = Math.max(1, Math.floor(Number(one(sp.page))) || 1);
 
   const like = `%${q.replace(/[\\%_]/g, "\\$&")}%`;
-  const conds = [notOwner(db, "c.visitor_id")];
+  // His own: saved as such, or asked earlier from a browser since marked as his.
+  const mine = db`(c.owner or not ${notOwner(db, "c.visitor_id")})`;
+  const conds = [db`true`];
   if (q) conds.push(db`(c.question ilike ${like} or c.reply ilike ${like})`);
   if (filter === "failed") conds.push(db`c.status = 'error'`);
   if (filter === "flagged") conds.push(db`f.chat_id is not null`);
@@ -110,22 +113,21 @@ export default async function ChatPage({
       db<ChatRow[]>`
         select c.id::float8 as id, c.question, c.reply, c.status, c.created_at, c.visitor_id,
                v.label, v.company, v.visit_count::int as visit_count, v.last_country, v.last_city,
-               (f.chat_id is not null) as flagged, f.note as flag_note
+               (f.chat_id is not null) as flagged, f.note as flag_note, ${mine} as mine
         from chat_logs c
         left join visitors v on v.id = c.visitor_id
         left join chat_flags f on f.chat_id = c.id
         where ${where}
         order by c.created_at desc limit ${PAGE + 1} offset ${(page - 1) * PAGE}`,
       db<{ total: number; failed: number; flagged: number; askers: number }[]>`
-        select count(*)::int as total,
-               (count(*) filter (where c.status = 'error'))::int as failed,
+        select (count(*) filter (where not ${mine}))::int as total,
+               (count(*) filter (where c.status = 'error' and not ${mine}))::int as failed,
                (count(*) filter (where f.chat_id is not null))::int as flagged,
-               count(distinct c.visitor_id)::int as askers
-        from chat_logs c left join chat_flags f on f.chat_id = c.id
-        where ${notOwner(db, "c.visitor_id")}`,
+               (count(distinct c.visitor_id) filter (where not ${mine}))::int as askers
+        from chat_logs c left join chat_flags f on f.chat_id = c.id`,
       db<{ question: string }[]>`
         select question from chat_logs where created_at >= now() - interval '90 days' and status is distinct from 'error'
-          and ${notOwner(db, "chat_logs.visitor_id")}
+          and not owner and ${notOwner(db, "chat_logs.visitor_id")}
         order by created_at desc limit 400`,
     ]);
   } catch {
@@ -193,7 +195,7 @@ export default async function ChatPage({
               </ul>
             )}
           </Panel>
-          <Panel title="Key figures" note="All time">
+          <Panel title="Key figures" note="All time. Your own questions only count as marked wrong">
             <dl className="adm-figures">
               <div>
                 <dt>Questions</dt>
@@ -273,10 +275,9 @@ export default async function ChatPage({
             ) : (
               <div className="adm-chat">
                 {rows.map((c) => {
-                  const who =
-                    c.label ||
-                    c.company ||
-                    (c.visitor_id ? "Unnamed visitor" : "Unknown visitor");
+                  const who = c.mine
+                    ? "You"
+                    : c.label || c.company || (c.visitor_id ? "Unnamed visitor" : "Unknown visitor");
                   const where = [c.last_city, c.last_country].filter(Boolean).join(", ");
                   return (
                     <details key={c.id}>
@@ -284,6 +285,12 @@ export default async function ChatPage({
                         <time>{fmtWhen(new Date(c.created_at).toISOString())}</time>
                         <span>
                           {c.question}
+                          {c.mine && (
+                            <>
+                              {" "}
+                              <span className="adm-pill">you</span>
+                            </>
+                          )}
                           {c.status === "error" && (
                             <>
                               {" "}
@@ -308,9 +315,9 @@ export default async function ChatPage({
                       <div className="adm-chat-meta">
                         <p>
                           <strong>{who}</strong>
-                          {where && ` · ${where}`}
-                          {(c.visit_count ?? 0) > 1 && ` · ${c.visit_count} visits`}
-                          {c.visitor_id && (
+                          {!c.mine && where && ` · ${where}`}
+                          {!c.mine && (c.visit_count ?? 0) > 1 && ` · ${c.visit_count} visits`}
+                          {!c.mine && c.visitor_id && (
                             <>
                               {" · "}
                               <Link href={href({ visitor: visitorSlug(c.visitor_id), page: 1 })}>

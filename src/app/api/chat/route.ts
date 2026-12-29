@@ -69,12 +69,13 @@ async function logChat(
   status: "ok" | "error",
   visitorId: string | null,
   sessionId: string | null,
+  owner: boolean,
 ) {
   const db = database();
   if (!db) return;
   try {
-    await db`insert into chat_logs (session_id,visitor_id,question,reply,status)
-      values (${sessionId},${visitorId},${question.slice(0, MAX_INPUT_CHARS)},${reply},${status})`;
+    await db`insert into chat_logs (session_id,visitor_id,question,reply,status,owner)
+      values (${sessionId},${visitorId},${question.slice(0, MAX_INPUT_CHARS)},${reply},${status},${owner})`;
   } catch (err) {
     console.error("[chat] log failed:", err instanceof Error ? err.message : err);
   }
@@ -194,12 +195,12 @@ export async function POST(req: NextRequest) {
   try {
     const { reply, media } = await generateReply(trimmed, token);
     const lastQuestion = [...trimmed].reverse().find((m) => m.role === "user")?.content ?? "";
-    if (!isOwnerRequest(req)) {
-      after(async () => {
-        await logChat(lastQuestion, reply, "ok", visitorId, sessionId);
-        if (visitorId) await checkHot(sessionId, visitorId);
-      });
-    }
+    // The owner's questions are saved too, marked, so he can flag the answers.
+    const owner = isOwnerRequest(req);
+    after(async () => {
+      await logChat(lastQuestion, reply, "ok", visitorId, sessionId, owner);
+      if (visitorId && !owner) await checkHot(sessionId, visitorId);
+    });
     return Response.json({ reply, media });
   } catch (err) {
     // Log the real error server-side only — never leak provider errors out.
@@ -208,7 +209,8 @@ export async function POST(req: NextRequest) {
       err instanceof Error ? err.message : err,
     );
     const lastQuestion = [...trimmed].reverse().find((m) => m.role === "user")?.content ?? "";
-    if (!isOwnerRequest(req)) after(() => logChat(lastQuestion, null, "error", visitorId, sessionId));
+    const owner = isOwnerRequest(req);
+    after(() => logChat(lastQuestion, null, "error", visitorId, sessionId, owner));
     return Response.json(
       { error: "Something went wrong generating a reply. Please try again." },
       { status: 500 },

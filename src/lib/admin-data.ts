@@ -47,7 +47,7 @@ export async function figures(
       ), c as (
         select created_at >= ${mid} as current from chat_logs
         where created_at >= ${start} and status is distinct from 'error'
-          and ${notOwner(db, "chat_logs.visitor_id")}
+          and not owner and ${notOwner(db, "chat_logs.visitor_id")}
       )
       select p.current,
         (select count(*)::int from s where s.current = p.current) as visits,
