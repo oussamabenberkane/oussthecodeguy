@@ -10,7 +10,7 @@ import { loadFitness } from "@/lib/fitness-data";
 import { rateLimiter } from "@/lib/request";
 
 export const runtime = "nodejs";
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 const bad = (error: string, status: number) => Response.json({ error }, { status });
 const wait = rateLimiter(20, 60 * 60_000);
