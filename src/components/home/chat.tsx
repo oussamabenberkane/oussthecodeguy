@@ -17,6 +17,7 @@ import {
 import { needsRoom, type MediaMap } from "@/lib/chat-media";
 import { dirOf, pathFor, type Lang } from "@/lib/i18n";
 import { getTrackIds } from "@/lib/track";
+import type { ModelInUse } from "@/lib/chat-status";
 import type { Ui } from "@/lib/translations";
 
 const Markdown = dynamic(() => import("@/components/markdown").then((mod) => mod.Markdown));
@@ -24,6 +25,7 @@ const Markdown = dynamic(() => import("@/components/markdown").then((mod) => mod
 type Message = { role: "user" | "assistant"; content: string; media?: MediaMap; fresh?: boolean };
 
 const WIDE_KEY = "p2-chat-wide";
+const MODEL_POLL_MS = 15_000; // four times a minute
 /** The size picked with the header's button: "1" wide, "0" small, null for neither. */
 const savedSize = () => {
   try {
@@ -95,6 +97,22 @@ export function useCompanion({ lang, ui, privacy }: { lang: Lang; ui: Ui; privac
   const field = useRef<HTMLInputElement>(null);
   // Goes up on a reset, so a reply still on its way is dropped.
   const round = useRef(0);
+  const [inUse, setInUse] = useState<ModelInUse | null>(null);
+
+  // Which model is answering, asked while the chat is open and on screen.
+  useEffect(() => {
+    if (!open) return;
+    const check = () => {
+      if (document.hidden) return;
+      fetch("/api/chat")
+        .then((response) => response.json())
+        .then((result: { inUse?: ModelInUse }) => result.inUse && setInUse(result.inUse))
+        .catch(() => {}); // the last one stays shown
+    };
+    check();
+    const timer = window.setInterval(check, MODEL_POLL_MS);
+    return () => window.clearInterval(timer);
+  }, [open]);
 
   // Follows the newest message down, but stops once its first line is at the
   // top, so a long answer is read from its start.
@@ -188,8 +206,9 @@ export function useCompanion({ lang, ui, privacy }: { lang: Lang; ui: Ui; privac
         }),
       });
       if (!response.ok) throw new Error("Chat unavailable");
-      const result = (await response.json()) as { reply?: string; media?: MediaMap };
+      const result = (await response.json()) as { reply?: string; media?: MediaMap; inUse?: ModelInUse };
       if (!result.reply) throw new Error("Empty reply");
+      if (result.inUse) setInUse(result.inUse);
       if (asked !== round.current) return;
       // Someone who shrank the chat keeps it small.
       if (needsRoom(result.reply, result.media) && savedSize() !== "0") setWide(true);
@@ -220,6 +239,11 @@ export function useCompanion({ lang, ui, privacy }: { lang: Lang; ui: Ui; privac
           <span>
             <i className="p2-online" /> {ui.assistantStatus}
           </span>
+          {inUse && (
+            <small>
+              {ui.model} <bdi>{`${inUse.slot}/${inUse.of} · ${inUse.name}`}</bdi>
+            </small>
+          )}
         </div>
         {messages.length > 0 && (
           <button

@@ -21,12 +21,19 @@ interface GatewayResponse {
   }>;
 }
 
+// A smaller gpt-oss, for when the first can't answer.
+const SECOND = "openai/gpt-oss-20b";
 // Costs nothing, but its provider may keep what it is sent: public questions only.
 const FREE_BACKUP = "nvidia/nemotron-3.5-lightning-free";
 
+/** The models in the order they are tried. The free one only with `freeBackup`. */
+export function modelChain(freeBackup = false): string[] {
+  return [...new Set([modelId(), SECOND, ...(freeBackup ? [FREE_BACKUP] : [])])];
+}
+
 /**
- * One answer from the model. `cut` means it ran out of room before the end.
- * With `freeBackup`, a free model answers when the usual one can't.
+ * One answer from the first model of the chain that gives one. `cut` means it ran
+ * out of room before the end.
  */
 export async function askModel(
   token: string,
@@ -36,9 +43,9 @@ export async function askModel(
     maxTokens: number;
     freeBackup?: boolean;
   },
-): Promise<{ text: string; cut: boolean }> {
+): Promise<{ text: string; cut: boolean; model: string }> {
   let failure: unknown;
-  for (const model of request.freeBackup ? [modelId(), FREE_BACKUP] : [modelId()]) {
+  for (const model of modelChain(request.freeBackup)) {
     try {
       const response = await fetch("https://ai-gateway.vercel.sh/v1/responses", {
         method: "POST",
@@ -70,7 +77,7 @@ export async function askModel(
         .map((part) => part.text ?? "")
         .join("\n")
         .trim();
-      return { text, cut: result.status === "incomplete" };
+      return { text, cut: result.status === "incomplete", model };
     } catch (err) {
       failure = err;
       console.warn("[ai]", model, err instanceof Error ? err.message : err);

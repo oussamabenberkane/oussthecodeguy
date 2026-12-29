@@ -1708,6 +1708,11 @@ button[aria-expanded="true"] .st-sign::after {
   font-size: 0.74rem;
   color: var(--soft);
 }
+.p2-chat-head small {
+  font-size: 0.68rem;
+  color: var(--soft);
+  overflow-wrap: anywhere;
+}
 .p2-chat-head button {
   display: grid;
   place-items: center;

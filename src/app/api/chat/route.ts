@@ -22,6 +22,7 @@ import { askModel, gatewayToken, modelId } from "@/lib/ai";
 import { checkHot } from "@/lib/alerts";
 import { buildSystemPrompt } from "@/lib/chat-context";
 import { chatFacts } from "@/lib/chat-lessons";
+import { lastModel, modelInUse, saveModel } from "@/lib/chat-status";
 import { chatMedia, dropCutMedia, mediaIn, type MediaMap } from "@/lib/chat-media";
 import { database } from "@/lib/database";
 import { isOwnerRequest } from "@/lib/owner";
@@ -48,16 +49,16 @@ const EMPTY_FALLBACK =
 async function generateReply(
   messages: ChatMessage[],
   token: string,
-): Promise<{ reply: string; media: MediaMap }> {
+): Promise<{ reply: string; media: MediaMap; model: string }> {
   const [content, facts] = await Promise.all([siteContent().catch(() => builtinContent), chatFacts()]);
-  const { text } = await askModel(token, {
+  const { text, model } = await askModel(token, {
     instructions: buildSystemPrompt(content, new Date().toISOString().slice(0, 10), facts),
     input: messages,
     maxTokens: MAX_OUTPUT_TOK,
     freeBackup: true,
   });
   const reply = dropCutMedia(text) || EMPTY_FALLBACK;
-  return { reply, media: mediaIn(reply, chatMedia(content)) };
+  return { reply, media: mediaIn(reply, chatMedia(content)), model };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -91,6 +92,7 @@ export async function GET(req: NextRequest) {
     ok: true,
     model: modelId(),
     has_api_key: Boolean(gatewayToken(req)),
+    inUse: await lastModel(),
   });
 }
 
@@ -194,15 +196,16 @@ export async function POST(req: NextRequest) {
 
   // 6. Generate (one-shot). 7/8. Respond / handle errors.
   try {
-    const { reply, media } = await generateReply(trimmed, token);
+    const { reply, media, model } = await generateReply(trimmed, token);
     const lastQuestion = [...trimmed].reverse().find((m) => m.role === "user")?.content ?? "";
     // The owner's questions are saved too, marked, so he can flag the answers.
     const owner = isOwnerRequest(req);
     after(async () => {
+      await saveModel(model);
       await logChat(lastQuestion, reply, "ok", visitorId, sessionId, owner);
       if (visitorId && !owner) await checkHot(sessionId, visitorId);
     });
-    return Response.json({ reply, media });
+    return Response.json({ reply, media, inUse: modelInUse(model) });
   } catch (err) {
     // Log the real error server-side only — never leak provider errors out.
     console.error(

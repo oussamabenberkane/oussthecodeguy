@@ -173,6 +173,7 @@ const en = {
     assistantDesc:
       "An AI guide to my public work and experience. It will say when it doesn't know. Questions are saved so I can improve the answers.",
     assistantStatus: "Answers from my public work",
+    model: "Model",
     assistantPlaceholder: "Ask about my work or experience…",
     suggestions: [
       "What products have you built?",
@@ -381,6 +382,7 @@ const fr: Translation = {
     assistantDesc:
       "Un assistant IA fondé sur mon parcours public. S'il ne sait pas, il le dira. Les questions sont enregistrées pour améliorer les réponses.",
     assistantStatus: "Réponses issues de mon travail public",
+    model: "Modèle",
     assistantPlaceholder: "Un projet, une compétence…",
     suggestions: [
       "Quels projets as-tu réalisés ?",
@@ -587,6 +589,7 @@ const ar: Translation = {
     assistantDesc:
       "مساعد ذكاء اصطناعي يستند إلى المعلومات المهنية العامة فقط، ويعترف بما لا يعرفه. تُحفظ الأسئلة لتحسين الإجابات.",
     assistantStatus: "إجابات من أعمالي المنشورة",
+    model: "النموذج",
     assistantPlaceholder: "اسأل عن مشروع أو مهارة أو خبرة…",
     suggestions: [
       "ما المشاريع التي أنجزتها؟",
