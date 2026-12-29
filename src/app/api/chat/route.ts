@@ -54,6 +54,7 @@ async function generateReply(
     instructions: buildSystemPrompt(content, new Date().toISOString().slice(0, 10), facts),
     input: messages,
     maxTokens: MAX_OUTPUT_TOK,
+    freeBackup: true,
   });
   const reply = dropCutMedia(text) || EMPTY_FALLBACK;
   return { reply, media: mediaIn(reply, chatMedia(content)) };

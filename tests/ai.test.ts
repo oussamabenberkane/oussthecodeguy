@@ -2,36 +2,25 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { askModel } from "@/lib/ai";
 
 const answer = () => Response.json({ output: [{ type: "message", content: [{ type: "output_text", text: "Hi" }] }] });
-const ask = () => askModel("gateway", { instructions: "", input: "hello", maxTokens: 10 });
-const sent = (calls: unknown[][]) => calls.map(([, init]) => (init as { headers: Record<string, string> }).headers.Authorization);
+const ask = (freeBackup?: boolean) => askModel("gateway", { instructions: "", input: "hello", maxTokens: 10, freeBackup });
+const models = (calls: unknown[][]) => calls.map(([, init]) => JSON.parse((init as { body: string }).body).model as string);
 
-afterEach(() => {
-  vi.unstubAllEnvs();
-  vi.unstubAllGlobals();
-});
+afterEach(() => vi.unstubAllGlobals());
 
 describe("asking the model", () => {
-  it("moves to the next key when one is busy or out of credit", async () => {
-    vi.stubEnv("OPENAI_API_KEY", "one");
-    vi.stubEnv("OPENAI_API_KEY_2", "two");
+  it("falls back to a free model when the usual one can't answer", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
-    const fetch = vi.fn()
-      .mockResolvedValueOnce(new Response(null, { status: 429 }))
-      .mockRejectedValueOnce(new Error("timed out"))
-      .mockResolvedValueOnce(answer());
+    const fetch = vi.fn().mockResolvedValueOnce(new Response(null, { status: 429 })).mockResolvedValueOnce(answer());
     vi.stubGlobal("fetch", fetch);
-    await expect(ask()).resolves.toEqual({ text: "Hi", cut: false });
-    expect(sent(fetch.mock.calls)).toEqual(["Bearer gateway", "Bearer one", "Bearer two"]);
+    await expect(ask(true)).resolves.toEqual({ text: "Hi", cut: false });
+    expect(models(fetch.mock.calls)[1]).toMatch(/-free$/);
   });
 
-  it("stops at the first that answers, and fails when none does", async () => {
-    vi.stubEnv("OPENAI_API_KEY", "");
-    vi.stubEnv("OPENAI_API_KEY_2", "");
+  it("never sends private work to the free model", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
-    const fetch = vi.fn().mockResolvedValueOnce(answer()).mockResolvedValueOnce(new Response(null, { status: 503 }));
+    const fetch = vi.fn().mockResolvedValue(new Response(null, { status: 503 }));
     vi.stubGlobal("fetch", fetch);
-    await ask();
     await expect(ask()).rejects.toThrow("AI Gateway returned HTTP 503");
-    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(fetch).toHaveBeenCalledTimes(1);
   });
 });

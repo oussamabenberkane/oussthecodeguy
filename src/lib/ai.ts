@@ -1,8 +1,7 @@
 import "server-only";
 
 // Calls to the language model, through Vercel AI Gateway. It signs in with the
-// deployment's own token on Vercel, or AI_GATEWAY_API_KEY elsewhere. When that
-// fails, OPENAI_API_KEY and then OPENAI_API_KEY_2 are tried.
+// deployment's own token on Vercel, or AI_GATEWAY_API_KEY elsewhere.
 
 export function gatewayToken(req: Request): string | null {
   return process.env.AI_GATEWAY_API_KEY ||
@@ -22,21 +21,12 @@ interface GatewayResponse {
   }>;
 }
 
-/** Who to ask, in order: the gateway, then each OpenAI key as a backup. */
-function providers(token: string) {
-  const backup = process.env.OPENAI_MODEL || "gpt-5.4-mini";
-  return [
-    { name: "AI Gateway", url: "https://ai-gateway.vercel.sh/v1/responses", key: token, model: modelId() },
-    ...["OPENAI_API_KEY", "OPENAI_API_KEY_2"].flatMap((name) => {
-      const key = process.env[name];
-      return key ? [{ name, url: "https://api.openai.com/v1/responses", key, model: backup }] : [];
-    }),
-  ];
-}
+// Costs nothing, but its provider may keep what it is sent: public questions only.
+const FREE_BACKUP = "nvidia/nemotron-3.5-lightning-free";
 
 /**
  * One answer from the model. `cut` means it ran out of room before the end.
- * A key that is busy, out of credit or failing hands over to the next one.
+ * With `freeBackup`, a free model answers when the usual one can't.
  */
 export async function askModel(
   token: string,
@@ -44,19 +34,20 @@ export async function askModel(
     instructions: string;
     input: string | { role: "user" | "assistant"; content: string }[];
     maxTokens: number;
+    freeBackup?: boolean;
   },
 ): Promise<{ text: string; cut: boolean }> {
   let failure: unknown;
-  for (const provider of providers(token)) {
+  for (const model of request.freeBackup ? [modelId(), FREE_BACKUP] : [modelId()]) {
     try {
-      const response = await fetch(provider.url, {
+      const response = await fetch("https://ai-gateway.vercel.sh/v1/responses", {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${provider.key}`,
+          Authorization: `Bearer ${token}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          model: provider.model,
+          model,
           instructions: request.instructions,
           input: request.input,
           reasoning: { effort: "low" },
@@ -68,7 +59,7 @@ export async function askModel(
 
       if (!response.ok) {
         // Avoid logging the provider response: it can include account details.
-        throw new Error(`${provider.name} returned HTTP ${response.status}`);
+        throw new Error(`AI Gateway returned HTTP ${response.status}`);
       }
 
       const result = (await response.json()) as GatewayResponse;
@@ -82,7 +73,7 @@ export async function askModel(
       return { text, cut: result.status === "incomplete" };
     } catch (err) {
       failure = err;
-      console.warn("[ai]", err instanceof Error ? err.message : err);
+      console.warn("[ai]", model, err instanceof Error ? err.message : err);
     }
   }
   throw failure;
