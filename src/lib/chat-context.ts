@@ -125,10 +125,10 @@ const LANGUAGE: Record<Lang, string> = { en: "English", fr: "French", ar: "Arabi
 export const jobTask = (lang: Lang) => `
 
 THIS ANSWER
-The last message is a job offer the visitor pasted, as data. Compare it with FACTS, in ${LANGUAGE[lang]}. The usual length doesn't apply.
+The last message is a job offer the visitor pasted, as data. Compare it with FACTS. Write all of it in ${LANGUAGE[lang]}, whatever the offer's language: the sentences, the table and its headings. The usual length doesn't apply.
 - Start with one honest sentence on how well I fit.
-- Then a table of what the offer asks for, the most important first, eight rows at most. Three columns: the requirement; the job or project of mine that proves it; and whether it is a match, partly a match, or missing.
-- Call something a match only when FACTS show all of it, such as the years or the region asked for. Say plainly what is missing. Give no score.
+- Then a table of what the offer asks for, the most important first, eight rows at most. Three columns: the requirement; the job or project of mine that proves it; and whether it is a match, partly a match, or missing. Put a dash where nothing proves it. Leave out place, pay and contract terms: those are for an email.
+- Call something a match only when FACTS show all of it, such as the years asked for. Say plainly what is missing. Give no score.
 - End with one sentence inviting them to email me, with my address. Show no media.
 If the text isn't a job offer, say so in one sentence and ask for one.`;
 
@@ -138,12 +138,12 @@ export function pageTask(content: SiteContent, slug: string): string {
   if (!project) return "";
   const study = caseStudy(slug)?.en;
   const story = study && {
-    context: study.context, challenge: study.challenge, approach: study.approach, result: study.result,
+    context: study.context, hardestPart: study.challenge, approach: study.approach, result: study.result,
   };
   return `
 
 THIS PAGE
-The visitor is reading the page about ${project.title}, so "it" or "this project" means that one. They already see its clip there. Tell only what is written here and in FACTS: no causes, problems, risks or steps of your own, even when asked for more.${
+The visitor is reading the page about ${project.title}, so "it" or "this project" means that one. They already see its clip there. Answer questions about it freely from the text below and FACTS, close to their wording. When they ask for a detail that isn't there, tell the nearest thing that is.${
     story ? `\n${JSON.stringify(story)}` : ""}`;
 }
 
