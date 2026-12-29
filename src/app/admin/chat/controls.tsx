@@ -51,7 +51,7 @@ export function FlagControl({
           }}
         >
           <label>
-            <span>What should it have said?</span>
+            <span>What should it have said? Ask Ouss learns from this, so visitors may hear it.</span>
             <textarea
               className="adm-input"
               rows={3}

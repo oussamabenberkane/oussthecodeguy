@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { Markdown } from "@/components/markdown";
-import { buildSystemPrompt } from "@/lib/chat-context";
+import { ageOn, buildSystemPrompt, yearsOfExperience } from "@/lib/chat-context";
 import { chatMedia, dropCutMedia, mediaIn, needsRoom } from "@/lib/chat-media";
 import { builtinContent } from "@/lib/site-content";
 
@@ -35,6 +35,31 @@ it("asks for a wider chat only for clips and tables", () => {
   expect(needsRoom("| a | b |\n|---|--:|\n| 1 | 2 |")).toBe(true);
   expect(needsRoom("![a](wedey)", mediaIn("![a](wedey)", media))).toBe(true);
   for (const plain of ["Write to me.", "One\n\n---\n\n- two\n- three | four"]) expect(needsRoom(plain, {})).toBe(false);
+});
+
+describe("what the assistant knows about me", () => {
+  it("counts age from the birth date, turning on the birthday", () => {
+    expect(ageOn("1990-05-25", "2026-05-24")).toBe(35);
+    expect(ageOn("1990-05-25", "2026-05-25")).toBe(36);
+    expect(ageOn("yesterday", "2026-05-25")).toBeNull();
+  });
+
+  it("counts experience from the first job", () => {
+    expect(yearsOfExperience(builtinContent.experience, "2026-12-29")).toBe(4);
+    expect(yearsOfExperience([], "2026-12-29")).toBeNull();
+  });
+
+  it("states the age without the birth date", () => {
+    const prompt = buildSystemPrompt(builtinContent, "2026-12-29", { born: "1990-05-25" });
+    expect(prompt).toContain('"age":36');
+    expect(prompt).not.toContain("1990-05-25");
+  });
+
+  it("carries my corrections only when there are some", () => {
+    expect(buildSystemPrompt(builtinContent)).not.toContain("MY CORRECTIONS:");
+    const corrections = [{ question: "favourite sport?", note: "Basketball." }];
+    expect(buildSystemPrompt(builtinContent, "2026-12-29", { corrections })).toContain(JSON.stringify(corrections));
+  });
 });
 
 describe("a rendered answer", () => {
