@@ -21,7 +21,7 @@ export default async function HomePage({ lang }: { lang: Lang }) {
   const t = translations[lang];
   const content = await siteContent();
   return (
-    <SiteShell lang={lang} ui={t.ui} nav={t.nav} home={t.home} privacy={t.privacy}>
+    <SiteShell lang={lang} ui={t.ui} nav={t.nav} home={t.home} privacy={t.privacy} email={content.profile.email}>
       <main id="main" className="melt">
         <div className="hero-scene" id="top">
           <section className="hero">

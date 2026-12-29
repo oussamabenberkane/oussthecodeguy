@@ -1,10 +1,12 @@
 "use client";
 
-// "Ask Ouss": the chat panel, its open/close animation and the word-by-word reply.
+// "Ask Ouss": the chat panel, its open/close animation and the answers, drawn as the
+// model writes them. The conversation stays in this tab until it is closed or reset.
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import {
+  type ClipboardEvent,
   createContext,
   type CSSProperties,
   type FormEvent,
@@ -14,7 +16,10 @@ import {
   useRef,
   useState,
 } from "react";
-import { needsRoom, type MediaMap } from "@/lib/chat-media";
+import ContactForm from "@/components/contact-form";
+import { dropCutMedia, mediaIn, needsRoom, type MediaMap } from "@/lib/chat-media";
+import { fill, nextQuestions } from "@/lib/chat-next";
+import { MAX_JOB, MAX_QUESTION, readChat } from "@/lib/chat-stream";
 import { dirOf, pathFor, type Lang } from "@/lib/i18n";
 import { getTrackIds } from "@/lib/track";
 import type { ModelInUse } from "@/lib/chat-status";
@@ -22,9 +27,20 @@ import type { Ui } from "@/lib/translations";
 
 const Markdown = dynamic(() => import("@/components/markdown").then((mod) => mod.Markdown));
 
-type Message = { role: "user" | "assistant"; content: string; media?: MediaMap; fresh?: boolean };
+type Message = {
+  role: "user" | "assistant";
+  content: string;
+  media?: MediaMap;
+  job?: boolean; // a pasted job offer
+  ticket?: string; // to rate the answer with
+  helpful?: boolean;
+};
+/** The project whose page the chat is on. */
+export type ChatProject = { slug: string; title: string };
 
 const WIDE_KEY = "p2-chat-wide";
+const LOG_KEY = "p2-chat-log";
+const OLD_JOB = 1500; // what is sent again of an offer already answered
 const MODEL_POLL_MS = 15_000; // four times a minute
 /** The size picked with the header's button: "1" wide, "0" small, null for neither. */
 const savedSize = () => {
@@ -37,58 +53,78 @@ const savedSize = () => {
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-function Reply({
-  text,
-  media,
-  lang,
-  animate,
-  onGrow,
-}: {
-  text: string;
-  media?: MediaMap;
-  lang: Lang;
-  animate: boolean;
-  onGrow: () => void;
-}) {
-  const words = text.split(/(\s+)/);
-  const step = Math.max(2, Math.ceil(words.length / 140)); // four seconds at most
-  const [shown, setShown] = useState(animate ? 0 : words.length);
-  useEffect(() => {
-    if (!animate || reducedMotion()) {
-      const frame = requestAnimationFrame(() => setShown(words.length));
-      return () => cancelAnimationFrame(frame);
-    }
-    const timer = window.setInterval(() => {
-      setShown((n) => {
-        if (n >= words.length) {
-          window.clearInterval(timer);
-          return n;
-        }
-        return n + step;
-      });
-      onGrow();
-    }, 28);
-    return () => window.clearInterval(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [animate, text]);
+/** The conversation this tab already had, on another page or before a reload. */
+function savedLog(): Message[] {
+  try {
+    const log: unknown = JSON.parse(sessionStorage.getItem(LOG_KEY) ?? "[]");
+    return Array.isArray(log) ? log.filter((m) => typeof m?.content === "string" && typeof m.role === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveLog(messages: Message[]) {
+  try {
+    if (messages.length) sessionStorage.setItem(LOG_KEY, JSON.stringify(messages));
+    else sessionStorage.removeItem(LOG_KEY);
+  } catch {} // storage can be blocked or full
+}
+
+function Thumb({ down = false }: { down?: boolean }) {
   return (
-    <Markdown
-      text={words.slice(0, shown).join("")}
-      partial={shown < words.length}
-      media={media}
-      lang={lang}
-    />
+    <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+      <path
+        d="M7 10v10H4V10h3Zm0 0 4-7a2.2 2.2 0 0 1 2.2 2.6L12.7 9H19a2 2 0 0 1 2 2.4l-1.3 7A2 2 0 0 1 17.7 20H7"
+        transform={down ? "rotate(180 12 12)" : undefined}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function JobIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+      <path
+        d="M4 8h16v11H4zM9 8V5h6v3M4 13h16M12 12v2"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }
 
 type Chat = { ask: (question: string) => void; busy: boolean };
 export const ChatContext = createContext<Chat>({ ask: () => {}, busy: false });
 
-export function useCompanion({ lang, ui, privacy }: { lang: Lang; ui: Ui; privacy: string }) {
+export function useCompanion({
+  lang,
+  ui,
+  privacy,
+  email,
+  project,
+}: {
+  lang: Lang;
+  ui: Ui;
+  privacy: string;
+  email: string;
+  project?: ChatProject;
+}) {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [wide, setWide] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
+  const log = useRef<Message[]>([]); // the same, for code that runs before the next render
+  const [draft, setDraft] = useState<{ text: string; media: MediaMap } | null>(null); // the answer being written
+  const [job, setJob] = useState<string | null>(null); // the job offer box, when open
+  const [wrote, setWrote] = useState(0); // how long the chat was when they sent a message from it
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -97,6 +133,8 @@ export function useCompanion({ lang, ui, privacy }: { lang: Lang; ui: Ui; privac
   const field = useRef<HTMLInputElement>(null);
   // Goes up on a reset, so a reply still on its way is dropped.
   const round = useRef(0);
+  const stopper = useRef<AbortController>(null);
+  const held = useRef(false); // they scrolled during an answer, so leave the page where it is
   const [inUse, setInUse] = useState<ModelInUse | null>(null);
 
   // Which model is answering, asked while the chat is open and on screen.
@@ -124,9 +162,11 @@ export function useCompanion({ lang, ui, privacy }: { lang: Lang; ui: Ui; privac
     const top = Math.min(start, el.scrollHeight - el.clientHeight);
     if (top > el.scrollTop) el.scrollTo({ top, behavior });
   }, []);
-  const onGrow = useCallback(() => follow(), [follow]);
   useEffect(() => {
-    follow(reducedMotion() ? "instant" : "smooth");
+    if (draft && !held.current) follow();
+  }, [draft, follow]);
+  useEffect(() => {
+    if (!held.current) follow(reducedMotion() ? "instant" : "smooth");
   }, [messages, busy, mounted, follow]);
   // An error comes after the newest message, so go all the way down for it.
   useEffect(() => {
@@ -152,13 +192,19 @@ export function useCompanion({ lang, ui, privacy }: { lang: Lang; ui: Ui; privac
     };
   }, [mounted]);
 
+  const show = useCallback((next: Message[]) => {
+    log.current = next;
+    setMessages(next);
+    saveLog(next);
+  }, []);
   const openChat = useCallback(() => {
     void import("@/components/markdown");
     window.clearTimeout(closing.current);
     if (savedSize() === "1") setWide(true);
+    if (!log.current.length) show(savedLog());
     setMounted(true);
     setOpen(true);
-  }, []);
+  }, [show]);
   const resize = () => {
     setWide(!wide);
     try {
@@ -180,48 +226,132 @@ export function useCompanion({ lang, ui, privacy }: { lang: Lang; ui: Ui; privac
 
   const reset = () => {
     round.current += 1;
-    setMessages([]);
+    stopper.current?.abort();
+    show([]);
+    setDraft(null);
     setBusy(false);
     setError("");
+    setJob(null);
+    setWrote(0);
     setWide(savedSize() === "1");
     field.current?.focus(); // the button goes away with the messages
   };
 
-  const sendMessage = async (value: string) => {
-    if (!value.trim() || busy) return;
-    const message = value.trim();
-    const next = [...messages, { role: "user", content: message } as Message];
-    setMessages(next);
-    setInput("");
+  /** Asks for the answer to the last of these messages. */
+  const send = async (next: Message[]) => {
+    const asked = ++round.current;
+    const current = () => asked === round.current;
+    const stop = new AbortController();
+    stopper.current = stop;
+    held.current = false;
+    show(next);
     setBusy(true);
     setError("");
-    const asked = round.current;
+    let text = "";
+    let all: MediaMap = {};
     try {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: stop.signal,
         body: JSON.stringify({
-          messages: next.slice(-8).map(({ role, content }) => ({ role, content })),
+          messages: next.slice(-8).map((m, i, sent) => ({
+            role: m.role,
+            content: m.job && i < sent.length - 1 ? m.content.slice(0, OLD_JOB) : m.content,
+            job: m.job,
+          })),
+          stream: true,
+          lang,
+          page: project?.slug,
           ...getTrackIds(),
         }),
       });
       if (response.status === 429) {
-        if (asked === round.current) setError(ui.tooMany);
+        if (current()) setError(ui.tooMany);
         return;
       }
-      if (!response.ok) throw new Error("Chat unavailable");
-      const result = (await response.json()) as { reply?: string; media?: MediaMap; inUse?: ModelInUse };
-      if (!result.reply) throw new Error("Empty reply");
-      if (result.inUse) setInUse(result.inUse);
-      if (asked !== round.current) return;
-      // Someone who shrank the chat keeps it small.
-      if (needsRoom(result.reply, result.media) && savedSize() !== "0") setWide(true);
-      setMessages([...next, { role: "assistant", content: result.reply, media: result.media, fresh: true }]);
+      if (!response.ok || !response.body) throw new Error("Chat unavailable");
+      let whole = false;
+      for await (const event of readChat(response.body)) {
+        if (!current()) return;
+        if (event.type === "start") all = event.media;
+        else if (event.type === "text") {
+          text += event.text;
+          const media = mediaIn(text, all);
+          setDraft({ text, media });
+          // Someone who shrank the chat keeps it small.
+          if (needsRoom(text, media) && savedSize() !== "0") setWide(true);
+        } else if (event.type === "done") {
+          whole = true;
+          setInUse(event.inUse);
+          show([...next, { role: "assistant", content: event.reply, media: event.media, ticket: event.ticket }]);
+        } else throw new Error("No answer");
+      }
+      if (!whole) throw new Error("Cut off");
     } catch {
-      if (asked === round.current) setError(ui.errors);
+      if (!current()) return;
+      const written = dropCutMedia(text);
+      if (!stop.signal.aborted) setError(ui.errors);
+      else if (written) show([...next, { role: "assistant", content: written, media: mediaIn(written, all) }]);
     } finally {
-      if (asked === round.current) setBusy(false);
+      if (current()) {
+        setBusy(false);
+        setDraft(null);
+      }
     }
+  };
+
+  const sendMessage = (value: string, isJob = false) => {
+    const content = value.trim();
+    if (!content || busy) return;
+    if (isJob) setJob(null);
+    else setInput("");
+    void send([...log.current, { role: "user", content, ...(isJob && { job: true }) }]);
+  };
+  const retry = () => {
+    const last = log.current.findLastIndex((m) => m.role === "user");
+    if (last >= 0 && !busy) void send(log.current.slice(0, last + 1));
+  };
+
+  const rate = async (at: number, helpful: boolean) => {
+    const { ticket, helpful: before } = log.current[at];
+    const mark = (value?: boolean) =>
+      show(log.current.map((m) => (m.ticket === ticket ? { ...m, helpful: value } : m)));
+    mark(helpful);
+    const saved = await fetch("/api/chat/rate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ticket, helpful }),
+    }).then((response) => response.ok, () => false);
+    if (!saved) mark(before);
+  };
+
+  // A text too long for the question box is most likely a job offer.
+  const paste = (event: ClipboardEvent<HTMLInputElement>) => {
+    const text = event.clipboardData.getData("text").trim();
+    if (text.length <= MAX_QUESTION) return;
+    event.preventDefault();
+    setJob(text.slice(0, MAX_JOB));
+  };
+
+  const last = messages.at(-1);
+  const answered = !busy && !error && last?.role === "assistant" ? last : undefined;
+  const writing = wrote > 0 && wrote === messages.length; // keeps the thanks in view
+  const showForm = !!answered && (writing || (!wrote && answered.content.includes(email)));
+  const questions = messages.filter((m) => m.role === "user");
+  const offered = !messages.length
+    ? project
+      ? ui.chat.page.map((question) => fill(question, project.title))
+      : ui.suggestions
+    : answered
+      ? nextQuestions(ui.chat, {
+          asked: questions.filter((m) => !m.job).map((m) => m.content),
+          media: answered.media,
+          job: questions.at(-1)?.job,
+        })
+      : [];
+  const hold = () => {
+    if (busy) held.current = true;
   };
 
   const panel = mounted && (
@@ -298,26 +428,17 @@ export function useCompanion({ lang, ui, privacy }: { lang: Lang; ui: Ui; privac
           </svg>
         </button>
       </div>
-      <div className="p2-chat-body" ref={scroll} aria-live="polite">
+      <div
+        className="p2-chat-body"
+        ref={scroll}
+        aria-live="polite"
+        aria-busy={busy}
+        onWheel={hold}
+        onTouchMove={hold}
+      >
         <p className="p2-chat-note">
           {ui.assistantDesc} <a href={pathFor(lang, "/privacy")}>{privacy}</a>
         </p>
-        {!messages.length && (
-          <div className="p2-chat-suggestions">
-            {ui.suggestions.map((question, i) => (
-              <button
-                key={question}
-                type="button"
-                style={{ "--i": i } as CSSProperties}
-                disabled={busy}
-                onClick={() => void sendMessage(question)}
-              >
-                {question}
-                <span aria-hidden="true">↗</span>
-              </button>
-            ))}
-          </div>
-        )}
         {messages.map((m, i) => (
           <div key={i} className={`p2-msg p2-msg-${m.role}`}>
             {m.role === "assistant" && (
@@ -331,13 +452,31 @@ export function useCompanion({ lang, ui, privacy }: { lang: Lang; ui: Ui; privac
             )}
             {m.role === "assistant" ? (
               <div className="p2-bubble">
-                <Reply
-                  text={m.content}
-                  media={m.media}
-                  lang={lang}
-                  animate={!!m.fresh}
-                  onGrow={onGrow}
-                />
+                <Markdown text={m.content} media={m.media} lang={lang} />
+                {m.ticket && (
+                  <div className="p2-chat-rate">
+                    {[true, false].map((helpful) => {
+                      const label = helpful ? ui.chat.helpful : ui.chat.unhelpful;
+                      return (
+                        <button
+                          key={label}
+                          type="button"
+                          aria-label={label}
+                          title={label}
+                          aria-pressed={m.helpful === helpful}
+                          onClick={() => void rate(i, helpful)}
+                        >
+                          <Thumb down={!helpful} />
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            ) : m.job ? (
+              <div className="p2-chat-offer">
+                <strong>{ui.chat.job.label}</strong>
+                <p dir="auto">{m.content}</p>
               </div>
             ) : (
               <p>{m.content}</p>
@@ -345,7 +484,7 @@ export function useCompanion({ lang, ui, privacy }: { lang: Lang; ui: Ui; privac
           </div>
         ))}
         {busy && (
-          <div className="p2-msg p2-msg-assistant" aria-label={ui.loading}>
+          <div className="p2-msg p2-msg-assistant" aria-label={draft ? undefined : ui.loading}>
             <Image
               className="p2-avatar p2-avatar-sm"
               src="/ouss-logo.png"
@@ -353,56 +492,171 @@ export function useCompanion({ lang, ui, privacy }: { lang: Lang; ui: Ui; privac
               height={26}
               alt=""
             />
-            <p className="p2-typing" aria-hidden="true">
-              <i />
-              <i />
-              <i />
-            </p>
+            {draft ? (
+              <div className="p2-bubble">
+                <Markdown text={draft.text} partial media={draft.media} lang={lang} />
+              </div>
+            ) : (
+              <p className="p2-typing" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </p>
+            )}
           </div>
         )}
         {error && (
-          <p role="alert" className="p2-chat-error">
-            {error}
-          </p>
+          <div role="alert" className="p2-chat-error">
+            <p>{error}</p>
+            <button type="button" onClick={retry}>
+              {ui.chat.retry}
+            </button>
+          </div>
+        )}
+        {showForm && (
+          <div className="p2-chat-write">
+            <strong>{ui.chat.write}</strong>
+            <ContactForm
+              lang={lang}
+              t={ui.contact}
+              privacy={privacy}
+              email={email}
+              rows={3}
+              onSent={() => setWrote(log.current.length)}
+            />
+          </div>
+        )}
+        {offered.length > 0 && (
+          <div className="p2-chat-suggestions" data-next={messages.length > 0 || undefined}>
+            {offered.map((question, i) => (
+              <button
+                key={question}
+                type="button"
+                style={{ "--i": i } as CSSProperties}
+                onClick={() => sendMessage(question)}
+              >
+                {question}
+                <span aria-hidden="true">↗</span>
+              </button>
+            ))}
+            {!messages.length && job === null && (
+              <button
+                type="button"
+                data-job=""
+                style={{ "--i": offered.length } as CSSProperties}
+                onClick={() => setJob("")}
+              >
+                {ui.chat.job.open}
+                <JobIcon />
+              </button>
+            )}
+          </div>
         )}
       </div>
-      <form
-        className="p2-chat-form"
-        onSubmit={(event: FormEvent) => {
-          event.preventDefault();
-          void sendMessage(input);
-        }}
-      >
-        <input
-          ref={field}
-          autoFocus
-          aria-label={ui.assistantPlaceholder}
-          placeholder={ui.assistantPlaceholder}
-          maxLength={500}
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-        />
-        <button type="submit" disabled={busy || !input.trim()} aria-label={ui.send}>
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-            <path
-              d="M5 12h14M13 6l6 6-6 6"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
+      {job !== null ? (
+        <form
+          className="p2-chat-job"
+          onSubmit={(event: FormEvent) => {
+            event.preventDefault();
+            sendMessage(job, true);
+          }}
+        >
+          <label>
+            <strong>{ui.chat.job.label}</strong>
+            <textarea
+              autoFocus
+              rows={6}
+              dir="auto"
+              maxLength={MAX_JOB}
+              placeholder={ui.chat.job.placeholder}
+              value={job}
+              onChange={(e) => setJob(e.target.value)}
             />
-          </svg>
-        </button>
-      </form>
+          </label>
+          <div>
+            <button type="button" onClick={() => setJob(null)}>
+              {ui.chat.job.cancel}
+            </button>
+            <button type="submit" disabled={busy || !job.trim()}>
+              {ui.chat.job.send}
+            </button>
+          </div>
+        </form>
+      ) : (
+        <form
+          className="p2-chat-form"
+          onSubmit={(event: FormEvent) => {
+            event.preventDefault();
+            sendMessage(input);
+          }}
+        >
+          <button
+            type="button"
+            className="p2-chat-attach"
+            onClick={() => setJob("")}
+            aria-label={ui.chat.job.open}
+            title={ui.chat.job.open}
+          >
+            <JobIcon />
+          </button>
+          <input
+            ref={field}
+            autoFocus
+            aria-label={ui.assistantPlaceholder}
+            placeholder={ui.assistantPlaceholder}
+            maxLength={MAX_QUESTION}
+            value={input}
+            onPaste={paste}
+            onChange={(e) => setInput(e.target.value)}
+          />
+          {busy ? (
+            <button
+              key="stop"
+              type="button"
+              onClick={() => stopper.current?.abort()}
+              aria-label={ui.chat.stop}
+              title={ui.chat.stop}
+            >
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                <rect x="5" y="5" width="14" height="14" rx="2.5" fill="currentColor" />
+              </svg>
+            </button>
+          ) : (
+            <button key="send" type="submit" disabled={!input.trim()} aria-label={ui.send}>
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <path
+                  d="M5 12h14M13 6l6 6-6 6"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
+          )}
+        </form>
+      )}
     </aside>
   );
 
   const ask = (question: string) => {
     openChat();
-    void sendMessage(question);
+    sendMessage(question);
   };
   return { panel, busy, open, openChat, ask };
+}
+
+/** The button that opens the chat. */
+export function ChatLauncher({ ui, onClick }: { ui: Ui; onClick: () => void }) {
+  return (
+    <button className="p2-ai-launch" onClick={onClick}>
+      <span className="p2-spark" aria-hidden="true">
+        ✦
+      </span>
+      {ui.assistant}
+    </button>
+  );
 }
 
 /** The question box in the hero. */

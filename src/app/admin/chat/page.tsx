@@ -13,6 +13,7 @@ import { Markdown } from "@/components/markdown";
 import { chatMedia } from "@/lib/chat-media";
 import { builtinContent, siteContent } from "@/lib/site-content";
 import type { NoteKind } from "@/lib/chat-notes";
+import { JOB_PREFIX } from "@/lib/chat-stream";
 import { FlagControl, NoteControl, type Learned } from "./controls";
 
 export const dynamic = "force-dynamic";
@@ -21,6 +22,7 @@ const PAGE = 20;
 const FILTERS = [
   { id: "all", label: "All" },
   { id: "failed", label: "Failed replies" },
+  { id: "unhelpful", label: "Didn't help" },
   { id: "flagged", label: "Marked wrong" },
 ] as const;
 
@@ -50,6 +52,7 @@ interface ChatRow {
   last_city: string | null;
   flagged: boolean;
   flag_note: string | null;
+  helpful: boolean | null;
   mine: boolean;
   note_id: number | null;
   note: string | null;
@@ -106,12 +109,13 @@ export default async function ChatPage({
   const conds = [db`true`];
   if (q) conds.push(db`(c.question ilike ${like} or c.reply ilike ${like})`);
   if (filter === "failed") conds.push(db`c.status = 'error'`);
+  if (filter === "unhelpful") conds.push(db`r.helpful = false`);
   if (filter === "flagged") conds.push(db`f.chat_id is not null`);
   if (asked) conds.push(db`c.visitor_id between ${asked[0]}::uuid and ${asked[1]}::uuid`);
   const where = conds.reduce((a, b) => db`${a} and ${b}`);
 
   let rows: ChatRow[];
-  let stats: { total: number; failed: number; flagged: number; askers: number }[];
+  let stats: { total: number; failed: number; flagged: number; askers: number; helped: number; rated: number }[];
   let recent: { question: string }[];
   let orphans: Learned[];
   try {
@@ -119,23 +123,26 @@ export default async function ChatPage({
       db<ChatRow[]>`
         select c.id::float8 as id, c.question, c.reply, c.status, c.created_at, c.visitor_id,
                v.label, v.company, v.visit_count::int as visit_count, v.last_country, v.last_city,
-               (f.chat_id is not null) as flagged, f.note as flag_note, ${mine} as mine,
+               (f.chat_id is not null) as flagged, f.note as flag_note, r.helpful, ${mine} as mine,
                n.id::float8 as note_id, n.note, n.words, n.kind
         from chat_logs c
         left join visitors v on v.id = c.visitor_id
         left join chat_flags f on f.chat_id = c.id
         left join chat_notes n on n.chat_id = c.id
+        left join chat_ratings r on r.chat_id = c.id
         where ${where}
         order by c.created_at desc limit ${PAGE + 1} offset ${(page - 1) * PAGE}`,
-      db<{ total: number; failed: number; flagged: number; askers: number }[]>`
+      db<typeof stats>`
         select (count(*) filter (where not ${mine}))::int as total,
                (count(*) filter (where c.status = 'error' and not ${mine}))::int as failed,
                (count(*) filter (where f.chat_id is not null))::int as flagged,
+               (count(*) filter (where r.helpful and not ${mine}))::int as helped,
+               (count(*) filter (where r.helpful is not null and not ${mine}))::int as rated,
                (count(distinct c.visitor_id) filter (where not ${mine}))::int as askers
-        from chat_logs c left join chat_flags f on f.chat_id = c.id`,
+        from chat_logs c left join chat_flags f on f.chat_id = c.id left join chat_ratings r on r.chat_id = c.id`,
       db<{ question: string }[]>`
         select question from chat_logs where created_at >= now() - interval '90 days' and status is distinct from 'error'
-          and not owner and ${notOwner(db, "chat_logs.visitor_id")}
+          and not starts_with(question, ${JOB_PREFIX}) and not owner and ${notOwner(db, "chat_logs.visitor_id")}
         order by created_at desc limit 400`,
       // Notes whose chat was deleted since: still used, so they must stay within reach.
       filter === "flagged" && page === 1
@@ -145,7 +152,7 @@ export default async function ChatPage({
   } catch {
     return (
       <Notice title="Ask Ouss needs a database update">
-        <p>A table for flags or notes doesn&apos;t exist yet. Run this once, then reload:</p>
+        <p>A table for flags, notes or ratings doesn&apos;t exist yet. Run this once, then reload:</p>
         <ul>
           <li>
             <code>node --env-file=.env.local scripts/apply-admin-migration.mjs</code>
@@ -161,7 +168,7 @@ export default async function ChatPage({
 
   const hasNext = rows.length > PAGE;
   rows = rows.slice(0, PAGE);
-  const s = stats[0] ?? { total: 0, failed: 0, flagged: 0, askers: 0 };
+  const s = stats[0] ?? { total: 0, failed: 0, flagged: 0, askers: 0, helped: 0, rated: 0 };
   const topicList = topics(recent.map((r) => r.question));
 
   const href = (over: Record<string, string | number>) => {
@@ -223,6 +230,15 @@ export default async function ChatPage({
               <div>
                 <dt>Failed replies</dt>
                 <dd>{s.failed}</dd>
+              </div>
+              <div>
+                <dt>
+                  Found helpful
+                  <small>of the answers visitors rated</small>
+                </dt>
+                <dd>
+                  {s.helped}/{s.rated}
+                </dd>
               </div>
               <div>
                 <dt>Marked wrong</dt>
@@ -308,6 +324,14 @@ export default async function ChatPage({
                               {" "}
                               <span className="adm-pill" data-warn="">
                                 reply failed
+                              </span>
+                            </>
+                          )}
+                          {c.helpful !== null && (
+                            <>
+                              {" "}
+                              <span className="adm-pill" data-warn={c.helpful ? undefined : ""}>
+                                {c.helpful ? "helped" : "didn't help"}
                               </span>
                             </>
                           )}

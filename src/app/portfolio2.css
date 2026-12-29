@@ -1489,12 +1489,12 @@ button[aria-expanded="true"] .st-sign::after {
 .p2-dialog header button:hover {
   background: #ffffff14;
 }
-.p2-dialog label {
+:is(.p2-dialog, .p2-chat-write) label {
   display: block;
   margin: 0.9rem 0 0.35rem;
   font-weight: 500;
 }
-.p2-dialog :is(textarea, input) {
+:is(.p2-dialog, .p2-chat-write) :is(textarea, input) {
   display: block;
   width: 100%;
   padding: 0.7rem 0.8rem;
@@ -1504,14 +1504,14 @@ button[aria-expanded="true"] .st-sign::after {
   border-radius: 8px;
   font-size: 16px;
 }
-.p2-dialog textarea {
+:is(.p2-dialog, .p2-chat-write) textarea {
   min-height: 7rem;
   resize: vertical;
 }
-.p2-dialog [aria-invalid="true"] {
+:is(.p2-dialog, .p2-chat-write) [aria-invalid="true"] {
   border-color: #ff9d8a;
 }
-.p2-dialog .p2-dialog-trap {
+:is(.p2-dialog, .p2-chat-write) .p2-dialog-trap {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -1519,35 +1519,35 @@ button[aria-expanded="true"] .st-sign::after {
   opacity: 0;
   pointer-events: none;
 }
-.p2-dialog p {
+:is(.p2-dialog, .p2-chat-write) p {
   max-width: none;
   margin: 0;
   font-size: 0.95rem;
 }
-.p2-dialog .p2-dialog-error {
+:is(.p2-dialog, .p2-chat-write) .p2-dialog-error {
   margin-top: 0.8rem;
   color: #ffb4a5;
 }
-.p2-dialog a {
+:is(.p2-dialog, .p2-chat-write) a {
   color: var(--link);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.p2-dialog footer {
+:is(.p2-dialog, .p2-chat-write) footer {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.8rem 1rem;
   margin-top: 1.2rem;
 }
-.p2-dialog footer small {
+:is(.p2-dialog, .p2-chat-write) footer small {
   font-size: 0.82rem;
   color: var(--soft);
 }
-.p2-dialog .action {
+:is(.p2-dialog, .p2-chat-write) .action {
   min-height: 44px;
 }
-.p2-dialog .action:disabled {
+:is(.p2-dialog, .p2-chat-write) .action:disabled {
   opacity: 0.6;
 }
 
@@ -2074,6 +2074,140 @@ button[aria-expanded="true"] .st-sign::after {
   color: #ffd1d1;
   animation: msg-in 0.3s var(--ease) both;
 }
+.p2-chat-error button {
+  margin-top: 0.5rem;
+  padding: 0.35rem 0.9rem;
+  border: 1px solid currentColor;
+  border-radius: 99px;
+  font-weight: 600;
+}
+.p2-chat-error button:hover {
+  background: #ff6b6b33;
+}
+/* Under an answer: rate it, write to me, ask the next question. */
+.p2-chat-rate {
+  display: flex;
+  gap: 0.15rem;
+  margin: 0.35rem -0.4rem -0.25rem;
+}
+.p2-chat-rate button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: var(--soft);
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.p2-chat-rate button:hover {
+  background: #ffffff1f;
+  color: #fff;
+}
+.p2-chat-rate button[aria-pressed="true"] {
+  background: #bdf3452b;
+  color: var(--lime);
+}
+.p2-chat-suggestions[data-next] {
+  gap: 0.35rem;
+}
+.p2-chat-suggestions[data-next] button {
+  padding: 0.5rem 0.8rem;
+  font-size: 0.85rem;
+}
+.p2-chat-suggestions button[data-job] {
+  align-items: center;
+  border-style: dashed;
+}
+.p2-chat-suggestions svg {
+  flex: none;
+  color: var(--lime);
+}
+.p2-chat-write {
+  position: relative;
+  margin-top: 0.9rem;
+  padding: 0.9rem;
+  border: 1px solid #ffffff24;
+  border-radius: 16px;
+  background: #0000002e;
+  animation: msg-in 0.4s var(--ease) both;
+}
+.p2-chat-write textarea {
+  min-height: 4.5rem;
+}
+.p2-chat .p2-dialog-trap {
+  min-height: 0;
+}
+/* The start of a pasted offer is enough to know it by. */
+.p2-chat-offer {
+  max-width: 84%;
+  min-width: 0;
+  padding: 0.6rem 0.85rem;
+  border-radius: 16px;
+  border-end-end-radius: 5px;
+  background: var(--lime);
+  color: var(--sea);
+  line-height: 1.5;
+}
+.p2-msg .p2-chat-offer p {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  padding: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.82rem;
+  font-weight: 400;
+  animation: none;
+}
+.p2-chat-job {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.8rem;
+  border-top: 1px solid #ffffff1a;
+  background: #17100c80;
+}
+.p2-chat-job textarea {
+  display: block;
+  width: 100%;
+  margin-top: 0.4rem;
+  padding: 0.7rem 0.85rem;
+  max-height: 40dvh;
+  resize: none;
+  border: 1px solid #ffffff2a;
+  border-radius: 12px;
+  background: #ffffff10;
+  font-size: 0.9rem;
+}
+.p2-chat-job textarea::placeholder {
+  color: #bcada0;
+}
+.p2-chat-job textarea:focus {
+  outline: none;
+  border-color: var(--lime);
+  box-shadow: 0 0 0 3px #bdf34526;
+}
+.p2-chat-job > div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+.p2-chat-job button {
+  padding: 0.5rem 1.1rem;
+  border-radius: 99px;
+  font-weight: 600;
+}
+.p2-chat-job button:hover {
+  background: #ffffff1f;
+}
+.p2-chat-job button[type="submit"] {
+  background: var(--lime);
+  color: var(--sea);
+}
+.p2-chat-job button:disabled {
+  opacity: 0.35;
+}
 .p2-chat-form {
   display: flex;
   gap: 0.5rem;
@@ -2115,6 +2249,14 @@ button[aria-expanded="true"] .st-sign::after {
   transition:
     transform 0.25s var(--ease),
     opacity 0.2s;
+}
+.p2-chat-form .p2-chat-attach {
+  background: none;
+  color: var(--soft);
+  margin-inline-end: -0.3rem;
+}
+.p2-chat-form .p2-chat-attach:hover {
+  color: var(--lime);
 }
 .p2-chat-form button:hover:not(:disabled) {
   transform: scale(1.08) rotate(-8deg);
@@ -2261,7 +2403,8 @@ button[aria-expanded="true"] .st-sign::after {
   .p2-msg .p2-avatar-sm {
     display: none !important;
   }
-  .p2-chat-form input {
+  .p2-chat-form input,
+  .p2-chat-job textarea {
     font-size: 1rem; /* smaller text makes iPhones zoom in */
   }
   .p2-ai-launch {
@@ -2291,6 +2434,10 @@ button[aria-expanded="true"] .st-sign::after {
   }
   .p2 .foot-base {
     row-gap: 0;
+    padding-bottom: 4rem;
+  }
+  /* The chat button stands over the end of these pages too. */
+  .study-page .foot-base {
     padding-bottom: 4rem;
   }
 }
@@ -2381,6 +2528,7 @@ button[aria-expanded="true"] .st-sign::after {
     min-height: 44px;
   }
   .p2-chat-head button,
+  .p2-chat-rate button,
   .p2-chat-form button {
     min-width: 44px;
   }

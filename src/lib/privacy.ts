@@ -34,7 +34,8 @@ export function privacyText(lang: Lang, autoDelete: boolean): PrivacyText {
         {
           title: "Si vous m’écrivez",
           points: [
-            "Les questions posées à l’assistant et ses réponses sont enregistrées avec l’identifiant ci-dessus. Elles sont traitées par un modèle d’IA : n’y mettez rien de confidentiel.",
+            "Les questions posées à l’assistant et ses réponses sont enregistrées avec l’identifiant ci-dessus. Elles sont traitées par un modèle d’IA : n’y mettez rien de confidentiel. Votre avis sur une réponse est enregistré aussi.",
+            "Votre navigateur garde la conversation jusqu’à ce que vous fermiez l’onglet ou la réinitialisiez. D’une offre d’emploi collée, seul le début est enregistré.",
             "Un message envoyé par le formulaire est enregistré avec l’e-mail que vous laissez, pour que je puisse répondre.",
           ],
         },
@@ -87,7 +88,8 @@ export function privacyText(lang: Lang, autoDelete: boolean): PrivacyText {
         {
           title: "إذا راسلتني",
           points: [
-            "تُحفظ أسئلتك للمساعد وإجاباته مع المعرّف المذكور أعلاه، ويعالجها نموذج ذكاء اصطناعي، فلا تكتب فيها شيئًا سريًا.",
+            "تُحفظ أسئلتك للمساعد وإجاباته مع المعرّف المذكور أعلاه، ويعالجها نموذج ذكاء اصطناعي، فلا تكتب فيها شيئًا سريًا. ويُحفظ أيضًا رأيك في الإجابة.",
+            "يحتفظ متصفحك بالمحادثة حتى تغلق علامة التبويب أو تعيد بدءها. ومن عرض العمل الذي تلصقه يُحفظ أوله فقط.",
             "تُحفظ الرسالة المرسلة من النموذج مع البريد الإلكتروني الذي تتركه كي أتمكن من الرد.",
           ],
         },
@@ -139,7 +141,8 @@ export function privacyText(lang: Lang, autoDelete: boolean): PrivacyText {
       {
         title: "If you write to me",
         points: [
-          "Questions to the assistant and its replies are saved with the ID above. An AI model processes them, so don't include anything confidential.",
+          "Questions to the assistant and its replies are saved with the ID above. An AI model processes them, so don't include anything confidential. Your rating of an answer is saved too.",
+          "Your browser keeps the conversation until you close the tab or reset it. Of a job offer you paste, only the start is saved.",
           "A message sent from the contact form is saved with the email you leave, so I can reply.",
         ],
       },

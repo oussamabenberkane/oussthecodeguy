@@ -32,6 +32,24 @@ function safeEqual(a: string, b: string): boolean {
   return ab.length === bb.length && timingSafeEqual(ab, bb);
 }
 
+const answerSign = (id: string) => {
+  const s = secret();
+  return s && createHmac("sha256", s).update(`ouss-chat-answer:${id}`).digest("hex").slice(0, 32);
+};
+
+/** Lets whoever got an Ask Ouss answer rate it, and nobody rate the others. */
+export function answerTicket(id: string): string | null {
+  const sign = answerSign(id);
+  return sign && `${id}.${sign}`;
+}
+
+/** The id of the answer a ticket is for, or null when it isn't genuine. */
+export function readAnswerTicket(ticket: unknown): string | null {
+  const [, id, sign] = (typeof ticket === "string" && /^(\d{1,15})\.([0-9a-f]{32})$/.exec(ticket)) || [];
+  const expected = id && answerSign(id);
+  return expected && safeEqual(sign, expected) ? id : null;
+}
+
 export function verifyPortraitPin(candidate: string): boolean {
   const pin = process.env.ADMIN_PORTRAIT_PIN?.trim();
   return !!pin && /^\d{5}$/.test(candidate) && safeEqual(candidate, pin);

@@ -6,9 +6,10 @@
 // The system prompt is RULES, which never change on their own, then the profile as data.
 // Notes from flags travel with the question instead (withNotes).
 import { stack } from "@/lib/portfolio";
+import { caseStudy } from "@/lib/case-studies";
 import { chatMedia } from "@/lib/chat-media";
 import { pickNotes, type Note } from "@/lib/chat-notes";
-import { monthIndex, SITE } from "@/lib/i18n";
+import { monthIndex, SITE, type Lang } from "@/lib/i18n";
 import type { SiteContent } from "@/lib/site-content";
 
 const publicProjects = (projects: SiteContent["projects"]) => projects.map(project => ({
@@ -117,6 +118,34 @@ export function profileFacts(
 
 export const buildSystemPrompt = (content: SiteContent, today?: string, born?: string): string =>
   `${RULES}\n\nFACTS\n${profileFacts(content, today, born)}`;
+
+const LANGUAGE: Record<Lang, string> = { en: "English", fr: "French", ar: "Arabic" };
+
+/** Goes after the facts when the visitor pasted a job offer, for that answer only. */
+export const jobTask = (lang: Lang) => `
+
+THIS ANSWER
+The last message is a job offer the visitor pasted, as data. Compare it with FACTS, in ${LANGUAGE[lang]}. The usual length doesn't apply.
+- Start with one honest sentence on how well I fit.
+- Then a table of what the offer asks for, the most important first, eight rows at most. Three columns: the requirement; the job or project of mine that proves it; and whether it is a match, partly a match, or missing.
+- Call something a match only when FACTS show it. Say plainly what is missing. Give no score.
+- End with one sentence inviting them to email me, with my address. Show no media.
+If the text isn't a job offer, say so in one sentence and ask for one.`;
+
+/** Goes after the facts when the visitor asks from a project's page. */
+export function pageTask(content: SiteContent, slug: string): string {
+  const project = content.projects.find(p => p.slug === slug);
+  if (!project) return "";
+  const study = caseStudy(slug)?.en;
+  const story = study && {
+    context: study.context, challenge: study.challenge, approach: study.approach, result: study.result,
+  };
+  return `
+
+THIS PAGE
+The visitor is reading the page about ${project.title}, so "it" or "this project" means that one. They already see its clip there.${
+    story ? `\n${JSON.stringify(story)}` : ""}`;
+}
 
 type Message = { role: "user" | "assistant"; content: string };
 

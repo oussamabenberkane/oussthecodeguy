@@ -2,13 +2,14 @@
 //
 // One-shot, grounded Q&A about Oussama Benberkane. Mirrors the sibling
 // `orkestra` route's shape (Node runtime, body-size cap, GET smoke-check) but is
-// deliberately simpler: a single AI Gateway Responses call, NO streaming, NO tools, NO
-// sql.js/CSV. The full reply comes back as JSON; the client fakes streaming.
+// deliberately simpler: a single AI Gateway Responses call, NO tools, NO sql.js/CSV.
 //
 // Contract (see ASK-OUSS-00-SHARED-SPEC §3):
-//   POST { messages: { role: "user"|"assistant", content: string }[] }
-//        → 200 { reply: string (markdown), media: the pictures and clips it shows }
-//        → 400 malformed body / empty messages / user message > 500 chars
+//   POST { messages: { role: "user"|"assistant", content: string, job?: true }[],
+//          stream?: true, lang?, page?: slug of the project page it is asked from }
+//        → 200 with `stream`: one JSON object per line, see ChatEvent in chat-stream.ts
+//        → 200 without: { reply: string (markdown), media: what it shows, inUse, ticket }
+//        → 400 malformed body / empty messages / user message > 500 chars (6000 for `job`)
 //        → 405 non-POST/GET method
 //        → 429 IP rate limit exceeded (+ Retry-After header)
 //        → 503 AI Gateway authentication unavailable
@@ -18,52 +19,75 @@
 
 import type { NextRequest } from "next/server";
 import { after } from "next/server";
-import { ADMIN_COOKIE, verifyAdminCookie } from "@/lib/admin-auth";
-import { askModel, gatewayToken, modelId } from "@/lib/ai";
+import { ADMIN_COOKIE, answerTicket, verifyAdminCookie } from "@/lib/admin-auth";
+import { gatewayToken, modelId, streamModel } from "@/lib/ai";
 import { checkHot } from "@/lib/alerts";
-import { buildSystemPrompt, withNotes } from "@/lib/chat-context";
+import { buildSystemPrompt, jobTask, pageTask, withNotes } from "@/lib/chat-context";
 import { chatFacts } from "@/lib/chat-lessons";
 import { lastModel, modelInUse, saveModel } from "@/lib/chat-status";
-import { chatMedia, dropCutMedia, mediaIn, type MediaMap } from "@/lib/chat-media";
+import { chatMedia, dropCutMedia, mediaIn } from "@/lib/chat-media";
+import { JOB_PREFIX, MAX_JOB, MAX_QUESTION, type ChatEvent, type ChatResult } from "@/lib/chat-stream";
 import { database } from "@/lib/database";
+import { LANGS, type Lang } from "@/lib/i18n";
 import { isOwnerRequest } from "@/lib/owner";
 import { builtinContent, siteContent } from "@/lib/site-content";
 import { asUuid, clientIp, rateLimiter } from "@/lib/request";
 
 export const runtime = "nodejs";
+export const maxDuration = 120; // three models, each given its time
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Guardrail constants
 // ─────────────────────────────────────────────────────────────────────────────
 
 const wait = rateLimiter(12, 15 * 60_000); // 12 questions per IP every 15 minutes
-const MAX_INPUT_CHARS = 500;
 const MAX_HISTORY = 8;
 const MAX_BODY_BYTES = 64 * 1024; // four long Arabic answers fit
 const MAX_OUTPUT_TOK = 1400; // room for a table
+const MAX_JOB_TOK = 2400; // a table of eight rows, in Arabic too
 
 // Graceful reply when the model returns nothing, so the UI never shows an empty
 // bubble.
 const EMPTY_FALLBACK =
   "Hmm, I didn't quite get that. Could you say it another way?";
 
+interface Asked {
+  messages: ChatMessage[];
+  lang: Lang;
+  page: string;
+}
+
+/** Writes one answer, sending what the page needs to draw it as it grows. */
 async function generateReply(
-  messages: ChatMessage[],
+  { messages, lang, page }: Asked,
   token: string,
-): Promise<{ reply: string; media: MediaMap; model: string }> {
+  send: (event: ChatEvent) => void,
+  stop: AbortSignal,
+): Promise<Pick<ChatResult, "reply" | "media"> & { model: string }> {
   const [content, { born, notes }] = await Promise.all([siteContent().catch(() => builtinContent), chatFacts()]);
-  const { text, model } = await askModel(token, {
-    instructions: buildSystemPrompt(content, new Date().toISOString().slice(0, 10), born),
-    input: withNotes(messages, notes),
-    maxTokens: MAX_OUTPUT_TOK,
-    freeBackup: true,
-  });
+  const all = chatMedia(content);
+  send({ type: "start", media: all });
+  const job = !!messages.findLast((m) => m.role === "user")?.job;
+  const input = messages.map(({ role, content }) => ({ role, content }));
+  const { text, model } = await streamModel(
+    token,
+    {
+      instructions:
+        buildSystemPrompt(content, new Date().toISOString().slice(0, 10), born) +
+        (job ? jobTask(lang) : pageTask(content, page)),
+      input: withNotes(input, job ? [] : notes),
+      maxTokens: job ? MAX_JOB_TOK : MAX_OUTPUT_TOK,
+      freeBackup: true,
+    },
+    (piece) => send({ type: "text", text: piece }),
+    stop,
+  );
   const reply = dropCutMedia(text) || EMPTY_FALLBACK;
-  return { reply, media: mediaIn(reply, chatMedia(content)), model };
+  return { reply, media: mediaIn(reply, all), model };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Analytics: log Q&A to PostgreSQL (fire-and-forget, never blocks the reply)
+// Analytics: log Q&A to PostgreSQL. Never throws; gives the id a rating needs.
 // ─────────────────────────────────────────────────────────────────────────────
 
 async function logChat(
@@ -73,14 +97,17 @@ async function logChat(
   visitorId: string | null,
   sessionId: string | null,
   owner: boolean,
-) {
+): Promise<string | null> {
   const db = database();
-  if (!db) return;
+  if (!db) return null;
   try {
-    await db`insert into chat_logs (session_id,visitor_id,question,reply,status,owner)
-      values (${sessionId},${visitorId},${question.slice(0, MAX_INPUT_CHARS)},${reply},${status},${owner})`;
+    const [row] = await db<{ id: string }[]>`
+      insert into chat_logs (session_id,visitor_id,question,reply,status,owner)
+      values (${sessionId},${visitorId},${question},${reply},${status},${owner}) returning id::text as id`;
+    return row.id;
   } catch (err) {
     console.error("[chat] log failed:", err instanceof Error ? err.message : err);
+    return null;
   }
 }
 
@@ -105,6 +132,7 @@ type ChatRole = "user" | "assistant";
 interface ChatMessage {
   role: ChatRole;
   content: string;
+  job?: boolean; // a pasted job offer, which may be long
 }
 
 export async function POST(req: NextRequest) {
@@ -142,9 +170,10 @@ export async function POST(req: NextRequest) {
   }
 
   // 4. Parse + validate body.
-  let body: { messages?: unknown; vid?: unknown; sid?: unknown };
+  type Body = Partial<Record<"messages" | "vid" | "sid" | "stream" | "lang" | "page", unknown>>;
+  let body: Body;
   try {
-    body = (await req.json()) as { messages?: unknown; vid?: unknown; sid?: unknown };
+    body = ((await req.json()) ?? {}) as Body;
   } catch {
     return Response.json({ error: "Invalid JSON body." }, { status: 400 });
   }
@@ -163,7 +192,7 @@ export async function POST(req: NextRequest) {
   const messages: ChatMessage[] = [];
   for (const raw of body.messages) {
     if (!raw || typeof raw !== "object") continue;
-    const { role, content } = raw as { role?: unknown; content?: unknown };
+    const { role, content, job } = raw as { role?: unknown; content?: unknown; job?: unknown };
 
     // Coerce roles to user/assistant only; drop anything else (e.g. system).
     const coercedRole: ChatRole | null =
@@ -177,14 +206,16 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (coercedRole === "user" && content.length > MAX_INPUT_CHARS) {
+    const isJob = coercedRole === "user" && job === true;
+    const max = isJob ? MAX_JOB : MAX_QUESTION;
+    if (coercedRole === "user" && content.length > max) {
       return Response.json(
-        { error: "Message is too long (max 500 characters)." },
+        { error: `Message is too long (max ${max} characters).` },
         { status: 400 },
       );
     }
 
-    messages.push({ role: coercedRole, content });
+    messages.push({ role: coercedRole, content, ...(isJob && { job: true }) });
   }
 
   if (messages.length === 0) {
@@ -197,32 +228,71 @@ export async function POST(req: NextRequest) {
   // 5. Trim history to the last N messages.
   const trimmed = messages.slice(-MAX_HISTORY);
 
-  // 6. Generate (one-shot). 7/8. Respond / handle errors.
-  try {
-    const { reply, media, model } = await generateReply(trimmed, token);
-    const lastQuestion = [...trimmed].reverse().find((m) => m.role === "user")?.content ?? "";
-    // The owner's questions are saved too, marked, so he can flag the answers.
-    const owner = isOwnerRequest(req);
-    after(async () => {
-      await saveModel(model);
-      await logChat(lastQuestion, reply, "ok", visitorId, sessionId, owner);
-      if (visitorId && !owner) await checkHot(sessionId, visitorId);
-    });
-    return Response.json({ reply, media, inUse: modelInUse(model) });
-  } catch (err) {
-    // Log the real error server-side only — never leak provider errors out.
-    console.error(
-      "[chat] generate failed:",
-      err instanceof Error ? err.message : err,
-    );
-    const lastQuestion = [...trimmed].reverse().find((m) => m.role === "user")?.content ?? "";
-    const owner = isOwnerRequest(req);
-    after(() => logChat(lastQuestion, null, "error", visitorId, sessionId, owner));
-    return Response.json(
-      { error: "Something went wrong generating a reply. Please try again." },
-      { status: 500 },
-    );
+  // 6. Generate, save, answer.
+  const asked: Asked = {
+    messages: trimmed,
+    lang: LANGS.find((l) => l === body.lang) ?? "en",
+    page: typeof body.page === "string" ? body.page : "",
+  };
+  const last = trimmed.findLast((m) => m.role === "user");
+  // Of a job offer, the start is enough to know it by.
+  const question = ((last?.job ? JOB_PREFIX : "") + (last?.content ?? "")).slice(0, MAX_QUESTION);
+  // The owner's questions are saved too, marked, so he can flag the answers.
+  const owner = isOwnerRequest(req);
+
+  let used = "";
+  const answer = async (send: (event: ChatEvent) => void, stop: AbortSignal): Promise<ChatResult | null> => {
+    try {
+      const { reply, media, model } = await generateReply(asked, token, send, stop);
+      const id = await logChat(question, reply, "ok", visitorId, sessionId, owner);
+      used = model;
+      return { reply, media, inUse: modelInUse(model), ticket: (id && answerTicket(id)) || undefined };
+    } catch (err) {
+      // Stopped before the first word: nothing went wrong.
+      if (!stop.aborted) {
+        // Log the real error server-side only — never leak provider errors out.
+        console.error("[chat] generate failed:", err instanceof Error ? err.message : err);
+      }
+      await logChat(question, null, stop.aborted ? "ok" : "error", visitorId, sessionId, owner);
+      return null;
+    }
+  };
+  let result: Promise<ChatResult | null> | undefined;
+  after(async () => {
+    if (!(await result)) return;
+    await saveModel(used);
+    if (visitorId && !owner) await checkHot(sessionId, visitorId);
+  });
+
+  if (body.stream !== true) {
+    // Pages opened before answers were streamed.
+    result = answer(() => {}, req.signal);
+    const whole = await result;
+    return whole
+      ? Response.json(whole)
+      : Response.json({ error: "Something went wrong generating a reply. Please try again." }, { status: 500 });
   }
+
+  const left = new AbortController(); // the visitor pressed stop, or closed the page
+  const encoder = new TextEncoder();
+  const stream = new ReadableStream<Uint8Array>({
+    start(controller) {
+      const send = (event: ChatEvent) => {
+        if (!left.signal.aborted) controller.enqueue(encoder.encode(JSON.stringify(event) + "\n"));
+      };
+      result = answer(send, AbortSignal.any([left.signal, req.signal]));
+      void result.then((whole) => {
+        send(whole ? { type: "done", ...whole } : { type: "error" });
+        if (!left.signal.aborted) controller.close();
+      }).catch(() => {}); // the reader went away meanwhile
+    },
+    cancel() {
+      left.abort();
+    },
+  });
+  return new Response(stream, {
+    headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store" },
+  });
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

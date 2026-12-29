@@ -10,7 +10,7 @@ import { SoundButton } from "@/components/sound";
 import { dirOf, type Lang } from "@/lib/i18n";
 import { initTracking, trackSection } from "@/lib/track";
 import type { Ui } from "@/lib/translations";
-import { ChatContext, useCompanion } from "./chat";
+import { ChatContext, ChatLauncher, useCompanion } from "./chat";
 
 const sectionIds = ["work", "skills", "journey", "about", "contact"];
 const links = ["work", "skills", "journey", "about"]; // in the order of `nav`
@@ -21,6 +21,7 @@ export default function SiteShell({
   nav,
   home,
   privacy,
+  email,
   children,
 }: {
   lang: Lang;
@@ -28,6 +29,7 @@ export default function SiteShell({
   nav: string[];
   home: string;
   privacy: string;
+  email: string;
   children: ReactNode;
 }) {
   const root = useRef<HTMLDivElement>(null);
@@ -35,7 +37,7 @@ export default function SiteShell({
   const [menu, setMenu] = useState(false);
   const [armed, setArmed] = useState(false);
   const [activeSection, setActiveSection] = useState("top");
-  const { panel, busy, open: chatOpen, openChat, ask } = useCompanion({ lang, ui, privacy });
+  const { panel, busy, open: chatOpen, openChat, ask } = useCompanion({ lang, ui, privacy, email });
   const past = activeSection !== "top"; // the hero is behind
 
   useEffect(() => {
@@ -144,12 +146,7 @@ export default function SiteShell({
       </header>
       <ChatContext.Provider value={{ ask, busy }}>{children}</ChatContext.Provider>
       {past && !chatOpen && (
-        <button className="p2-ai-launch" onClick={openChat}>
-          <span className="p2-spark" aria-hidden="true">
-            ✦
-          </span>
-          {ui.assistant}
-        </button>
+        <ChatLauncher ui={ui} onClick={openChat} />
       )}
       {panel}
     </div>

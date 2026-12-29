@@ -4,6 +4,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import ChatDock from "@/components/chat-dock";
 import ContactButton from "@/components/contact-button";
 import LanguageSelect from "@/components/language-select";
 import LoopVideo from "@/components/loop-video";
@@ -192,6 +193,7 @@ export default async function StudyPage({ lang, slug }: { lang: Lang; slug: stri
         </div>
       </section>
       <SiteFooter lang={lang} />
+      <ChatDock lang={lang} ui={ui} privacy={privacy} email={email} project={{ slug, title: project.title }} />
     </main>
   );
 }
