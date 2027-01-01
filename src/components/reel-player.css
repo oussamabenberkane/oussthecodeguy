@@ -92,7 +92,7 @@
 /* ---- the popup ------------------------------------------------------
    --in goes from 0 to 1 as the room comes over the page (reel-popup.tsx). */
 .reel-dialog {
-  --reel-h: 100dvh - 3rem;
+  --reel-h: calc(100dvh - 3rem);
   position: fixed;
   inset: 0;
   width: 100%;
