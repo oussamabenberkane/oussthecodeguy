@@ -28,11 +28,14 @@ const STORAGE_KEY = "p2-sound";
 type SoundState = {
   playing: boolean;
   toggle: () => void;
+  /** Silence it while something else is heard, without changing the visitor's choice. */
+  hold: (on: boolean) => void;
 };
 
 const SoundContext = createContext<SoundState>({
   playing: false,
   toggle: () => {},
+  hold: () => {},
 });
 
 export const useSound = () => useContext(SoundContext);
@@ -41,6 +44,7 @@ export function SoundProvider({ children }: { children: ReactNode }) {
   const audio = useRef<HTMLAudioElement | null>(null);
   const fade = useRef<number>(0);
   const wanted = useRef(false); // has the visitor asked for sound?
+  const held = useRef(false); // is the reel heard instead?
   const [playing, setPlaying] = useState(false);
 
   const fadeTo = useCallback((to: number, then?: () => void) => {
@@ -60,7 +64,7 @@ export function SoundProvider({ children }: { children: ReactNode }) {
 
   const start = useCallback(async () => {
     const el = audio.current;
-    if (!el) return false;
+    if (!el || held.current) return false;
     try {
       el.volume = 0;
       await el.play();
@@ -124,7 +128,17 @@ export function SoundProvider({ children }: { children: ReactNode }) {
     }
   }, [playing, start, stop]);
 
-  const value = useMemo(() => ({ playing, toggle }), [playing, toggle]);
+  const hold = useCallback(
+    (on: boolean) => {
+      if (held.current === on) return;
+      held.current = on;
+      if (on) stop();
+      else if (wanted.current) void start();
+    },
+    [start, stop],
+  );
+
+  const value = useMemo(() => ({ playing, toggle, hold }), [playing, toggle, hold]);
 
   return (
     <SoundContext.Provider value={value}>

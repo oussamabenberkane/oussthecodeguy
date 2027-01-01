@@ -7,6 +7,10 @@
 .study-nav .mark {
   margin-inline-end: auto;
 }
+/* the name itself reads left to right, so its own "end" is the wrong side here */
+[dir="rtl"] .study-nav .mark {
+  margin-inline: auto 0;
+}
 .study-hero,
 .study-ending {
   background: var(--sea);

@@ -17,21 +17,13 @@ if (!["fr", "en", "ar"].includes(lang) || !out) throw new Error("Give a language
 const FPS = 30;
 const here = dirname(fileURLToPath(import.meta.url));
 
-// The moments of the real product clips that the reel shows, as pictures.
+// The moment of the Sila clip that the reel shows, as pictures.
 const clips = process.env.CLIPS ?? join(here, "../../public/projects");
 const cap = process.env.CAP ?? join(tmpdir(), "reel-cap");
-const SHOTS = [
-  // [name, clip, first second, speed, crop w:h:x:y, size]
-  ["voteer", "voteer.mp4", 8.42, 0.5, "912:592:10:0", "1368:888"],
-  ["wedey", "wedey-window.mp4", 15.72, 1, "697:560:492:34", "1424:1144"],
-  ["sila", "sila.mp4", 8.6, 1.6, "1500:1007:330:40", "1368:918"],
-];
-if (!existsSync(join(cap, "sila-45.jpg"))) {
+if (!existsSync(join(cap, "city-60.jpg"))) {
   mkdirSync(cap, { recursive: true });
-  for (const [name, file, from, speed, crop, size] of SHOTS) {
-    execFileSync("ffmpeg", ["-nostdin", "-v", "error", "-y", "-ss", String(from), "-i", join(clips, file),
-      "-vf", `setpts=(PTS-STARTPTS)/${speed},fps=${FPS},crop=${crop},scale=${size}:flags=lanczos`, "-frames:v", "45", "-q:v", "2", join(cap, `${name}-%02d.jpg`)]);
-  }
+  execFileSync("ffmpeg", ["-nostdin", "-v", "error", "-y", "-ss", "8.6", "-i", join(clips, "sila.mp4"),
+    "-vf", `setpts=(PTS-STARTPTS)/1.2,fps=${FPS},crop=1316:1074:342:0`, "-frames:v", "60", "-q:v", "2", join(cap, "city-%02d.jpg")]);
 }
 
 async function open() {

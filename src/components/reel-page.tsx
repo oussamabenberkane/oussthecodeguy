@@ -56,7 +56,7 @@ export default async function ReelPage({ lang }: { lang: Lang }) {
         </Link>
         <LanguageSelect lang={lang} label={ui.language} path="/reel" />
       </header>
-      <section className="reel-stage">
+      <section className="reel-scene">
         <div className="reel-words">
           <h1>{t.title}</h1>
           <p>{t.intro}</p>
@@ -74,7 +74,7 @@ export default async function ReelPage({ lang }: { lang: Lang }) {
             <Link href={`${pathFor(lang)}#work`}>{t.projects}</Link>
           </div>
         </div>
-        <ReelPlayer src={reelVideo(lang)} poster={reelPoster(lang)} t={t} />
+        <ReelPlayer lang={lang} />
       </section>
       <SiteFooter lang={lang} />
     </main>

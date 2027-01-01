@@ -349,6 +349,28 @@
   font-weight: 500;
   gap: 1.6rem;
 }
+.quick .reel-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 1rem;
+  border: 1px solid #ffffff52;
+  border-radius: 99px;
+  transition: border-color 0.2s;
+}
+.quick .reel-open:hover {
+  border-color: var(--lime);
+}
+.reel-open svg {
+  color: var(--lime);
+}
+[dir="rtl"] .reel-open svg {
+  transform: scaleX(-1);
+}
+.reel-open small {
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
 /* one orchestrated load-in for the hero */
 [data-load] {
   animation: rise 0.9s var(--ease) both;

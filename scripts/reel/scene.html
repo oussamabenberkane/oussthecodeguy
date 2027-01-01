@@ -1,10 +1,10 @@
 <!doctype html>
 <meta charset="utf-8">
-<!-- The 22-second vertical reel, drawn as a function of time: render.mjs calls
+<!-- The 22-second vertical reel, an endless loop drawn as a function of time: render.mjs calls
      render(t) for every frame. One lime dot goes through every scene, and each
      new scene opens as a hole around it. `?lang=fr|en|ar`, `&cap=` the folder
      with the product frames. One unit is one pixel at z = 0. -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=Geist:wght@400;500;600&family=Noto+Naskh+Arabic:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;600&display=block">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=Geist:wght@400;500;600&family=Lato:wght@400;700&family=Gabarito:wght@500;600;700&family=Noto+Naskh+Arabic:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;600&display=block">
 <style>
 *{box-sizing:border-box;margin:0}
 html,body{width:1080px;height:1920px;overflow:hidden;background:#031627}
@@ -30,7 +30,7 @@ const LANG = query.get("lang") ?? "fr";
 const CAP = query.get("cap");
 const RTL = LANG === "ar";
 const DUR = 22;
-const SUB = Number(query.get("sub") ?? 14); // pictures averaged into one frame: motion blur, soft shadows
+const SUB = Number(query.get("sub") ?? 12); // pictures averaged into one frame: motion blur, soft shadows
 const INK = "#031627", PAPER = "#f6f7f0", LIME = "#bcf345";
 
 const COPY = {
@@ -58,7 +58,7 @@ const COPY = {
     role: "مهندس برمجيات", hook: ["اتبع", "النقطة"],
     lead: "أطوّر منصات", nouns: ["للتصويت الإلكتروني", "للتوظيف", "للعقارات"],
     ballot: ["مع", "ضد", "امتناع"], ask: "«ما هدفك؟»",
-    notes: ["انتخابات وجمعيات عامة واستفتاءات", "مقابلات يقودها الذكاء الاصطناعي", "عقارات وأراضٍ على الخريطة وبالأبعاد الثلاثة"],
+    notes: ["انتخابات وجمعيات عامة واستفتاءات", "مقابلات يقودها الذكاء الاصطناعي", "عقارات وأراضٍ على الخريطة وثلاثية الأبعاد"],
     lead2: "أطوّر منصات", stack: ["من الواجهة", "إلى السحابة"],
     layers: ["الواجهة", "التطبيق", "الذكاء", "البيانات", "البنية التحتية"],
     five: ["خمس طبقات،", "مهندس واحد"],
@@ -75,8 +75,8 @@ const pop = (a, b, t) => { const x = clamp((t - a) / (b - a)) - 1; return 1 + 2.
 const mx = (x) => (RTL ? 1080 - x : x); // the Arabic reel reads from the right
 const wx = (x) => x - 540, wy = (y) => 960 - y;
 const rnd = (i, k = 0) => { let n = Math.imul(i + 1, 374761393) ^ Math.imul(k + 11, 668265263); n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
-const LIFT = 680; // how far the plot rises above the town
-const CY = 1000; // the middle of every illustration
+const LIFT = 590; // how far the plot rises above the town
+const CY = 1040; // the middle of every illustration
 
 // ---------- renderer: every frame averages SUB pictures in linear light
 const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById("c"), preserveDrawingBuffer: true });
@@ -117,7 +117,9 @@ const show = pass(
   `varying vec2 v;uniform sampler2D a;
    float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
    void main(){vec3 c=texture2D(a,v).rgb;c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));
-   c+=(h(gl_FragCoord.xy)-.5)/170.;gl_FragColor=vec4(c,1.);}`,
+   vec2 g=gl_FragCoord.xy/2.6,i=floor(g),f=fract(g);f=f*f*(3.-2.*f); // the tooth of the paper
+   float n=mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y)-.5;
+   c+=n*.013*smoothstep(.55,.9,dot(c,vec3(.333)));c+=(h(gl_FragCoord.xy)-.5)/170.;gl_FragColor=vec4(c,1.);}`,
   { a: { value: sum.texture } },
 );
 
@@ -175,50 +177,114 @@ function drawn(w, h, draw) {
   return new THREE.Mesh(new THREE.PlaneGeometry(w, h), paint("#fff", { map: texture(canvas), transparent: true }));
 }
 
-const SHOTS = [
-  { name: "voteer", w: 940, h: 620, from: 3.25, last: 30 },
-  { name: "wedey", w: 820, h: 664, from: 6.5 },
-  { name: "sila", w: 940, h: 640, from: 9.55 },
-];
-const shots = [];
-let frameTime = 0; // a clip shows one picture per frame, or its figures would blur
-async function loadShots() {
-  for (const shot of SHOTS) {
-    const frames = [];
-    for (let i = 1; i <= 45; i++) frames.push(load(`${CAP}/${shot.name}-${String(i).padStart(2, "0")}.jpg`));
-    const maps = (await Promise.all(frames)).map(texture);
-    maps.forEach((map) => renderer.initTexture(map));
-    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(shot.w - 28, shot.h - 28), paint("#fff", { map: maps[0] }));
-    mesh.receiveShadow = true;
-    shots.push({ ...shot, mesh, play() { mesh.material.map = maps[clamp(Math.floor((frameTime - shot.from) * 30), 0, shot.last ?? 44)]; } });
+// The product cards are drawn here, sharp at any size, with the figures of the
+// real screens in the clips; the city is the clip itself.
+const CARD = { w: 952, h: 800, x: 64, y: CY - 400 };
+let frameTime = 0; // pictures and figures change once per frame, or they would blur
+function panel(draw) {
+  const canvas = document.createElement("canvas");
+  canvas.width = CARD.w * 2; canvas.height = CARD.h * 2;
+  const g = canvas.getContext("2d");
+  const map = texture(canvas);
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(CARD.w, CARD.h), paint("#fff", { map }));
+  mesh.receiveShadow = true;
+  let last = -1;
+  return { mesh, play() {
+    if (last === frameTime) return;
+    last = frameTime;
+    g.setTransform(2, 0, 0, 2, 0, 0);
+    g.fillStyle = "#fff";
+    g.fillRect(0, 0, CARD.w, CARD.h);
+    draw(g, frameTime);
+    map.needsUpdate = true;
+  } };
+}
+const bar = (g, x, y, w, h, color) => { g.fillStyle = color; g.beginPath(); g.roundRect(x, y, Math.max(w, 0.01), h, h / 2); g.fill(); };
+const say = (g, text, x, y, font, color, align = "left") => { g.font = font; g.fillStyle = color; g.textAlign = align; g.fillText(text, x, y); };
+const VOTES = [["Elsa", 2740, 51.67], ["Samuel", 687, 12.95], ["Raphaël", 1396, 26.32], ["David", 480, 9.05]];
+const BAR = { x: 56, w: 840, y: (i) => 268 + i * 148 };
+const count = (t) => S(3.05, 3.85, t);
+const results = (g, t) => {
+  const k = count(t);
+  say(g, "Election of the board", 56, 112, "700 60px Lato", "#3b3f42");
+  VOTES.forEach(([name, votes, share], i) => {
+    const y = BAR.y(i);
+    say(g, name, 56, y - 38, "700 50px Lato", "#3b3f42");
+    const after = 56 + g.measureText(name).width + 24;
+    say(g, `${Math.round(votes * k)} Votes`, after, y - 38, "400 38px Lato", "#85898c");
+    say(g, `${(share * k).toFixed(2)}%`, 896, y - 38, "700 50px Lato", "#3b3f42", "right");
+    bar(g, BAR.x, y - 13, BAR.w, 26, "#cddbd0");
+    bar(g, BAR.x, y - 13, (BAR.w * share * k) / 100, 26, "#3a7a4b");
+  });
+};
+const SCORES = [{ x: 48, share: 0.96, color: "#6548ad", label: "match", from: 6.42 }, { x: 488, share: 0.94, color: "#38bf86", label: "ARIA interview", from: 6.9 }];
+const RING = { dx: 98, y: 372, r: 64 };
+const candidate = (g, t) => {
+  const ink = "#1b0f33", grey = "#6b5f82";
+  g.fillStyle = "#e3d9f7"; g.beginPath(); g.roundRect(48, 52, 168, 168, 38); g.fill();
+  say(g, "AH", 132, 162, "700 74px Gabarito", "#4a2d91", "center");
+  say(g, "Amelia Hartley", 250, 130, "700 84px Gabarito", ink);
+  say(g, "Senior Full-Stack Developer, London", 252, 192, "500 38px Gabarito", grey);
+  for (const { x, share, color, label, from } of SCORES) {
+    const k = S(from, from + 0.5, t);
+    g.fillStyle = "#f3effa"; g.beginPath(); g.roundRect(x, 262, 416, 220, 30); g.fill();
+    g.lineWidth = 20; g.lineCap = "round";
+    g.strokeStyle = "#dcd3ec"; g.beginPath(); g.arc(x + RING.dx, RING.y, RING.r, 0, 7); g.stroke();
+    g.strokeStyle = color; g.beginPath(); g.arc(x + RING.dx, RING.y, RING.r, -Math.PI / 2, -Math.PI / 2 + Math.max(0.001, Math.PI * 2 * share * k)); g.stroke();
+    say(g, `${Math.round(share * 100 * k)}%`, x + 190, 384, "700 84px Gabarito", ink);
+    say(g, label, x + 192, 430, "500 32px Gabarito", grey);
   }
+  [["React", 0.96, "#6548ad", "7 years"], ["Next.js", 0.88, "#38bf86", "5 years"], ["PostgreSQL", 0.84, "#f98562", "5 years"]].forEach(([name, share, color, years], i) => {
+    const y = 572 + i * 84, k = S(6.35 + i * 0.1, 6.95 + i * 0.1, t);
+    say(g, name, 48, y, "600 44px Gabarito", ink);
+    say(g, years, 904, y, "500 38px Gabarito", grey, "right");
+    bar(g, 300, y - 24, 430, 20, "#e6dff3");
+    bar(g, 300, y - 24, 430 * share * k, 20, color);
+  });
+};
+const CITY = { w: 1000, h: 816, from: 8.85, frames: 60 };
+let city;
+async function loadCity() {
+  const frames = [];
+  for (let i = 1; i <= CITY.frames; i++) frames.push(load(`${CAP}/city-${String(i).padStart(2, "0")}.jpg`));
+  const maps = (await Promise.all(frames)).map(texture);
+  maps.forEach((map) => renderer.initTexture(map));
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(CITY.w - 28, CITY.h - 28), new THREE.MeshBasicMaterial({ map: maps[0] }));
+  city = { mesh, play() { mesh.material.map = maps[clamp(Math.floor((frameTime - CITY.from) * 30), 0, maps.length - 1)]; } };
 }
 
 // ---------- the scenes
 const worlds = {};
 
 // 1. The portrait, in the reel's two colours, with the net drawn again in front of the dot.
-const PH = { scale: 1.55, x: 731 }; // the photo's pixel at the left edge
-const ph = (x, y) => [(x - PH.x) * PH.scale, y * PH.scale];
+const PH = { scale: 1.55, x: 731, y: 190 }; // the photo's pixel at the left edge, and the sky added above it
+const ph = (x, y) => [(x - PH.x) * PH.scale, PH.y + y * PH.scale];
+// The camera comes closer across the seam, so the film never stands still there.
+const photoZoom = (t) => 1.075 - 0.075 * clamp(((t > DUR / 2 ? t - DUR : t) + 0.95) / 3.1);
+const PHOTO_H = 1790;
 const BALL = [...ph(1168, 800), 216], RIM = ph(1350, 226);
 async function photoWorld() {
   const w = (worlds.photo = world(INK));
   const img = await load("portrait.webp");
   const canvas = document.createElement("canvas");
-  canvas.width = 1080; canvas.height = 1600;
+  canvas.width = 1080; canvas.height = PHOTO_H;
   const g = canvas.getContext("2d", { willReadFrequently: true });
   g.imageSmoothingQuality = "high";
-  g.drawImage(img, -PH.x * PH.scale, 0, img.width * PH.scale, img.height * PH.scale);
-  const data = g.getImageData(0, 0, 1080, 1600), px = data.data;
+  g.filter = "blur(14px)"; // more sky above, drawn out of the photo's own
+  g.drawImage(img, PH.x, 0, 1080 / PH.scale, 10, -40, -40, 1160, PH.y + 80);
+  g.filter = "none";
+  g.drawImage(img, -PH.x * PH.scale, PH.y, img.width * PH.scale, img.height * PH.scale);
+  const data = g.getImageData(0, 0, 1080, PHOTO_H), px = data.data;
   const lo = [3, 22, 39], hi = [226, 236, 236];
-  const net = g.createImageData(1080, 1600);
+  const net = g.createImageData(1080, PHOTO_H);
   for (let i = 0; i < px.length; i += 4) {
     const x = (i / 4) % 1080, y = Math.floor(i / 4 / 1080);
     let k = (px[i] * 0.34 + px[i + 1] * 0.5 + px[i + 2] * 0.16) / 255;
-    k = clamp((k - 0.045) / 0.74) ** 0.92;
+    k = clamp((k - 0.05) / 0.72);
+    k = mix(k, k * k * (3 - 2 * k), 0.7);
     const dark = k;
-    k *= 1 - S(1130, 1520, y) * 0.999; // into the ink
-    k *= 1 - 0.72 * S(900, 1120, y) * (1 - S(430, 620, x)); // quiet behind the words
+    k *= 1 - S(1400, 1760, y) * 0.999; // into the ink
+    k *= 1 - 0.72 * S(1120, 1330, y) * (1 - S(430, 620, x)); // quiet behind the words
     for (let c = 0; c < 3; c++) px[i + c] = mix(lo[c], hi[c], k);
     px[i + 3] = 255;
     const inNet = Math.abs(x - RIM[0]) < 56 && y > RIM[1] - 2 && y < RIM[1] + 104;
@@ -226,57 +292,65 @@ async function photoWorld() {
   }
   const plane = (image, z) => {
     const c = document.createElement("canvas");
-    c.width = 1080; c.height = 1600;
+    c.width = 1080; c.height = PHOTO_H;
     c.getContext("2d").putImageData(image, 0, 0);
     const k = (DIST - z) / DIST;
-    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1080, 1600), new THREE.MeshBasicMaterial({ map: texture(c), transparent: z > 0 }));
-    mesh.position.set(0, 160 * k, z);
-    mesh.scale.setScalar(k);
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1080, PHOTO_H), new THREE.MeshBasicMaterial({ map: texture(c), transparent: z > 0 }));
     w.scene.add(mesh);
-    return mesh;
+    return { mesh, k, z };
   };
-  plane(data, 0);
-  const front = plane(net, 420);
+  const layers = [plane(data, 0), plane(net, 420)];
   w.dot.material = new THREE.MeshLambertMaterial({ color: dim(LIME, 0.5), emissive: LIME, emissiveIntensity: 0.5 });
-  w.update = (t) => { front.visible = t > 1.2 && t < 3; };
+  w.update = (t) => {
+    const s = photoZoom(t);
+    for (const { mesh, k, z } of layers) {
+      mesh.scale.set(k * s, k * s, 1);
+      mesh.position.set(0, mix(wy(CY), 960 - PHOTO_H / 2, s) * k, z);
+    }
+    layers[1].mesh.visible = t > 1.2 && t < 3;
+  };
 }
 
-// 2. Voteer: the ballot turns over and shows the real results.
+// 2. Voteer: the dot votes, the ballot turns over, and it rides the winning bar.
+const ROW = 250;
+const voteRow = (i) => [mx(CARD.x + 122), CY + (i - 1) * ROW];
+const TURN = [2.6, 3];
 function voteWorld() {
   const w = (worlds.vote = world(PAPER));
   wall(w);
+  w.spread = 620;
   const card = new THREE.Group();
-  card.add(slab(940, 620));
+  card.add(slab(CARD.w, CARD.h));
   const rows = [0, 1, 2].map((i) => {
-    const row = drawn(880, 190, (g) => {
+    const row = drawn(CARD.w, ROW, (g) => {
       g.fillStyle = INK;
-      g.font = `${weight} 96px ${SERIF}`;
+      g.font = `${weight} 124px ${SERIF}`;
       g.textBaseline = "middle";
       g.textAlign = RTL ? "right" : "left";
-      g.fillText(COPY.ballot[i], RTL ? 880 - 190 : 190, 99);
-      g.strokeStyle = "#2f6b3f"; g.lineWidth = 5;
-      g.beginPath(); g.arc(RTL ? 880 - 92 : 92, 95, 66, 0, 7); g.stroke();
-      if (i) { g.globalAlpha = 0.55; g.lineWidth = 2.5; g.beginPath(); g.moveTo(20, 1.5); g.lineTo(860, 1.5); g.stroke(); }
+      g.fillText(COPY.ballot[i], RTL ? CARD.w - 246 : 246, ROW / 2 + 4);
+      g.strokeStyle = "#2f6b3f"; g.lineWidth = 6;
+      g.beginPath(); g.arc(RTL ? CARD.w - 122 : 122, ROW / 2, 80, 0, 7); g.stroke();
+      if (i) { g.globalAlpha = 0.55; g.lineWidth = 2.5; g.beginPath(); g.moveTo(40, 1.5); g.lineTo(CARD.w - 40, 1.5); g.stroke(); }
     });
-    row.position.set(0, 190 - i * 190, 4.6);
+    row.position.set(0, ROW - i * ROW, 4.6);
     card.add(row);
     return row;
   });
   const vote = new THREE.Mesh(new THREE.CircleGeometry(1, 72), paint(INK));
-  vote.position.set(mx(540 - 440 + 92) - 540, 190, 5.2);
+  vote.position.set(wx(voteRow(0)[0]), ROW, 5.2);
   card.add(vote);
-  const shot = shots[0];
+  const shot = panel(results);
   shot.mesh.rotation.x = Math.PI;
   shot.mesh.position.z = -4.6;
   card.add(shot.mesh);
   w.scene.add(card);
   w.update = (t) => {
-    const turn = S(3.12, 3.62, t);
+    const turn = S(...TURN, t);
     card.rotation.x = -Math.PI * turn;
-    card.position.set(0, wy(CY), 40 + Math.sin(Math.PI * turn) * 330);
-    rows.forEach((row, i) => { const k = out3(2.08 + i * 0.07, 2.4 + i * 0.07, t); row.material.opacity = k; });
-    vote.scale.setScalar(Math.max(0.001, 66 * out3(2.99, 3.14, t)));
-    shot.play(t);
+    card.position.set(0, wy(CY), 40 + Math.sin(Math.PI * turn) * 300);
+    rows.forEach((row, i) => { row.material.opacity = out3(1.96 + i * 0.07, 2.24 + i * 0.07, t); });
+    vote.scale.setScalar(Math.max(0.001, 80 * out3(2.49, 2.6, t)));
+    shot.play();
   };
 }
 
@@ -293,90 +367,123 @@ function wedeyWorld() {
     w.scene.add(bar);
     bars.push({ bar, side, i });
   }
-  const shot = shots[1];
+  const shot = panel(candidate);
   const card = new THREE.Group();
-  card.add(slab(shot.w, shot.h), shot.mesh);
+  card.add(slab(CARD.w, CARD.h), shot.mesh);
   shot.mesh.position.z = 4.6;
   w.scene.add(card);
   w.update = (t) => {
-    const turn = S(6.42, 6.92, t);
-    line.scale.x = mix(1080, shot.w, S(6.25, 6.45, t));
+    const turn = S(5.96, 6.36, t);
+    line.scale.x = mix(1080, CARD.w, S(5.8, 5.98, t));
     line.position.set(0, wy(CY), 0);
     line.visible = turn < 0.02;
     for (const { bar, side, i } of bars) {
-      const from = side ? 5.94 : 5.2;
-      const on = out3(from + i * 0.03, from + 0.16 + i * 0.03, t) * (1 - S(6.2, 6.42, t));
-      const talk = 0.55 + 0.45 * Math.sin(t * 17 + i * 1.9 + side * 2) * (1 - 0.65 * S(from + 0.6, from + 0.8, t));
-      bar.scale.y = Math.max(1, 330 * tall[side ? 7 - i : i] * on * talk);
+      const from = side ? 5.48 : 5.04;
+      const on = out3(from + i * 0.03, from + 0.16 + i * 0.03, t) * (1 - S(5.8, 5.98, t));
+      const talk = 0.55 + 0.45 * Math.sin(t * 17 + i * 1.9 + side * 2) * (1 - 0.65 * S(from + 0.45, from + 0.6, t));
+      bar.scale.y = Math.max(1, 430 * tall[side ? 7 - i : i] * on * talk);
       bar.visible = on > 0.002;
     }
     card.visible = turn > 0;
     card.rotation.x = (1 - turn) * (-Math.PI / 2);
     card.position.set(0, wy(CY), 30);
-    shot.play(t);
+    shot.play();
   };
 }
 
-// 4. Sila: a paper town; its free plot lifts up as the real 3D city.
+// 4. Sila: a paper town between terraced hills; its free plot lifts up as the real 3D city.
+const TILT = -0.94, PW = 600, PHH = 400;
+const hill = (x, y, [cx, cy, rx, ry, height]) => { const d = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2; return height / (1 + d * d); };
+const HILLS = [[-40, 800, 330, 190, 120], [800, 560, 380, 420, 190], [-780, 420, 340, 380, 170], [700, -560, 300, 300, 150], [-600, -1040, 300, 180, 90], [820, 20, 260, 300, 90]];
+const STEP = 25;
+function relief(x, y) {
+  const a = x + 46 * Math.sin(y * 0.0105 + 1) + 20 * Math.sin(y * 0.024 + x * 0.006), b = y + 40 * Math.sin(x * 0.0098 + 2) + 16 * Math.sin(x * 0.027);
+  let h = -0.55 * STEP;
+  for (const one of HILLS) h += hill(a, b, one);
+  // the plot, and the lines under the picture, lie on flat ground
+  h *= S(0, 130, Math.max(Math.abs(x) - PW / 2 - 30, Math.abs(y) - PHH / 2 - 30));
+  if (h <= 0) return 0;
+  const u = h / STEP, f = Math.floor(u);
+  return STEP * (f + S(0.72, 1, u - f));
+}
 function silaWorld() {
   const w = (worlds.sila = world(PAPER));
-  const TILT = -0.94;
+  w.scene.fog = new THREE.Fog(PAPER, 2950, 3330); // the hills melt into the paper under the headline
+  // a low sun from the right; flat ground still adds up to white
+  const low = new THREE.Vector3(0.62, -0.14, 0.72).normalize();
+  w.scene.children[0].color.setRGB(0.37, 0.4, 0.41);
+  const fill = new THREE.DirectionalLight(new THREE.Color(0.13, 0.13, 0.13), Math.PI / 0.5); // so walls in the shade differ
+  const from = new THREE.Vector3(-0.5, -0.7, 0.5).normalize();
+  fill.intensity = Math.PI / from.z;
+  fill.position.copy(from.applyAxisAngle(new THREE.Vector3(1, 0, 0), TILT)).multiplyScalar(3000);
+  w.scene.add(fill);
+  w.sun.color.setRGB(0.5, 0.47, 0.46);
+  w.sun.intensity = Math.PI / low.z;
+  w.sun.shadow.mapSize.set(4096, 4096);
+  w.sun.shadow.bias = -0.00015;
+  w.sun.shadow.normalBias = 0.6;
+  w.dir = low.clone().applyAxisAngle(new THREE.Vector3(1, 0, 0), TILT);
+  w.spread = 330;
   const town = new THREE.Group();
   town.rotation.x = TILT;
   town.position.y = wy(CY);
   w.scene.add(town);
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(5000, 7000), new THREE.ShadowMaterial({ color: "#5b7486", opacity: 0.3 }));
-  ground.receiveShadow = true;
-  town.add(ground);
+  const shape = new THREE.PlaneGeometry(1800, 2160, 520, 624).translate(0, -110, 0);
+  const at3 = shape.attributes.position;
+  for (let i = 0; i < at3.count; i++) at3.setZ(i, relief(at3.getX(i), at3.getY(i)));
+  shape.computeVertexNormals();
+  const land = new THREE.Mesh(shape, paint(PAPER));
+  land.castShadow = land.receiveShadow = true;
+  town.add(land);
   // one house: a box with a pitched roof
-  const side = new THREE.Shape([[-0.5, 0], [0.5, 0], [0.5, 0.66], [0, 1], [-0.5, 0.66]].map(([x, y]) => new THREE.Vector2(x, y)));
+  const side = new THREE.Shape([[-0.5, -0.3], [0.5, -0.3], [0.5, 0.68], [0, 1], [-0.5, 0.68]].map(([x, y]) => new THREE.Vector2(x, y)));
   const house = new THREE.ExtrudeGeometry(side, { depth: 1, bevelEnabled: false }).translate(0, 0, -0.5).rotateX(Math.PI / 2);
   const spots = [];
-  // streets ring the plot, a little uneven
-  for (let ring = 0; ring < 5; ring++) {
-    const a = 400 + ring * 104, b = 262 + ring * 100;
-    const count = Math.round((a + b) * 3.1 / 88);
-    for (let i = 0; i < count; i++) {
-      const turn = ((i + rnd(i, ring) * 0.35) / count) * Math.PI * 2 + ring * 0.13;
-      const c = Math.cos(turn), s = Math.sin(turn);
-      const e = 0.42; // between a circle and a rectangle
-      const x = a * Math.sign(c) * Math.abs(c) ** e, y = b * Math.sign(s) * Math.abs(s) ** e;
-      if (Math.abs(x) > 700 || y > 590 || y < -520 || rnd(i, ring + 20) < 0.1) continue;
-      spots.push({ x, y, turn: Math.abs(c) ** 2 > 0.55 ? Math.PI / 2 : 0, ring, i });
-    }
+  for (let row = 0; row < 20; row++) for (let col = 0; col < 17; col++) {
+    const n = row * 17 + col;
+    const x = (col - 8) * 108 + (row % 2) * 50 + (rnd(n, 1) - 0.5) * 24, y = 900 - row * 106 + (rnd(n, 2) - 0.5) * 20;
+    if (Math.abs(x) < PW / 2 + 62 && y < PHH / 2 + 62 && y > -PHH / 2 - 125) continue; // the free plot
+    if (y < -520 && y > -800 && (RTL ? -x : x) < 340) continue; // the words under the picture
+    if (rnd(n, 3) < 0.1 || y > 780) continue;
+    const z = relief(x, y);
+    const level = [[-44, -44], [44, -44], [-44, 44], [44, 44]].every(([dx, dy]) => Math.abs(relief(x + dx, y + dy) - z) < 15);
+    if (!level) continue; // never across a step
+    spots.push({ x, y, z, n, turn: (rnd(n, 4) < 0.5 ? 0 : Math.PI / 2) + 0.14 * Math.sin(x * 0.004 + y * 0.003) + (rnd(n, 5) - 0.5) * 0.1, late: Math.hypot(x, y * 0.8) / 1000 });
   }
   const houses = new THREE.InstancedMesh(house, paint(PAPER), spots.length);
   houses.castShadow = houses.receiveShadow = true;
   houses.frustumCulled = false;
   town.add(houses);
-  const PW = 560, PHH = 330;
-  const edge = [0, 1, 2, 3].map((i) => {
+  const edge = [0, 1, 2, 3].map(() => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: INK }));
     town.add(m);
     return m;
   });
-  const shot = shots[2];
   const card = new THREE.Group();
-  const back = slab(shot.w, shot.h);
-  shot.mesh.position.z = 4.6;
-  card.add(back, shot.mesh);
+  const back = slab(CITY.w, CITY.h);
+  back.material.emissive.set(PAPER);
+  back.material.emissiveIntensity = 0.3;
+  city.mesh.position.z = 4.6;
+  card.add(back, city.mesh);
   w.scene.add(card);
   const at = new THREE.Object3D();
   w.update = (t) => {
-    spots.forEach(({ x, y, turn, ring, i }, n) => {
-      const up = pop(8.02 + ring * 0.05 + rnd(i, 5) * 0.12, 8.36 + ring * 0.05 + rnd(i, 5) * 0.12, t);
-      at.position.set(x, y, 0);
-      at.rotation.set(0, 0, turn + (rnd(i, ring + 3) - 0.5) * 0.16);
-      at.scale.set(54 + rnd(i, 7) * 14, 62 + rnd(i, 8) * 30, Math.max(0.01, (46 + rnd(i, ring + 9) * 34) * up));
+    land.scale.z = mix(0.02, 1, out3(7.72, 8.3, t));
+    spots.forEach(({ x, y, z, n, turn, late }, i) => {
+      const from = 7.84 + late * 0.34;
+      at.position.set(x, y, z * land.scale.z);
+      at.rotation.set(0, 0, turn);
+      const tall = rnd(n, 6) < 0.13 && y > 0 ? 116 : 64 + rnd(n, 7) * 24;
+      at.scale.set(58 + rnd(n, 8) * 14, 60 + rnd(n, 9) * 26, Math.max(0.01, tall * pop(from, from + 0.34, t)));
       at.updateMatrix();
-      houses.setMatrixAt(n, at.matrix);
+      houses.setMatrixAt(i, at.matrix);
     });
     houses.instanceMatrix.needsUpdate = true;
-    const lift = S(9.42, 9.95, t);
+    const lift = S(8.62, 9.1, t);
     // the surveyor's line, one side after another
     const sides = [[-PW / 2, PHH / 2, 1, 0, PW], [PW / 2, PHH / 2, 0, -1, PHH], [PW / 2, -PHH / 2, -1, 0, PW], [-PW / 2, -PHH / 2, 0, 1, PHH]];
     sides.forEach(([x, y, dx, dy, len], i) => {
-      const k = S(8.5 + i * 0.2, 8.72 + i * 0.2, t) * len;
+      const k = S(8.04 + i * 0.13, 8.2 + i * 0.13, t) * len;
       edge[i].position.set(x + (dx * k) / 2, y + (dy * k) / 2, 1.5);
       edge[i].scale.set(Math.abs(dx) * k + 5, Math.abs(dy) * k + 5, 1);
       edge[i].visible = k > 1;
@@ -385,20 +492,20 @@ function silaWorld() {
     card.rotation.x = mix(TILT, 0, lift);
     card.position.set(0, wy(CY), mix(8, LIFT, lift));
     const near = (DIST - LIFT) / DIST;
-    card.scale.set(mix(PW / shot.w, near, lift), mix(PHH / shot.h, near, lift), 1);
-    shot.mesh.material.color.setScalar(1);
-    shot.play(t);
+    card.scale.set(mix(PW / CITY.w, near, lift), mix(PHH / CITY.h, near, lift), 1);
+    city.play();
   };
 }
 
 // 5. Five sheets with a hole each. Seen from above, they become one target.
-const GAP = 140, TILTED = 1.07, HOLE_X = -262;
+const GAP = 186, TILTED = 1.07, HOLE_X = -270;
+const opened = (t) => mix(0.07, 1, pop(10.98, 11.44, t)); // one slab comes apart into five sheets
 const tones = [0, 1, 2, 3, 4].map((i) => new THREE.Color(PAPER).lerp(new THREE.Color("#8fa9b8"), i / 4.4));
 const sheetsGroup = new THREE.Group();
 function stackPose(t) {
   const over = S(13.95, 14.72, t);
   sheetsGroup.rotation.x = -TILTED * (1 - over);
-  sheetsGroup.position.set(0, mix(wy(806), wy(CY), over), 0);
+  sheetsGroup.position.set(0, mix(wy(mix(1010, 800, S(10.98, 11.4, t))), wy(CY), over), 0);
   sheetsGroup.updateMatrixWorld();
   return { over, hx: mix(mx(540 + HOLE_X) - 540, 0, over) };
 }
@@ -410,18 +517,18 @@ function stackWorld() {
     sheet.castShadow = sheet.receiveShadow = true;
     sheet.position.z = -i * GAP;
     const hinge = new THREE.Group();
-    const flap = drawn(450, 104, (g) => {
+    const flap = drawn(520, 128, (g) => {
       g.fillStyle = "#" + tone.clone().lerp(new THREE.Color("#fff"), 0.12).getHexString();
-      g.fillRect(0, 0, 450, 104);
+      g.fillRect(0, 0, 520, 128);
       g.fillStyle = INK;
-      g.font = `${weight} 60px ${SERIF}`;
+      g.font = `${weight} 74px ${SERIF}`;
       g.textBaseline = "middle";
       g.textAlign = RTL ? "right" : "left";
-      g.fillText(COPY.layers[i], RTL ? 450 - 28 : 28, 50);
+      g.fillText(COPY.layers[i], RTL ? 520 - 32 : 32, 62);
     });
     flap.material.transparent = false;
     flap.material.side = THREE.DoubleSide;
-    flap.position.y = -52;
+    flap.position.y = -64;
     hinge.add(flap);
     sheet.add(hinge);
     sheetsGroup.add(sheet);
@@ -434,14 +541,13 @@ function stackWorld() {
     const { over, hx } = stackPose(t);
     ground.visible = over > 0.98;
     sheets.forEach((s, i) => {
-      const arrive = out3(11.0 + i * 0.05, 11.4 + i * 0.05, t);
       const grow = S(14.1, 14.75, t);
-      const W = mix(900, 2800, grow), H = mix(286, 4200, grow);
+      const W = mix(940, 2800, grow), H = mix(330, 4200, grow);
       // nested rings when seen from above; each click opens one more layer
       const opens = i === 4 ? out3(15, 15.1, t) : i === 3 ? out3(15.25, 15.35, t) : i === 2 ? out3(15.5, 15.6, t) : i === 1 ? out3(15.98, 16.08, t) : 1;
       const seen = (DIST + i * GAP) / DIST;
-      const ring = mix(374 - i * 55, 388, opens) * seen;
-      const r = mix(84, ring, over);
+      const ring = mix(426 - i * 62, 442, opens) * seen;
+      const r = mix(94, ring, over);
       const key = [W, H, r, hx].map((n) => n.toFixed(1)).join();
       if (key !== s.key) {
         s.key = key;
@@ -453,24 +559,27 @@ function stackWorld() {
         s.sheet.geometry.dispose();
         s.sheet.geometry = new THREE.ExtrudeGeometry(shape, { depth: 7, bevelEnabled: false, curveSegments: 96 });
       }
-      s.sheet.position.y = (1 - arrive) * -2100;
+      s.sheet.position.z = -i * GAP * opened(t);
       const drop = pop(11.5 + i * 0.5, 11.72 + i * 0.5, t);
-      s.hinge.visible = t > 11.5 + i * 0.5 && over < 0.9;
-      s.hinge.position.set(mx(540 + 225) - 540, -H / 2 - 1, 7);
+      const fold = 1 - S(13.92, 14.14, t); // the labels fold away before the sheets turn
+      s.hinge.visible = t > 11.5 + i * 0.5 && fold > 0;
+      s.hinge.scale.y = Math.max(fold, 0.001);
+      s.hinge.position.set(mx(540 + 210) - 540, -H / 2 - 1, 7);
       s.hinge.rotation.x = drop * (Math.PI / 2);
     });
   };
 }
 
 // 6. The card: the dot writes "Ouss" and ends as the full stop, then as the address's.
-const NAME = { x: 118, base: 944, size: 318 };
+const EY = 950; // the middle of the card
+const NAME = { base: EY + 104, size: 322 };
 let letters = [], stop = 0;
 function endWorld() {
   const w = (worlds.end = world(INK));
   const card = new THREE.Group();
-  const paper = slab(936, 500);
+  const paper = slab(952, 590);
   card.add(paper);
-  card.position.set(0, wy(840), 20);
+  card.position.set(0, wy(EY), 20);
   w.scene.add(card);
   const g = document.createElement("canvas").getContext("2d");
   const font = `600 ${NAME.size}px "Playfair Display"`;
@@ -481,7 +590,7 @@ function endWorld() {
   letters = [..."Ouss"].map((letter, i) => {
     const width = g.measureText(letter).width;
     const mesh = drawn(width + 60, 420, (c) => { c.direction = "ltr"; c.fillStyle = INK; c.font = font; c.fillText(letter, 30, 320); });
-    mesh.position.set(wx(x + width / 2), wy(NAME.base) - wy(840) + 110, 5);
+    mesh.position.set(wx(x + width / 2), wy(NAME.base) - wy(EY) + 110, 5);
     card.add(mesh);
     const at = { mesh, x: x + width, t: [17.53, 18, 18.25, 18.5][i] };
     x += width;
@@ -489,7 +598,7 @@ function endWorld() {
   });
   stop = x + 42;
   const period = new THREE.Mesh(new THREE.CircleGeometry(33, 64), paint(INK));
-  period.position.set(wx(stop), wy(NAME.base - 33) - wy(840), 5);
+  period.position.set(wx(stop), wy(NAME.base - 33) - wy(EY), 5);
   card.add(period);
   w.update = (t) => {
     for (const { mesh, t: from } of letters) {
@@ -498,6 +607,7 @@ function endWorld() {
       mesh.scale.setScalar(mix(0.82, 1, k));
     }
     period.visible = t > 19 && t < 21.9;
+    paper.visible = t > 17.32;
     paper.scale.x = out3(17.3, 17.62, t) || 0.001;
   };
 }
@@ -505,44 +615,53 @@ function endWorld() {
 // ---------- the dot: where it is at every beat (hop = height of the arc)
 let KEYS = [];
 const v3 = new THREE.Vector3();
-const layerPoint = (i, t) => { const { hx } = stackPose(t); return sheetsGroup.localToWorld(v3.set(hx, 0, -i * GAP + 6)).clone(); };
+const layerPoint = (i, t) => { const { hx } = stackPose(t); return sheetsGroup.localToWorld(v3.set(hx, 0, -i * GAP * opened(t) + 6)).clone(); };
 function dotKeys(address) {
-  const row = (i) => [mx(540 - 440 + 92), CY - 190 + i * 190];
+  const row = voteRow;
   const [bx, by, br] = BALL;
+  const elsa = [CARD.x + BAR.x, CARD.y + BAR.y(0)], tip = elsa[0] + (BAR.w * VOTES[0][2]) / 100;
+  const score = (i) => ({ x: CARD.x + SCORES[i].x + RING.dx, y: CARD.y + RING.y, r: 34 });
+  const pin = { x: 540, y: CY - 128, r: 46, z: LIFT + 60 };
+  const ball = { x: bx, y: by, r: br, z: 0, photo: 1 };
   return [
-    { t: 0, x: bx, y: by, r: br, z: 0 },
-    { t: 0.3, x: bx, y: by, r: br, z: 0 },
-    { t: 1.5, x: RIM[0], y: RIM[1] - 8, r: 31, z: 0, hop: 560, swift: 1 },
-    { t: 1.74, x: RIM[0], y: 640, r: 40, z: 110, fall: 1 },
-    { t: 2.5, x: row(1)[0], y: row(1)[1], r: 44, z: 100, hop: 90 },
-    { t: 2.99, x: row(0)[0], y: row(0)[1], r: 44, z: 92, hop: 70 },
-    { t: 3.14, x: row(0)[0], y: row(0)[1], r: 44, z: 92 },
-    { t: 3.99, x: 540, y: CY - 310 - 50, r: 52, z: 60, hop: 24 },
-    { t: 4.49, x: 540, y: CY - 310 - 50, r: 52, z: 60, hop: 52 },
-    { t: 4.76, x: 540, y: CY, r: 52, z: 140, fall: 1 },
-    { t: 5.2, x: 540, y: CY, r: 52, z: 30 },
-    { t: 5.5, x: 540, y: CY, r: 52, z: 30, hop: 46 },
-    { t: 6, x: 540, y: CY, r: 52, z: 30, hop: 46 },
-    { t: 6.42, x: 540, y: CY, r: 52, z: 30, hop: 20 },
-    { t: 6.99, x: 540, y: CY - 332 - 50, r: 50, z: 60, hop: 10 },
-    { t: 7.49, x: 540, y: CY - 332 - 50, r: 50, z: 60, hop: 40 },
-    { t: 7.76, x: 540, y: CY, r: 50, z: 120, fall: 1 },
-    { t: 8.1, x: 540, y: CY - 110, r: 50, z: 70 },
-    { t: 8.49, x: 540, y: CY - 30, r: 50, z: 50, fall: 1 },
-    { t: 8.99, x: 540, y: CY - 30, r: 50, z: 50, hop: 120 },
-    { t: 9.42, x: 540, y: CY - 30, r: 50, z: 50, hop: 60 },
-    { t: 9.99, x: 540, y: CY - 320 - 50, r: 50, z: LIFT, hop: 20 },
-    { t: 10.49, x: 540, y: CY - 320 - 50, r: 50, z: LIFT, hop: 50 },
-    { t: 10.76, x: 540, y: CY, r: 50, z: LIFT + 70, fall: 1 },
-    { t: 11.48, layer: 0, r: 54, hop: 120 },
-    ...[1, 2, 3, 4].flatMap((i) => [{ t: 11.2 + i * 0.5, layer: i - 1, r: 54 }, { t: 11.48 + i * 0.5, layer: i, r: 54, fall: 1 }]),
-    { t: 13.95, layer: 4, r: 54 },
-    { t: 14.75, layer: 4, r: 96 },
-    { t: 15.9, layer: 4, r: 92 },
-    { t: 16.06, layer: 4, r: 262, snap: 1 },
-    { t: 16.3, layer: 4, r: 244 },
-    { t: 17.25, layer: 4, r: 232 },
-    { t: 17.26, x: 540, y: CY, r: 232, z: 300 }, // same place on screen, now in front of the card
+    { t: 0, ...ball },
+    { t: 0.24, ...ball },
+    { t: 1.49, x: RIM[0], y: RIM[1] - 8, r: 31, z: 0, hop: 560, swift: 1, photo: 1 },
+    { t: 1.74, x: RIM[0], y: 830, r: 42, z: 110, fall: 1 },
+    { t: 2.49, x: row(0)[0], y: row(0)[1], r: 50, z: 92, hop: 90 },
+    { t: 2.6, x: row(0)[0], y: row(0)[1], r: 50, z: 92 },
+    { t: 2.8, x: mix(row(0)[0], elsa[0], 0.5), y: 590, r: 48, z: 560 },
+    { t: 3, x: elsa[0], y: elsa[1], r: 40, z: 70, fall: 1 },
+    { t: 3.05, x: elsa[0], y: elsa[1], r: 40, z: 70 },
+    { t: 3.85, x: tip, y: elsa[1], r: 40, z: 70 },
+    { t: 3.99, x: tip, y: elsa[1], r: 40, z: 70 },
+    { t: 4.49, x: tip, y: elsa[1], r: 40, z: 70, hop: 110 },
+    { t: 4.76, x: 540, y: CY, r: 52, z: 140, hop: 120 },
+    { t: 5, x: 540, y: CY, r: 52, z: 30 },
+    { t: 5.48, x: 540, y: CY, r: 52, z: 30, hop: 70 },
+    { t: 5.9, x: 540, y: CY, r: 52, z: 30, hop: 50 },
+    { t: 6.16, x: 400, y: 600, r: 46, z: 520 },
+    { t: 6.49, ...score(0), z: 50, fall: 1 },
+    { t: 6.99, ...score(1), z: 50, hop: 130 },
+    { t: 7.49, ...score(1), z: 50, hop: 70 },
+    { t: 7.74, ...score(1), z: 90 },
+    { t: 8.1, x: 540, y: CY - 190, r: 52, z: 160 },
+    { t: 8.49, x: 540, y: CY - 30, r: 52, z: 50, fall: 1 },
+    { t: 8.62, x: 540, y: CY - 30, r: 52, z: 50 },
+    { t: 9.1, ...pin },
+    { t: 9.49, ...pin, hop: 40 },
+    { t: 9.99, ...pin, hop: 60 },
+    { t: 10.49, ...pin, hop: 60 },
+    { t: 10.76, x: 540, y: CY, r: 52, z: LIFT + 70, fall: 1 },
+    { t: 11.48, layer: 0, r: 60, hop: 120 },
+    ...[1, 2, 3, 4].flatMap((i) => [{ t: 11.2 + i * 0.5, layer: i - 1, r: 60 }, { t: 11.48 + i * 0.5, layer: i, r: 60, fall: 1 }]),
+    { t: 13.95, layer: 4, r: 60 },
+    { t: 14.75, layer: 4, r: 110 },
+    { t: 15.9, layer: 4, r: 104 },
+    { t: 16.06, layer: 4, r: 300, snap: 1 },
+    { t: 16.3, layer: 4, r: 278 },
+    { t: 17.25, layer: 4, r: 264 },
+    { t: 17.26, x: 540, y: CY, r: 264, z: 300 }, // same place on screen, now in front of the card
     { t: 17.53, x: letters[0].x + 30, y: NAME.base - 56, r: 54, z: 90 },
     { t: 18, x: letters[1].x + 30, y: NAME.base - 52, r: 50, z: 90, hop: 44 },
     { t: 18.25, x: letters[2].x + 26, y: NAME.base - 46, r: 44, z: 82, hop: 34 },
@@ -551,8 +670,8 @@ function dotKeys(address) {
     { t: 19.5, x: stop, y: NAME.base - 33, r: 33, z: 58 },
     { t: 20, x: address[0], y: address[1], r: 13, z: 30, hop: 150 },
     { t: 21.1, x: address[0], y: address[1], r: 13, z: 30 },
-    { t: 21.72, x: bx, y: by, r: br, z: 0, glide: 1 },
-    { t: DUR, x: bx, y: by, r: br, z: 0 },
+    { t: 21.76, ...ball, glide: 1 },
+    { t: DUR, ...ball },
   ];
 }
 function dotAt(t) {
@@ -561,7 +680,10 @@ function dotAt(t) {
   const a = KEYS[Math.max(0, i - 1)], b = KEYS[i];
   const u = clamp((t - a.t) / (b.t - a.t || 1));
   const point = (key) => {
-    if (key.layer === undefined) { const k = (DIST - key.z) / DIST; return [wx(key.x) * k, wy(key.y) * k, key.z, key.r * k]; }
+    if (key.layer === undefined) {
+      const k = (DIST - key.z) / DIST, s = key.photo ? photoZoom(t) : 1;
+      return [wx(key.x) * k * s, mix(wy(CY), wy(key.y), s) * k, key.z, key.r * k * s];
+    }
     const p = layerPoint(key.layer, t), k = (DIST - p.z) / DIST;
     return [p.x, p.y, p.z, key.r * mix(1, k, stackPose(t).over)];
   };
@@ -573,7 +695,9 @@ function dotAt(t) {
   // it gives a little when it lands
   const since = t - a.t;
   const squash = (a.hop || a.fall) && a.layer === undefined ? 0.16 * Math.exp(-since * 22) * (since > 0 ? 1 : 0) : 0;
-  return { pos, squash };
+  // across the seam it gathers itself like a dribbled ball, then leaves for the hoop
+  const near = t > DUR / 2 ? t - DUR : t;
+  return { pos, squash: squash + 0.1 * S(-0.2, 0.18, near) * (1 - S(0.18, 0.36, near)) };
 }
 const project = ([x, y, z, r]) => { const k = DIST / (DIST - z); return { x: 540 + x * k, y: 960 - y * k, r: r * k }; };
 
@@ -583,7 +707,7 @@ const HOLES = [
   { t0: 4.74, t1: 5.12, from: "vote", to: "wedey" },
   { t0: 7.74, t1: 8.12, from: "wedey", to: "sila" },
   { t0: 10.74, t1: 11.12, from: "sila", to: "stack" },
-  { t0: 17.25, t1: 17.56, from: "stack", to: "end", r0: 372, x: 540, y: CY },
+  { t0: 17.25, t1: 17.56, from: "stack", to: "end", r0: 424, x: 540, y: CY },
   { t0: 21.12, t1: 21.66, from: "end", to: "photo" },
 ];
 function stage(t) {
@@ -624,27 +748,27 @@ function layout() {
   }
   const c = COPY;
   // The words of the first scene stand in the column left of the ball in every language.
-  const column = RTL ? { x: 1080 - 452 } : { x: 60 };
+  const column = RTL ? { x: 1080 - 406 } : { x: 60 };
   const loop = (add) => { add({ from: -9, to: 1.74 }); add({ from: 21.5, to: 99 }); };
-  loop((when) => words("photo", [`<b>Oussama Benberkane</b>`, c.role], { ...column, y: 1052, size: 41, font: "sans", color: PAPER, html: 1, max: 392, ...when }));
-  loop((when) => words("photo", c.hook, { ...column, y: 1164, size: 112, color: PAPER, max: 396, head: 1, ...when }));
+  loop((when) => words("photo", [`<b>Oussama Benberkane</b>`, c.role], { ...column, y: 1290, size: 42, font: "sans", color: PAPER, html: 1, max: RTL ? 346 : 380, ...when }));
+  loop((when) => words("photo", c.hook, { ...column, y: 1402, size: 112, color: PAPER, max: RTL ? 346 : 364, head: 1, ...when }));
   // The same opening words stay in place for three scenes: the hole only changes their colour.
   const names = ["Voteer", "Wedey", "Sila"];
   const tint = ["#2f6b3f", "#a78bfa", "#0b5f6c"];
   ["vote", "wedey", "sila"].forEach((scene, i) => {
     const ink = i === 1 ? PAPER : INK, [from, to] = [[2.1, 4.72], [5.08, 7.72], [8.08, 10.7]][i];
-    words(scene, [c.lead], { y: 246, size: RTL ? 70 : 54, color: ink, from: i ? -9 : 2.04, to: i < 2 ? 99 : 10.7, head: 1 });
-    words(scene, [c.nouns[i]], { y: RTL ? 346 : 324, size: RTL ? 124 : 136, color: ink, from, to, head: 1 });
-    words(scene, [`<b style="color:${tint[i]}"><bdi>${names[i]}</bdi></b>`, c.notes[i]], { y: 1392, size: 47, font: "sans", color: ink, from: from + 0.1, to, html: 1 });
+    words(scene, [c.lead], { y: RTL ? 222 : 236, size: RTL ? 74 : 62, color: ink, from: i ? -9 : 2.04, to: i < 2 ? 99 : 10.7, head: 1 });
+    words(scene, [c.nouns[i]], { y: RTL ? 330 : 322, size: RTL ? 138 : 150, color: ink, from, to, head: 1 });
+    words(scene, [`<b style="color:${tint[i]}"><bdi>${names[i]}</bdi></b>`, c.notes[i]], { y: 1492, size: 48, font: "sans", color: ink, from: from + 0.1, to, html: 1 });
   });
-  words("wedey", [c.ask], { y: 690, size: 66, color: "#b9a2ff", from: 5.24, to: 6.36 });
-  words("stack", [c.lead2], { y: 246, size: RTL ? 70 : 54, color: PAPER, from: 11.1, to: 13.98, head: 1 });
-  words("stack", c.stack, { y: RTL ? 340 : 318, size: RTL ? 116 : 132, color: PAPER, from: 11.16, to: 14, head: 1 });
+  words("wedey", [c.ask], { y: 640, size: 84, color: "#b9a2ff", from: 5.02, to: 5.94 });
+  words("stack", [c.lead2], { y: RTL ? 222 : 236, size: RTL ? 74 : 62, color: PAPER, from: 11.1, to: 13.98, head: 1 });
+  words("stack", c.stack, { y: RTL ? 322 : 318, size: RTL ? 124 : 142, color: PAPER, from: 11.16, to: 14, head: 1 });
   words("stack", [c.five[0]], { y: 250, size: 128, color: INK, from: 14.66, to: 17.24, head: 1 });
-  words("stack", [c.five[1]], { y: RTL ? 420 : 392, size: 128, color: INK, from: 15.96, to: 17.24, head: 1 });
-  words("end", c.end, { y: 246, size: RTL ? 104 : 112, color: PAPER, from: 17.56, to: 21.1, head: 1 });
-  words("end", [`<b>Oussama Benberkane</b>`, c.card], { y: 1138, size: 45, font: "sans", color: PAPER, from: 17.7, to: 21.1, html: 1 });
-  const url = words("end", [`<bdi dir="ltr">oussamabenberkane<i id="gap"></i>com</bdi>`], { y: 1300, size: 92, color: PAPER, from: 17.8, to: 21.4, html: 1 });
+  words("stack", [c.five[1]], { y: RTL ? 404 : 392, size: 128, color: INK, from: 15.96, to: 17.24, head: 1 });
+  words("end", c.end, { y: 268, size: RTL ? 110 : 118, color: PAPER, from: 17.56, to: 21.1, head: 1 });
+  words("end", [`<b>Oussama Benberkane</b>`, c.card], { y: 1302, size: 48, font: "sans", color: PAPER, from: 17.7, to: 21.1, html: 1 });
+  const url = words("end", [`<bdi dir="ltr">oussamabenberkane<i id="gap"></i>com</bdi>`], { y: 1462, size: 92, color: PAPER, from: 17.8, to: 21.4, html: 1 });
   return url;
 }
 
@@ -673,34 +797,42 @@ function drawText(t, now) {
   Object.assign(ring.style, { left: address[0] + "px", top: address[1] + "px", width: size + "px", height: size + "px",
     borderColor: t < 20 ? PAPER : LIME, opacity: t < 20 ? out3(18, 18.2, t) : 1 - hit });
 }
-const jitter = Array.from({ length: SUB }, (_, i) => { const r = Math.sqrt((i + 0.5) / SUB), a = i * 2.39996; return [r * Math.cos(a), r * Math.sin(a)]; });
+const spiral = (n) => Array.from({ length: n }, (_, i) => { const r = Math.sqrt((i + 0.5) / n), a = i * 2.39996; return [r * Math.cos(a), r * Math.sin(a)]; });
+// fast moments get more pictures, or their blur would show as stripes
+const FAST = [[2.55, 3.05], [5.9, 6.4], [10.9, 11.5], [14.1, 14.75]];
+const wrap = (t) => ((t % DUR) + DUR) % DUR;
+let jitter;
 function drawWorld(name, t, k, rt) {
   const w = worlds[name];
   const { pos, squash } = dotAt(t);
   w.dot.position.set(pos[0], pos[1] - pos[3] * squash, pos[2]);
   w.dot.scale.set(pos[3] * (1 + squash * 0.6), pos[3] * (1 - squash), name === "photo" ? 1 : pos[3] * (1 + squash * 0.6));
   w.update(t);
-  w.sun.position.copy(SUN).multiplyScalar(3000);
-  w.sun.position.x += jitter[k][0] * 300; w.sun.position.y += jitter[k][1] * 300;
+  const spread = w.spread ?? 300;
+  w.sun.position.copy(w.dir ?? SUN).multiplyScalar(3000);
+  w.sun.position.x += jitter[k][0] * spread; w.sun.position.y += jitter[k][1] * spread;
   renderer.setRenderTarget(rt);
   renderer.clear();
   renderer.render(w.scene, camera);
 }
 window.render = (time) => {
   frameTime = time;
+  const n = FAST.some(([a, b]) => time > a && time < b) ? SUB * 2 : SUB;
+  jitter = spiral(n);
   renderer.setRenderTarget(sum);
   renderer.setClearColor(0, 0);
   renderer.clear();
-  for (let k = 0; k < SUB; k++) {
-    const t = clamp(time + ((k + 0.5) / SUB - 0.5) * (0.5 / 30), 0, DUR - 1e-4); // the shutter is open half the frame
-    const now = stage(t);
+  for (let k = 0; k < n; k++) {
+    const at = (k + 0.5) / n - 0.5;
+    const t = wrap(time + at * (0.5 / 30)); // the shutter is open half the frame
+    // the hole's edge is cut paper: its shutter is open a fifth as long
+    const now = stage(wrap(time + at * (0.1 / 30)));
     drawWorld(now.from, t, k, rtA);
     if (now.to) drawWorld(now.to, t, k, rtB);
     blend.uniforms.hole.value.set(now.x ?? 0, now.y ?? 0, now.to ? now.r : 0);
-    // the edge is spread over the way it goes until the next picture, so it leaves no rings
-    blend.uniforms.soft.value = now.to ? Math.max(0, (stage(t + 0.5 / 30 / SUB).r ?? now.r) - now.r) : 0;
+    blend.uniforms.soft.value = now.to ? Math.max(0, (stage(wrap(time + (at + 1 / n) * (0.1 / 30))).r ?? now.r) - now.r) : 0;
     blend.uniforms.lit.value = now.to ? worlds[now.to].lit : 0;
-    blend.uniforms.w.value = 1 / SUB;
+    blend.uniforms.w.value = 1 / n;
     renderer.setRenderTarget(sum);
     renderer.render(blend.scene, flat);
   }
@@ -734,10 +866,10 @@ window.faults = (time) => {
 
 window.init = async () => {
   const sample = "Aé أ";
-  await Promise.all(['500 99px "Playfair Display"', '600 99px "Playfair Display"', "400 40px Geist", "600 40px Geist",
+  await Promise.all(['500 99px "Playfair Display"', '600 99px "Playfair Display"', "400 40px Geist", "600 40px Geist", "400 40px Lato", "700 40px Lato", "500 40px Gabarito", "600 40px Gabarito", "700 40px Gabarito",
     ...(RTL ? ['600 99px "Noto Naskh Arabic"', '400 40px "IBM Plex Sans Arabic"', '600 40px "IBM Plex Sans Arabic"'] : [])].map((f) => document.fonts.load(f, sample)));
   const font = document.fonts.check('500 99px "Playfair Display"') && (!RTL || document.fonts.check('600 99px "Noto Naskh Arabic"', "أ"));
-  await loadShots();
+  await loadCity();
   await photoWorld();
   voteWorld(); wedeyWorld(); silaWorld(); stackWorld(); endWorld();
   layout();

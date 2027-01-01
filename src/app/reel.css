@@ -1,28 +1,32 @@
 /* The reel's page takes the reel's own night blue, so its dark scenes have no
-   edge, and runs on into the footer's sky. */
+   edge, and runs on into the footer's sky. On a wide screen the reel stands in the
+   middle at full height, its words on one side and its chapters on the other. */
 .reel-page {
   --sea: #031627;
   --bg2: #031627;
+  --reel-h: max(24rem, calc(100svh - var(--nav) - 3rem));
+  --reel-edge: var(--pad);
+  overflow-x: clip;
 }
 .reel-page .study-nav {
   background: #031627f0;
 }
-.reel-stage {
+.reel-scene {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  gap: clamp(2rem, 7vw, 7rem);
+  column-gap: clamp(2rem, 4.5vw, 5.5rem);
   min-height: 100svh;
-  padding: calc(var(--nav) + 1.5rem) var(--pad) 2.5rem;
+  padding: calc(var(--nav) + 1.5rem) var(--pad) 1.5rem;
 }
 .reel-words h1 {
-  font-size: clamp(3rem, 7.4vw, 6.8rem);
-  line-height: 0.98;
+  font-size: clamp(2.8rem, 4.9vw, 5.4rem);
+  line-height: 1;
 }
 .reel-words p {
-  max-width: 32em;
-  margin-top: 1.6rem;
-  font-size: clamp(1.05rem, 1.35vw, 1.3rem);
+  max-width: 30em;
+  margin-top: 1.4rem;
+  font-size: clamp(1.05rem, 1.25vw, 1.25rem);
   color: #d5dfe4;
 }
 .reel-links {
@@ -30,58 +34,61 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.8rem 1.6rem;
-  margin-top: 2rem;
+  margin-top: 1.8rem;
 }
-.reel-links > * {
+/* not the closed popup, which stands here too */
+.reel-links > :is(a, button) {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
 }
-.reel-links a {
+.reel-links > a {
   color: var(--link);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.reel-player {
-  /* as tall as the screen allows, with its buttons under it */
-  width: min(100%, (100svh - var(--nav) - 8rem) * 9 / 16);
-  min-width: min(100%, 15rem);
-}
-.reel-player video {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 9 / 16;
-  border-radius: 10px;
-  background: #031627;
-  cursor: pointer;
-}
-.reel-controls {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 0.6rem;
-}
-.reel-controls button {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  min-width: 44px;
-  min-height: 44px;
-  font-size: 0.9rem;
-  font-weight: 500;
-}
-.reel-controls button:hover {
-  color: var(--lime);
+.reel-page .reel-chapters {
+  justify-self: end;
 }
 
-@media (max-width: 760px) {
-  .reel-stage {
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: center;
-    gap: 2rem;
+/* two columns: the chapters go under the words */
+@media (max-width: 1180px) {
+  .reel-scene {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: 1fr auto auto 1fr;
+    row-gap: 1.8rem;
   }
   .reel-words {
-    order: 2;
+    grid-area: 2 / 1;
+  }
+  .reel-page .reel-player {
+    grid-area: 1 / 2 / -1;
+  }
+  .reel-page .reel-chapters {
+    grid-area: 3 / 1;
     justify-self: start;
+  }
+  .reel-page .reel-chapters button {
+    padding-block: 0.55rem;
+  }
+}
+/* phones: the reel first, as wide as the text and short enough to see whole */
+@media (max-width: 760px) {
+  .reel-page {
+    --reel-h: calc(100svh - var(--nav) - 2rem);
+  }
+  .reel-scene {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2rem;
+    padding-top: calc(var(--nav) + 1rem);
+  }
+  .reel-page .reel-player {
+    order: -1;
+    align-self: center;
+  }
+  .reel-page .reel-chapters {
+    max-width: none;
   }
 }

@@ -1,0 +1,245 @@
+/* The vertical reel, its two controls and its chapters. --reel-h is how tall the
+   video may be; the page and the popup set it from the screen. */
+.reel-player {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.6rem;
+  width: max-content;
+  max-width: 100%;
+}
+.reel-player::before {
+  /* light of the scene's colour on the night behind */
+  content: "";
+  position: absolute;
+  inset: -12% -45%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--tone) 24%, transparent), transparent);
+  transition: background 0.6s;
+  pointer-events: none;
+}
+.reel-frame {
+  position: relative;
+  flex: none;
+  width: min(calc(var(--reel-h) * 9 / 16), 100vw - 2 * var(--reel-edge, 1rem));
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  background: #031627;
+  border-radius: 14px;
+  box-shadow: 0 30px 80px #0007;
+}
+.reel-frame video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.reel-frame video[data-front="true"] {
+  z-index: 1;
+}
+.reel-hint {
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 1rem;
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  margin-inline: auto;
+  padding: 0.5rem 0.95rem;
+  color: #031627;
+  background: #bcf345;
+  border-radius: 99px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  pointer-events: none;
+  animation: rise 0.4s var(--ease) 0.6s both;
+}
+.reel-controls {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.reel-controls button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  color: #fff;
+  background: #ffffff1c;
+  border-radius: 50%;
+}
+.reel-controls button:hover {
+  color: #031627;
+  background: #bcf345;
+}
+.reel-chapters {
+  position: relative;
+  display: grid;
+  width: 100%;
+  max-width: 22rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.reel-chapters li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border-top: 1px solid #ffffff24;
+}
+.reel-chapters li::before {
+  /* how far the chapter has played */
+  content: "";
+  position: absolute;
+  inset: -1px 0 auto;
+  height: 2px;
+  background: var(--tone);
+  transform: scaleX(clamp(0, (var(--at, 0) - var(--from)) / (var(--to) - var(--from)), 1));
+  transform-origin: left;
+  opacity: 0;
+}
+[dir="rtl"] .reel-chapters li::before {
+  transform-origin: right;
+}
+.reel-chapters li[aria-current]::before {
+  opacity: 1;
+}
+.reel-chapters button {
+  flex: 1;
+  display: grid;
+  gap: 0.15rem;
+  padding-block: 0.85rem;
+  text-align: start;
+  color: #a9bac4;
+  transition: color 0.3s;
+}
+.reel-chapters strong {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+.reel-chapters button span {
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+.reel-chapters :is(li[aria-current], li:hover) button {
+  color: #fff;
+}
+.reel-chapters li[aria-current] strong {
+  color: var(--tone);
+}
+.reel-chapters a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 44px;
+  color: #d5dfe4;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.reel-chapters a:hover {
+  color: #bcf345;
+}
+
+/* the popup the hero's button opens: the reel over the whole screen */
+.reel-dialog {
+  --reel-h: calc(100dvh - 3rem);
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 1.5rem;
+  overflow: auto;
+  color: #fff;
+  background: #031627;
+  border: 0;
+}
+.reel-dialog[open] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: clamp(2rem, 5vw, 6rem);
+  animation: fade 0.3s;
+}
+.reel-dialog .reel-player {
+  grid-column: 2;
+}
+.reel-close {
+  position: fixed;
+  z-index: 3;
+  inset-block-start: 1rem;
+  inset-inline-end: 1rem;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  color: #fff;
+  background: #ffffff1c;
+  border-radius: 50%;
+}
+.reel-close:hover {
+  color: #031627;
+  background: #bcf345;
+}
+html:has(.reel-dialog[open]) {
+  overflow: hidden;
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (max-width: 1000px) {
+  .reel-dialog[open] {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .reel-dialog .reel-player {
+    grid-column: 1;
+  }
+}
+@media (max-width: 760px) {
+  /* phones: the reel fills the screen, the controls stand on it */
+  .reel-dialog {
+    --reel-h: 100dvh;
+    --reel-edge: 0rem;
+    padding: 0;
+  }
+  .reel-dialog[open] {
+    display: block;
+  }
+  .reel-dialog .reel-player {
+    min-height: 100dvh;
+    margin-inline: auto;
+    align-items: center;
+  }
+  .reel-dialog .reel-frame {
+    border-radius: 0;
+  }
+  .reel-dialog .reel-chapters {
+    max-width: none;
+    padding: 0.5rem 1.25rem 2rem;
+  }
+  .reel-controls {
+    position: absolute;
+    z-index: 3;
+    inset: auto 0.75rem 0.75rem auto;
+  }
+  [dir="rtl"] .reel-controls {
+    inset: auto auto 0.75rem 0.75rem;
+  }
+  .reel-controls button,
+  .reel-close {
+    background: #031627b8;
+  }
+  .reel-hint {
+    margin-inline: 1rem auto;
+    bottom: 1.2rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reel-dialog[open],
+  .reel-hint {
+    animation: none;
+  }
+}
