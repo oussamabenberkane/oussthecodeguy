@@ -2636,7 +2636,7 @@ button[aria-expanded="true"] .st-sign::after {
   inset: 0;
   width: 100%;
   pointer-events: auto;
-  cursor: pointer;
+  cursor: default; /* no hand over him, as the owner asked */
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: none;
