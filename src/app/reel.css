@@ -1,0 +1,87 @@
+/* The reel's page takes the reel's own night blue, so its dark scenes have no
+   edge, and runs on into the footer's sky. */
+.reel-page {
+  --sea: #031627;
+  --bg2: #031627;
+}
+.reel-page .study-nav {
+  background: #031627f0;
+}
+.reel-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(2rem, 7vw, 7rem);
+  min-height: 100svh;
+  padding: calc(var(--nav) + 1.5rem) var(--pad) 2.5rem;
+}
+.reel-words h1 {
+  font-size: clamp(3rem, 7.4vw, 6.8rem);
+  line-height: 0.98;
+}
+.reel-words p {
+  max-width: 32em;
+  margin-top: 1.6rem;
+  font-size: clamp(1.05rem, 1.35vw, 1.3rem);
+  color: #d5dfe4;
+}
+.reel-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem 1.6rem;
+  margin-top: 2rem;
+}
+.reel-links > * {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.reel-links a {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.reel-player {
+  /* as tall as the screen allows, with its buttons under it */
+  width: min(100%, (100svh - var(--nav) - 8rem) * 9 / 16);
+  min-width: min(100%, 15rem);
+}
+.reel-player video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 9 / 16;
+  border-radius: 10px;
+  background: #031627;
+  cursor: pointer;
+}
+.reel-controls {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.6rem;
+}
+.reel-controls button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+.reel-controls button:hover {
+  color: var(--lime);
+}
+
+@media (max-width: 760px) {
+  .reel-stage {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 2rem;
+  }
+  .reel-words {
+    order: 2;
+    justify-self: start;
+  }
+}

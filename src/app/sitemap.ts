@@ -19,6 +19,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     ...entries("/", 1),
     ...projects.flatMap((p) => entries(`/projects/${projectSlug(p.title)}`, 0.7)),
+    ...entries("/reel", 0.6),
     ...entries("/privacy", 0.2),
   ];
 }

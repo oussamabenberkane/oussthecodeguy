@@ -6,6 +6,7 @@ import { LANGS, formatMonth, monthIndex, pathFor } from "@/lib/i18n";
 import { overlay, safeFile, safeLink } from "@/lib/overlay";
 import { BEDS } from "@/components/home/strata-shape";
 import { education, experience, headline, localize, projects } from "@/lib/portfolio";
+import { reelPoster, reelPreview, reelText, reelVideo } from "@/lib/reel";
 import { builtinContent, builtinEntries, mergeContent, publishProblem } from "@/lib/site-content";
 import { translations } from "@/lib/translations";
 
@@ -42,6 +43,16 @@ describe("translations", () => {
     for (const study of caseStudies) {
       for (const lang of LANGS) expect(shape(study[lang])).toEqual(shape(study.en));
       for (const edge of study.edges) for (const i of edge) expect(study.en.nodes[i]).toBeDefined();
+    }
+  });
+
+  it("cover the reel, with its video and pictures in each language", () => {
+    for (const lang of LANGS) {
+      expect(shape(reelText[lang])).toEqual(shape(reelText.en));
+      for (const file of [reelVideo(lang), reelPoster(lang), reelPreview(lang)]) {
+        expect(existsSync(`public${file}`), file).toBe(true);
+      }
+      expect(statSync(`public${reelVideo(lang)}`).size, `${lang} video`).toBeLessThan(8_000_000);
     }
   });
 
