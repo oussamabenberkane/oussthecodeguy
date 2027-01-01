@@ -1,7 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { type PointerEvent, useEffect, useRef, useState } from "react";
+import ReelPopup, { openReel } from "@/components/home/reel-popup";
+import { reelText } from "@/lib/reel";
 import { createWarp, faceBounds } from "./portrait-warp";
 
 const labels = {
@@ -10,9 +12,19 @@ const labels = {
   ar: ["أدخل الرمز", "رمز غير صحيح", "حاول لاحقًا", "إغلاق", "فتح", "الرمز", "خطأ", "لاحقًا"],
 };
 
+// His outline in the photo, a little generous: a press inside it opens the reel.
+const outline = [
+  [1125, 50], [1240, 42], [1400, 75], [1460, 160], [1465, 250], [1435, 340], [1425, 440], [1462, 470], [1472, 560],
+  [1540, 570], [1620, 650], [1672, 720], [1672, 941], [740, 941], [752, 820], [790, 700], [838, 625], [838, 478],
+  [884, 449], [1100, 446], [1070, 330], [1030, 280], [1050, 190], [1065, 120],
+].map(([x, y]) => `${((100 * x) / 1672).toFixed(2)}% ${((100 * y) / 941).toFixed(2)}%`).join(", ");
+const HOLD = 500; // ms on the face, then let go: the PIN
+
 export default function Portrait({ lang }: { lang: keyof typeof labels }) {
   const [prompt, wrong, retry, close, unlock, pin, invalid, later] = labels[lang];
-  const taps = useRef<number[]>([]);
+  const pressed = useRef(0); // since when the face is held
+  const unlocked = useRef(0);
+  const room = useRef<HTMLDivElement>(null);
   const photo = useRef<HTMLImageElement>(null);
   const texture = useRef<HTMLImageElement | null>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -24,15 +36,20 @@ export default function Portrait({ lang }: { lang: keyof typeof labels }) {
   const [busy, setBusy] = useState(false);
   const [digits, setDigits] = useState(0);
 
-  function tap() {
-    if (!texture.current) {
-      texture.current = new window.Image();
-      texture.current.src = "/hollow.webp";
-    }
-    const now = performance.now();
-    taps.current = [...taps.current.filter(t => now - t < 1200), now];
-    if (taps.current.length < 3) return;
-    taps.current = [];
+  function press(event: PointerEvent) {
+    const face = canvas.current!.getBoundingClientRect();
+    const on = event.clientX > face.left && event.clientX < face.right && event.clientY > face.top && event.clientY < face.bottom;
+    pressed.current = on ? performance.now() : 0;
+    if (!on || texture.current) return;
+    texture.current = new window.Image();
+    texture.current.src = "/hollow.webp";
+  }
+
+  function release() {
+    const held = pressed.current && performance.now() - pressed.current > HOLD;
+    pressed.current = 0;
+    if (!held) return;
+    unlocked.current = performance.now();
     setError("");
     setDigits(0);
     setPhase("opening");
@@ -136,19 +153,26 @@ export default function Portrait({ lang }: { lang: keyof typeof labels }) {
       <div className="hero-photo">
         <div className="photo-frame">
           <div className="photo-plane">
-            <div className="photo-room">
+            <div className="photo-room" ref={room}>
               <Image src="/hero/room.webp" fill sizes="100vw" preload draggable={false} alt="" />
             </div>
             <div className="photo-person">
               <Image className="portrait" src="/hero/person.webp" fill sizes="100vw"
                 ref={photo} preload draggable={false} alt="Oussama Benberkane" />
               <canvas ref={canvas} style={faceBounds} aria-hidden="true" />
-              <button className="face-trigger" style={faceBounds} aria-label="Oussama Benberkane"
-                aria-haspopup="dialog" onClick={tap} />
+              <button type="button" className="reel-trigger" style={{ clipPath: `polygon(${outline})` }}
+                aria-label={reelText[lang].watch} aria-haspopup="dialog"
+                onPointerDown={press} onPointerUp={release} onPointerCancel={() => { pressed.current = 0; }}
+                onContextMenu={event => event.preventDefault()}
+                onClick={() => {
+                  // Letting go of the face counts as a click too.
+                  if (performance.now() - unlocked.current > 600) openReel();
+                }} />
             </div>
           </div>
         </div>
       </div>
+      <ReelPopup lang={lang} closeLabel={close} photo={photo} room={room} />
       <dialog className="face-code" ref={dialog} aria-label={prompt}
         onCancel={event => { event.preventDefault(); dismiss(); }}
         onClick={event => { if (event.target === event.currentTarget) dismiss(); }}

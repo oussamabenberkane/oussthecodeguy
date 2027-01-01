@@ -2627,19 +2627,24 @@ button[aria-expanded="true"] .st-sign::after {
   -webkit-user-select: none;
 }
 .photo-plane canvas,
-.hero .face-trigger {
+.hero .reel-trigger {
   position: absolute;
   pointer-events: none;
 }
-.hero .face-trigger {
+/* His outline: a press opens the reel, holding the face opens the PIN. */
+.hero .reel-trigger {
+  inset: 0;
+  width: 100%;
   pointer-events: auto;
-  cursor: default;
-  opacity: 0;
-  border-radius: 50%;
+  cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: none;
 }
+/* it would be cut along the outline, so the light on him shows the focus */
+.hero .reel-trigger:focus-visible { outline: none; }
+.photo-person .portrait { transition: filter 0.3s; }
+.photo-person:has(.reel-trigger:is(:hover, :focus-visible)) .portrait { filter: brightness(1.14); }
 .face-code {
   position: fixed;
   inset: 0;

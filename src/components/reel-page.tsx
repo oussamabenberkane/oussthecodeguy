@@ -1,14 +1,13 @@
-// The page of the vertical reel, in one language.
+// The page of the vertical reel, in one language: the reel alone, in the hero's room.
 
+import Image from "next/image";
 import Link from "next/link";
-import ContactButton from "@/components/contact-button";
 import LanguageSelect from "@/components/language-select";
 import ReelPlayer from "@/components/reel-player";
 import SiteFooter from "@/components/site-footer";
 import { SITE, pathFor, type Lang } from "@/lib/i18n";
 import { REEL_DATE, REEL_SECONDS, reelPoster, reelPreview, reelText, reelVideo } from "@/lib/reel";
 import { pageMetadata } from "@/lib/seo";
-import { siteContent } from "@/lib/site-content";
 import { translations } from "@/lib/translations";
 import "@/app/portfolio2.css";
 import "@/app/study.css";
@@ -29,9 +28,8 @@ export function reelMetadata(lang: Lang) {
   };
 }
 
-export default async function ReelPage({ lang }: { lang: Lang }) {
-  const { profile } = await siteContent();
-  const { study, ui, privacy } = translations[lang];
+export default function ReelPage({ lang }: { lang: Lang }) {
+  const { study, ui } = translations[lang];
   const t = reelText[lang];
   const data = JSON.stringify({
     "@context": "https://schema.org",
@@ -57,21 +55,10 @@ export default async function ReelPage({ lang }: { lang: Lang }) {
         <LanguageSelect lang={lang} label={ui.language} path="/reel" />
       </header>
       <section className="reel-scene">
-        <div className="reel-words">
-          <h1>{t.title}</h1>
-          <p>{t.intro}</p>
-          <div className="reel-links">
-            <ContactButton
-              lang={lang}
-              t={ui.contact}
-              closeLabel={ui.close}
-              privacy={privacy}
-              email={profile.email}
-              className="action"
-            >
-              {study.collaborate}
-            </ContactButton>
-            <Link href={`${pathFor(lang)}#work`}>{t.projects}</Link>
+        <h1>{t.title}</h1>
+        <div className="reel-room" aria-hidden="true">
+          <div>
+            <Image src="/hero/room.webp" fill sizes="100vw" preload alt="" />
           </div>
         </div>
         <ReelPlayer lang={lang} />

@@ -6,7 +6,7 @@ import { LANGS, formatMonth, monthIndex, pathFor } from "@/lib/i18n";
 import { overlay, safeFile, safeLink } from "@/lib/overlay";
 import { BEDS } from "@/components/home/strata-shape";
 import { education, experience, headline, localize, projects } from "@/lib/portfolio";
-import { REEL_CHAPTERS, REEL_SECONDS, reelMusic, reelPoster, reelPreview, reelText, reelVideo } from "@/lib/reel";
+import { reelMusic, reelPoster, reelPreview, reelText, reelVideo } from "@/lib/reel";
 import { builtinContent, builtinEntries, mergeContent, publishProblem } from "@/lib/site-content";
 import { translations } from "@/lib/translations";
 
@@ -53,15 +53,7 @@ describe("translations", () => {
         expect(existsSync(`public${file}`), file).toBe(true);
       }
       expect(statSync(`public${reelVideo(lang)}`).size, `${lang} video`).toBeLessThan(8_000_000);
-      expect(reelText[lang].names).toHaveLength(REEL_CHAPTERS.length);
-      expect(reelText[lang].notes).toHaveLength(REEL_CHAPTERS.length);
     }
-    REEL_CHAPTERS.forEach((chapter, i) => {
-      expect(chapter.from).toBeGreaterThanOrEqual(REEL_CHAPTERS[i - 1]?.to ?? 0);
-      expect(chapter.to).toBeGreaterThan(chapter.from);
-      if (chapter.slug) expect(projects.map((p) => projectSlug(p.title))).toContain(chapter.slug);
-    });
-    expect(REEL_CHAPTERS.at(-1)!.to).toBeLessThanOrEqual(REEL_SECONDS);
   });
 
   it("format months in the page's language", () => {

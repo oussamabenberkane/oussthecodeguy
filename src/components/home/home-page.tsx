@@ -48,7 +48,7 @@ export default async function HomePage({ lang }: { lang: Lang }) {
                 style={load(4)}
               />
               <div className="quick" data-load style={load(5)}>
-                <ReelButton lang={lang} closeLabel={t.ui.close} />
+                <ReelButton lang={lang} />
                 <a href={`/cv${lang}-software.pdf`} download>
                   {t.resume} ↗
                 </a>
