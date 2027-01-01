@@ -13,7 +13,11 @@ let gain: GainNode;
 let music: AudioBuffer | undefined;
 let source: AudioBufferSourceNode | undefined;
 let begun = 0; // where the loop's second 0 would be on the context's clock
+let restarted = 0; // when the music last started, on the same clock
+let pace = 1;
 
+// Bluetooth can be late by a third of a second and more.
+const latency = () => ctx?.outputLatency || 0;
 const turn = (t: number) => ((t % REEL_SECONDS) + REEL_SECONDS) % REEL_SECONDS;
 
 /** Call it in a click when there is one: browsers allow no sound before that. */
@@ -58,31 +62,38 @@ function start(at: number) {
   source.loopStart = PAD;
   source.loopEnd = PAD + REEL_SECONDS;
   source.connect(gain);
-  source.start(0, PAD + turn(at));
-  begun = ctx.currentTime - turn(at);
+  const from = turn(at + latency());
+  source.start(0, PAD + from);
+  begun = ctx.currentTime - from;
+  restarted = ctx.currentTime;
+  pace = 1;
   gain.gain.cancelScheduledValues(ctx.currentTime);
   gain.gain.setTargetAtTime(1, ctx.currentTime, FADE / 4);
 }
 
 /**
  * Keeps music and pictures together; called on every frame. Returns the speed at
- * which the video should play to catch up or wait, which nobody can see.
+ * which the video should play to catch up or wait, which nobody can see. It changes
+ * seldom: phones drop frames each time a video's speed is set.
  */
 export function followReel(audible: boolean, at: number): number {
   if (!ctx || ctx.state !== "running" || !music) return 1;
   if (!audible) {
     stop();
-    return 1;
+    return (pace = 1);
   }
   if (!source) {
     start(at);
     return 1;
   }
-  const heard = ctx.currentTime - (ctx.outputLatency || 0) - begun;
+  const heard = ctx.currentTime - latency() - begun;
   const ahead = turn(at - heard + REEL_SECONDS / 2) - REEL_SECONDS / 2;
   if (Math.abs(ahead) > 0.35) {
-    start(at); // someone chose another moment
-    return 1;
+    if (ctx.currentTime - restarted > 0.5) start(at); // someone chose another moment
+    return pace;
   }
-  return Math.abs(ahead) < 0.025 ? 1 : 1 - Math.max(-0.05, Math.min(0.05, ahead * 0.5));
+  if (pace === 1) {
+    if (Math.abs(ahead) > 0.06) pace = ahead > 0 ? 0.96 : 1.04;
+  } else if (pace < 1 ? ahead < 0.015 : ahead > -0.015) pace = 1;
+  return pace;
 }

@@ -7,8 +7,8 @@ import type { Lang } from "./i18n";
 
 export const REEL_SECONDS = 22;
 export const REEL_DATE = "2027-01-01";
-export const reelVideo = (lang: Lang) => `/reel/reel-${lang}-4.mp4`;
-export const reelPoster = (lang: Lang) => `/reel/reel-${lang}-4.jpg`;
+export const reelVideo = (lang: Lang) => `/reel/reel-${lang}-5.mp4`;
+export const reelPoster = (lang: Lang) => `/reel/reel-${lang}-5.jpg`;
 export const reelMusic = "/reel/reel-music-4.m4a";
 export const reelPreview = (lang: Lang) => `/og/reel-${lang}.jpg`;
 

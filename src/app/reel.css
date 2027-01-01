@@ -1,10 +1,11 @@
 /* The reel's page takes the reel's own night blue, so its dark scenes have no
-   edge, and runs on into the footer's sky. On a wide screen the reel stands in the
-   middle at full height, its words on one side and its chapters on the other. */
+   edge, and runs on into the footer's sky. The reel stands in the middle on every
+   screen; on a wide one at full height, its words on one side and its chapters on
+   the other. */
 .reel-page {
   --sea: #031627;
   --bg2: #031627;
-  --reel-h: max(24rem, calc(100svh - var(--nav) - 3rem));
+  --reel-h: clamp(24rem, 100svh - var(--nav) - 3rem, 62vw);
   --reel-edge: var(--pad);
   overflow-x: clip;
 }
@@ -15,7 +16,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  column-gap: clamp(2rem, 4.5vw, 5.5rem);
+  column-gap: clamp(5rem, 6vw, 6rem);
   min-height: 100svh;
   padding: calc(var(--nav) + 1.5rem) var(--pad) 1.5rem;
 }
@@ -51,25 +52,26 @@
   justify-self: end;
 }
 
-/* two columns: the chapters go under the words */
-@media (max-width: 1180px) {
+/* no room beside it: the words and the chapters go under the reel, side by side */
+@media (max-width: 1280px) {
+  .reel-page {
+    --reel-h: max(24rem, calc(100svh - var(--nav) - 6rem));
+  }
   .reel-scene {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: 1fr auto auto 1fr;
-    row-gap: 1.8rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    align-items: start;
+    row-gap: 2.5rem;
+  }
+  .reel-page .reel-player {
+    grid-area: 1 / 1 / 2 / -1;
+    justify-self: center;
   }
   .reel-words {
     grid-area: 2 / 1;
   }
-  .reel-page .reel-player {
-    grid-area: 1 / 2 / -1;
-  }
   .reel-page .reel-chapters {
-    grid-area: 3 / 1;
-    justify-self: start;
-  }
-  .reel-page .reel-chapters button {
-    padding-block: 0.55rem;
+    grid-area: 2 / 2;
   }
 }
 /* phones: the reel first, as wide as the text and short enough to see whole */

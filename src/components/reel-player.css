@@ -1,10 +1,9 @@
 /* The vertical reel, its two controls and its chapters. --reel-h is how tall the
-   video may be; the page and the popup set it from the screen. */
+   video may be; the page and the popup set it from the screen. The player is exactly
+   as wide as the video, so centring one centres the other: the controls stand outside
+   it, in the --reel-side kept free on both sides. */
 .reel-player {
   position: relative;
-  display: flex;
-  align-items: flex-end;
-  gap: 0.6rem;
   width: max-content;
   max-width: 100%;
 }
@@ -19,8 +18,7 @@
 }
 .reel-frame {
   position: relative;
-  flex: none;
-  width: min(calc(var(--reel-h) * 9 / 16), 100vw - 2 * var(--reel-edge, 1rem));
+  width: min(calc(var(--reel-h) * 9 / 16), 100vw - 2 * var(--reel-edge, 1rem) - 2 * var(--reel-side, 3.6rem));
   aspect-ratio: 9 / 16;
   overflow: hidden;
   background: #031627;
@@ -33,6 +31,7 @@
   width: 100%;
   height: 100%;
   cursor: pointer;
+  touch-action: manipulation;
 }
 .reel-frame video[data-front="true"] {
   z-index: 1;
@@ -54,7 +53,9 @@
   animation: rise 0.4s var(--ease) 0.6s both;
 }
 .reel-controls {
-  position: relative;
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: calc(100% + 0.6rem);
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
@@ -143,14 +144,16 @@
 
 /* the popup the hero's button opens: the reel over the whole screen */
 .reel-dialog {
-  --reel-h: calc(100dvh - 3rem);
+  --reel-h: min(100dvh - 3rem, 62vw);
   width: 100vw;
   height: 100dvh;
   max-width: none;
   max-height: none;
   margin: 0;
   padding: 1.5rem;
-  overflow: auto;
+  overflow: hidden auto; /* the light is wider than a phone */
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable both-edges;
   color: #fff;
   background: #031627;
   border: 0;
@@ -159,11 +162,14 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  column-gap: clamp(2rem, 5vw, 6rem);
+  column-gap: clamp(5rem, 6vw, 6rem);
   animation: fade 0.3s;
 }
 .reel-dialog .reel-player {
   grid-column: 2;
+}
+.reel-dialog .reel-player::before {
+  inset-block: 0;
 }
 .reel-close {
   position: fixed;
@@ -190,12 +196,22 @@ html:has(.reel-dialog[open]) {
     opacity: 0;
   }
 }
-@media (max-width: 1000px) {
+@media (max-width: 1180px) {
+  /* no room beside it: the chapters go under the reel, which stays in the middle */
+  .reel-dialog {
+    --reel-h: calc(100dvh - clamp(3rem, 12dvh, 7rem));
+  }
   .reel-dialog[open] {
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    justify-items: center;
+    row-gap: 1.5rem;
   }
   .reel-dialog .reel-player {
     grid-column: 1;
+  }
+  .reel-dialog .reel-chapters {
+    max-width: 30rem;
   }
 }
 @media (max-width: 760px) {
@@ -204,14 +220,13 @@ html:has(.reel-dialog[open]) {
     --reel-h: 100dvh;
     --reel-edge: 0rem;
     padding: 0;
+    scrollbar-gutter: auto;
   }
   .reel-dialog[open] {
     display: block;
   }
   .reel-dialog .reel-player {
-    min-height: 100dvh;
-    margin-inline: auto;
-    align-items: center;
+    margin: max(0px, (100dvh - 100vw * 16 / 9) / 2) auto;
   }
   .reel-dialog .reel-frame {
     border-radius: 0;
@@ -220,13 +235,13 @@ html:has(.reel-dialog[open]) {
     max-width: none;
     padding: 0.5rem 1.25rem 2rem;
   }
-  .reel-controls {
-    position: absolute;
-    z-index: 3;
-    inset: auto 0.75rem 0.75rem auto;
+  .reel-player {
+    --reel-side: 0rem;
   }
-  [dir="rtl"] .reel-controls {
-    inset: auto auto 0.75rem 0.75rem;
+  .reel-controls {
+    z-index: 3;
+    inset-block-end: 0.75rem;
+    inset-inline: auto 0.75rem;
   }
   .reel-controls button,
   .reel-close {

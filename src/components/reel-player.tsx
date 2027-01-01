@@ -37,6 +37,7 @@ export default function ReelPlayer({ lang }: { lang: Lang }) {
   const stopped = useRef(false); // paused by the visitor, so scrolling back doesn't restart it
   const wanted = useRef(true);
   const unlocking = useRef(false); // this press only brings the sound
+  const tried = useRef(false); // one did and no sound came: the next ones work as usual
   const [playing, setPlaying] = useState(false);
   const [loud, setLoud] = useState(false); // is the sound heard?
   const [asked, setAsked] = useState(true); // should it be?
@@ -54,6 +55,7 @@ export default function ReelPlayer({ lang }: { lang: Lang }) {
 
     let seen = false;
     let handing = false;
+    let cue: "none" | "waiting" | "ready" = "none"; // is the other copy ready to take over?
     let shown = { playing: false, chapter: -1, loud: false, asked: true };
     const current = () => copies.current[front.current]!;
     const resume = () => {
@@ -70,7 +72,10 @@ export default function ReelPlayer({ lang }: { lang: Lang }) {
     );
     io.observe(box);
     const onVisibility = () => {
-      if (!document.hidden) return resume();
+      if (!document.hidden) {
+        wake(); // a phone may have stopped the sound meanwhile
+        return resume();
+      }
       current().pause();
       followReel(false, 0);
     };
@@ -91,18 +96,30 @@ export default function ReelPlayer({ lang }: { lang: Lang }) {
       const at = video.currentTime;
       if (!video.paused) {
         if (at > REEL_SECONDS / 2 && !other.src) {
+          other.preload = "auto";
           other.src = src;
           other.load();
         }
-        if (at > REEL_SECONDS - 3 && !handing && other.readyState > 0 && !other.seeking && Math.abs(other.currentTime - TAKEOVER) > 0.02) {
-          other.currentTime = TAKEOVER;
+        if (at > REEL_SECONDS - 3 && cue === "none" && other.src) {
+          // Phones load the pictures only once a video plays, so it plays for a moment
+          // behind the first one.
+          cue = "waiting";
+          void other
+            .play()
+            .catch(() => {})
+            .then(() => {
+              other.pause();
+              other.currentTime = TAKEOVER;
+              cue = "ready";
+            });
         }
-        if (at >= REEL_SECONDS + TAKEOVER - 0.04 && !handing && other.readyState > 1) {
+        if (at >= REEL_SECONDS + TAKEOVER - 0.04 && !handing && cue === "ready" && !other.seeking && other.readyState > 1) {
           handing = true;
           void other.play().catch(() => {});
         }
         if (handing && !other.paused && other.currentTime > TAKEOVER + 0.01) {
           handing = false;
+          cue = "none";
           front.current = 1 - front.current;
           other.dataset.front = "true";
           video.dataset.front = "false";
@@ -116,7 +133,8 @@ export default function ReelPlayer({ lang }: { lang: Lang }) {
       const now = current();
       const moment = now.currentTime % REEL_SECONDS;
       const on = !now.paused && now.readyState > 2;
-      now.playbackRate = followReel(on && wanted.current, moment);
+      const pace = followReel(on && wanted.current, moment);
+      if (now.playbackRate !== pace) now.playbackRate = pace;
       list.current?.style.setProperty("--at", moment.toFixed(2));
       const next = { playing: !now.paused, chapter: chapterAt(moment), loud: wanted.current && reelSoundRuns(), asked: wanted.current };
       if (next.playing !== shown.playing) setPlaying(next.playing);
@@ -144,20 +162,27 @@ export default function ReelPlayer({ lang }: { lang: Lang }) {
   }, [sounding, hold]);
 
   const noteUnlocking = () => {
-    unlocking.current = wanted.current && !reelSoundRuns();
+    if (reelSoundRuns()) tried.current = false;
+    unlocking.current = wanted.current && !reelSoundRuns() && !tried.current;
   };
 
   function toggle() {
     const el = copies.current[front.current];
     if (!el) return;
-    if (!el.paused && unlocking.current) return;
+    if (!el.paused && unlocking.current) {
+      tried.current = true;
+      return;
+    }
     stopped.current = !el.paused;
     if (el.paused) void el.play().catch(() => {});
     else el.pause();
   }
 
   function toggleSound() {
-    if (unlocking.current) return;
+    if (unlocking.current) {
+      tried.current = true;
+      return;
+    }
     const on = !wanted.current;
     wanted.current = on;
     try {
